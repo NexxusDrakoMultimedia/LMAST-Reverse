@@ -38,7 +38,22 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+1. **Playing a mod: a check in the save editor before it writes**: the
+   career still loads (field bounds, checksums), and a warning when a
+   save made on a modded disc is opened for a retail disc or the other
+   way round ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#separate-saves-for-a-modded-disc)).
+2. **Playing a mod: each build's writes in its manifest**: Build disc
+   passes `patch_disc.py`'s output to `manifest.py make --log`, and a
+   "what this switch changed" report
+   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests)).
+3. **Playing a mod: the mod editor's tabs on the Japanese release**, tab
+   by tab: each writer's checks against the Japanese tables, driven
+   through the widgets
+   ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release)).
+4. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
+   number or its list position, the one open point of the edition pass
+   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels)).
+5. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -55,7 +70,7 @@ in the same order.
 | [**Data**](#data) | players, staff, clubs, kits, crests and flags, facilities, training, camps, tours, the tactics presets, the PR events, the player links, and the stadiums' looks and boards: writers and tabs | the remaining player and staff fields; the other stadium tables |
 | [**Parameters**](#parameters) | every `PARAM/` table's layout is known and `tbb.py replace` swaps any table; the economy's constants in the executable are traced and changed by named switches | the open fields of the parameter files, the match AI's files and the match parameters |
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
-| [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | the `ACROBATA` and `PackData` pack writers and a changed-size texture in a CSP pack; the kits stay Realism-only |
+| [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; the save editor's Candidates page; a Japanese save edited and played, and the mod editor's tabs checked one by one on the Japanese release |
 | [**The LMASTER Mod**](#the-lmaster-mod) | lite, full and max build, with most switches tested in PCSX2; every switch builds on the Japanese release, lite, full and max included | the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors on the Japanese release |
@@ -230,8 +245,8 @@ disc through `--mod realism`, tested in PCSX2.
 chosen folders are seen on a disc in the game.
 
 - [ ] **read** `ACROBATA/`: the `ABDT` scene layout, the `ABRS` header
-      table, why `W_BG_WALK_007` has no scene id and whether language
-      slot 6 (`_du`) is Dutch
+      table and chunk header `+0x14`, which code asks for which scene,
+      and why `W_BG_WALK_007` has no scene id
       ([`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#still-unknown))
 - [ ] **read** `OPMOVIE.SFD` (Sofdec video, outside `DATA.CVM`)
       ([`AUDIO_DIR.md`](DOC/AUDIO_DIR.md#still-unknown))
