@@ -834,6 +834,24 @@ The save editor ([`SAVE_EDITOR_PLAN.md`](SAVE_EDITOR_PLAN.md)) takes its
 ranges from the same list (`save.edit_spec`) and edits through the same
 `save.apply_assigns`, so its pages offer exactly these keys.
 
+**The check before writing.** `set` and the save editor write through
+`Save.encode`, which refuses the new file (naming the field or byte)
+unless:
+
+- decoded again, it gives back every byte of the ten blocks, edited or
+  not, so no value is cut short by a narrower field;
+- its size and header (layout CRC and version) are the opened save's,
+  so it loads on the disc it was saved on;
+- no concrete `spec` key (money, status, the plan, every player's
+  abilities and fields, every staff member's and club's, the edit
+  player's) lies outside its range, unless the opened save held the
+  same value there. The game writes a few such values itself: a youth
+  player's salary is 0 (the range's low end depends on the save: 300
+  or 600 in the saves checked), and the Japanese saves checked hold a
+  season-ticket rate of 0 (the range is 50 to 150).
+
+The range sweep takes about 0.3 seconds a save.
+
 ## Decoding
 
 The ten serializers are generated code: 1,575 calls to
@@ -949,12 +967,17 @@ and the main file 649,968 bytes (5,199,564 bits); the field list has
 build's addresses and sizes are in
 [`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc).
 
-`save.py` reads such a save given the patched files (`--iso` a folder
-with the patched `SLES_541.51` and `DLL/SAVEPRG.REL`): it loads the
-executable's added code segment into its interpreter and treats direct
-calls to `_plBits_BitRead`/`BitWrite` like the imports. `save.py
-convert <save> <out> <ISO dir>` re-encodes a save for that layout, the
-new records empty:
+`save.py` and the save editor read such a save from the retail files.
+Every command that reads a save looks at its header's layout CRC first
+(`Game.for_save`); for the bigger save's, `patch_disc.save_code` applies
+the switch's save words (the code segment, the block sizes, block 2's
+loops and block 5's wrappers, the words `save_grow_words` lists) to
+copies of `--iso`'s executable and `SAVEPRG.REL`, once, in
+`.cache/save_code/`. The interpreter loads the added code segment and
+treats its direct calls to `_plBits_BitRead`/`BitWrite` like the
+imports. A folder with a third-tier disc's own two files works as
+`--iso` too. `save.py convert <save> <out> <ISO dir>` re-encodes a save
+for another layout, the new records empty:
 
 ```bash
 python SRC/save.py convert <card>/BESLES-54151-G006 out.bin <patched ISO folder>
@@ -963,7 +986,11 @@ python SRC/save.py show out.bin --iso <patched ISO folder>
 
 **Checked offline:** `save.py fields` on the patched files matches the
 game's serializers both ways on random data, and G006 converted reads
-back the same. **Tested in PCSX2** (Nexxus's report, 2026-10-26,
+back the same. A career saved on a `--mod lmaster-max` disc (Nexxus's
+`BESLES-54151-M000`, 649,968 bytes, layout CRC `0x6ca1`) decodes and
+re-encodes byte for byte with the code `save_code` builds, and so does
+the Japanese release's (`0xd85e`,
+[`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#confirmed-from-the-game-code)). **Tested in PCSX2** (Nexxus's report, 2026-10-26,
 `LMAST-test-saveexpand.iso` with `save-expand`, `mod-saves` and the
 tutorial skip): the converted G006 loads, and saves and loads fine.
 
@@ -1101,6 +1128,9 @@ own files name their slot wasn't checked.
   doesn't have.
 - `info.bin` past the date, and `dm.bin`.
 - Whether the game checks `info.bin` against the main file.
+- Whether an LMASTER full or max career edited through `save.py` or the
+  save editor loads in the game (decoded and re-encoded byte for byte
+  offline; a check in [`TESTING.md`](../TESTING.md#playing-a-mod)).
 - The VS data (`BESLES-54151-C000`, main file 16,152 bytes). It uses the
   same key and header (layout CRC `0x8ffb`, version 0), and its `info.bin`
   (1,024 bytes) starts with a date under `FC_EURO_2005`; its `dm.bin` is

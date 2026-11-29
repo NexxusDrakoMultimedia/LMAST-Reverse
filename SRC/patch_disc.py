@@ -3878,6 +3878,79 @@ def past_record_words(f, img):
              % (SLES_FILE, PAST_RECORD))]
 
 
+# The save code of a third-tier disc, without the disc: save.py and the save
+# editor read a career saved on LMASTER full or max (layout CRC 0x6ca1 on PAL)
+# with the executable and SAVEPRG.REL as third-tier leaves them. The layout
+# comes from the code segment and save_grow_words alone (block sizes, block 2's
+# loops, block 5's wrappers); the switch's other words don't touch the
+# serializers, so they are left out.
+SAVE_CODE_CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               ".cache", "save_code")
+
+
+class LooseImage:
+    """An extracted disc's executable and DLL/SAVEPRG.REL laid out in one
+    file (`path`) as Image finds a disc image's files outside DATA.CVM, one
+    after the other on sector boundaries, so the switches' word lists plan
+    against them as they do against the disc (and through Port on the
+    Japanese release)."""
+    kind = "disc image"
+    entry = Image.entry
+    offset = Image.offset
+
+    def __init__(self, iso_dir, path):
+        import gamever
+        self.path, self.files, out = path, {}, b""
+        for name in (os.path.basename(gamever.exe_path(iso_dir)), "DLL/SAVEPRG.REL"):
+            with open(os.path.join(iso_dir, name), "rb") as f:
+                data = f.read()
+            e = IsoEntry(DISC + name, len(out) // SECTOR, len(data), False, None)
+            self.files[e.path.upper()] = e
+            out += data.ljust(sectors(len(data)) * SECTOR, b"\0")
+        with open(path, "wb") as f:
+            f.write(out)
+        self.port = Port(self) if norm(JP_EXE_FILE) in self.files else None
+
+
+def save_code(iso_dir):
+    """(SAVEPRG.REL path, executable path): copies of `iso_dir`'s two files
+    (a retail disc's, PAL or Japanese) with the third tier's bigger save,
+    for save.Game. Built once into .cache/save_code/, keyed by the retail
+    files' bytes; raises ValueError if they aren't the retail ones."""
+    import gamever
+    import hashlib
+    exe = gamever.exe_path(iso_dir)
+    names = (os.path.basename(exe), "DLL/SAVEPRG.REL")
+    h = hashlib.sha1()
+    for name in names:
+        with open(os.path.join(iso_dir, name), "rb") as f:
+            h.update(f.read())
+    out = os.path.join(SAVE_CODE_CACHE, h.hexdigest()[:16])
+    paths = [os.path.join(out, name) for name in names]
+    if not all(os.path.exists(p) for p in paths):
+        os.makedirs(os.path.join(out, "DLL"), exist_ok=True)
+        img = LooseImage(iso_dir, os.path.join(out, "loose.bin"))
+        with open(img.path, "rb") as f:
+            jobs, notes = word_jobs(f, img, "third-tier",
+                                    code_segment_words(f, img) + save_grow_words(f, img))
+            if notes:
+                raise ValueError("%s already holds the bigger save; give a retail disc's files"
+                                 % iso_dir)
+            if img.port is not None:
+                jobs = img.port.jobs(jobs)          # PAL offsets -> the Japanese files'
+            files = {norm(e.path): bytearray(read_file(f, img, e.path)[1])
+                     for e in img.files.values()}
+        for job in jobs:
+            data = files[norm(img.entry(job.file).path)]
+            data[job.off:job.off + len(job.data)] = job.data
+        for name, p in zip(names, paths):
+            with open(p + ".new", "wb") as f:
+                f.write(files[norm(DISC + name)])
+            os.replace(p + ".new", p)
+        os.remove(img.path)
+    return paths[1], paths[0]
+
+
 # Relaying a function's stack frame, for buffers that grow: the frame
 # size in its prologue and epilogue (addiu $sp, $sp, -/+frame), every
 # load or store based on $sp (lq/sq, the s registers' saves, included),

@@ -498,7 +498,7 @@ def cmd_check(path, save_dir, tables):
     """Compare a career's edit work with what the import would make of
     the pmplayer.bin record with the same name."""
     pm = PmPlayer(open(path, "rb").read(), tables)
-    sv = save.Save(save.Game(), save_dir)
+    sv = save.Save(save.Game().for_save(save_dir), save_dir)
     o = sv.at(1, EDIT_WORK)
     if struct.unpack_from("<h", sv.blocks, o)[0] != EDIT_ID:
         print("%s: no edit player in this career" % label(save_dir))

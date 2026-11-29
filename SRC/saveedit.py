@@ -6,7 +6,11 @@ career save on a PCSX2 memory card, a folder card or a card file
 
 A save is a folder BESLES-54151-Gnnn (or -Fnnn or -Mnnn for a modded
 disc's saves) on the card, or BISLPM-66316-Gnnn for the Japanese release. The window decodes it with save.py, which runs the
-game's own save code (DOC/SAVE_FORMAT.md), and shows what save.py can
+game's own save code (DOC/SAVE_FORMAT.md), in the layout the save's header
+names: the retail one, or the bigger save of LMASTER full and max (the
+title then says "LMASTER full/max save"). A warning comes up when the
+folder's letter and the layout disagree, as when a max career sits in a
+-G folder, since the game would refuse it there. It shows what save.py can
 read, on one page each: the club, finances, the squad and youth team,
 pair combinations, staff, the other clubs, the candidate lists and the
 edit player imported from Virtua Pro Football.
@@ -25,6 +29,10 @@ rival's rank follows your club status); the edit player's name,
 database fields and abilities. Edits go through save.apply_assigns, the
 function behind `save.py set`; a value it refuses is put back. The
 candidate lists are shown only.
+
+Before any save, Save.encode checks the new file as the game will load
+it (every byte decodes back, the header and size are unchanged, no field
+pushed out of its range); a failed check leaves the file as it is.
 
 File > Save writes over the save's main file. First it copies the file
 as it is to a backup folder beside the memory card, not in it (a folder
@@ -103,6 +111,29 @@ def release_of(path, card_folder=None):
         return RELEASES[save.save_name(name)[0]]
     except (ValueError, KeyError):
         return RELEASES["BESLES-54151-"]
+
+
+def layout_warning(folder, s, retail):
+    """Why the save `s` won't load from where it sits, or None. The game keeps
+    a modded disc's careers apart by the folder's letter (-F, -M; the retail
+    game's -G), and each disc loads only its own layout (the header's layout
+    CRC): LMASTER full and max have the bigger save (save.Game.for_save).
+    `retail` is the release's retail Game."""
+    try:
+        _, letter, _ = save.save_name(folder)
+    except ValueError:
+        return None
+    name = os.path.basename(os.path.normpath(folder))
+    bigger = s.game is not retail
+    if letter == "G" and bigger:
+        return ("%s is in the retail game's folder (-G) but holds a save of LMASTER full or max "
+                "(the bigger save): the retail game won't load it, nor will LMASTER lite. Move it "
+                "back to a -F or -M folder (python SRC/save.py rename)." % name)
+    if letter in "FM" and not bigger:
+        return ("%s is in a modded disc's folder (-%s) but holds the retail game's layout: it "
+                "loads on a disc built with mod-saves and no third tier, not on LMASTER full or "
+                "max." % (name, letter))
+    return None
 
 
 def open_game(iso, dat):
@@ -932,7 +963,9 @@ class App:
                     result["game"] = game = open_game(iso, dat)
                 if iso not in self.name_sets:
                     result["names"] = Names(game)
-                result["save"] = save.Save(game, path)
+                # A career saved on LMASTER full or max has the bigger save's
+                # layout: save.py builds that code from the retail files once.
+                result["save"] = save.Save(game.for_save(path), path)
                 result["iso"] = iso
             except Exception as e:      # shown in the window, not lost in a thread
                 result["error"] = e
@@ -970,14 +1003,18 @@ class App:
                 page.current = None
             page.fill(s, self.names)
         self.update_title()
-        self.status(done or "Opened %s." % self.where())
+        folder = self.card[1] if self.card else os.path.dirname(os.path.abspath(s.path))
+        warning = layout_warning(folder, s, self.game)
+        self.status(warning or done or "Opened %s." % self.where())
+        if warning and not same:
+            messagebox.showwarning("Save editor", warning)
 
     def update_title(self):
         if self.save is None:
             return
-        self.root.title("LMAST save editor - %s%s" % (
-            self.where(), "  (unsaved: %d changes)" % len(self.changes)
-            if self.changes else ""))
+        self.root.title("LMAST save editor - %s%s%s" % (
+            self.where(), "  [LMASTER full/max save]" if self.save.game is not self.game else "",
+            "  (unsaved: %d changes)" % len(self.changes) if self.changes else ""))
 
     # edits
 

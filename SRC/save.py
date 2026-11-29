@@ -105,6 +105,20 @@ copies a save from one name to another, to carry a career into a mod
 that keeps the save layout (or back): a modded save goes back to -G or
 -C unless a letter is given, retail VS data goes to -V, and a retail
 career needs F or M.
+
+A career saved on LMASTER full or max has the bigger save of --mod
+third-tier (layout CRC 0x6ca1 on PAL, 0xd85e on the Japanese release).
+Every command that reads a save picks its layout from the save's header:
+for the bigger one it applies third-tier's save words (patch_disc.save_code:
+the code segment, the block sizes, block 2's loops and block 5's wrappers)
+to copies of the retail files in --iso, once, in .cache/save_code/.
+
+`set` (and the save editor, through Save.encode) checks the new file
+before writing it: decoded again it must give back every byte of the
+blocks, its header and size must be the opened save's (so it loads on the
+same disc), and no field `spec` lists may have left its range unless the
+opened save already held that value (the game itself writes some: a youth
+player's salary 0, a Japanese save's season-ticket rate 0).
 """
 import array
 import hashlib
@@ -263,11 +277,13 @@ class Cpu:
 
     # The bit-stream functions by their PAL address, for code that calls
     # them directly rather than through an import (patch_disc.py's code
-    # segment, --mod third-tier).
+    # segment, --mod third-tier). Game passes the build's own addresses
+    # (the Japanese executable's code segment calls its own functions).
     DIRECT = {0x20C200: "_plBits_BitRead__5ParamPQ25Param11PlBitsClassii",
               0x20C1C0: "_plBits_BitWrite__5ParamPQ25Param11PlBitsClasslii"}
 
-    def __init__(self, rel_path, segments=()):
+    def __init__(self, rel_path, segments=(), direct=None):
+        self.direct = direct or self.DIRECT
         self.rel = snr2.Snr2(rel_path)
         img = self.rel.data
         self.mem = bytearray(self.MEM_SIZE)
@@ -285,7 +301,7 @@ class Cpu:
         for off, t, sym, _ in self.rel.ext:
             if t == 4:              # R_MIPS_26
                 self.imports[off] = self.rel.syms[sym][0]
-        self.names = sorted(set(self.imports.values()) | set(self.DIRECT.values()))
+        self.names = sorted(set(self.imports.values()) | set(self.direct.values()))
         self.code = {}
         self.steps = 0
         self.on_store = None        # f(addr, width) after every store
@@ -394,8 +410,8 @@ class Cpu:
                     target = self.IMPORT + 4 * self.names.index(self.imports[pc])
                 else:
                     target = (w & 0x3FFFFFF) << 2
-                    if op == 3 and target in self.DIRECT:
-                        target = self.IMPORT + 4 * self.names.index(self.DIRECT[target])
+                    if op == 3 and target in self.direct:
+                        target = self.IMPORT + 4 * self.names.index(self.direct[target])
             elif op in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17):
                 a, b = r[rs], r[rt]
                 k = op & 3
@@ -680,12 +696,42 @@ class Game:
         self.crc = crc16(self.rel, struct.pack("<%dI" % NBLOCKS, *self.sizes), crc_table)
         self.offsets = [sum(self.sizes[:i]) for i in range(NBLOCKS + 1)]
         self.segments = extra_segments(sles_path)
+        # The code segment calls the bit-stream functions at this build's
+        # addresses (gamever: PAL's as they are).
+        self.direct = {gamever.at(sles_path, a): name for a, name in Cpu.DIRECT.items()} \
+            if self.segments else None
         self.cache_key = hashlib.sha1(self.rel + struct.pack("<%dI" % NBLOCKS, *self.sizes)
                                       + b"".join(d for _, d in self.segments)).hexdigest()[:12]
         self._fields = None
+        self._bigger = None         # for_save: the third tier's save code, once built
 
     def cpu(self):
-        return Cpu(self.rel_path, self.segments)
+        return Cpu(self.rel_path, self.segments, self.direct)
+
+    def header(self, data):
+        """(layout CRC, version) of a main file's header."""
+        _, _, crc, ver = struct.unpack_from("<4I", self.decrypt(data[:HEADER]))
+        return crc, ver
+
+    def for_save(self, path):
+        """The Game that reads the save at `path`: this one, or, when the
+        save's header holds the layout of LMASTER full and max (--mod
+        third-tier, the bigger save), this build's save code with that
+        switch applied (patch_disc.save_code, built once into .cache/).
+        Any other layout gives this Game back, which then refuses the
+        save naming both CRCs."""
+        with open(save_path(path), "rb") as f:
+            crc, _ = self.header(f.read(HEADER))
+        if crc == self.crc:
+            return self
+        if self._bigger is None:
+            import patch_disc
+            iso = os.path.dirname(os.path.dirname(os.path.abspath(self.rel_path)))
+            try:
+                self._bigger = Game(*patch_disc.save_code(iso), dat=self.dat)
+            except (ValueError, OSError):
+                self._bigger = self          # already the bigger save's code, or not a retail disc's
+        return self._bigger if crc == self._bigger.crc else self
 
     def check_header(self, plain):
         """The bit offset of the stream in a decrypted file."""
@@ -1580,19 +1626,84 @@ class Save:
             return exp2lv(self.exp, p["abil"][int(field)][0])
         return p[field]
 
+    def out_of_range(self):
+        """{key: (value, low, high)} for every concrete `set` key of this
+        save whose value lies outside the range edit_spec gives it: money,
+        status, the season plan, each player's abilities and fields, each
+        staff member's, each club's and the edit player's (its name aside).
+        `all` keys and ranges with an open end are skipped."""
+        import re
+        spec = []
+        for template, lo, hi, _, _ in edit_spec(self):
+            if lo is None or hi is None:
+                continue
+            pattern = re.escape(template)
+            for ph, rx in SPEC_PATTERNS.items():
+                pattern = pattern.replace(re.escape(ph), rx)
+            spec.append((re.compile(pattern), lo, hi))
+        keys = ["money", "status", "status_rank"] + ["plan:" + f for f in PLAN_EDITS]
+        pfields = [name for name, _, _, rng, _ in PINFO_FIELDS if rng is not None]
+        for slot, _ in self.squad():
+            keys += ["%s:%d" % (slot, k) for k in range(ABIL_COUNT)]
+            keys += ["%s:%s" % (slot, f) for f in pfields]
+        for label, _, _, st in self.staff_labels():
+            keys += ["%s:abil.%d" % (label, n) for n in range(len(st["abil"]))]
+            if st["kind"] == "M":
+                keys += ["%s:dissat.%d" % (label, n) for n in range(len(st["dissat"]))]
+                keys += ["%s:%s" % (label, n) for n in ("pop_supporters", "pop_players")]
+        for team in range(2, CLUBS + 2):
+            keys += ["club:%d:friendship" % team, "club:%d:rank" % team]
+        ep = self.edit_player()
+        if ep is not None:
+            keys += [k for k in ep if k.startswith("edit:")]
+        out = {}
+        for key in keys:
+            rng = next(((lo, hi) for rx, lo, hi in spec if rx.fullmatch(key)), None)
+            if rng is None:
+                continue
+            v = self.get(key)
+            if not rng[0] <= v <= rng[1]:
+                out[key] = (v,) + rng
+        return out
+
     def encode(self):
-        """The edited main file. Every changed byte must come back when the
-        file is decoded again: a value wider than the build's field (the
-        Japanese save keeps a player's wristband and gloves in 2 bits, PAL
-        in 3) or a byte the save doesn't store raises ValueError."""
+        """The edited main file, checked as the game will load it. Raises
+        ValueError, naming the problem, unless:
+        - decoded again it gives back every byte of the blocks, edited or
+          not: a value wider than the build's field (the Japanese save keeps
+          a player's wristband and gloves in 2 bits, PAL in 3) or a byte the
+          save doesn't store fails;
+        - its header (layout CRC, version) and size are the opened file's, so
+          it loads on the disc it was saved on (a retail or a modded one,
+          whose save folders the game keeps apart by their letter);
+        - no `set` field lies outside its range (out_of_range) unless it
+          already did, with the same value, in the opened file."""
         data = build(self.game, bytes(self.blocks), self.file)[0]
+        if len(data) != len(self.file) or self.game.header(data) != self.game.header(self.file):
+            raise ValueError("the new file's size or header differs from the opened save's; "
+                             "it wouldn't load on the same disc")
         back = self.game.unpack(self.game.decrypt(data))[0]
-        for i, (was, now) in enumerate(zip(self.original, self.blocks)):
-            if was != now and back[i] != now:
-                block = max(k for k in range(NBLOCKS) if self.game.offsets[k] <= i)
-                raise ValueError("block %d +0x%x: %d doesn't fit this build's save (it "
-                                 "reads back as %d)" % (block, i - self.game.offsets[block],
-                                                        now, back[i]))
+        if back != bytes(self.blocks):
+            i = next(i for i, (a, b) in enumerate(zip(back, self.blocks)) if a != b)
+            block = max(k for k in range(NBLOCKS) if self.game.offsets[k] <= i)
+            raise ValueError("block %d +0x%x: %d %s (it reads back as %d)" % (
+                block, i - self.game.offsets[block], self.blocks[i],
+                "doesn't fit this build's save" if self.original[i] != self.blocks[i]
+                else "wasn't edited but changed in the encoding", back[i]))
+        bad = self.out_of_range()
+        if bad and bytes(self.blocks) != self.original:
+            now = bytes(self.blocks)
+            self.blocks[:] = self.original
+            try:
+                was = self.out_of_range()
+            finally:
+                self.blocks[:] = now
+            bad = {k: v for k, v in bad.items() if was.get(k) != v}
+        else:
+            bad = {}
+        if bad:
+            raise ValueError("out of range after the edits: " + "; ".join(
+                "%s=%d (%d to %d)" % ((k,) + v) for k, v in sorted(bad.items())))
         return data
 
 
@@ -1630,9 +1741,11 @@ def save_path(p):
 # --- commands ----------------------------------------------------------------
 
 def cmd_info(game, paths):
+    retail = game
     for p in paths:
         f = save_path(p)
         try:
+            game = retail.for_save(f)
             with open(f, "rb") as fh:
                 data = fh.read()
             probs = []
@@ -1725,9 +1838,10 @@ def cmd_convert(game, path, out, to_iso):
 
 
 def cmd_roundtrip(game, paths):
-    bad = 0
+    bad, retail = 0, game
     for p in paths:
         f = save_path(p)
+        game = retail.for_save(f)
         with open(f, "rb") as fh:
             data = fh.read()
         blocks, used = game.unpack(game.decrypt(data))
@@ -2343,6 +2457,11 @@ def main(argv):
         game = Game(os.path.join(iso, "DLL", "SAVEPRG.REL"), gamever.exe_path(iso), dat)
     except (ValueError, OSError) as e:
         raise SystemExit("%s: %s" % (iso, e))
+    # A command on one save reads it with the code of the layout it was saved
+    # in: the retail one, or LMASTER full and max's bigger save (Game.for_save).
+    if cmd in ("decode", "convert", "candidates", "editplayer", "finances", "show", "staff",
+               "clubs", "combi", "player", "spec", "set") and args:
+        game = game.for_save(args[0])
     if cmd == "info" and args:
         cmd_info(game, args)
     elif cmd == "decode" and len(args) == 2:

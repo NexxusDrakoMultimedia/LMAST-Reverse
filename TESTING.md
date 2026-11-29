@@ -214,6 +214,13 @@ editor's edits load in the game.
       page
       ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md#steps),
       [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
+- [ ] *Short.* An LMASTER full or max career edited in the save editor
+      loads: open a `-F` or `-M` save (the title says "LMASTER full/max
+      save"), change the money on the Club page, File > Save to new slot,
+      then load the new slot on the same disc and look at the money. The
+      Japanese release's third tier too, if a Japanese full or max disc
+      is at hand
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-bigger-save---mod-third-tier))
 - [ ] The manager's Special Mention texts for dissatisfaction kinds 0–3,
       a save edit per kind
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))

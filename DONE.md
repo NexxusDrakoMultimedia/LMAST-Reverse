@@ -136,6 +136,14 @@ modded disc's saves apart.
       disc writes one beside its output
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [x] The players' guide, [`INSTALL.md`](INSTALL.md)
+- [x] The save editor and `save.py` read LMASTER full and max careers
+      (the third tier's bigger save, built from the retail files by
+      `patch_disc.save_code`), on PAL and the Japanese release, and check
+      every file before writing it: it decodes back to every byte, keeps
+      its disc's header and size, and pushes no field out of range. The
+      window warns when a save's folder letter and layout disagree
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#editing),
+      [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
 
 ## The LMASTER Mod
 

@@ -233,9 +233,12 @@ What differs there:
 command each logs (`pbdata.py set`, `clubevent.py set`) gives the same bytes;
 a disc built from that folder holds the edited executable; the save editor
 opens, edits and saves a Japanese-layout save, with a PAL one opened in the
-same window. **Not checked:** edits in the other tabs on Japanese data
-(they open and show Japanese names; whether each writer's rules hold for the
-Japanese tables is unchecked), and a save written by the Japanese game.
+same window. On 2026-11-29 it opened, edited and saved two saves the
+Japanese game wrote, a retail `BISLPM-66316-G000` and a third-tier
+`-F000` (below), and each logged command gave the same bytes. **Not
+checked:** edits in the other tabs on Japanese data (they open and show
+Japanese names; whether each writer's rules hold for the Japanese tables
+is unchecked), and an edited Japanese save loaded in the game.
 
 ## Confirmed from the game code
 
@@ -252,6 +255,13 @@ The save block sizes differ in block 1 (76,248 bytes against PAL's
 version is `0x68` (PAL `0x69`). Saves of one build can't be loaded by the
 other. The layout is PAL's, less the end of block 1 and with a narrower
 wristband and gloves ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-japanese-release)).
+A disc with `--mod third-tier` has the bigger save, layout CRC `0xd85e`
+(**empirical**: the header of a career saved on such a disc, Nexxus's
+`BISLPM-66316-F000`, 649,936 bytes). `save.py` reads it as on PAL
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-bigger-save---mod-third-tier)); the
+code segment's wrappers call this build's `_plBits_BitRead` and
+`BitWrite`, so the interpreter takes those two addresses from
+`gamever.py`. That save decodes and re-encodes byte for byte.
 
 **The edit player.** The Japanese release has its own player editor in
 the game and doesn't import players from Virtua Pro Football (or World

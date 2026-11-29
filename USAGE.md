@@ -229,6 +229,11 @@ Cards shows where). A card is either:
 Career saves are named `BESLES-54151-G000`, `-G001` and so on. A
 modded disc with its own saves uses `-F000` and up (LMASTER full) or
 `-M000` and up (LMASTER max, or any build with a difficulty switch).
+The editor opens these too: a career from LMASTER full or max has a
+bigger save (the third tier), and the title bar then says
+"LMASTER full/max save". If a save sits in the wrong kind of folder
+for its layout (a max career moved into a `-G` folder, say), a warning
+says the game won't load it there.
 
 ```bash
 python SRC/saveedit.py open
@@ -298,6 +303,12 @@ There are two ways to save:
 Save to new slot is the safest choice when you try something out. The
 backup folder is outside the card on purpose: anything inside a folder
 card shows up in the game's save list.
+
+Before either kind of save, the editor checks the new file the way the
+game will load it: it decodes it again and compares every byte, checks
+that it still belongs to the same disc, and checks that no value has
+gone out of its range. If a check fails, nothing is written and a
+message names the problem.
 
 To undo a File > Save, with PCSX2 closed, copy a backup back by hand
 and drop its `.<date>-<time>.bak` ending:

@@ -38,22 +38,18 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **Playing a mod: a check in the save editor before it writes**: the
-   career still loads (field bounds, checksums), and a warning when a
-   save made on a modded disc is opened for a retail disc or the other
-   way round ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#separate-saves-for-a-modded-disc)).
-2. **Playing a mod: each build's writes in its manifest**: Build disc
+1. **Playing a mod: each build's writes in its manifest**: Build disc
    passes `patch_disc.py`'s output to `manifest.py make --log`, and a
    "what this switch changed" report
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests)).
-3. **Playing a mod: the mod editor's tabs on the Japanese release**, tab
+2. **Playing a mod: the mod editor's tabs on the Japanese release**, tab
    by tab: each writer's checks against the Japanese tables, driven
    through the widgets
    ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release)).
-4. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
+3. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
    number or its list position, the one open point of the edition pass
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels)).
-5. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+4. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -286,7 +282,8 @@ the Japanese one.
 **Works today:** `patch_disc.py` builds a disc that boots, and
 `vcdiff.py` makes xdelta patches against the Redump image (the tools read
 CSO, ZSO and CHD inputs). A modded disc keeps its own saves, `save.py`
-and the save editor read and edit PAL career saves, and
+and the save editor read and edit PAL career saves (LMASTER full and
+max ones too, checked before each write), and
 [`INSTALL.md`](INSTALL.md) is the players' guide. `save.py --iso ISO_JP`
 reads Japanese saves, and a Japanese third-tier career saves and loads
 in PCSX2 (Nexxus's report, 2026-11-12).
@@ -303,10 +300,6 @@ releases.
       already log the command behind each save, so replay a session as a
       script and export "my mod" as a reproducible command list that
       rebuilds the same files ([`USAGE.md`](USAGE.md))
-- [ ] **edit** A sanity check in the save editor before it writes: the
-      career still loads (field bounds, checksums), and a warning when a
-      save made on a modded disc is opened for a retail disc or the
-      other way round ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#separate-saves-for-a-modded-disc))
 - [ ] **distribute** Use the build manifest in the LMASTER-Mod release
       build: `tools/build_release.py` there writes one
       `manifest-<edition>.json` per edition into the release folder

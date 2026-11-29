@@ -16,7 +16,11 @@ and what is still untested in the game. Open a save with
 
 - It works on a different thing: one save (`BESLES-54151-Gnnn`, or
   `-Fnnn` or `-Mnnn` for a modded disc), not the mod folder.
-  `save.py` already decodes and encodes it ([`SAVE_FORMAT.md`](SAVE_FORMAT.md)).
+  `save.py` already decodes and encodes it ([`SAVE_FORMAT.md`](SAVE_FORMAT.md)),
+  in the layout the save's header names: a career from LMASTER full or
+  max has the bigger save of the third tier, read with code built from
+  the retail files
+  ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-bigger-save---mod-third-tier)).
 - Its edits don't go on a disc, so File > Build disc and the mod folder
   don't apply.
 - Saves are small to load (about a second after the first run) but slow
@@ -160,6 +164,21 @@ Decided (Nexxus, 2026-10-09):
   The game loads a copied save: tested in PCSX2 with `save.py copy`
   ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#separate-saves-for-a-modded-disc),
   "Slots").
+- **The check before writing, and modded saves** (2026-11-29, Nexxus's
+  choice of scope). Both kinds of save go through `Save.encode`, which
+  refuses a file that doesn't decode back to every byte, whose header or
+  size changed, or that pushed a field out of its range
+  ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#editing)); the save is then left as
+  it was. The window reads LMASTER full and max careers (`save.Game.for_save`),
+  says so in the title, and warns when the folder's letter and the layout
+  disagree (`layout_warning`: a bigger save in a `-G` folder, which no
+  retail or lite disc loads, or a retail-layout save in `-F`/`-M`, which
+  full and max don't load). Tested through the widgets, off-screen, on
+  copies of Nexxus's cards: a money edit on the max career `-M000` and on
+  the Japanese third-tier `-F000` saved, and each logged command gave the
+  same bytes; the max save copied into a `-G001` folder brought up the
+  warning. Not yet seen in the game: an edited full or max career loading
+  ([`TESTING.md`](../TESTING.md#playing-a-mod)).
 
 ## Still unknown
 
