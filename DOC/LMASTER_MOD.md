@@ -1173,10 +1173,15 @@ The game ranks the clubs once a season. At each year end
 next season, [`GAME_FLOW.md`](GAME_FLOW.md#the-season-loop-rootmainseq-l15l24)),
 `SIMPRG.REL` `ClubRank::UpdateYearEnd` (`0x150790`) gives every club new
 world rank points and a new position, 1 the best of the 441 teams 1 to
-441 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)). A club's
-position is the u16 at `+0xa4` of its block 2 record
-(`pwkOteam_GetWorldClubRank`, `0x24bf70`), record *team* − 2 for teams 3
-to 441 (`pwkOteam_Team2Otindex`, `0x24b7e8`), `0xa8` bytes each; block 2
+441 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)). With
+`--mod third-tier` the ranking holds 459: clubs 442 to 459 get block 2
+records and are ranked like the others
+([`CLUB_LIMITS.md`](CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)),
+so a club that comes up from the third tier, or goes down to it, keeps
+its place in the ranking. A club's position is the u16 at `+0xa4` of its
+block 2 record (`pwkOteam_GetWorldClubRank`, `0x24bf70`), record *team*
+− 2 for teams 3 to 441, or 3 to 459 with the third tier
+(`pwkOteam_Team2Otindex`, `0x24b7e8`), `0xa8` bytes each; block 2
 is `u32[P + 0x1c] + u32[P + 0x30]` (`PlPworkTask::pwGet`, `0x21da50`),
 *P* the pwork root that `plPwork_GetPwork` (`0x21d6e0`) loads
 (**confirmed**, all four). Before the first year end every position is 0.
@@ -1184,13 +1189,17 @@ is `u32[P + 0x1c] + u32[P + 0x30]` (`PlPworkTask::pwGet`, `0x21da50`),
 The routine takes a club's tier from its position when it has one:
 
 ```text
-tier = (position - 1) * 16 / 441        position 1 to 441: 16 slices of 27 or 28 places
+tier = (position - 1) * 16 / N        N = 441, or 459 with the third tier: 16 slices of 27 to 29 places
 ```
 
-the same near-equal cut of the ranking as the fixed tiers. A position of
-0 (a career's first season), a position past 441, a missing pwork root
-(the title screens) and the third tier's clubs (teams 442 to 459, which
-have no ranking record) keep the fixed tier from the starting world rank.
+the same near-equal cut of the ranking as the fixed tiers. With the
+third tier and its eras (`tier3-eras`) the clubs 442 to 459 follow their
+position too: a club promoted out of the third tier draws from the slice
+of its new place, and one sent down from the slice of its lower one. A
+position of 0 (a career's first season), a position past *N* and a
+missing pwork root (the title screens) keep the fixed tier from the
+starting world rank, and a club outside the plan (teams 442 to 459
+without `tier3-eras`) keeps the plain hash.
 The position changes only at the year end, and no kit is drawn between
 it and the new season, so a club's sponsor still changes only between
 seasons. The kits, suppliers and managers keep their fixed tiers

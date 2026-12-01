@@ -4336,6 +4336,7 @@ CLUB_ERAS_CODE = (ERA_HOOK, ERA_GETDB)      # the Japanese build's are found wit
 ERA_FIRST, ERA_CLUB_COUNT, ERA_SEASONS, ERA_TIER_COUNT = 3, 439, 3, 16
 ERA_CLUB_COUNT_TIER3 = 457          # with the third tier's eras: teams 442-459, the third tier's clubs, too
 tier3_eras = False                  # set by main when third-tier, club-eras and club-kits are all on
+third_tier = False                  # set by main with --mod third-tier: the world ranking holds 459 clubs
 
 
 def era_club_count():
@@ -4643,8 +4644,10 @@ def plan_sponsor_tiers(f, img, adopted=()):
     table = sponsortiers.table_bytes(plan)
     if SPONSOR_TIERS + len(table) > SPONSOR_PICK:
         raise ValueError("sponsor-tiers' tables outgrow their space in the code segment")
-    # The routine reads the live world ranking through this build's pwork root.
-    pick = sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last, CaveBuild(f, img).pwork)
+    # The routine reads the live world ranking through this build's pwork root; with the third tier
+    # the ranking holds 459 clubs (clubs 442-459 have records and are ranked like the others).
+    ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
+    pick = sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last, CaveBuild(f, img).pwork, ranked)
     if SPONSOR_PICK + 4 * len(pick) > CAVE + CAVE_SIZE:
         raise ValueError("the sponsor tiers' routine outgrows the code segment")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
@@ -6728,9 +6731,10 @@ def main(argv):
         print("note: skip-tutorial: on this disc the Edit Emblem screen can freeze after a kit edit in club "
               "creation (the heap is fragmented; see DOC/LMASTER_MOD.md#test-tools): not a switch's fault, "
               "test Edit Emblem on a disc built without it")
-    global kit_eras, kit_standards, tier3_eras, sponsor_tiers
+    global kit_eras, kit_standards, tier3_eras, sponsor_tiers, third_tier
     kit_eras = sponsor_tiers = kit_standards = "club-kits" in mods
     tier3_eras = {"club-eras", "club-kits", "third-tier"} <= mods
+    third_tier = "third-tier" in mods
     nation = _opt(args, "--skip-nation", None)
     if nation is not None:
         names = [n.lower() for n in SKIP_NATIONS]
