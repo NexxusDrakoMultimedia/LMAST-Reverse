@@ -514,7 +514,7 @@ SITE_JS = r"""
 
 # The two statements every public Nexxus Drako Multimedia surface carries, word for word (the design
 # system's values.md: the Acknowledgement's long form for a website footer, and the queer-by-design
-# statement, whose dash is written — so this file holds no em dash, as doclint asks).
+# statement, whose dash is written \u2014 so this file holds no em dash, as doclint asks).
 ACKNOWLEDGEMENT = ("Nexxus Drako Multimedia is created on the stolen lands of the Jagera and Turrbal "
                    "peoples, in what is now called Brisbane. Sovereignty was never ceded. This always "
                    "was, and always will be, Aboriginal land. I pay my respects to Jagera and Turrbal "
@@ -523,7 +523,7 @@ ACKNOWLEDGEMENT = ("Nexxus Drako Multimedia is created on the stolen lands of th
                    "back, treaty and truth-telling.")
 QUEER = ("Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary, intersex, asexual, "
          "aromantic, bi, pan, lesbian, gay and every other queer voice is welcome here, and actively "
-         "backed — not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
+         "backed \u2014 not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
          "and any other bigotry get you removed, no warnings and no debate. Trans rights are human rights.")
 
 

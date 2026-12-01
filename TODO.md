@@ -292,9 +292,10 @@ releases.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **distribute** Host the docs site (`python SRC/docsite.py build
       site`) at lmaster.nexxusdrako.au (Nexxus's choice, 2026-11-19), on
-      Cloudflare Pages from the GitHub repo so it rebuilds on every push:
-      the project, the build command and the domain are Nexxus's to set
-      up ([`README.md`](README.md#tools)); and the official
+      Cloudflare Workers from the GitHub repo so it rebuilds on every push
+      (`wrangler.jsonc` names the `lmast-reverse` Worker and the `site/`
+      folder): the domain is Nexxus's to add
+      ([`README.md`](README.md#tools)); and the official
       Intersex-Inclusive Progress Pride flag artwork for its footer, which
       the design system doesn't hold yet
 - [ ] **rebuild** Optional: dual-layer images, for a disc that grows

@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Nexxus Drako Multimedia
+//
+// The docs site on Cloudflare Workers (static assets only, no Worker code). Cloudflare's
+// build runs `python SRC/docsite.py build site` from the repo root, then `npx wrangler
+// deploy`, which uploads the site/ folder this file names.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lmast-reverse",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
