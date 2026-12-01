@@ -23,6 +23,7 @@ All four are in the `training-fixes` group, so every edition of the
 | `SIMPRG.REL 0x4bdd0` | finds the `CAMP_LIST` table 0 record whose `+0x04` is a city (records `0xe` bytes apart, up to `+0x85e`) and returns its `+0x0c` (`lbu`). **confirmed** |
 | `SIMPRG.REL 0x4bea0`, `0x4bfd0` | the same search, returning `+0x06` (`lbu`) and whether `+0x0a` is set. **confirmed** |
 | `SIMPRG.REL 0xa5488`–`0xa5558` | books a camp: the camp record (`pwkSche_GetCamp`, `PlPwork` task 6 `+0x1b00`) gets the week at `+0x0a`, 1 at `+0x1c`, the city at `+0x18` and `0x4bdd0`'s value at `+0x3c`. **confirmed** |
+| `SAVEPRG.REL` (the save's field list, `save.py fields`) | the save keeps each camp record whole in block 6: the city at `+0x18` and the type at `+0x3c` as 16 bits each, the week (7 bits) and the state (2 bits), in all three camp records, in both releases. So a booked camp keeps the type it was booked with, and a career loaded on a disc with another `CAMP_LIST` runs its booked camp as the old list said; camps booked after that use the new list. **confirmed** |
 | `pwkSche_GetCampType` (`0x255690`) | returns `+0x3c` of the running camp. Its callers are the training module (`SIMPRG.REL 0x1586b4`, the row of [`TRAINING_LIST`](TRAINING_FORMAT.md) table 10) and `pwkSche_CheckCampSucucess` (`0x256948`). **confirmed** |
 | `SIMPRG.REL` load lists `0x1cdd30` (entry 3), `0x23d618` | load `Camp_list.tbb` for the camp screen's module and for the training module during a camp |
 | `SIMPRG.REL` load list `0x225d78` (entry 3) | loads `Camp_Explane.tbb` |
@@ -197,6 +198,10 @@ retail game reads it and with the fix. A `CAMP_LIST.TBB` or
 `CAMP_EXPLANE.TBB` written that way still gets the two fixes when the
 disc is built with `--mod camp-types` or `camp-cities`: the switches
 apply them to the target's bytes.
+
+A career in progress takes a changed `CAMP_LIST` at its next booking: a
+camp already booked keeps the type in the save (the table above), so it
+runs once as it was booked, with no harm to the save.
 `python SRC/camp.py roundtrip` re-encodes `CAMP_LIST` and checks it
 rebuilds byte for byte.
 

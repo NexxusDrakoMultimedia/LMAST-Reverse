@@ -79,7 +79,7 @@ field with only as many bits as it needs.
 | 3 | 1,328 | leagues (`pwkLg_*`) |
 | 4 | 168 | town and overseas branches (`pwkTown_*`) |
 | 5 | 741,584 | records: results, finances, reports, honours (`pwkRec_*`) |
-| 6 | 7,400 | schedule and camps (`pwkSche_*`) |
+| 6 | 7,400 | schedule and camps (`pwkSche_*`; a booked camp's type is kept from the booking, [`CAMP_FORMAT.md`](CAMP_FORMAT.md#who-reads-them)) |
 | 7 | 68 | options (`pwkOpt_*`) |
 | 8 | 1 | (`get(8)` returns 0 when PlPwork `+0x19` is set; `0x2b990` then skips it) |
 | 9 | 8 | not traced |

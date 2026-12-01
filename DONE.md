@@ -290,8 +290,11 @@ You can build the mod in three editions from named switches
       by). `injury-lines` went from full into lite, `national-cups` from lite
       into the full `leagues` group, and `sponsor-negotiation` and
       `mobile-site` joined `injury-lines` in the `restorations` group (all
-      three in every edition)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels))
+      three in every edition). Its one open point is settled (2026-12-01):
+      the save keeps a booked camp's type number, so `camp-types` runs a camp
+      booked before it once as booked, harmless, and stays in lite
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
+      [`CAMP_FORMAT.md`](DOC/CAMP_FORMAT.md#editing))
 - [x] Texture writers for the ACROBATA pack and the KC@P `PackData` packs
       (2026-11-22): `acrobata.py replace` puts a same-size texture back into
       its scene's `ABRS` part and `packdata.py replace` into a `PackData` block

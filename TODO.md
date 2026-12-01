@@ -38,10 +38,7 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
-   number or its list position, the one open point of the edition pass
-   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels)).
-2. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+1. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -418,12 +415,6 @@ aside, and every switch works on the Japanese release.
       and the Apache 2.0 licence text, which `patch_disc.py` already
       looks in), and its changelog should list both
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
-- [ ] **understand** The save's camps block (block 6, `pwkSche_*`): whether
-      it stores a camp's type number or its list position, which decides
-      whether `camp-types` shifts a camp booked before the change once (the
-      one open point of the edition pass; harmless either way)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
-      [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))
 - [ ] **understand** Candidate: the short `EDIT_EMBLEM` tables 93/101/105
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] **understand** Candidate: let the unused combination records load,

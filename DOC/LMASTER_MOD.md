@@ -124,10 +124,13 @@ edition. `national-cups` (it moves the national
 cups' fixtures a turn, the schedule data a loaded career rebuilds its
 fixtures from, as `league-balance`'s changes do) from lite into full, with
 `league-balance` in the `leagues` group. Every other lite switch changes
-numbers, text or code the save does not store; one point is open: whether
-the camps block of the save stores a camp's type number or its list
-position, which decides whether `camp-types` shifts a camp booked before
-the change once (harmless: the old or the new behaviour, no corruption).
+numbers, text or code the save does not store. The one close case is
+`camp-types`: the save keeps a booked camp's type number, copied from
+`CAMP_LIST` at booking (**confirmed** in the booking code and the save's
+field list, 2026-12-01), so a camp booked before the switch runs once as
+it was booked, the next type's training, and every later booking uses
+the fixed type: the old or the new behaviour, no corruption
+([`CAMP_FORMAT.md`](CAMP_FORMAT.md#editing)).
 
 LMASTER full is lite, the third tier, the balanced league schedules, the
 national cups a turn earlier, the real names, the real grounds, the
