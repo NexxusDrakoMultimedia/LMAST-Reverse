@@ -702,14 +702,13 @@ The maintainer and the community can't help with a mental health or
 other crisis. See [Support and safety](https://github.com/NexxusDrakoMultimedia/.github/blob/main/CODE_OF_CONDUCT.md#support-and-safety) for
 where to turn.
 
-Nexxus Drako Multimedia was created on the stolen lands of the Jagera
+Nexxus Drako Multimedia is created on the stolen lands of the Jagera
 and Turrbal peoples, in what is now called Brisbane. Sovereignty was
 never ceded. This always was, and always will be, Aboriginal land. I pay
-my respects to Jagera and Turrbal Elders past and present, and to all
-Aboriginal and Torres Strait Islander peoples.
-
-Colonisation didn't end; it's ongoing, and I back First Nations-led
-fights for land back, treaty and truth-telling.
+my respects to Jagera and Turrbal Elders past and present, to all
+Aboriginal and Torres Strait Islander peoples, and to Australian South
+Sea Islander peoples. Colonisation didn't end; it's ongoing, and I back
+First Nations-led fights for land back, treaty and truth-telling.
 
 Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary,
 intersex, asexual, aromantic, bi, pan, lesbian, gay and every other
