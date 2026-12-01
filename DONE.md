@@ -168,10 +168,12 @@ modded disc's saves apart.
       every footer); `check` resolves all 1,871 links and their anchors.
       Live at https://lmaster.nexxusdrako.au/ (2026-12-01), on Cloudflare
       Workers from the GitHub repo (`wrangler.jsonc`), rebuilt on every push.
-      The footer carries the Australian Aboriginal flag (Harold Thomas,
-      1971) beside the Acknowledgement of Country and the
-      Intersex-Inclusive Progress Pride flag (Valentino Vecchietti, 2021)
-      beside the statement, each the Wikimedia Commons file unchanged
+      The footer lays out the Acknowledgement of Country and the
+      queer-by-design statement as the design system's `values.md` asks:
+      side by side under their titles, each with its flag 48px high (the
+      Australian Aboriginal flag, Harold Thomas, 1971; the
+      Intersex-Inclusive Progress Pride flag, Valentino Vecchietti, 2021;
+      each the Wikimedia Commons file unchanged) and its credit line
       ([`README.md`](README.md#tools), [`CONTRIBUTORS.md`](CONTRIBUTORS.md#third-party-software))
 - [x] The mod editor's history: every save keeps the files it replaces
       and its commands in the mod folder's `.history`, so the Log tab can

@@ -712,7 +712,7 @@ First Nations-led fights for land back, treaty and truth-telling.
 
 Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary,
 intersex, asexual, aromantic, bi, pan, lesbian, gay and every other
-queer voice is welcome here, and actively backed: not tolerated, backed.
+queer voice is welcome here, and actively backed. Not tolerated, backed.
 Transphobia, intersexphobia, homophobia, biphobia, acephobia and any
 other bigotry get you removed, no warnings and no debate. Trans rights
 are human rights.

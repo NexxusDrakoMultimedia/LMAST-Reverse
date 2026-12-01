@@ -419,15 +419,21 @@ td + td, th + th { border-left: 1px solid var(--line-soft); }
 blockquote { padding: 4px 16px; border: 1px solid var(--line-soft); border-radius: 8px;
              background: var(--surface-raised); color: var(--ink); }
 hr { border: 0; border-top: 1px solid var(--line-soft); margin: 32px 0; }
-footer { margin-top: 64px; border-top: 1px solid var(--line-soft); padding-top: 24px; color: var(--ink-muted);
+footer { margin-top: 64px; border-top: 1px solid var(--line-soft); padding-top: 32px; color: var(--ink-muted);
          font-size: 14px; line-height: 20px; max-width: 980px; }
 footer p { margin: 0 0 12px; }
 footer .values { color: var(--ink); }
-.flagrow { display: flex; gap: 20px; align-items: flex-start; margin-top: 4px; }
-.flagrow img { flex: none; width: 96px; height: auto; margin: 2px 0;
-               outline: 1px solid var(--line); outline-offset: 0; }   /* the flag's edge on any ground */
-.flagrow .credit { font-size: 13px; line-height: 18px; }
-@media (max-width: 520px) { .flagrow { flex-direction: column; gap: 10px; } }
+/* The two statements side by side, stacked on small screens, each under its `heading` title with
+   its flag 48px high and the flag's credit in 12px ink-muted (the design system's values.md). */
+.statements { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 32px; }
+.statements h2 { font: 400 24px/30px "HK Modular", Orbitron, sans-serif; letter-spacing: 0.03em;
+                 text-transform: uppercase; color: var(--accent); border: 0; padding: 0; margin: 0 0 16px; }
+.statements img { display: block; height: 48px; width: auto;
+                  outline: 1px solid var(--line); outline-offset: 0; }   /* the flag's edge on any ground */
+.statements .credit { font-size: 12px; line-height: 16px; color: var(--ink-muted); margin: 8px 0 16px; }
+.statements .values { font-size: 14px; line-height: 20px; color: var(--ink); }
+footer .copyright { border-top: 1px solid var(--line-soft); padding-top: 16px; }
+@media (max-width: 860px) { .statements { grid-template-columns: 1fr; gap: 32px; } }
 @media (max-width: 1180px) { #toc { display: none; } }
 @media (max-width: 860px) {
   #side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line-soft); }
@@ -519,8 +525,16 @@ SITE_JS = r"""
 
 # The two statements every public Nexxus Drako Multimedia surface carries, word for word (the design
 # system's values.md: the Acknowledgement's long form for a website footer, and the queer-by-design
-# statement; its dash is a colon, "actively backed: not tolerated, backed" (Nexxus's choice,
-# 2026-12-01: no em dashes).
+# statement ("actively backed. Not tolerated, backed.", the design system's wording since it
+# dropped em dashes, 2026-12-01). Each flag's credit line is the one values.md gives, with its links.
+ABORIGINAL_CREDIT = ('Australian Aboriginal flag designed by <a href="https://en.wikipedia.org/wiki/'
+                     'Harold_Thomas_(artist)">Harold Thomas</a>. Vector by Trisreed via <a href="https://'
+                     'commons.wikimedia.org/wiki/File:Australian_Aboriginal_Flag.svg">Wikimedia Commons</a>, '
+                     'copyrighted free use.')
+FLAG_CREDIT = ('Intersex-Inclusive Progress Pride flag designed by <a href="https://en.wikipedia.org/wiki/'
+               'Valentino_Vecchietti">Valentino Vecchietti</a>. Vector by Nikki via <a href="https://'
+               'commons.wikimedia.org/wiki/File:Intersex-inclusive_pride_flag.svg">Wikimedia Commons</a>, '
+               '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.')
 # The Intersex-Inclusive Progress Pride flag (Valentino Vecchietti, 2021), the official artwork as
 # Wikimedia Commons holds it (File:Intersex-inclusive_pride_flag.svg, CC0 1.0), unchanged: shown beside
 # the statement, never redrawn or tinted (the design system's values.md).
@@ -539,7 +553,7 @@ ACKNOWLEDGEMENT = ("Nexxus Drako Multimedia is created on the stolen lands of th
                    "back, treaty and truth-telling.")
 QUEER = ("Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary, intersex, asexual, "
          "aromantic, bi, pan, lesbian, gay and every other queer voice is welcome here, and actively "
-         "backed: not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
+         "backed. Not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
          "and any other bigotry get you removed, no warnings and no debate. Trans rights are human rights.")
 
 
@@ -592,20 +606,25 @@ def page_html(rel, title, body, here, entries, headings):
 <nav id="side" aria-label="Docs">%s</nav>
 <main><div class="page"><article>%s</article>%s</div>
 <footer>
-<p>%s, from <a href="%s%s">%s</a> on GitHub. GPL-3.0-or-later. A Nexxus Drako Multimedia project.</p>
-<div class="flagrow"><img src="%s%s" alt="Australian Aboriginal flag" width="96" height="58">
-<div><p class="values">%s</p>
-<p class="credit">The Australian Aboriginal flag, designed by Harold Thomas, a Luritja man, in 1971.</p></div></div>
-<div class="flagrow"><img src="%s%s" alt="Intersex-Inclusive Progress Pride flag" width="96" height="61">
-<div><p class="values">%s</p>
-<p class="credit">The Intersex-Inclusive Progress Pride flag, designed by Valentino Vecchietti in 2021.</p></div></div>
+<div class="statements">
+<section aria-labelledby="ack-title"><h2 id="ack-title">Acknowledgement of Country</h2>
+<img src="%s%s" alt="Australian Aboriginal flag" width="80" height="48">
+<p class="credit">%s</p>
+<p class="values">%s</p></section>
+<section aria-labelledby="queer-title"><h2 id="queer-title">Queer by design</h2>
+<img src="%s%s" alt="Intersex-Inclusive Progress Pride flag" width="76" height="48">
+<p class="credit">%s</p>
+<p class="values">%s</p></section>
+</div>
+<p class="copyright">%s, from <a href="%s%s">%s</a> on GitHub. GPL-3.0-or-later. A Nexxus Drako Multimedia project.</p>
 </footer>
 </main>
 <script src="%ssearch.js"></script><script src="%ssite.js"></script>
 </body></html>
 """ % (html.escape(title), SITE_TITLE, FONTS, up, up, sidebar(here, entries), body, toc(headings),
-       html.escape(title), REPO_URL, rel, html.escape(rel), up, ABORIGINAL_FLAG, html.escape(ACKNOWLEDGEMENT), up, FLAG,
-       html.escape(QUEER), up, up)
+       up, ABORIGINAL_FLAG, ABORIGINAL_CREDIT, html.escape(ACKNOWLEDGEMENT),
+       up, FLAG, FLAG_CREDIT, html.escape(QUEER),
+       html.escape(title), REPO_URL, rel, html.escape(rel), up, up)
 
 
 def plain(md_lines):
