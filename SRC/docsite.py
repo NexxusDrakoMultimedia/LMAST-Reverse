@@ -423,11 +423,11 @@ footer { margin-top: 64px; border-top: 1px solid var(--line-soft); padding-top: 
          font-size: 14px; line-height: 20px; max-width: 980px; }
 footer p { margin: 0 0 12px; }
 footer .values { color: var(--ink); }
-/* The three statements side by side, wrapping onto more rows as the page narrows, each under its
+/* The three statements side by side in values.md's order, stacked on small screens, each under its
    `heading` title with its flag or badge 48px high and its credit in 12px ink-muted (the design
-   system's values.md). */
-.statements { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px;
-              margin-bottom: 32px; }
+   system's values.md). They stack wherever the "On this page" list hides too (1180px): below that
+   the article is under 800px wide, too narrow for three columns of running text. */
+.statements { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 32px; }
 .statements h2 { font: 400 24px/30px "HK Modular", Orbitron, sans-serif; letter-spacing: 0.03em;
                  text-transform: uppercase; color: var(--accent); border: 0; padding: 0; margin: 0 0 16px; }
 .statements img { display: block; height: 48px; width: auto; }
@@ -443,7 +443,7 @@ footer .values { color: var(--ink); }
 .statements .credit { font-size: 12px; line-height: 16px; color: var(--ink-muted); margin: 8px 0 16px; }
 .statements .values { font-size: 14px; line-height: 20px; color: var(--ink); }
 footer .copyright { border-top: 1px solid var(--line-soft); padding-top: 16px; }
-@media (max-width: 860px) { .statements { gap: 32px; } }
+@media (max-width: 1180px) { .statements { grid-template-columns: 1fr; gap: 32px; } }
 @media (max-width: 1180px) { #toc { display: none; } }
 @media (max-width: 860px) {
   #side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line-soft); }
@@ -578,9 +578,10 @@ AI_DISCLOSURE = (
     "isn't your thing, that's fair, and this project probably isn't for you. And if you're bringing "
     "far-right politics along, this isn't the place for you either.")
 # The official AI:X badge, linked from 0rwx.com, not copied (CC0, Namtao Productions): the light
-# version draws in black, the dark one in white.
+# version draws in black, for light grounds, the dark one in white, for black (values.md's badge
+# rules, with its alt text: the badge code and what 0RWX calls the level).
 AI_BADGE = "https://0rwx.com/static/AI-X-%s.svg"
-AI_BADGE_ALT = "AI:X, the EXECUTE level of the 0RWX scale: AI made"
+AI_BADGE_ALT = "0RWX AI:X, AI made"
 AI_CREDIT = ('<a href="https://0rwx.com/">0RWX</a> badge by Namtao Productions, '
              '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.')
 
