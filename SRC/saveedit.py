@@ -683,23 +683,73 @@ class ClubsPage(Page):
 class CandidatesPage(Page):
     title = "Candidates"
 
+    current = None
+
     def fill(self, s, names):
         self.clear()
-        ttk.Label(self.frame, text="Shown only: save.py doesn't edit the candidate lists yet.",
+        self.names = names
+        ttk.Label(self.frame, text="Pick a candidate to change how many more turns it stays "
+                                   "listed. A scouted player's club, value, contract years and "
+                                   "loan are shown only.",
                   foreground=GREY).pack(anchor="w", padx=8, pady=(6, 0))
+        self.edit = ttk.Frame(self.frame)
+        self.edit.pack(side="bottom", fill="x", padx=8, pady=(0, 6))
         box = ttk.Frame(self.frame)
         box.pack(fill="both", expand=True, padx=6, pady=6)
-        t = tree(box, ("#0", "id", "name", "turns", "pos", "age"),
-                 ("List", "Id", "Name", "Turns left", "Position", "Age"),
-                 (200, 60, 200, 80, 70, 50))
+        self.list = tree(box, ("#0", "k", "id", "name", "turns", "pos", "age", "club", "value",
+                               "years", "loan"),
+                         ("List", "Place", "Id", "Name", "Turns left", "Position", "Age",
+                          "Club", "Value", "Contract", "Loan"),
+                         (170, 45, 60, 170, 70, 65, 40, 140, 170, 60, 45))
+        self.list.bind("<<TreeviewSelect>>", lambda e: self.select())
         for name, count, rows in s.candidates():
-            parent = t.insert("", "end", text="%s (%d of %d)" % (name, len(rows), count),
-                              open=True)
-            for pid, turns, youth in rows:
-                t.insert(parent, "end", values=(
-                    pid, names.people.get(pid, "?"), turns,
-                    pbdata.position_name(youth[0]) if youth else "",
-                    youth[1] if youth else ""))
+            parent = self.list.insert("", "end", iid=name,
+                                      text="%s (%d of %d)" % (name, len(rows), count), open=True)
+            for r in rows:
+                key = "cand:%s:%d:turns" % (name, r["k"])
+                self.list.insert(parent, "end", iid=key, values=self.row(r))
+        if self.current is not None and self.list.exists(self.current):
+            self.list.selection_set(self.current)
+            self.list.see(self.current)
+            self.show(self.current)
+        else:
+            self.current = None
+
+    def row(self, r):
+        """A candidate's columns (candidates() gives the entry)."""
+        club = r.get("club")
+        return (r["k"], r["id"], self.names.people.get(r["id"], "?"), r["turns"],
+                pbdata.position_name(r["position"]) if "position" in r else "",
+                r.get("age", ""),
+                "%d %s" % (club, self.names.teams.get(club, "")) if club is not None else "",
+                money(r["value"]) if "value" in r else "",
+                ("%d year%s" % (r["years"], "" if r["years"] == 1 else "s")) if "years" in r else "",
+                ("yes" if r["loan"] else "no") if "loan" in r else "")
+
+    def select(self):
+        sel = self.list.selection()
+        if sel and sel[0].startswith("cand:") and sel[0] != self.current:
+            self.show(sel[0])
+
+    def show(self, key):
+        self.current = key
+        for w in self.edit.winfo_children():
+            w.destroy()
+        _, name, k, _ = key.split(":")
+        pid = int(self.list.item(key, "values")[1])
+        ttk.Label(self.edit, text="%s %s: %s" % (name, k, self.names.people.get(pid, "?")),
+                  font=self.app.title_font).pack(side="left", padx=(0, 12))
+        ttk.Label(self.edit, text="turns left", foreground=GREY).pack(side="left")
+        self.app.input(self.edit, key, lambda: self.redraw(key)).pack(side="left", padx=4)
+        ttk.Label(self.edit, text=range_text(self.app.save, key),
+                  foreground=GREY).pack(side="left", padx=4)
+
+    def redraw(self, key):
+        name, k = key.split(":")[1:3]
+        for n, _, rows in self.app.save.candidates():
+            for r in rows:
+                if n == name and r["k"] == int(k):
+                    self.list.item(key, values=self.row(r))
 
 
 def backup_dir(main):

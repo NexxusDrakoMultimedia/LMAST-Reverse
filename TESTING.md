@@ -210,8 +210,9 @@ editor's edits load in the game.
       dissatisfaction, a coach's abilities, pair combinations and
       another club's friendship and rank. Still to load: the Squad
       page's age, salary, contract years, injury value, captain and
-      keyman experience and the two policy points, and the Edit player
-      page
+      keyman experience and the two policy points, the Edit player
+      page, and the Candidates page's turns left (a candidate set to 2
+      turns should leave the list two turns later)
       ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md#steps),
       [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [ ] *Short.* An LMASTER full or max career edited in the save editor

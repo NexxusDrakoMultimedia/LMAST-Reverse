@@ -65,7 +65,7 @@ Each page shows what `save.py` can read, and edits only what
 | Combinations | the 25 × 25 pair grid as the tactics screen's icons (`combi`) | `combi:<a>:<b>=`, `combi:<a>:all=` |
 | Staff | manager, youth manager, coaches, scouts (`staff`) | `<staff>:abil.<n>=`, `dissat.<kind>=`, `pop_supporters=`, `pop_players=` |
 | Other clubs | friendship, rank, players (`clubs`) | `club:<team>:friendship=`, `rank=` (the rival's rank is shown only, since a status edit rewrites it) |
-| Candidates | scouted players and youth, staff candidates (`candidates`) | nothing: `save.py set` can't write them yet |
+| Candidates | scouted players and youth, staff candidates (`candidates`) | how many more turns each stays listed (`cand:`); a scouted player's club, value, contract years and loan are shown only |
 | Edit player | the imported Virtua Pro Football player (`editplayer`) | `edit:<field>=`, `edit:name=`, `edit:ability.<n>=` |
 
 The injury kind stays read-only, like the team fit (the game works it
@@ -106,7 +106,7 @@ tests the page that offers it. The edits seen in PCSX2 so far:
 
 Not loaded in game yet: the Squad page's age, salary, contract years,
 injury value, captain and keyman experience and policy points, and the
-Edit player page. The Candidates page is read-only. The pending check,
+Edit player page and the Candidates page's turns left. The pending check,
 one save edited on each page through the editor itself, is in
 [`TESTING.md`](../TESTING.md).
 
@@ -195,10 +195,13 @@ Decided (Nexxus, 2026-10-09):
   on a Japanese-layout save made from a PAL one (the page draws, an edit
   saves and the logged command gives the same bytes), not yet on a save
   written by the Japanese game ([`TESTING.md`](../TESTING.md#the-japanese-release)).
-- **Candidates.** The page is read-only: `save.py set` has no key for the
-  candidate lists. Part of the player candidate record isn't decoded
-  either ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), "The
-  youth block").
+- **Candidates.** Only the turns left are editable (Nexxus's choice,
+  2026-12-01): a scouted player's value, contract years and loan are
+  decoded but shown only, since what the game does with an edited value
+  isn't traced, and removing a candidate would also need the game's other
+  record of listed players (`pwkDis_*`) traced
+  ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), "The youth
+  block").
 - What can't be edited yet, because nothing decodes it, is listed in
   [`SAVE_FORMAT.md`](SAVE_FORMAT.md#still-unknown). The save editor adds
   those fields as `save.py` learns them, never before.

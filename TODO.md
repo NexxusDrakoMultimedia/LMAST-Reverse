@@ -56,7 +56,7 @@ in the same order.
 | [**Parameters**](#parameters) | every `PARAM/` table's layout is known and `tbb.py replace` swaps any table; the economy's constants in the executable are traced and changed by named switches | the open fields of the parameter files, the match AI's files and the match parameters |
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
 | [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
-| [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; the save editor's Candidates page; a Japanese save edited and played |
+| [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
 | [**The LMASTER Mod**](#the-lmaster-mod) | lite, full and max build, with most switches tested in PCSX2; every switch builds on the Japanese release, lite, full and max included | the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
@@ -309,11 +309,6 @@ releases.
       code in the sister project: how VPF numbers a new edit player, the
       record bytes the import doesn't read, and `file.inf`'s check
       ([`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#still-unknown))
-- [ ] **edit** The save editor's Candidates page is read-only:
-      `save.py set` has no key for the candidate lists. It needs the
-      player candidate record's 32 bytes decoded first
-      ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md#still-unknown),
-      [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))

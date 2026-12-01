@@ -301,7 +301,7 @@ prepares; later ones open in about a second.
 | Combinations | how well each pair of players works together, shown as the tactics screen's icons: one pair, or all of a player's pairs |
 | Staff | the abilities of the manager, youth manager, coaches and scouts; the manager's, youth manager's and coaches' dissatisfaction and popularity |
 | Other clubs | the other 440 clubs' friendship with your club, and their rank |
-| Candidates | the scouted players and staff candidates, shown only |
+| Candidates | the scouted players, youth and staff candidates: pick one to change how many more turns it stays listed (1 to 8); a scouted player's club, value, contract years and loan are shown only |
 | Edit player | the Virtua Pro Football player the career imported, if it has one: the name, the database fields and the abilities |
 
 Money shows in pounds next to the value the save stores (the stored

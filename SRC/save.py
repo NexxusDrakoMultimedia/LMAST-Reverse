@@ -69,6 +69,7 @@ Usage:
     python save.py clubs     <save> [team ...]            # other clubs: friendship, ranks, players
     python save.py set       <save> <out> club:7:friendship=100 club:7:rank=31  # 0-100, 0-31
     python save.py set       <save> <out> combi:3:7=60000 combi:5:all=60000  # 0-65535
+    python save.py set       <save> <out> cand:coaches:0:turns=8  # a candidate's turns left, 1-8
     python save.py set       <save> <out> edit:name=V.Drake edit:height=190 edit:ability.all=80
                                    (the imported edit player's PlPbase fields; `spec` lists them)
     python save.py decode    <save> <out.bin>             # the ten blocks, concatenated
@@ -907,9 +908,8 @@ PLAN_TICKET, PLAN_RATE, PLAN_SEAT_PRICE, SEASON_TICKET_SHARE = 0x4, 0x8, 0xc, 80
 # which pwkTeam_CandidatesDecrement (0x2643c8) lowers each turn, dropping
 # the entry at 0. (name, offset, entries, entry size, id offset, turns offset)
 CANDIDATE_LISTS = (
-    # players: the game's records start at +0x9438 (id s16 at +0x8, turns at
-    # +0xb; pwkTeam_AddPlayerCandidate 0x25b988); +0x9440 reads the same bytes.
-    ("players", 0x9440, 30, 0x20, 0x0, 0x3),
+    # players: PlCandidate records (pwkTeam_AddPlayerCandidate 0x25b988), see PCAND_FIELDS.
+    ("players", 0x9438, 30, 0x20, 0x8, 0xb),
     ("youth", 0x97f8, 30, 0xc, 0x0, 0x9),       # pwkTeam_AddYouthCandidate 0x25bdf0
     ("managers", 0x9960, 30, 0xc, 0x4, 0x8),    # pwkTeam_AddManagerCandidate 0x269658
     ("coaches", 0x9ac8, 30, 0xc, 0x4, 0x8),     # pwkTeam_AddCoachCandidate 0x269710
@@ -917,6 +917,17 @@ CANDIDATE_LISTS = (
 # A youth candidate (PlYCandidate, filled at 0x26316c): s16 id, u32 main
 # position (getPinfoApos0) at +0x4, u8 age at +0x8 (16), u8 turns at +0x9 (8).
 YCAND_POS, YCAND_AGE = 0x4, 0x8
+# A scouted player (PlCandidate, 32 bytes), as the scouts' list builds it (0x260e10-0x260e70,
+# from the player's PlPinfo and the list entry's club at +0x2a0) and plPinfo_GetContractInfo
+# (0x216e68) reads its contract terms: {name: (offset, struct format)}. The other 13 bytes
+# (+0x10, +0x15-0x1b, +0x1d-0x1f) are never written: they hold what was on the stack.
+PCAND_FIELDS = {"club": (0x0, "<I"), "position": (0x4, "<I"), "age": (0xA, "<B"),
+                "value": (0xC, "<I"),      # pwkMoney_CalcPlayerBaseMoney, the stored unit
+                "years": (0x14, "<B"),     # 1-3 at random: the contract years offered
+                "loan": (0x1C, "<B")}      # 1: can come on loan (0x260590, CheckRentalMoveEnable)
+# The turns a candidate stays listed: every Add*Candidate lists it for 8 (7 for some staff
+# searches), and CandidatesDecrement drops it at 0, so `set` takes 1-8.
+CAND_TURNS = (1, 8)
 # Block 1 +0x4e99: your stadium (pwkTeam_GetStadium 0x25d910): s8 stadium,
 # s8 the one being built, u8 building flag, s8 stand level, ...
 # pwkUnkei_GetStandAllCapacity (0x271b48) reads the capacity as the u32 at
@@ -1554,8 +1565,9 @@ class Save:
         return out
 
     def candidates(self):
-        """[(list name, slots, [(id, turns left, (position, age) or None)])]
-        for the CANDIDATE_LISTS; the pair is for youth candidates."""
+        """[(list name, slots, [entry])] for the CANDIDATE_LISTS. An entry is a dict: k (its
+        place in the game's list, the `cand:` key's), id, turns, and for youth candidates
+        position and age, for scouted players the PCAND_FIELDS."""
         b, out = self.blocks, []
         for name, off, count, size, id_off, turns_off in CANDIDATE_LISTS:
             o = self.at(1, off)
@@ -1565,11 +1577,37 @@ class Save:
                 pid = struct.unpack_from("<h", b, r + id_off)[0]
                 if pid < 0:
                     continue
-                youth = (struct.unpack_from("<I", b, r + YCAND_POS)[0], b[r + YCAND_AGE]) \
-                    if name == "youth" else None
-                rows.append((pid, b[r + turns_off], youth))
+                row = {"k": i, "id": pid, "turns": b[r + turns_off]}
+                if name == "youth":
+                    row["position"] = struct.unpack_from("<I", b, r + YCAND_POS)[0]
+                    row["age"] = b[r + YCAND_AGE]
+                elif name == "players":
+                    for field, (at, fmt) in PCAND_FIELDS.items():
+                        row[field] = struct.unpack_from(fmt, b, r + at)[0]
+                rows.append(row)
             out.append((name, count, rows))
         return out
+
+    def _cand_turns_at(self, name, k):
+        """The block offset of entry k's turns in candidate list `name`; ValueError for an
+        unknown list, a place outside it or an empty place."""
+        for lname, off, count, size, id_off, turns_off in CANDIDATE_LISTS:
+            if lname == name:
+                if not 0 <= k < count:
+                    raise ValueError("%s has places 0-%d" % (name, count - 1))
+                r = self.at(1, off) + k * size
+                if struct.unpack_from("<h", self.blocks, r + id_off)[0] < 0:
+                    raise ValueError("%s place %d is empty" % (name, k))
+                return r + turns_off
+        raise ValueError("no candidate list %r (%s)" % (
+            name, ", ".join(c[0] for c in CANDIDATE_LISTS)))
+
+    def set_candidate_turns(self, name, k, turns):
+        """How many more turns entry k of candidate list `name` stays listed (CAND_TURNS)."""
+        at = self._cand_turns_at(name, k)
+        if not CAND_TURNS[0] <= turns <= CAND_TURNS[1]:
+            raise ValueError("turns left is %d-%d" % CAND_TURNS)
+        self.blocks[at] = turns
 
     def style_path(self, o):
         """(learned, still to learn): the style ids of the player at `o`,
@@ -1601,6 +1639,9 @@ class Save:
         if key.startswith("club:"):
             _, team, field = key.split(":")
             return self.club(int(team, 0))[field]
+        if key.startswith("cand:"):
+            _, name, k, _ = key.split(":")
+            return self.blocks[self._cand_turns_at(name, int(k))]
         if key.startswith("edit:"):
             ep = self.edit_player()
             if key == "edit:name":
@@ -1653,6 +1694,8 @@ class Save:
                 keys += ["%s:%s" % (label, n) for n in ("pop_supporters", "pop_players")]
         for team in range(2, CLUBS + 2):
             keys += ["club:%d:friendship" % team, "club:%d:rank" % team]
+        for name, _, rows in self.candidates():
+            keys += ["cand:%s:%d:turns" % (name, r["k"]) for r in rows]
         ep = self.edit_player()
         if ep is not None:
             keys += [k for k in ep if k.startswith("edit:")]
@@ -1977,12 +2020,17 @@ def cmd_candidates(game, path):
     print(s.path)
     for name, count, rows in s.candidates():
         print("  %s: %d of %d" % (name, len(rows), count))
-        for pid, turns, youth in rows:
+        for r in rows:
             extra = ""
-            if youth:
-                extra = "  %-5s age %d" % (pbdata.position_name(youth[0]), youth[1])
-            print("    id %5d  %-20s %d turn%s left%s" % (
-                pid, names.get(pid, "?"), turns, "" if turns == 1 else "s", extra))
+            if "position" in r:
+                extra = "  %-5s age %d" % (pbdata.position_name(r["position"]), r["age"])
+            if "club" in r:
+                extra += "  club %d  value %d  %d year%s%s" % (
+                    r["club"], r["value"], r["years"], "" if r["years"] == 1 else "s",
+                    "  loan" if r["loan"] else "")
+            print("    %2d  id %5d  %-20s %d turn%s left%s" % (
+                r["k"], r["id"], names.get(r["id"], "?"), r["turns"],
+                "" if r["turns"] == 1 else "s", extra))
 
 
 def cmd_finances(game, path):
@@ -2117,6 +2165,16 @@ def apply_assigns(s, assigns):
             except ValueError as e:
                 raise ValueError("%s: %s" % (a, e))
             continue
+        if key.startswith("cand:"):
+            parts = key.split(":")
+            if len(parts) != 4 or parts[3] != "turns" or not parts[2].isdigit():
+                raise ValueError("%r: use cand:<list>:<place>:turns=1-%d (lists and places: "
+                                 "see `candidates`)" % (a, CAND_TURNS[1]))
+            try:
+                s.set_candidate_turns(parts[1], int(parts[2]), value)
+            except ValueError as e:
+                raise ValueError("%s: %s" % (a, e))
+            continue
         if key.startswith("club:"):
             _, team, field = (key.split(":") + ["", ""])[:3]
             try:
@@ -2210,6 +2268,8 @@ def edit_spec(s=None):
         out.append(("<mstaff>:" + name, 0, 0xffff, 1, "popularity, managers and coaches"))
     out.append(("club:<team>:friendship", 0, 100, 1, "another club's friendship"))
     out.append(("club:<team>:rank", 0, CLUB_RANK_MAX, 1, "another club's rank"))
+    out.append(("cand:<list>:<k>:turns", CAND_TURNS[0], CAND_TURNS[1], 1,
+                "turns a candidate stays listed (players, youth, managers, coaches, scouts)"))
     if s is None or s.edit_player() is not None:
         # The edit player (edit:name=<text> sets the name, 1-19 characters).
         seen = set()
@@ -2229,7 +2289,8 @@ def edit_spec(s=None):
 SPEC_PATTERNS = {"<slot>": r"(?:\d+|y\d+)", "<ability>": r"(?:\d+|all)", "<a>": r"\d+",
                  "<b>": r"(?:\d+|all)", "<staff>": r"(?:manager|ymanager|coach\d|scout\d)",
                  "<mstaff>": r"(?:manager|ymanager|coach\d)", "<n>": r"(?:\d+|all)",
-                 "<kind>": r"\d+", "<team>": r"\d+", "<i>": r"\d+"}
+                 "<kind>": r"\d+", "<team>": r"\d+", "<i>": r"\d+",
+                 "<list>": r"(?:players|youth|managers|coaches|scouts)", "<k>": r"\d+"}
 
 
 def edit_range(s, key):
@@ -2258,6 +2319,12 @@ def spec_keys(s, key):
             "<ability>": ["0", str(ABIL_COUNT - 1)], "<a>": filled[:1], "<b>": filled[1:2],
             "<staff>": staff, "<mstaff>": mstaff, "<n>": ["0"], "<kind>": ["0", "4"],
             "<team>": ["3"], "<i>": ["0"]}
+    if "<list>" in key:
+        # The first listed candidate of the save, if any.
+        for name, _, rows in s.candidates():
+            if rows:
+                return [key.replace("<list>", name).replace("<k>", str(rows[0]["k"]))]
+        return []
     keys = [key]
     for ph, values in subs.items():
         if ph in key:

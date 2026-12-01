@@ -726,8 +726,32 @@ The same countdown runs over the other candidate lists, which the
 are all 16, with 1–8 turns left, and every id in every list is a player,
 manager or scout of the right kind in the database. `save.py candidates`
 lists them with names; the main position uses the same position numbers
-as the squad. The rest of the player candidate record (32 bytes) isn't
-decoded.
+as the squad.
+
+**A scouted player** (`PlCandidate`, 32 bytes). **Confirmed from the
+game code:** the scouts' list builds it at `0x260e10`–`0x260e70` from the
+player's PlPinfo and the list entry's club (the word after the PlPinfo,
+`+0x2a0`, which `0x260590` passes to `pwkOteam_GetPointer`), and
+`pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) fills only the
+position, id, age and turns; `pwkTeam_AddPlayerCandidate` copies the
+record in whole.
+
+| Offset | Type | What | Source |
+|---|---|---|---|
+| `0x0` | u32 | the player's club (team id) | list entry `+0x2a0` |
+| `0x4` | u32 | main position | PlPinfo `+0x4` |
+| `0x8` | s16 | database id; −1 = empty | PlPinfo `+0x0` |
+| `0xa` | u8 | age | PlPinfo `+0x8` |
+| `0xb` | u8 | turns left on the list | 8 when listed |
+| `0xc` | u32 | the player's base value, in the stored money unit | `pwkMoney_CalcPlayerBaseMoney` (`0x247d48`) |
+| `0x14` | u8 | contract years offered, 1–3 at random | `fcEuroRand_Get0toI` + 1; `plPinfo_GetContractInfo` (`0x216e68`) reads `+0xc` and `+0x14` as the salary and years of a contract |
+| `0x1c` | u8 | 1: can come on loan | `0x260590`: a chance by the club's level and the position, and `CheckRentalMoveEnable` (`0x219488`) |
+
+The other 13 bytes (`+0x10`–`0x13`, `+0x15`–`0x1b`, `+0x1d`–`0x1f`) are
+never written: they hold whatever was on the stack. **Empirical:** none
+of nine career saves (Nexxus's cards) holds a scouted player, so the
+layout is from the code alone; the staff lists held 5 to 6 candidates
+each, at 7 or 8 turns.
 
 **Match statistics.** For squad slot `s`, the stats start at block 1
 `+0xec8e + s × 0x11e`: four tables of five rows (pre-season, domestic
@@ -816,6 +840,7 @@ The keys it takes, each described in the part of the save named:
 | `<staff>:abil.<n>=` | a staff member's abilities (manager, youth manager, coaches, scouts) | Staff |
 | `<staff>:dissat.<kind>=`, `pop_supporters=`, `pop_players=` | dissatisfaction and popularity of managers and coaches | Staff |
 | `club:<team>:friendship=`, `club:<team>:rank=` | the other clubs | The other clubs |
+| `cand:<list>:<place>:turns=` | how many more turns a candidate stays listed, 1–8; the list is `players`, `youth`, `managers`, `coaches` or `scouts` and the place its slot in the game's list (`save.py candidates` prints both) | The youth block |
 | `edit:<field>=`, `edit:name=` | the edit player | The edit player |
 
 `save.py spec` lists every key with the values it accepts. Given a save,
@@ -1109,8 +1134,9 @@ own files name their slot wasn't checked.
 - The 3 records at block 1 `+0xe290`.
 - Finances: the code that reads the per-type names (category 550
   messages 217–251), and the season plan's `+0x16`.
-- The rest of the 32-byte player candidate record, the first u32 of the
-  staff candidate records, and what the youth limit of 4
+- What the game does with a scouted player's value and contract years
+  (`+0xc`, `+0x14`) when you sign him, the first u32 of the staff
+  candidate records, and what the youth limit of 4
   (`pwkTeam_GetYouthPlayerMax`) counts.
 - Other clubs: bytes `+0x9b`, `+0xa1` and `+0xa6`–`+0xa7`, the
   non-resident clubs' temporary records (clubs 442 and up on a retail

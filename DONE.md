@@ -150,6 +150,15 @@ modded disc's saves apart.
       window warns when a save's folder letter and layout disagree
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#editing),
       [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
+- [x] The save editor's Candidates page edits (2026-12-01): the scouted
+      player's 32-byte record decoded from the game code (club, position,
+      id, age, turns, base value, contract years, loan; 13 bytes the game
+      never writes), and `save.py set cand:<list>:<place>:turns=1-8` for
+      every list; the page edits the turns left and shows the rest.
+      Driven through the widgets on a real save: the logged command gives
+      the same bytes
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far),
+      [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
 - [x] The mod editor's history: every save keeps the files it replaces
       and its commands in the mod folder's `.history`, so the Log tab can
       undo the last save (again and again, last first) and export the
