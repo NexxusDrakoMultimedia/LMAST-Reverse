@@ -18,3 +18,5 @@ __pycache__/
 /*.xdelta
 # Name tables made from the game's text (SRC/mbb.py names), to fill in
 /names/
+# The docs site (SRC/docsite.py build site)
+/site/

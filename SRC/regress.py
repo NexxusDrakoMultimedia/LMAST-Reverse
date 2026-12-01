@@ -347,6 +347,7 @@ def checks():
         ("gamever", ["gamever.py", "check", "ISO"], ["ISO/SLES_541.51", "ISO/DLL"]),
         # The docs' links, commands, disassembly claims and style (doclint.py): no `!!` is the baseline.
         ("doclint", ["doclint.py", "info"], ["ISO/SLES_541.51"]),
+        ("docsite", ["docsite.py", "check"], []),
     ]
     mes = "DAT/MESSAGE/MES.PAC"
     for kind in ("EVENT", "NEWS", "MAIL"):
