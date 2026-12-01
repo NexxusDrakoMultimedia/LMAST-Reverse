@@ -38,7 +38,29 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+1. **The LMASTER Mod: auto game plan substitutions.** A team on auto
+   game plan rarely substitutes a slightly injured player and judges
+   stamina and lost ability poorly. Read the manager's substitution
+   check for its inputs and thresholds, then make a switch if it is a
+   bug. Manager code, so it can be read without a save state
+   ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#still-unknown); the task
+   is under [the LMASTER Mod](#the-lmaster-mod))
+2. **The end point: the stale-claim linter's missing half.** `doclint.py`
+   flags a "Still unknown" item that `DONE.md` already answers, so the
+   open lists stay true without a reread by hand (the task is under
+   [the end point](#the-end-point))
+3. **The LMASTER Mod: two small questions** behind switches that already
+   ship: where the Information screen's Competitions tab takes its list
+   from ([`UID_LIMITS.md`](DOC/UID_LIMITS.md#still-unknown)), and
+   whether stadium 117 should get the moving boards
+   ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
+4. **The LMASTER Mod: the candidates from the manager's fields**: the
+   match reading the selection policy, the strength ratio above 1.19
+   getting column 0, and the training plan's rows out of step with the
+   policy names. The first follows its check in
+   [`TESTING.md`](TESTING.md#parameters)
+   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+5. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -284,7 +306,8 @@ releases.
 - [ ] **rebuild** A Japanese save edited with `save.py --iso ISO_JP` and
       run in the game. Later, but needed before the reverse engineering
       counts as complete (Nexxus's choice, 2026-11-01)
-      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release))
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release); the
+      check is in [`TESTING.md`](TESTING.md#playing-a-mod))
 - [ ] **distribute** The next LMASTER-Mod release pins LMAST-Reverse
       `0808c3c` or later, so its manifests list every write with its
       switch: `tools/build_release.py` refuses an older pin. The version

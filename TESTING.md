@@ -222,6 +222,24 @@ editor's edits load in the game.
       Japanese release's third tier too, if a Japanese full or max disc
       is at hand
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-bigger-save---mod-third-tier))
+- [ ] *Short.* A Japanese career edited with `save.py --iso ISO_JP`
+      loads in the game. On a copy of your card, take a
+      `BISLPM-66316-G000` career's main file out, change its money and
+      put it back:
+
+      ```bash
+      python SRC/ps2mc.py get Mcd001.ps2 BISLPM-66316-G000/BISLPM-66316-G000 g000.bin
+      python SRC/save.py set g000.bin edited.bin money=123456 --iso ISO_JP
+      python SRC/ps2mc.py put Mcd001.ps2 Mcd001-edited.ps2 BISLPM-66316-G000/BISLPM-66316-G000=edited.bin --touch
+      ```
+
+      Load the career from `Mcd001-edited.ps2` on the retail Japanese disc
+      and say what the money shows (the same edit on PAL showed
+      123,456, [`PS2MC_FORMAT.md`](DOC/PS2MC_FORMAT.md#writing)). A player's age
+      (`3:age=30`) can go in the same edit. The save editor's side of
+      the same question is under [the Japanese
+      release](#the-japanese-release)
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release))
 - [ ] The manager's Special Mention texts for dissatisfaction kinds 0–3,
       a save edit per kind
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))
