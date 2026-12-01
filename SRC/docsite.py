@@ -582,6 +582,7 @@ AI_DISCLOSURE = (
 # rules, with its alt text: the badge code and what 0RWX calls the level).
 AI_BADGE = "https://0rwx.com/static/AI-X-%s.svg"
 AI_BADGE_ALT = "0RWX AI:X, AI made"
+# values.md gives the badge no credit line; it has one here like the flags (Nexxus's choice, 2026-12-01).
 AI_CREDIT = ('<a href="https://0rwx.com/">0RWX</a> badge by Namtao Productions, '
              '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.')
 
