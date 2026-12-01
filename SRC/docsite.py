@@ -573,9 +573,10 @@ AI_DISCLOSURE = (
     '<strong>EXECUTE (AI:X)</strong>, which 0RWX calls AI made. Claude (by Anthropic) did most of '
     'the making here: the reverse engineering, the tools and the docs. I (Nexxus) set the direction, '
     'run the in-game tests and review every change.',
-    "I'm neither anti-AI nor pro-AI. I'm pro user choice, and this disclosure is here so you can "
-    "make yours. If you hate generative AI with the passion of a thousand suns, this project isn't "
-    "for you. If you're a far-right techbro chud, this project isn't for you either.")
+    "I'm not anti-AI, and I'm not pro-AI either. I'm pro choice: you get to decide what you're "
+    "comfortable with, and this disclosure is here to help you do that. If generative AI really "
+    "isn't your thing, that's fair, and this project probably isn't for you. And if you're bringing "
+    "far-right politics along, this isn't the place for you either.")
 # The official AI:X badge, linked from 0rwx.com, not copied (CC0, Namtao Productions): the light
 # version draws in black, the dark one in white.
 AI_BADGE = "https://0rwx.com/static/AI-X-%s.svg"
