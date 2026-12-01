@@ -423,6 +423,11 @@ footer { margin-top: 64px; border-top: 1px solid var(--line-soft); padding-top: 
          font-size: 14px; line-height: 20px; max-width: 980px; }
 footer p { margin: 0 0 12px; }
 footer .values { color: var(--ink); }
+.flagrow { display: flex; gap: 20px; align-items: flex-start; margin-top: 4px; }
+.flagrow img { flex: none; width: 96px; height: auto; margin: 2px 0;
+               outline: 1px solid var(--line); outline-offset: 0; }   /* the flag's edge on any ground */
+.flagrow .credit { font-size: 13px; line-height: 18px; }
+@media (max-width: 520px) { .flagrow { flex-direction: column; gap: 10px; } }
 @media (max-width: 1180px) { #toc { display: none; } }
 @media (max-width: 860px) {
   #side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line-soft); }
@@ -515,6 +520,15 @@ SITE_JS = r"""
 # The two statements every public Nexxus Drako Multimedia surface carries, word for word (the design
 # system's values.md: the Acknowledgement's long form for a website footer, and the queer-by-design
 # statement, whose dash is written \u2014 so this file holds no em dash, as doclint asks).
+# The Intersex-Inclusive Progress Pride flag (Valentino Vecchietti, 2021), the official artwork as
+# Wikimedia Commons holds it (File:Intersex-inclusive_pride_flag.svg, CC0 1.0), unchanged: shown beside
+# the statement, never redrawn or tinted (the design system's values.md).
+FLAG = "intersex-inclusive-pride-flag.svg"
+# The Australian Aboriginal flag (Harold Thomas, 1971), beside the Acknowledgement of Country: the
+# Wikimedia Commons file in the official on-screen colours (File:Australian_Aboriginal_Flag.svg),
+# unchanged. The Australian Government holds its copyright and allows any use, websites included
+# (Commonwealth of Australia, 2022); only making physical flags for sale stays licensed.
+ABORIGINAL_FLAG = "australian-aboriginal-flag.svg"
 ACKNOWLEDGEMENT = ("Nexxus Drako Multimedia is created on the stolen lands of the Jagera and Turrbal "
                    "peoples, in what is now called Brisbane. Sovereignty was never ceded. This always "
                    "was, and always will be, Aboriginal land. I pay my respects to Jagera and Turrbal "
@@ -577,15 +591,19 @@ def page_html(rel, title, body, here, entries, headings):
 <main><div class="page"><article>%s</article>%s</div>
 <footer>
 <p>%s, from <a href="%s%s">%s</a> on GitHub. GPL-3.0-or-later. A Nexxus Drako Multimedia project.</p>
-<p class="values">%s</p>
-<p class="values">%s</p>
+<div class="flagrow"><img src="%s%s" alt="Australian Aboriginal flag" width="96" height="58">
+<div><p class="values">%s</p>
+<p class="credit">The Australian Aboriginal flag, designed by Harold Thomas, a Luritja man, in 1971.</p></div></div>
+<div class="flagrow"><img src="%s%s" alt="Intersex-Inclusive Progress Pride flag" width="96" height="61">
+<div><p class="values">%s</p>
+<p class="credit">The Intersex-Inclusive Progress Pride flag, designed by Valentino Vecchietti in 2021.</p></div></div>
 </footer>
 </main>
 <script src="%ssearch.js"></script><script src="%ssite.js"></script>
 </body></html>
 """ % (html.escape(title), SITE_TITLE, FONTS, up, up, sidebar(here, entries), body, toc(headings),
-       html.escape(title), REPO_URL, rel, html.escape(rel), html.escape(ACKNOWLEDGEMENT), html.escape(QUEER),
-       up, up)
+       html.escape(title), REPO_URL, rel, html.escape(rel), up, ABORIGINAL_FLAG, html.escape(ACKNOWLEDGEMENT), up, FLAG,
+       html.escape(QUEER), up, up)
 
 
 def plain(md_lines):
@@ -649,6 +667,8 @@ def build(out_dir=None):
             os.makedirs(os.path.dirname(path) or out_dir, exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(page_html(rel, title, body, here, entries, page.headings))
+        for name in (ABORIGINAL_FLAG, FLAG):
+            shutil.copyfile(os.path.join(ROOT, "SRC", name), os.path.join(out_dir, name))
         with open(os.path.join(out_dir, "style.css"), "w", encoding="utf-8", newline="\n") as f:
             f.write(CSS.lstrip())
         with open(os.path.join(out_dir, "site.js"), "w", encoding="utf-8", newline="\n") as f:
