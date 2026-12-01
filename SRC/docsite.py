@@ -519,7 +519,8 @@ SITE_JS = r"""
 
 # The two statements every public Nexxus Drako Multimedia surface carries, word for word (the design
 # system's values.md: the Acknowledgement's long form for a website footer, and the queer-by-design
-# statement, whose dash is written \u2014 so this file holds no em dash, as doclint asks).
+# statement; its dash is a colon, "actively backed: not tolerated, backed" (Nexxus's choice,
+# 2026-12-01: no em dashes).
 # The Intersex-Inclusive Progress Pride flag (Valentino Vecchietti, 2021), the official artwork as
 # Wikimedia Commons holds it (File:Intersex-inclusive_pride_flag.svg, CC0 1.0), unchanged: shown beside
 # the statement, never redrawn or tinted (the design system's values.md).
@@ -538,7 +539,7 @@ ACKNOWLEDGEMENT = ("Nexxus Drako Multimedia is created on the stolen lands of th
                    "back, treaty and truth-telling.")
 QUEER = ("Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary, intersex, asexual, "
          "aromantic, bi, pan, lesbian, gay and every other queer voice is welcome here, and actively "
-         "backed \u2014 not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
+         "backed: not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
          "and any other bigotry get you removed, no warnings and no debate. Trans rights are human rights.")
 
 
