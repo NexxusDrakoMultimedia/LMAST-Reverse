@@ -193,6 +193,7 @@ Tabs:
 Usage:
     python SRC/editor.py open [<mod folder>] [--dat DAT] [--iso ISO]   # default: mod
 """
+import codecs
 import contextlib
 import datetime
 import io
@@ -6573,7 +6574,9 @@ def find_original(japanese=False):
 class BuildDialog:
     """Build a disc image from the mod folder with patch_disc.py, and an
     xdelta patch of it with vcdiff.py, running the same commands a user
-    would type and showing their output."""
+    would type and showing their output. patch_disc.py's output also goes
+    to <name>.build.log, which manifest.py make reads (--log) for the
+    manifest's writes."""
 
     def __init__(self, app):
         self.app, self.mod = app, app.mod
@@ -6864,17 +6867,24 @@ class BuildDialog:
             cmd += ["--realism", shown_path(self.realism.get())]
         if "modern-font" in self.chosen() and self.font.get():
             cmd += ["--font", shown_path(self.font.get())]
-        out = [cmd]
-        if self.make_patch.get():
-            out.append(["vcdiff.py", "make", original, output, self.patch.get()])
         # The manifest (manifest.py) goes beside the patch, or the image when there is
         # no patch: the switches and options the build used, for bug reports and rebuilds.
-        mcmd = ["manifest.py", "make", os.path.splitext(
-            shown_path(self.patch.get() if self.make_patch.get() else output))[0] + ".manifest.json"]
+        # patch_disc.py's output goes beside it too (`> <name>.build.log`, which build()
+        # writes as the shell would), so the manifest lists each write by file and switch.
+        base = os.path.splitext(shown_path(self.patch.get() if self.make_patch.get()
+                                           else output))[0]
+        build_log = base + ".build.log"
+        out = [cmd + [">", build_log]]
+        if self.make_patch.get():
+            out.append(["vcdiff.py", "make", original, output, self.patch.get()])
+        mcmd = ["manifest.py", "make", base + ".manifest.json"]
         mcmd += cmd[cmd.index("--mod"):cmd.index("--mod") + 2] if "--mod" in cmd else []
         for flag in ("--realism", "--font"):
             if flag in cmd:
                 mcmd += cmd[cmd.index(flag):cmd.index(flag) + 2]
+        mcmd += ["--log", build_log]
+        if self.make_patch.get():
+            mcmd += ["--patch", shown_path(self.patch.get())]
         out.append(mcmd)
         return out
 
@@ -6961,25 +6971,56 @@ class BuildDialog:
             log = ["# %s  Build disc" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M")]
             ok = True
             for cmd in commands:
-                shown = ["python", "SRC/" + cmd[0]] + [quote(a) for a in cmd[1:]]
+                shown = ["python", "SRC/" + cmd[0]] + [a if a == ">" else quote(a)
+                                                       for a in cmd[1:]]
                 log.append(" ".join(shown))
                 with self.lock:
                     self.queue.append("> %s\n" % " ".join(shown))
+                # `> file` at the end: the output also goes to that file, as in a shell.
+                tee = None
+                if len(cmd) > 2 and cmd[-2] == ">":
+                    cmd, target = cmd[:-2], cmd[-1]
+                    try:
+                        tee = open(target, "w", encoding="utf-8", newline="\n")
+                    except OSError as e:
+                        with self.lock:
+                            self.queue.append("!! %s\n" % e)
+                        ok = False
+                        break
                 try:
+                    # UTF-8 on both ends of the pipe, whatever the console's code page.
                     self.proc = subprocess.Popen(
                         [sys.executable, "-u", os.path.join(SRC_DIR, cmd[0])] + cmd[1:],
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        env=dict(os.environ, PYTHONIOENCODING="utf-8"))
                 except OSError as e:
                     with self.lock:
                         self.queue.append("!! %s\n" % e)
                     ok = False
+                    if tee:
+                        tee.close()
                     break
+                # A character or a "\r\n" can straddle two reads: decode incrementally
+                # and hold back a trailing "\r" until the next read.
+                decoder = codecs.getincrementaldecoder("utf-8")("replace")
+                held = ""
                 while True:
                     data = self.proc.stdout.read1(4096)
-                    if not data:
-                        break
+                    text = held + decoder.decode(data, final=not data)
+                    held = ""
+                    if data and text.endswith("\r"):
+                        text, held = text[:-1], "\r"
+                    text = text.replace("\r\n", "\n")
+                    if not text:
+                        if not data:
+                            break
+                        continue
+                    if tee:
+                        tee.write(text)
                     with self.lock:
-                        self.queue.append(data.decode("utf-8", "replace").replace("\r\n", "\n"))
+                        self.queue.append(text)
+                if tee:
+                    tee.close()
                 code = self.proc.wait()
                 if code != 0:
                     ok = False

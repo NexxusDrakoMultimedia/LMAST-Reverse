@@ -18,8 +18,9 @@ The manifest is written next to the output by Build disc (the editor adds
   seed      the LMASTER seed
   tool      the repository's commit (when git is there) and LMASTER version
   writes    the file writes the build logged (with --log): file, what
-            changed it, bytes that differ from the original (--no-writes
-            leaves them out)
+            changed it, the switch it belongs to, bytes that differ from
+            the original (--no-writes leaves them out). Build disc saves
+            patch_disc.py's output as <name>.build.log and passes it
   patch     with --patch: the patch's name, size and SHA-256
   source    with --vanilla-sha1 (and --vanilla-redump): the disc it applies to
   executable_crc  the PCSX2 CRC of the built executable, read from the --log
@@ -35,6 +36,7 @@ Usage:
                         [--no-date] [--no-writes] [--patch <file.xdelta>]
                         [--vanilla-sha1 <hex>] [--vanilla-redump <number>]
     python manifest.py show <manifest.json>       # what this build changes from the retail game
+    python manifest.py changes <manifest.json>    # each switch's writes: what each changed, bytes
     python manifest.py diff <a.json> <b.json>     # switches and options that differ
     python manifest.py rebuild <manifest.json>    # the patch_disc.py options that rebuild it
     python manifest.py check   <manifest.json> --mod <switch>,... [--font <f>] [--realism <d>]
@@ -91,14 +93,98 @@ def repo_commit():
         return None
 
 
+# What a write that is not a switch's belongs to (write_switch).
+EDITED, LAYOUT = "(edited files)", "(disc layout)"
+
+
+def write_switch(why, by_label):
+    """What a write of a patch_disc.py log belongs to, from what the log says
+    changed it, as one string: a switch's name, or several joined by " + "
+    when more than one changed the file (patch_disc names them all: "--mod
+    third-tier, real-names", "<mod file> + --mod real-names"). An alias gives
+    the switch it is part of; "--skip-tutorial: ..." gives skip-tutorial; a
+    file of the mod folder (a path ending in a file name) gives EDITED;
+    "copy of <label>" belongs to the write `by_label` gives for that label,
+    or for its file when the copy names an entry ("MES.PAC#12:..."). The
+    rest (the table of contents, rebuilt packs, the disc's size, the
+    executable's copy of a pack's index) is LAYOUT."""
+    import patch_disc
+    if why.startswith("copy of "):
+        label = why[len("copy of "):]
+        return by_label.get(label) or by_label.get(label.split("#")[0], EDITED)
+    names = []
+    for part in why.split(" + "):
+        if part.startswith("--mod "):
+            for word in part[len("--mod "):].split(","):
+                word = word.strip()
+                word = patch_disc.SWITCH_ALIASES.get(word, word)
+                if word in patch_disc.SWITCH_NAMES and word not in names:
+                    names.append(word)
+            continue
+        word = re.split(r"[\s:;,]", part.lstrip("-"), maxsplit=1)[0]
+        word = patch_disc.SWITCH_ALIASES.get(word, word)
+        if word in patch_disc.SWITCH_NAMES or part.startswith("--"):
+            names.append(word)                # a switch, or a test option such as skip-tutorial
+        elif re.search(r"[/\\][^/\\;]*\.\w{1,5}$", part):
+            names.append(EDITED)
+    return " + ".join(names) if names else LAYOUT
+
+
 def parse_log(text):
-    """[{file, label, why, bytes}] for each write line in a patch_disc.py log."""
+    """[{file, why, bytes, switch}] for each write line in a patch_disc.py log:
+    `file` is the label patch_disc.py gives the write (the file, and for code
+    the address and what it is), `switch` what it belongs to (write_switch)."""
     out = []
     for line in text.splitlines():
         m = WRITE_LINE.match(line.strip())
         if m:
             out.append({"file": m["label"], "why": m["why"], "bytes": int(m["bytes"])})
+    by_label = {}
+    for w in out:                         # the copies' originals first, wherever they are
+        if not w["why"].startswith("copy of "):
+            w["switch"] = write_switch(w["why"], by_label)
+            by_label.setdefault(w["file"], w["switch"])
+    for w in out:
+        if "switch" not in w:
+            w["switch"] = write_switch(w["why"], by_label)
     return out
+
+
+def changes_text(m):
+    """Lines: for each switch (in table order; a file several switches changed
+    comes under all their names, after the first), then the edited files and
+    the disc layout, the writes it made: what each changed and the bytes that
+    differ. Writes that changed nothing are counted, not listed."""
+    import patch_disc
+    if "writes" not in m:
+        return ["this manifest has no writes (made without --log, or with --no-writes)"]
+    groups = {}
+    for w in m["writes"]:
+        groups.setdefault(w.get("switch") or write_switch(w["why"], {}), []).append(w)
+    rank = {s: i for i, s in enumerate(patch_disc.SWITCH_NAMES)}
+    rank.update({EDITED: len(rank), LAYOUT: len(rank) + 1})
+
+    def place(g):
+        first = g.split(" + ")[0]
+        return (rank.get(first, len(rank) - 2), g.count(" + "), g)
+    order = sorted(groups, key=place)
+    total = sum(w["bytes"] for w in m["writes"])
+    lines = ["%s build: %s writes, %s bytes differ from the original, by switch" % (
+        m["edition"], format(len(m["writes"]), ","), format(total, ","))]
+    for g in order:
+        ws = groups[g]
+        same = [w for w in ws if not w["bytes"]]
+        files = {w["file"].split(" ")[0] for w in ws}
+        lines.append("")
+        n = sum(w["bytes"] for w in ws)
+        lines.append("%s: %d write%s to %d file%s, %s byte%s%s" % (
+            g, len(ws), "" if len(ws) == 1 else "s", len(files), "" if len(files) == 1 else "s",
+            format(n, ","), "" if n == 1 else "s",
+            "; %d already as built" % len(same) if same else ""))
+        for w in ws:
+            if w["bytes"]:
+                lines.append("  %-70s %8s" % (w["file"], format(w["bytes"], ",")))
+    return lines
 
 
 def parse_crc(text):
@@ -388,6 +474,23 @@ def cmd_selftest():
         w = parse_log(log)
         check([(x["file"], x["bytes"]) for x in w] == [("SLES_541.51", 12), ("DAT/A.PAC", 0)],
               "write lines of a patch_disc log parse")
+        more = log + (
+            "out.iso: PRELOAD/S.PAC#3 <- copy of DAT/A.PAC, 5 bytes differ from the original\n"
+            "out.iso: disc:SLES_541.51 0x272840 (season tickets) <- season-status, 4 bytes differ from the original\n"
+            "out.iso: disc:SLES_541.51 0x533ad0 (block 2 size) <- save-expand, 4 bytes differ from the original\n"
+            "out.iso: PARAM/B.TBB <- mod/PARAM/B.TBB, 9 bytes differ from the original\n"
+            "out.iso: PRELOAD/T.PAC#1 <- copy of PARAM/B.TBB, 9 bytes differ from the original\n"
+            "out.iso: DATA.ISO sector 20 <- PARAM/B.TBB size; X.PAC moved, 2 bytes differ from the original\n"
+            "out.iso: disc:SLES_541.51 (0x108dc4) <- --skip-tutorial: nation, 1 bytes differ from the original\n")
+        got = [x["switch"] for x in parse_log(more)]
+        check(got == ["press-tendency", "real-names", "real-names", "season-status", "third-tier",
+                      EDITED, EDITED, LAYOUT, "skip-tutorial"],
+              "each write is put under its switch, a copy under its original's")
+        report = changes_text({"edition": "Max", "writes": parse_log(more)})
+        check("press-tendency: 1 write to 1 file, 12 bytes" in report
+              and any(line.startswith("real-names: 2 writes to 2 files, 5 bytes; 1 already as built")
+                      for line in report) and report[-2].startswith(LAYOUT),
+              "changes lists each switch's writes, the edited files and disc layout last")
     finally:
         os.remove(path)
     return 1 if problems else 0
@@ -401,6 +504,9 @@ def main(argv):
         return 0
     if cmd == "show" and len(args) == 1:
         print("\n".join(show_text(load(args[0]))))
+        return 0
+    if cmd == "changes" and len(args) == 1:
+        print("\n".join(changes_text(load(args[0]))))
         return 0
     if cmd == "diff" and len(args) == 2:
         print("\n".join(diff_text(load(args[0]), load(args[1]))))

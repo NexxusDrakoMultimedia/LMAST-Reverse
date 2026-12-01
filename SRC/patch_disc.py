@@ -6435,9 +6435,17 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
             file = norm(img.entry(target).path)
             if file in {norm(p) for p in files}:
                 if name in HOOKS_WITH_OLD:
-                    pairs[k] = (target, src, hook(file, data, original(img.entry(target).path)))
+                    new = hook(file, data, original(img.entry(target).path))
                 else:
-                    pairs[k] = (target, src, hook(file, data))
+                    new = hook(file, data)
+                # The write names every switch that changed the file ("--mod third-tier,
+                # real-names"; "<file> + --mod real-names" for a target), for the log and
+                # the manifest's writes (manifest.py).
+                if new != data and name not in src.split(" + --mod ")[-1].replace(
+                        "--mod ", "").split(", "):
+                    src = (src + ", " + name if src.startswith("--mod ")
+                           else "%s + --mod %s" % (src, name))
+                pairs[k] = (target, src, new)
                 adopted.setdefault(name, set()).update({file} | {norm(p) for p in also})
     index = Index(dat) if dat else None
     if write_copies and index is None:

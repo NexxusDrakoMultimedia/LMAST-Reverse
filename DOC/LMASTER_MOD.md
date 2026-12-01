@@ -194,16 +194,36 @@ what a build changes from the retail game.
 | `options` | the flags a switch reads: `eras-offset`, `skip-nation`, `font` and `realism` (the file or folder name only, not its path), `version`, `test-build` |
 | `seed` | the LMASTER seed ([above](#the-lmaster-seed)) |
 | `tool` | the repository's commit (a `+` after it when `SRC/` had uncommitted changes) and the version given to the title banner |
-| `writes` | with `--log`: each file write `patch_disc.py` printed, with what changed it and how many bytes differ (`--no-writes` leaves them out) |
+| `writes` | with `--log`: each file write `patch_disc.py` printed, with what changed it, the switch it belongs to (`switch`) and how many bytes differ (`--no-writes` leaves them out) |
 | `patch` | with `--patch`: the patch's name, size and SHA-256 |
 | `source` | with `--vanilla-sha1` (and `--vanilla-redump`): the disc the patch applies to |
 | `executable_crc` | with `--log`: the PCSX2 CRC of the built executable, which names the widescreen patch and PCSX2's state folders |
 
-`show` prints it for a person, `diff` lists the switches and options two
-builds do not share, `rebuild` prints the `patch_disc.py` options
-that make the same build, and `check <manifest> --mod <...> [--commit <hash>]`
-prints `!!` unless the manifest holds exactly that build, made from that
-commit with no uncommitted tools.
+`show` prints it for a person, `changes` lists each switch's writes,
+`diff` lists the switches and options two builds do not share,
+`rebuild` prints the `patch_disc.py` options that make the same build,
+and `check <manifest> --mod <...> [--commit <hash>]` prints `!!` unless
+the manifest holds exactly that build, made from that commit with no
+uncommitted tools.
+
+**Each write's switch.** `patch_disc.py` prints a line for every write:
+the file and, for code, the address and what it is, then what changed
+it. A file a switch brings in names that switch (`--mod real-names`),
+and when other switches then edit the same file, the line names them
+all (`--mod third-tier, real-names, retail-text`; a file of the mod
+folder edited by a switch is `<file> + --mod real-names`). A code change
+names its switch; a copy (`copy of <file>`) belongs to the write it
+copies. `manifest.py` keeps that as each write's `switch` (several
+joined by ` + `), with `(edited files)` for the mod folder's own files
+and `(disc layout)` for the rest: the table of contents, rebuilt
+packs, the disc's size and the executable's copy of `MES.PAC`'s index.
+`changes` groups the writes that way, in the switch table's order, and
+lists what each changed and the bytes that differ.
+
+File > Build disc saves `patch_disc.py`'s output beside the manifest as
+`<name>.build.log` (the logged command ends `> <name>.build.log`) and
+passes it to `manifest.py make --log`, with `--patch` when it makes a
+patch.
 
 **Releases** (Nexxus's choice, 2026-11-19): the LMASTER-Mod release ships
 `manifest-lite.json`, `manifest-full.json` and `manifest-max.json` beside
@@ -214,8 +234,6 @@ to its patch, the retail disc and the executable's CRC. The release build
 checks each with `check` against what `release.toml` says that edition
 builds and the pinned commit. The wiring is in the LMASTER-Mod repository. The tools commit and seed are what make a
 rebuild exact: the same switches on other commits can differ.
-Build disc does not pass `--log` yet, so its manifest has no `writes`
-([`TODO.md`](../TODO.md#playing-a-mod)).
 
 ## Status
 

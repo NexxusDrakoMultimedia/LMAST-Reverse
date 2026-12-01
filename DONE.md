@@ -133,7 +133,10 @@ modded disc's saves apart.
 - [x] Build manifests: `manifest.py` records a build's edition,
       switches, options, seed and tools commit, shows it in plain words,
       diffs two builds and prints the options that rebuild one; Build
-      disc writes one beside its output
+      disc writes one beside its output, with every write of the build
+      from its `<name>.build.log` and the patch's checksum, and `changes`
+      lists what each switch wrote (`patch_disc.py` names every switch
+      that changed a file)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [x] The players' guide, [`INSTALL.md`](INSTALL.md)
 - [x] The save editor and `save.py` read LMASTER full and max careers

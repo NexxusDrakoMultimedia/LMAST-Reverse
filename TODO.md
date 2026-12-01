@@ -38,18 +38,14 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **Playing a mod: each build's writes in its manifest**: Build disc
-   passes `patch_disc.py`'s output to `manifest.py make --log`, and a
-   "what this switch changed" report
-   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests)).
-2. **Playing a mod: the mod editor's tabs on the Japanese release**, tab
+1. **Playing a mod: the mod editor's tabs on the Japanese release**, tab
    by tab: each writer's checks against the Japanese tables, driven
    through the widgets
    ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release)).
-3. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
+2. **The LMASTER Mod: the save's camps block** (block 6): a camp's type
    number or its list position, the one open point of the edition pass
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels)).
-4. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+3. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -310,11 +306,6 @@ releases.
       own changes (the version bump, pins, changelog, testing list,
       README and `build_release.py`) are Nexxus's to make there, not
       prepared from here ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
-- [ ] **distribute** A manifest that lists each build's writes by file
-      (`manifest.py make --log` reads them from `patch_disc.py`'s output;
-      Build disc does not pass it yet), and a "what this switch changed"
-      report with the fields each switch touched
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **distribute** A docs site built from `DOC/` and the guides, with
       search and cross-links, a static site to host at
       lmaster.nexxusdrako.au (Nexxus's choice, 2026-11-19), so
