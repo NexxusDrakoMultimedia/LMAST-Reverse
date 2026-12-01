@@ -423,17 +423,27 @@ footer { margin-top: 64px; border-top: 1px solid var(--line-soft); padding-top: 
          font-size: 14px; line-height: 20px; max-width: 980px; }
 footer p { margin: 0 0 12px; }
 footer .values { color: var(--ink); }
-/* The two statements side by side, stacked on small screens, each under its `heading` title with
-   its flag 48px high and the flag's credit in 12px ink-muted (the design system's values.md). */
-.statements { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 32px; }
+/* The three statements side by side, wrapping onto more rows as the page narrows, each under its
+   `heading` title with its flag or badge 48px high and its credit in 12px ink-muted (the design
+   system's values.md). */
+.statements { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px;
+              margin-bottom: 32px; }
 .statements h2 { font: 400 24px/30px "HK Modular", Orbitron, sans-serif; letter-spacing: 0.03em;
                  text-transform: uppercase; color: var(--accent); border: 0; padding: 0; margin: 0 0 16px; }
-.statements img { display: block; height: 48px; width: auto;
-                  outline: 1px solid var(--line); outline-offset: 0; }   /* the flag's edge on any ground */
+.statements img { display: block; height: 48px; width: auto; }
+.statements .flag { outline: 1px solid var(--line); outline-offset: 0; }   /* the flag's edge on any ground */
+/* The 0RWX badge comes in a light version (black ink) and a dark one (white ink): show the one that
+   suits the theme in force, the reader's choice or else the system's. */
+.statements .badge-light { display: none; }
+[data-theme="light"] .statements .badge-light { display: block; }
+[data-theme="light"] .statements .badge-dark { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .statements .badge-light { display: block; }
+  :root:not([data-theme]) .statements .badge-dark { display: none; } }
 .statements .credit { font-size: 12px; line-height: 16px; color: var(--ink-muted); margin: 8px 0 16px; }
 .statements .values { font-size: 14px; line-height: 20px; color: var(--ink); }
 footer .copyright { border-top: 1px solid var(--line-soft); padding-top: 16px; }
-@media (max-width: 860px) { .statements { grid-template-columns: 1fr; gap: 32px; } }
+@media (max-width: 860px) { .statements { gap: 32px; } }
 @media (max-width: 1180px) { #toc { display: none; } }
 @media (max-width: 860px) {
   #side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line-soft); }
@@ -523,10 +533,11 @@ SITE_JS = r"""
 })();
 """
 
-# The two statements every public Nexxus Drako Multimedia surface carries, word for word (the design
-# system's values.md: the Acknowledgement's long form for a website footer, and the queer-by-design
+# The three statements every public Nexxus Drako Multimedia surface carries, word for word (the
+# design system's values.md: the Acknowledgement's long form for a website footer, the queer-by-design
 # statement ("actively backed. Not tolerated, backed.", the design system's wording since it
-# dropped em dashes, 2026-12-01). Each flag's credit line is the one values.md gives, with its links.
+# dropped em dashes, 2026-12-01), and the AI usage disclosure's long form at this project's level).
+# Each flag's credit line is the one values.md gives, with its links.
 ABORIGINAL_CREDIT = ('Australian Aboriginal flag designed by <a href="https://en.wikipedia.org/wiki/'
                      'Harold_Thomas_(artist)">Harold Thomas</a>. Vector by Trisreed via <a href="https://'
                      'commons.wikimedia.org/wiki/File:Australian_Aboriginal_Flag.svg">Wikimedia Commons</a>, '
@@ -555,6 +566,22 @@ QUEER = ("Nexxus Drako Multimedia is queer-run and queer-made. Trans, nonbinary,
          "aromantic, bi, pan, lesbian, gay and every other queer voice is welcome here, and actively "
          "backed. Not tolerated, backed. Transphobia, intersexphobia, homophobia, biphobia, acephobia "
          "and any other bigotry get you removed, no warnings and no debate. Trans rights are human rights.")
+# The AI usage disclosure (values.md's long form, at EXECUTE): the same words as the README's
+# Disclaimer. HTML, for the 0RWX link and the bold level.
+AI_DISCLOSURE = (
+    'This project follows the <a href="https://0rwx.com/">0RWX</a> framework at level '
+    '<strong>EXECUTE (AI:X)</strong>, which 0RWX calls AI made. Claude (by Anthropic) did most of '
+    'the making here: the reverse engineering, the tools and the docs. I (Nexxus) set the direction, '
+    'run the in-game tests and review every change.',
+    "I'm neither anti-AI nor pro-AI. I'm pro user choice, and this disclosure is here so you can "
+    "make yours. If you hate generative AI with the passion of a thousand suns, this project isn't "
+    "for you. If you're a far-right techbro chud, this project isn't for you either.")
+# The official AI:X badge, linked from 0rwx.com, not copied (CC0, Namtao Productions): the light
+# version draws in black, the dark one in white.
+AI_BADGE = "https://0rwx.com/static/AI-X-%s.svg"
+AI_BADGE_ALT = "AI:X, the EXECUTE level of the 0RWX scale: AI made"
+AI_CREDIT = ('<a href="https://0rwx.com/">0RWX</a> badge by Namtao Productions, '
+             '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.')
 
 
 def sidebar(here, entries):
@@ -608,12 +635,18 @@ def page_html(rel, title, body, here, entries, headings):
 <footer>
 <div class="statements">
 <section aria-labelledby="ack-title"><h2 id="ack-title">Acknowledgement of Country</h2>
-<img src="%s%s" alt="Australian Aboriginal flag" width="80" height="48">
+<img class="flag" src="%s%s" alt="Australian Aboriginal flag" width="80" height="48">
 <p class="credit">%s</p>
 <p class="values">%s</p></section>
 <section aria-labelledby="queer-title"><h2 id="queer-title">Queer by design</h2>
-<img src="%s%s" alt="Intersex-Inclusive Progress Pride flag" width="76" height="48">
+<img class="flag" src="%s%s" alt="Intersex-Inclusive Progress Pride flag" width="76" height="48">
 <p class="credit">%s</p>
+<p class="values">%s</p></section>
+<section aria-labelledby="ai-title"><h2 id="ai-title">AI usage disclosure</h2>
+<img class="badge-dark" src="%s" alt="%s" width="48" height="48">
+<img class="badge-light" src="%s" alt="%s" width="48" height="48">
+<p class="credit">%s</p>
+<p class="values">%s</p>
 <p class="values">%s</p></section>
 </div>
 <p class="copyright">%s, from <a href="%s%s">%s</a> on GitHub. GPL-3.0-or-later. A Nexxus Drako Multimedia project.</p>
@@ -624,6 +657,8 @@ def page_html(rel, title, body, here, entries, headings):
 """ % (html.escape(title), SITE_TITLE, FONTS, up, up, sidebar(here, entries), body, toc(headings),
        up, ABORIGINAL_FLAG, ABORIGINAL_CREDIT, html.escape(ACKNOWLEDGEMENT),
        up, FLAG, FLAG_CREDIT, html.escape(QUEER),
+       AI_BADGE % "dark", AI_BADGE_ALT, AI_BADGE % "light", AI_BADGE_ALT, AI_CREDIT,
+       AI_DISCLOSURE[0], html.escape(AI_DISCLOSURE[1]),
        html.escape(title), REPO_URL, rel, html.escape(rel), up, up)
 
 

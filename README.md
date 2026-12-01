@@ -72,18 +72,17 @@ finished.
 
 ## Disclaimer
 
-AI Usage Disclosure: This project follows the
-[0RWX](https://0rwx.com/) framework at level EXECUTE (AI:X). Automated AI
-agents and pipelines actively run tasks, execute scripts, or manage
-workflows within the environment under the supervision of Nexxus Drako.
-Claude (Anthropic) wrote the reverse engineering, the docs and the tools
-under Nexxus's direction, and Nexxus runs the in-game tests and reviews
-every change ([`CONTRIBUTORS.md`](CONTRIBUTORS.md)).
+AI usage disclosure: This project follows the [0RWX](https://0rwx.com/)
+framework at level **EXECUTE (AI:X)**, which 0RWX calls AI made. Claude
+(by Anthropic) did most of the making here: the reverse engineering, the
+tools and the docs. I (Nexxus) set the direction, run the in-game tests
+and review every change ([`CONTRIBUTORS.md`](CONTRIBUTORS.md) credits
+everyone else).
 
-Nexxus is neither anti-AI nor pro-AI, and is pro user choice. If you
-hate genAI with the passion of a thousand suns, this project is not for
-you. If you're a far-right techbro chud, this project is ALSO not for
-you.
+I'm neither anti-AI nor pro-AI. I'm pro user choice, and this
+disclosure is here so you can make yours. If you hate generative AI with
+the passion of a thousand suns, this project isn't for you. If you're a
+far-right techbro chud, this project isn't for you either.
 
 ## Requirements
 
