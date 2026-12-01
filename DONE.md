@@ -136,7 +136,10 @@ modded disc's saves apart.
       disc writes one beside its output, with every write of the build
       from its `<name>.build.log` and the patch's checksum, and `changes`
       lists what each switch wrote (`patch_disc.py` names every switch
-      that changed a file)
+      that changed a file). The LMASTER-Mod release build ships
+      `manifest-<edition>.json` for each edition, with every write and its
+      switch, checks each, and its bug-report guide asks for the manifest
+      of a disc built with the mod editor
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [x] The players' guide, [`INSTALL.md`](INSTALL.md)
 - [x] The save editor and `save.py` read LMASTER full and max careers

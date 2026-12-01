@@ -26,8 +26,8 @@ The manifest is written next to the output by Build disc (the editor adds
   executable_crc  the PCSX2 CRC of the built executable, read from the --log
             (what the widescreen patch and PCSX2's state folders are named by)
 
-A release's manifest leaves out the date (--no-date) and the writes
-(--no-writes), so building the same release again gives the same file.
+A release's manifest leaves out the date (--no-date), so building the same
+release again gives the same file; its writes are the same each time.
 
 Usage:
     python manifest.py make <out.json> [--mod <switch>,...] [--eras-offset <0-9>]

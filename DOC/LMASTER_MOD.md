@@ -227,12 +227,15 @@ patch.
 
 **Releases** (Nexxus's choice, 2026-11-19): the LMASTER-Mod release ships
 `manifest-lite.json`, `manifest-full.json` and `manifest-max.json` beside
-the patches. They are made with `--no-date` and `--no-writes`, so building
-the same release again gives the same file, and with `--patch`,
-`--vanilla-sha1`, `--vanilla-redump` and the build's `--log`, so each ties
-to its patch, the retail disc and the executable's CRC. The release build
+the patches. They are made with `--no-date`, so building the same release
+again gives the same file, and with `--patch`, `--vanilla-sha1`,
+`--vanilla-redump` and the build's `--log`, so each ties to its patch, the
+retail disc and the executable's CRC, and lists every write with its
+switch (Nexxus's choice, 2026-12-01: a reporter's manifest then answers
+which switch touched a file through `changes`). The release build
 checks each with `check` against what `release.toml` says that edition
-builds and the pinned commit. The wiring is in the LMASTER-Mod repository. The tools commit and seed are what make a
+builds and the pinned commit, checks that every write names its switch,
+and refuses a pin before `0808c3c`, whose `manifest.py` has no `changes`. The wiring is in the LMASTER-Mod repository. The tools commit and seed are what make a
 rebuild exact: the same switches on other commits can differ.
 
 ## Status
