@@ -350,11 +350,6 @@ aside, and every switch works on the Japanese release.
       and 6 different away kits. Other designs would need a roll that
       overrides the table's choice, which the game never does
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
-- [ ] **edit** Sponsors that follow a club's live rank (2026-11-19): the
-      sponsor tiers use the clubs' starting world rank, so a club that
-      rises or falls keeps its tier. The game's own rank at run time
-      (`pwkOteam_GetWorldClubRank`) would move a sponsor with the club
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers))
 - [ ] **rebuild** **Needed before LMASTER 1.0.0** (Nexxus's choice,
       2026-11-01): every switch works on the Japanese release
       (SLPM-66316), except the modern font, which may be PAL only

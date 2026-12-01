@@ -624,7 +624,17 @@ never with `--skip-tutorial`, which skips the opening playoffs
       logo of its sponsor's name (see
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers)). Still open, in a
       career: a club's sponsor changes from season to season but stays in
-      its slice, and a top club of a big league shows a big-name sponsor
+      its slice, and a top club of a big league shows a big-name sponsor.
+      Since 2026-12-01 the slice follows the club's world ranking from the
+      second season on ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-live-tier)):
+      on a full or max disc built after that date, play past the first
+      season's end, then find a computer club that moved far up or down
+      the world ranking (Information, All Clubs Ranking) and save a state
+      in a match against it; `python SRC/p2state.py kits <state.p2s>`
+      prints its sponsor, and `python SRC/sponsortiers.py info DAT` the
+      slice of each tier. Its sponsor should come from the tier of its new
+      place (place 1 to 28 is tier 0, the biggest, and every 27 or 28
+      places one tier lower)
 - [ ] Transfer fees on a max disc after the cut to the lower tiers (the fee
       tiers part of `--mod transfer-fees`, 2026-11-19): in the Post Player list the estimate for a
       player of rank 0 to 5 should be the retail game's, and for rank 6 to

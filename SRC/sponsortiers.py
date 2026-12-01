@@ -30,6 +30,14 @@ A and B are the two odd multipliers of patch_disc.sponsor_mults() (lmseed stream
 "random-sponsors"). Teams outside 3..last keep the plain hash 1 + (x >> 11) mod 199
 (expect() gives None for them).
 
+The tier follows the club (2026-12-01): a club of teams 3-441 with a world ranking position
+(pwkOteam_GetWorldClubRank 0x24bf70, block 2 record +0xa4, 1-441, set at each year end by
+SIMPRG.REL ClubRank::UpdateYearEnd 0x150790) takes tier (position - 1) * 16 / 441, the same
+near-equal cut of the ranking (live_tier). Before the first year end the positions are 0, so
+a career's first season uses the fixed tier from the starting world rank, as the third tier's
+clubs (no ranking record) always do. The position changes only at the year end, before the
+season changes, so a club's sponsor changes only between seasons.
+
 The machine code, sponsor_tier_words(), is a leaf routine the sponsors' code calls in place
 of its own hash (splice_call()); its tables, table_bytes(), are one block:
 
@@ -62,7 +70,24 @@ KINDS = 199                      # the main sponsors, numbers 1-199 (patch_disc.
 SPONSOR_TABLE, SPONSOR_RECORD, FEE_OFFSET = 0x23D978, 0x48, 0x14      # SIMPRG.REL, plSponsor_GetDb
 M32 = 0xFFFFFFFF
 TIER_START, TIER_LEN, CLUB_TABLE = 0, 16, 32     # offsets in the table block
-CODE_MAX_WORDS = 32
+CODE_MAX_WORDS = 64
+# The live world ranking (pwkOteam_GetWorldClubRank, 0x24bf70): the club's position, 1 the best
+# of the RANKED clubs (teams 1-441) and 0 before the first year end's ranking, is the u16 at
+# +0xa4 of its block 2 record, record team - 2 (pwkOteam_Team2Otindex, 0x24b7e8, for teams
+# 3-441), 0xa8 bytes each. Block 2 is u32[P + 0x1c] + u32[P + 0x30] (PlPworkTask::pwGet,
+# 0x21da50), P the pwork root (plPwork_GetPwork, 0x21d6e0: lui 0x39 / lw 0x9a8 on PAL).
+PWORK_PAL = (0x39, 0x9A8)       # the pwork root's lui and lw halves (patch_disc.CaveBuild.pwork)
+PWORK_BASE, PWORK_BLOCK2 = 0x1C, 0x30
+OT_RECORD, OT_WORLD_POS = 0xA8, 0xA4
+RANKED, RESIDENT = 441, 439     # positions 1-441; clubs with a record: teams 3-441
+
+
+def live_tier(position):
+    """The tier of a world ranking position: 16 near-equal slices of the 441 places, as the
+    fixed tiers cut the clubs; None for 0 (not ranked yet) or a position past 441."""
+    if not 1 <= position <= RANKED:
+        return None
+    return (position - 1) * TIERS // RANKED
 
 
 class Plan:
@@ -130,13 +155,15 @@ def build(dat, last=TEAM_LAST, rel=None, fees=None, tiers=None):
     return plan
 
 
-def expect(plan, team, season):
+def expect(plan, team, season, position=0):
     """The sponsor number the routine writes for `team` in `season` (-1 for the opening
     playoffs, 0 on), or None for a team outside 3..last, which keeps the plain hash
-    (patch_disc.sponsor_hash)."""
+    (patch_disc.sponsor_hash). `position` is the club's live world ranking position: a club
+    of teams 3-441 that has one takes the tier of it (live_tier), any other the fixed tier."""
     if not TEAM_FIRST <= team <= plan.last:
         return None
-    start, length = plan.slices[plan.tier[team]]
+    tier = live_tier(position) if team - TEAM_FIRST < RESIDENT else None
+    start, length = plan.slices[plan.tier[team] if tier is None else tier]
     x = (team * plan.a + season * plan.b) & M32
     return plan.order[start + (x >> 11) % length]
 
@@ -220,22 +247,41 @@ def table_bytes(plan):
     return tier_bytes(plan) + club_bytes(plan) + list_bytes(plan)
 
 
-def sponsor_tier_words(tables, last=TEAM_LAST):
+def sponsor_tier_words(tables, last=TEAM_LAST, pwork=PWORK_PAL):
     """The leaf routine (words) that writes the main sponsor to PlUnif +4 ($s2), for the team
     id in $s1, from the table block at address `tables`. In: $t1 the hash x = team * A + season
     * B; out: PlUnif +4 written; $t1, $v1, $s0-$s3, $ra and the stack are left alone, $t0 and
-    $t2-$t6 are used. A team outside 3..last gets the plain hash's sponsor. It ends in `jr $ra`:
-    call it with jal where the sponsors' code hashes (splice_call). The routine is the same
-    for any `tables` and `last` bar the constants in its words."""
+    $t2-$t6 are used. A team outside 3..last gets the plain hash's sponsor. A club of teams
+    3-441 with a live world ranking position takes the tier of that position (live_tier),
+    read through the pwork root whose lui and lw halves are `pwork` (this build's
+    plPwork_GetPwork); before the first ranking, or with no pwork, it keeps its fixed tier.
+    It ends in `jr $ra`: call it with jal where the sponsors' code hashes (splice_call). The
+    routine is the same for any `tables`, `last` and `pwork` bar the constants in its words."""
     import patch_disc as pd
     clubs = last - TEAM_FIRST + 1
     padded = -(-clubs // 4) * 4
     lst = CLUB_TABLE + padded
+    hi, lo = pwork
     return pd._asm(0, [
         pd.addiu(pd.T0, pd.S1, -TEAM_FIRST), pd.sltiu(pd.T2, pd.T0, clubs),
         ("beqz", pd.T2, "plain"), pd.NOP,                       # not a club of teams 3..last
         pd.lui(pd.T4, tables >> 16), pd.ori(pd.T4, pd.T4, tables & 0xFFFF),
-        pd.addu(pd.T3, pd.T4, pd.T0), pd.lbu(pd.T3, CLUB_TABLE, pd.T3),      # the club's tier
+        pd.addu(pd.T3, pd.T4, pd.T0), pd.lbu(pd.T3, CLUB_TABLE, pd.T3),      # the club's fixed tier
+        # The live tier: teams 3-441 only (the third tier's clubs have no ranking record).
+        pd.sltiu(pd.T2, pd.T0, RESIDENT), ("beqz", pd.T2, "tier"), pd.NOP,
+        pd.lui(pd.T5, hi), pd.lw(pd.T5, lo, pd.T5),                         # P, the pwork root
+        ("beqz", pd.T5, "tier"), pd.NOP,
+        pd.lw(pd.T6, PWORK_BASE, pd.T5), pd.lw(pd.T5, PWORK_BLOCK2, pd.T5),
+        pd.addu(pd.T5, pd.T5, pd.T6),                                       # block 2
+        pd.addiu(pd.T6, pd.T0, 1),                                          # its record, team - 2
+        pd.sll(pd.T2, pd.T6, 7), pd.addu(pd.T5, pd.T5, pd.T2),              # * 0xa8 = 128 + 32 + 8
+        pd.sll(pd.T2, pd.T6, 5), pd.addu(pd.T5, pd.T5, pd.T2),
+        pd.sll(pd.T2, pd.T6, 3), pd.addu(pd.T5, pd.T5, pd.T2),
+        pd.lhu(pd.T2, OT_WORLD_POS, pd.T5), pd.addiu(pd.T2, pd.T2, -1),     # position - 1
+        pd.sltiu(pd.T6, pd.T2, RANKED), ("beqz", pd.T6, "tier"), pd.NOP,    # 0 or past 441: fixed
+        pd.sll(pd.T2, pd.T2, 4), pd.addiu(pd.T6, pd.ZERO, RANKED),
+        pd.divu(pd.T2, pd.T6), pd.mflo(pd.T3),                              # (position - 1) * 16 / 441
+        ("label", "tier"),
         pd.addu(pd.T3, pd.T3, pd.T4), pd.lbu(pd.T5, TIER_START, pd.T3), pd.lbu(pd.T6, TIER_LEN, pd.T3),
         pd.srl(pd.T2, pd.T1, 11), pd.divu(pd.T2, pd.T6), pd.mfhi(pd.T2),     # (x >> 11) mod length
         pd.addu(pd.T2, pd.T2, pd.T5), pd.addu(pd.T2, pd.T2, pd.T4),
@@ -324,6 +370,23 @@ def cmd_check(dat, rel=None):
     return 1 if failed else 0
 
 
+LIVE_POSITIONS = (0, 1, 27, 28, 29, 221, 440, 441, 442, 600, 0xFFFF)
+
+
+def _pwork_memory(team, position, pwork=PWORK_PAL):
+    """{address: byte}: a pwork root, block 2, and `position` in team's block 2 record (for any
+    team: the routine must read it only for teams 3-441)."""
+    hi, lo = pwork
+    root = ((hi << 16) + (lo - 0x10000 if lo & 0x8000 else lo)) & M32
+    p, base, off = 0x1000000, 0x1100000, 0x20000
+    rec = base + off + (team - 2) * OT_RECORD + OT_WORLD_POS
+    out = {}
+    for addr, value, n in ((root, p, 4), (p + PWORK_BASE, base, 4), (p + PWORK_BLOCK2, off, 4),
+                           (rec, position, 2)):
+        out.update({addr + i: value >> (8 * i) & 255 for i in range(n)})
+    return out
+
+
 def cmd_selftest(dat, rel=None):
     import cluberas
     import patch_disc as pd
@@ -342,10 +405,16 @@ def cmd_selftest(dat, rel=None):
         if len(cave) * 4 > pd.GATE_CAVE - pd.SPONSOR_CAVE:
             print("  !! the spliced sponsors' code is %d words, over its space" % len(cave))
             bad += 1
-        for season in range(-1, 100):
+        # Every season with no game memory (the fixed tiers), then four with a live world ranking
+        # position in the club's block 2 record, reached through the pwork root as the game holds it.
+        cases = [(season, None) for season in range(-1, 100)]
+        cases += [(season, pos) for season in range(4) for pos in LIVE_POSITIONS]
+        for season, position in cases:
             for team in range(0, 600):
                 runs += 1
                 mem = {base_tables + i: b for i, b in enumerate(table)}
+                if position is not None:
+                    mem.update(_pwork_memory(team, position))
                 plunif = 0x2000000
 
                 def keika(reg, season=season):
@@ -363,14 +432,15 @@ def cmd_selftest(dat, rel=None):
                 got = (mem.get(plunif + 4, 0), mem.get(plunif + 5, 0))
                 if 3 <= team <= 542:
                     sponsor, supplier = pd.sponsor_hash(team, season)
-                    want_sponsor = expect(plan, team, season)
+                    want_sponsor = expect(plan, team, season, position or 0)
                     want = (sponsor if want_sponsor is None else want_sponsor, supplier)
                 else:
                     want = (0, 0)
                 if got != want or (kind, target) != ("jr", 0x26EC24) or reg[pd.V1] != 1:
                     bad += 1
                     if bad < 6:
-                        print("  !! team %d season %d wrote %s, wanted %s" % (team, season, got, want))
+                        print("  !! team %d season %d position %s wrote %s, wanted %s" % (
+                            team, season, position, got, want))
     print("selftest: %d runs of the sponsors' code with the routine spliced in%s" % (
         runs, "  !! %d wrong" % bad if bad else ", 0 wrong"))
     return 1 if bad else 0

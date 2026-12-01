@@ -228,7 +228,12 @@ You can build the mod in three editions from named switches
       sponsor is drawn from its tier's slice of the 199 main sponsors,
       sorted by fee, instead of from all of them, so the better clubs get
       the bigger sponsors; the per-season draw stays. `sponsortiers.py`
-      plans it and `patch_disc.py` builds it
+      plans it and `patch_disc.py` builds it. Since 2026-12-01 (Nexxus's
+      choice) the tier follows the club's live world ranking position,
+      set at each year end, with the fixed tier until the first one; the
+      routine grew to 53 words at `CAVE + 0xc000` and the segment to
+      `0xc100`, checked by emulation and read back from PAL and Japanese
+      builds
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers),
       [`ECONOMY.md`](DOC/ECONOMY.md#sponsors))
 - [x] Keeper kits in the kit standard (Nexxus's idea, 2026-11-19): the 114

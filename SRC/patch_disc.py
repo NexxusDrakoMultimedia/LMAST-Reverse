@@ -3668,11 +3668,12 @@ def words(*ws):
 # (0x82000). Code there is reached from the executable and from every
 # overlay with plain j/jal. The file keeps its size.
 # CAVE_SIZE grew from 0x400 to 0x1400 for club-eras' tables, to 0x4200 for kit-eras' and to
-# 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
+# 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
+# and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
 # executable alike, and EE RAM below the executable is free to 0x100000).
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC000
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC100
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 PHDR2 = 0x54
 PAL_SEGMENT_END = 0x46A2DC      # the first segment's file end; the cave's file offset follows it by 0x74
@@ -4431,8 +4432,10 @@ STD_TABLE = CAVE + 0x5850                                 # the standards' table
 kit_eras = False                                          # set by main with --mod club-kits
 # sponsor-tiers (Nexxus's idea, 2026-11-19; sponsortiers.py): the main sponsor of a club comes from its tier's
 # slice of the 199 main sponsors sorted by fee, not from all of them. A leaf routine at SPONSOR_PICK, its
-# tables at SPONSOR_TIERS, called from the sponsors' code where it hashes.
-SPONSOR_PICK, SPONSOR_TIERS = CAVE + 0xBC80, CAVE + 0xBD00
+# tables at SPONSOR_TIERS, called from the sponsors' code where it hashes. The routine takes a club's tier
+# from its live world ranking position once there is one (2026-12-01; it was at CAVE + 0xBC80, 27 words,
+# before it grew to 53).
+SPONSOR_TIERS, SPONSOR_PICK = CAVE + 0xBD00, CAVE + 0xC000
 sponsor_tiers = False                                     # set by main with --mod club-kits
 kit_standards = False                                     # set by main with --mod club-kits
 
@@ -4597,7 +4600,7 @@ def plan_kit_standards(f, img, adopted=()):
     import clubpresets
     plan = _kit_plan(f, img, "kit-standards")
     table = kiteras.std_table_bytes(plan)
-    if STD_TABLE + len(table) > SPONSOR_PICK:
+    if STD_TABLE + len(table) > SPONSOR_TIERS:
         raise ValueError("kit-standards' table outgrows its space in the code segment")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
         f, img, [(STD_CAVE, words(*std_words(build=CaveBuild(f, img))), "the standards' code"),
@@ -4638,10 +4641,14 @@ def plan_sponsor_tiers(f, img, adopted=()):
     if bad:
         raise ValueError("sponsor-tiers: " + "; ".join(bad))
     table = sponsortiers.table_bytes(plan)
-    if SPONSOR_TIERS + len(table) > CAVE + CAVE_SIZE:
-        raise ValueError("sponsor-tiers' tables outgrow the code segment")
+    if SPONSOR_TIERS + len(table) > SPONSOR_PICK:
+        raise ValueError("sponsor-tiers' tables outgrow their space in the code segment")
+    # The routine reads the live world ranking through this build's pwork root.
+    pick = sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last, CaveBuild(f, img).pwork)
+    if SPONSOR_PICK + 4 * len(pick) > CAVE + CAVE_SIZE:
+        raise ValueError("the sponsor tiers' routine outgrows the code segment")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
-        f, img, [(SPONSOR_PICK, words(*sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last)), "the sponsor tiers' routine"),
+        f, img, [(SPONSOR_PICK, words(*pick), "the sponsor tiers' routine"),
                  (SPONSOR_TIERS, table, "the sponsor tiers' tables")])
     return word_jobs(f, img, "sponsor-tiers", jobs)
 

@@ -725,7 +725,7 @@ and every league, and the 114 kits seen in a match.
 
 **With `sponsor-tiers`** the six words of the plain sponsor hash
 (`srl`, `addiu`, `divu`, `mfhi`, `addiu`, `sb`) become a `jal` to a
-routine at `CAVE + 0xbc80` and a nop, and the routine draws the sponsor
+routine at `CAVE + 0xc000` and a nop, and the routine draws the sponsor
 from the club's tier ([Sponsor tiers](#sponsor-tiers)). Everything else
 of the sponsors' code stays: the supplier hash, and the tail that
 returns or jumps on to the kit code (the sponsor tiers are part of
@@ -1097,12 +1097,18 @@ before 0.6.0 the switch `sponsor-tiers`, which needed `random-sponsors`; built 2
 `sponsortiers.py`, with `plan_sponsor_tiers` in `patch_disc.py`). The
 better the club, the bigger its main sponsor: a club's sponsor is drawn
 from its tier's slice of the 199 main sponsors sorted by fee, not from
-all 199, and it is still a new draw each season. **Built; the machine
-code is checked against the plan by emulation (`sponsortiers.py
-selftest DAT`: 121,200 runs of the sponsors' code with the routine
-spliced in, 0 wrong). Read back from a built disc (`LMAST-test-kits6.iso`,
-2026-11-19: the routine, its tables and the sponsors' code with the call
-equal what the tools generate). Seen in PCSX2 (Nexxus's states, 2026-11-19, `LMAST-test-3b.iso`,
+all 199, and it is still a new draw each season. Since 2026-12-01
+the tier follows the club: once the world ranking has run, a club's tier
+comes from its live position, so a club that rises or falls changes slice
+the next season ([The live tier](#the-live-tier); Nexxus's choice).
+**Built; the machine code is checked against the plan by emulation
+(`sponsortiers.py selftest DAT`: 174,000 runs of the sponsors' code with
+the routine spliced in, both club ranges, 101 seasons with no ranking and
+four at eleven live positions, 0 wrong). Read back from built discs: the
+first routine (`LMAST-test-kits6.iso`, 2026-11-19), and the live one on
+PAL and the Japanese release (2026-12-01, `--mod club-kits,third-tier`:
+the routine with each build's own pwork root, its tables and the
+sponsors' call equal what the tools generate). Seen in PCSX2 (Nexxus's states, 2026-11-19, `LMAST-test-3b.iso`,
 read with `python SRC/p2state.py kits`): the sponsors fall with the tier. Manchester United
 (team 13, tier 0) carried sponsor 7 (Yotsuha Group), Ipswich (team 31, tier 5) sponsor 58 (Mestlands),
 and two third-tier clubs (Eintracht Trier, team 450, and team 449, tier 15) sponsors 193 (Fostymisty)
@@ -1160,9 +1166,41 @@ multipliers of the `random-sponsors` hash, from the
 | 14 | 176 to 187 | 57,000 to 75,000 |
 | 15 | 188 to 199 | 30,000 to 54,000 |
 
-**The routine and the tables.** The routine is a leaf of 27 words at
-`CAVE + 0xbc80` (`0xebc80`, `SPONSOR_PICK`), the same length for both
-club ranges. It is called with the hash *x* in `$t1`, the team id in `$s1`
+### The live tier
+
+The game ranks the clubs once a season. At each year end
+(`Sche.YearEnd`, after the season-end report and before the save and the
+next season, [`GAME_FLOW.md`](GAME_FLOW.md#the-season-loop-rootmainseq-l15l24)),
+`SIMPRG.REL` `ClubRank::UpdateYearEnd` (`0x150790`) gives every club new
+world rank points and a new position, 1 the best of the 441 teams 1 to
+441 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)). A club's
+position is the u16 at `+0xa4` of its block 2 record
+(`pwkOteam_GetWorldClubRank`, `0x24bf70`), record *team* − 2 for teams 3
+to 441 (`pwkOteam_Team2Otindex`, `0x24b7e8`), `0xa8` bytes each; block 2
+is `u32[P + 0x1c] + u32[P + 0x30]` (`PlPworkTask::pwGet`, `0x21da50`),
+*P* the pwork root that `plPwork_GetPwork` (`0x21d6e0`) loads
+(**confirmed**, all four). Before the first year end every position is 0.
+
+The routine takes a club's tier from its position when it has one:
+
+```text
+tier = (position - 1) * 16 / 441        position 1 to 441: 16 slices of 27 or 28 places
+```
+
+the same near-equal cut of the ranking as the fixed tiers. A position of
+0 (a career's first season), a position past 441, a missing pwork root
+(the title screens) and the third tier's clubs (teams 442 to 459, which
+have no ranking record) keep the fixed tier from the starting world rank.
+The position changes only at the year end, and no kit is drawn between
+it and the new season, so a club's sponsor still changes only between
+seasons. The kits, suppliers and managers keep their fixed tiers
+([Planned](#planned)).
+
+**The routine and the tables.** The routine is a leaf of 53 words at
+`CAVE + 0xc000` (`0xec000`, `SPONSOR_PICK`; 27 words at `CAVE + 0xbc80`
+before it read the live rank), the same length for both club ranges and
+both releases, bar the pwork root's address, which `patch_disc.CaveBuild`
+reads from each build's `plPwork_GetPwork`. It is called with the hash *x* in `$t1`, the team id in `$s1`
 and the `PlUnif` in `$s2`, writes `PlUnif +4`, uses `$t0` and `$t2` to
 `$t6` and leaves `$t1`, `$v1`, `$s0` to `$s3`, `$ra` and the stack alone.
 A team outside 3 to 441 (3 to 459 with [`tier3-eras`](#tier-3-eras)) gets
@@ -1178,7 +1216,8 @@ to call for any team. The tables are one block at `CAVE + 0xbd00`
 | after the clubs | 199 bytes and a zero byte | the sponsor numbers sorted by fee, best first |
 
 That is 672 bytes, or 692 with `tier3-eras`. The block grew the code
-segment to `0xc000` ([The code segment](#the-code-segment)).
+segment to `0xc000`, and the live routine after it to `0xc100`
+([The code segment](#the-code-segment)).
 
 **The hand-over from the sponsors' code.** The sponsors' code
 ([Random sponsors](#random-sponsors)) hashes the sponsor with six words
@@ -1208,9 +1247,8 @@ season through the hash, so a tier's sponsors rotate without any
 [`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#the-sponsor-and-supplier-logos-on-a-generated-kit),
 read from the docs and not checked against the images, so a tier's logos
 may not match its names); the Japanese release in the game;
-whether a tier fixed from the starting world rank, not the live one,
-looks right over a long career ([Planned](#planned)); and the whole
-switch in the game.
+how the live tier looks over a long career (a club's sponsor following
+its rise or fall, a season late); and the whole switch in the game.
 
 ## Tier 3 eras
 
@@ -1263,7 +1301,7 @@ manager 1924 (L.Rogers) and 0 of 33 kit bytes differ. Nexxus passed the check. S
 
 ## The code segment
 
-The LMASTER code segment is at `CAVE` = `0xe0000`, `0xc000` bytes
+The LMASTER code segment is at `CAVE` = `0xe0000`, `0xc100` bytes
 (`patch_disc.CAVE`, `CAVE_SIZE`), loaded from the zero bytes after the
 executable's first segment (`0x57d58` of them, on the PAL and the
 Japanese file alike). It was at `0xf8000` until 2026-11-19: it moved
@@ -1287,12 +1325,14 @@ offset is meant.
 | `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code) |
 | `+0x1800` | `0xe1800` | the kit table, 16,452 bytes with `tier3-eras` |
 | `+0x5850` | `0xe5850` | the standards' table, 25,592 bytes with `tier3-eras` |
-| `+0xbc80` | `0xebc80` | the sponsor tiers' routine (`SPONSOR_PICK`), 27 words |
+| `+0xbc80` | `0xebc80` | unused since 2026-12-01 (the sponsor tiers' first routine) |
 | `+0xbd00` | `0xebd00` | the sponsor tiers' tables (`SPONSOR_TIERS`), 672 bytes (692 with `tier3-eras`) |
+| `+0xc000` | `0xec000` | the sponsor tiers' routine (`SPONSOR_PICK`), 53 words |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
-table and to `0xc000` for the sponsor tiers' routine and tables. A
+table, to `0xc000` for the sponsor tiers' routine and tables and to
+`0xc100` for the routine that reads the live rank. A
 switch that is off leaves its part zero.
 
 ## Real names
@@ -2004,15 +2044,13 @@ started:
 - **Club eras, what is left** (Nexxus's idea, 2026-11-19). The managers
   ([Club eras](#club-eras)), the suppliers and kits ([Kit eras](#kit-eras),
   [Kit standards](#kit-standards)) and the main sponsors
-  ([Sponsor tiers](#sponsor-tiers)) are built. They all sort the clubs
-  once, by the starting world rank, so a club that rises or falls keeps
-  its tier. A tier that follows the live rank (`pwkOteam_GetRank`,
-  `0x24bec8`, 0 to 31, and `pwkOteam_GetWorldClubRank`, `0x24bf70`, both
-  live values, **confirmed** in the code) would let sponsors and
-  suppliers follow a club as it rises, as the first proposal had it. The
-  managers' tiers stay fixed on purpose: fixed tiers with their own
-  slices are what keep one manager per club. Nothing is started, and
-  the choice is Nexxus's.
+  ([Sponsor tiers](#sponsor-tiers)) are built. The main sponsors follow
+  the live world rank since 2026-12-01 ([The live tier](#the-live-tier)).
+  The suppliers and kits still sort the clubs once, by the starting
+  world rank, so a club that rises or falls keeps its kit tier; the same
+  live position could move them too. The managers' tiers stay fixed on
+  purpose: fixed tiers with their own slices are what keep one manager
+  per club. The choice is Nexxus's.
 
   Still unknown: what makes a manager or coach better, for the tiers
   (the ability bars,
