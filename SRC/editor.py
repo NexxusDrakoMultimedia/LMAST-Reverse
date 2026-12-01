@@ -4068,7 +4068,10 @@ class TextTab(Tab):
         bar = ttk.Frame(self.frame)
         bar.pack(fill="x", padx=6, pady=6)
         ttk.Label(bar, text="Language").pack(side="left")
-        self.lang_var = tk.StringVar(value="1 English")
+        # The slot with the game's text: English on PAL, Japanese on the Japanese
+        # release (whose slots 1-6 are placeholders).
+        lang = app.mod.lang
+        self.lang_var = tk.StringVar(value="%d %s" % (lang, LANG_NAMES[lang]))
         box = ttk.Combobox(bar, textvariable=self.lang_var, state="readonly", width=14,
                            values=["%d %s" % kv for kv in enumerate(LANG_NAMES)])
         box.pack(side="left", padx=(4, 12))
@@ -4888,13 +4891,14 @@ class FreeAgentsTab(Tab):
         self.search_button.pack(side="left")
         self.count_label = ttk.Label(bar, text="")
         self.count_label.pack(side="left", padx=12)
-        ttk.Label(self.frame, text="Pick a slot on the left and a player on the right, then "
-                                   "Replace. The Transfer List only shows free agents whose rank "
-                                   "is in the band for the club's rank: 0-5 for a new club, at "
-                                   "most %d for any club (DOC/PLRESOURCESIM_FORMAT.md). A player "
-                                   "in a club's squad can't also be a free agent."
-                                   % plrsim.TRANSFER_LIST_MAX_RANK,
-                  foreground="#555", wraplength=1100, justify="left").pack(anchor="w", padx=8)
+        self.help = ttk.Label(self.frame, text="Pick a slot on the left and a player on the "
+                              "right, then Replace. The Transfer List only shows free agents "
+                              "whose rank is in the band for the club's rank: 0-5 for a new "
+                              "club, at most %d for any club (DOC/PLRESOURCESIM_FORMAT.md). A "
+                              "player in a club's squad can't also be a free agent."
+                              % plrsim.TRANSFER_LIST_MAX_RANK,
+                              foreground="#555", wraplength=1100, justify="left")
+        self.help.pack(anchor="w", padx=8)
 
         panes = ttk.PanedWindow(self.frame, orient="horizontal")
         panes.pack(fill="both", expand=True, padx=6, pady=6)
@@ -4939,8 +4943,10 @@ class FreeAgentsTab(Tab):
             self.ids = None
             if self.app.mod.japanese and isinstance(e, IndexError):
                 # The Japanese PLRESOURCESIM.PAC stops before entry 15: PAL added the free-agent list.
-                self.app.status("The Japanese release has no free-agent list (PAL added it), so this "
-                                "tab has nothing to edit there.")
+                text = ("The Japanese release has no free-agent list (PAL added it), so this "
+                        "tab has nothing to edit there.")
+                self.help.configure(text=text, foreground="")
+                self.app.status(text)
                 return
             self.app.status("Couldn't load the free agents: %s" % e)
             messagebox.showerror("Free agents", "Couldn't load the free agents:\n%s" % e)

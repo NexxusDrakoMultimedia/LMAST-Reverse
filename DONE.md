@@ -327,7 +327,11 @@ You can build the mod in three editions from named switches
       Build disc. Driven through the widgets: all 24 tabs open, a People and
       a PR events edit save and replay to the same bytes, a disc built from
       the folder holds the edited executable, and a Japanese-layout save
-      edits and saves
+      edits and saves. Then every tab, one by one (2026-12-01): an edit in
+      each of the 22 tabs with something to edit, saved and replayed to the
+      same bytes, the writers' rules holding on the Japanese tables; the
+      Text tab opens on the Japanese slot, and the Free agents tab says in
+      the tab that there is no list
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release))
 - [x] `--mod club-eras` on the Japanese release (2026-11-21): the
       managers' code and tables, called from the same function as on PAL

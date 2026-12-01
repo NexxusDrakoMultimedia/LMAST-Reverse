@@ -154,11 +154,16 @@ def build_ranking(players, entry2):
     return order, inverse, table
 
 
+def group_table_address(sles):
+    """The group table's address in this executable (GROUP_TABLE on PAL)."""
+    import gamever
+    return gamever.at(sles, GROUP_TABLE)
+
+
 def sles_group_table(sles):
     """(file offset, the 208 values) of the group table in an executable."""
-    import gamever
     import sles_disasm
-    off = sles_disasm.Elf(sles).v2f(gamever.at(sles, GROUP_TABLE))
+    off = sles_disasm.Elf(sles).v2f(group_table_address(sles))
     with open(sles, "rb") as f:
         f.seek(off)
         return off, list(struct.unpack("<%di" % (GROUP_ROWS * GROUP_COLS),
@@ -1230,7 +1235,7 @@ def cmd_roundtrip(paths, sles=None):
                                          ("entry 3", entry3, db.rank_values),
                                          ("group table", table, held)) if list(a) != list(b)]
             print("%s  ranking rebuilt: entries 2 and 3, %s group table at %#x %s%s" % (
-                path, sles, GROUP_TABLE, "differ" if p else "identical",
+                path, sles, group_table_address(sles), "differ" if p else "identical",
                 "  !! %s differ" % ", ".join(p) if p else ""))
 
 
@@ -1277,7 +1282,8 @@ def write_pack(out_path, db, records, sles=None):
         _, _, before = build_ranking(list(db.records("players")), db.entry2)
         if held != before:
             raise SystemExit("%s: the group table at %#x doesn't match %s's ranking; give the "
-                             "executable that goes with this pack" % (sles_in, GROUP_TABLE, db.path))
+                             "executable that goes with this pack"
+                             % (sles_in, group_table_address(sles_in), db.path))
         try:
             entry2, entry3, table = build_ranking(players, db.entry2)
         except ValueError as e:
@@ -1289,7 +1295,7 @@ def write_pack(out_path, db, records, sles=None):
             f.write(exe)
         moved = sum(1 for a, b in zip(entry2, db.entry2) if a != b)
         print("%s: group table at %#x, %d of %d starts changed; entries 2 and 3 re-sorted, "
-              "%s" % (sles_out, GROUP_TABLE, sum(1 for a, b in zip(table, held) if a != b),
+              "%s" % (sles_out, group_table_address(sles_in), sum(1 for a, b in zip(table, held) if a != b),
                       len(table), _plural(moved, "place") + " changed"))
     else:
         breaks = ranking_breaks(db.entry2, players)

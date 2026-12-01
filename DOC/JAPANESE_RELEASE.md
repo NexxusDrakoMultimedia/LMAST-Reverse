@@ -224,6 +224,8 @@ What differs there:
   which `patch_disc.py` takes as `disc:SLPM_663.16`.
 - **No free agents.** The Japanese `PLRESOURCESIM.PAC` has no free-agent list
   (PAL added it), so that tab only says so.
+- **The Text tab** opens on message slot 0 (Japanese), where PAL's opens
+  on slot 1 (English); the other slots are placeholders.
 - **Build disc** looks for the Japanese Redump image (redump.info disc 30266,
   `extract_disc.REDUMP[1]`) and passes `--dat DAT_JP`.
 
@@ -235,10 +237,31 @@ a disc built from that folder holds the edited executable; the save editor
 opens, edits and saves a Japanese-layout save, with a PAL one opened in the
 same window. On 2026-11-29 it opened, edited and saved two saves the
 Japanese game wrote, a retail `BISLPM-66316-G000` and a third-tier
-`-F000` (below), and each logged command gave the same bytes. **Not
-checked:** edits in the other tabs on Japanese data (they open and show
-Japanese names; whether each writer's rules hold for the Japanese tables
-is unchecked), and an edited Japanese save loaded in the game.
+`-F000` (below), and each logged command gave the same bytes.
+
+**Every tab, 2026-12-01** (through the widgets, with the window never
+shown): one edit in each of the 22 tabs with something to edit on the
+Japanese data, saved, and the command each logs run again: every one
+gave the same bytes as the editor's save. The files: `PBDATA_JP.PAC`
+(People), `PLRESOURCESIM.PAC` (Clubs, Overseas bases, and Player links:
+a member removed from a player affiliation and a good combination's
+level changed), `TEAM_INIT_DATA.TBB` (New club), Season's size change
+(France's first division to 21 clubs: the nine schedule, result,
+regulation and team-data files `leaguesize.py build` writes),
+`SCHEDULE_LIST.TBB` (National calendar), `INITNATIDATA.TBB` (Nations &
+stadiums), `BUILD_STADIUM.TBB` (Stadiums), `REGULATION.TBB`,
+`CLUB_RANK_SYSTEM.TBB`, `TRAINING_LIST.TBB`, `CAMP_LIST.TBB`,
+`TOUR_LIST.TBB`, `PLRESOURCECOMMON.PAC` (Facilities), `SLPM_663.16` (PR
+events), `TACTICS_FORMATION_SET.TBB`, `UNIFORM_LIST.TBB` (Kits),
+`EDIT_EMBLEM.TBB` (Crests), `EDIT_PLAYER.TBB` (Player editor),
+`MES.PAC` (Text: half-width kana and kanji typed into a slot 0 message)
+and `PSCCOMMON.PAC` (Comments). The writers' rules hold on the Japanese
+tables, including the ones that differ from PAL's (`CAMP_LIST.TBB`,
+`TRAINING_LIST.TBB`, `PLRESOURCESIM.PAC`, the player database with its
+values past PAL's limits): a field outside its range on the disc stays
+as it is, and only the edited field is checked. **Not checked:** an
+edited Japanese save, and a disc built from these edits, in the game
+([`TESTING.md`](../TESTING.md#the-japanese-release)).
 
 ## Confirmed from the game code
 

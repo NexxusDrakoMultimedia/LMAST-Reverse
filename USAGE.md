@@ -59,8 +59,8 @@ python SRC/editor.py open mods/jp --dat DAT_JP --iso ISO_JP
 The tabs read the Japanese names (message slot 0). The People tab edits
 `PBDATA_JP.PAC`, the pack the Japanese game loads (PAL loads
 `PBDATA_EU.PAC`), edits to the executable go to `disc/SLPM_663.16`, the
-Free agents tab says the Japanese release has no free-agent list, and
-Build disc looks for the Japanese Redump image
+Free agents tab says the Japanese release has no free-agent list, the
+Text tab opens on the Japanese slot, and Build disc looks for the Japanese Redump image
 (`Pro Soccer Club o Tsukurou! Europe Championship (Japan).iso`,
 redump.info/disc/30266) and passes `--dat DAT_JP`
 ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release)).
