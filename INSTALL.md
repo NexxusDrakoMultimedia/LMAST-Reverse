@@ -173,7 +173,7 @@ Each group holds the switches of one feature:
 | `training-fixes` | lite | training camps, drill names and the salesman's items work as intended |
 | `injury-fixes` | lite | two injury-table errors fixed |
 | `club-fixes` | lite | season tickets, PR event odds, popularity and moving advert boards |
-| `match-fixes` | lite | the rival's manager, pressing, and the Virtua Pro Football import |
+| `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, and the Virtua Pro Football import |
 | `text-fixes` | lite | wrong lines in the game's text |
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition |
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |

@@ -120,6 +120,8 @@ ADDRESSES = (
     ("clubpresets", "PRESET_OFFSET", "CEDITPRG.REL", 0x40),
     ("patch_disc", "CLUB_KITS_CODE", "exe", 0x4),
     ("patch_disc", "CLUB_ERAS_CODE", "exe", 0x4),
+    ("patch_disc", "SUBS_SCORE", "GAMEPRG.REL", 0x40),
+    ("patch_disc", "PLGI_GET", "exe", 0xc),
 )
 
 

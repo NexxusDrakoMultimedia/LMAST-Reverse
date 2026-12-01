@@ -393,6 +393,16 @@ You can build the mod in three editions from named switches
       in `TESTING.md`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-kits),
       [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
+- [x] The computer's substitutions (2026-12-02), for the reported bug
+      that a team on auto game plan keeps slightly injured and tired
+      players on: traced (how many come off by policy, clock and score;
+      the ranking of who goes; the live stamina; the flags that bar a
+      player), and `--mod computer-subs` (lite) rewrites the ranking so
+      stamina weighs 80% and a lightly injured player goes first
+      (Nexxus's choice). Built and read back on both releases; its check
+      in the game is in `TESTING.md`
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 
 ## The end point
 

@@ -99,7 +99,7 @@ Groups: training-fixes (camp-types, camp-cities, camp-santiago,
 camp-clubs, drill-names, salesman-items), injury-fixes (injury-value,
 injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards), match-fixes
-(rival-manager, press-tendency, vpf-styles,
+(rival-manager, press-tendency, computer-subs, vpf-styles,
 vpf-positions), text-fixes (retail-text), title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
@@ -157,6 +157,14 @@ a career match leaves at 2 (cap at level 1), so levels 2-4 acted as 1;
 in each of the two readers of DLL/GAMEPRG.REL the instruction that
 turns a 2 into the cap 1 becomes a nop (0x9a474, 0x9a52c). See
 DOC/PBDATA_FORMAT.md#the-tendencies.
+
+computer-subs (whole disc image only) makes a computer side take off
+its tired players and a lightly injured one first. Its ranking
+(DLL/GAMEPRG.REL 0xf4750) weighed stamina 0-1 against mindedness 0-99,
+so stamina hardly counted, and read no injury; it is rewritten in its
+own words with the mindedness over 99 and a light injury (the PlGiTask
+squad's flag 0x200) taking 1.0 off. See
+DOC/PBDATA_FORMAT.md#the-computers-substitutions.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
 National Cup (98-102) one turn earlier (schedule.shift_pack), so the World
@@ -2471,6 +2479,199 @@ def plan_press_tendency(f, img):
                      [(GAME_FILE, off, old, PRESS_NOP,
                        "%s 0x%x (press reader: cap 4 kept)" % (GAME_FILE, off))
                       for off, old in PRESS_READERS])
+
+
+# --- the computer's substitutions (DOC/PBDATA_FORMAT.md#the-computers-substitutions)
+
+# GAMEPRG.REL 0xf4018 picks who a computer side takes off: it scores each
+# player on the pitch with 0xf4750 and takes the lowest first. The score
+# is 0.8 x stamina now / stamina at kick-off (0-1) + 0.2 x attack- or
+# defence-mindedness (parameters 67 and 68, 0-99), so the mindedness
+# decides and the stamina hardly counts; no injury is read. The fix
+# rewrites 0xf4750 in its own 129 words: the mindedness is divided by 99
+# (0.2/99 for 0.2), so stamina weighs 80% as the weights intend, and a
+# lightly injured outfield player (flag 0x200 of his PlPinfo in the
+# PlGiTask's match squad, which PlGiTask::Injury sets in play and which a
+# player injured before the match already has) loses 1.0, so he goes
+# first. The new code finds him from his parameter entry, which the
+# caller now passes in $a0 (0xf42ac: move $a0, $s0; the old score never
+# read $a0), and the match pointer the caller keeps at 0xe4($fp): entry
+# = match + 0x1c0 + side x 0x238c + slot x 0x16c. It calls nothing and
+# uses no address in the overlay, so it needs no relocation; plGi_Get's
+# pointer (0x3906d8 on PAL) is read from that function in the build.
+SUBS_SCORE = 0xF4750
+SUBS_SCORE_WORDS = 129              # 0xf4750-0xf4950, then a nop before 0xf4958
+SUBS_SCORE_OLD = bytes.fromhex(
+    "5500a010010002244200c2100200c22805004010020002240900c010000000007500001000000000"
+    "1e00c210030002240700c210000000006f00001000000000c842013c000081440800e00300000000"
+    "0008884400000000600880464c3f013ccdcc2134001881440020874400000000202180464c3e013c"
+    "cdcc213400108144000089440000000020008046420803460200024600000000430804460800e003"
+    "000800460010884400000000a0108046003f013c002881440000894400000000200080464c3f013c"
+    "cdcc21340018814400088a4400000000600880464c3e013ccdcc2134003081448210034600208744"
+    "000000002021804642080546020005468310044600000146020006460800e0030010004600088844"
+    "00000000600880464c3f013ccdcc2134001881440020874400000000202180464c3e013ccdcc2134"
+    "0010814400008a440000000020008046cfff0010420803460700c2100200c228adff40140400c228"
+    "2300401000000000b7ff0010000000000018884400000000e01880464c3f013ccdcc213400108144"
+    "000089440000000020008046193f013c9a9921340028814400088a440000000060088046cc3e013c"
+    "cdcc213400208144c21802464c3e013ccdcc21340030814402000546420804460010874400000000"
+    "a010804600000146c3180246020006460800e00300180046000080440800e00300000000")
+SUBS_CALLER = 0xF42AC               # move $a0, $s6 -> move $a0, $s0, and the words to the jal
+SUBS_CALLER_OLD = (0x02C0202D, 0x44880000, 0x00000000, 0x46800020, 0x46000064, 0x44080800)
+SUBS_GUARDS = (                     # the caller as the new code reads it (the same in both builds)
+    (0xF4218, (0x8FC300E4, 0x02078018, 0x00662021, 0x00A0302D,   # lw $v1, 0xe4($fp): the match
+               0x261001C0, 0x00708021, 0x02028021)),            # $s0 = match + 0x1c0 + side + slot
+)
+PLGI_GET = 0x210960                 # plGi_Get: lui $v1, hi; jr $ra; lw $v0, lo($v1)
+FP_REG = 30                         # $fp
+
+
+def _subs_score_code(gi_hi, gi_lo):
+    """The new 0xf4750: (role $a2, level or ahead $a1, stamina at kick-off
+    $a3, stamina now $t0, attack minded $t1, defence minded $t2, the
+    player's entry $a0) -> score in $f0, lowest taken off first."""
+    def cop1(fmt, ft, fs, fd, funct):
+        return 0x11 << 26 | fmt << 21 | ft << 16 | fs << 11 | fd << 6 | funct
+
+    def mtc1(rt, fs): return cop1(0x04, rt, fs, 0, 0)
+    def cvt_s_w(fd, fs): return cop1(0x14, 0, fs, fd, 0x20)
+    def add_s(fd, fs, ft): return cop1(0x10, ft, fs, fd, 0x00)
+    def sub_s(fd, fs, ft): return cop1(0x10, ft, fs, fd, 0x01)
+    def mul_s(fd, fs, ft): return cop1(0x10, ft, fs, fd, 0x02)
+    def div_s(fd, fs, ft): return cop1(0x10, ft, fs, fd, 0x03)
+    def mov_s(fd, fs): return cop1(0x10, 0, fs, fd, 0x06)
+    def subu(rd, rs, rt): return _r(rs, rt, rd, 0x23)
+
+    F = tuple(range(8))                 # $f0-$f7
+    k_hi, k_lo = divmod(struct.unpack("<I", struct.pack("<f", 0.2 / 99))[0], 0x10000)
+    prog = [
+        ("bnez", A2, "outfield"),
+        lui(AT, 0x42C8),                    # 100.0: the keeper is never taken off
+        jr(RA),
+        mtc1(AT, F[0]),
+        "outfield",
+        sltiu(V0, A2, 4),
+        ("bnez", V0, "roles"),
+        NOP,
+        jr(RA),
+        mtc1(ZERO, F[0]),                   # a role above 3 scores 0, as before
+        "roles",
+        mtc1(T1, F[1]), mtc1(T2, F[2]), mtc1(T0, F[3]), mtc1(A3, F[4]), NOP,
+        cvt_s_w(F[1], F[1]), cvt_s_w(F[2], F[2]), cvt_s_w(F[3], F[3]), cvt_s_w(F[4], F[4]),
+        addiu(V0, ZERO, 1),
+        ("bne", A2, V0, "roles23"),
+        mov_s(F[5], F[1]),                  # M = A (roles 2 and 3)
+        ("bnez", A1, "sum"),                # role 1, level or ahead: M = D
+        mov_s(F[5], F[2]),
+        lui(AT, 0x3F19), ori(AT, AT, 0x999A), mtc1(AT, F[6]),      # 0.6
+        lui(AT, 0x3ECC), ori(AT, AT, 0xCCCD), mtc1(AT, F[7]),      # 0.4
+        mul_s(F[6], F[1], F[6]),
+        mul_s(F[7], F[2], F[7]),
+        ("b", "sum"),
+        add_s(F[5], F[6], F[7]),            # role 1 behind: 0.6 A + 0.4 D
+        "roles23",
+        addiu(V0, ZERO, 2),
+        ("bne", A2, V0, "sum"),             # role 3: A
+        NOP,
+        ("beqz", A1, "sum"),                # role 2 behind: A
+        lui(AT, 0x3F00),                    # 0.5
+        add_s(F[5], F[1], F[2]),
+        mtc1(AT, F[6]),
+        NOP,
+        mul_s(F[5], F[5], F[6]),            # role 2, level or ahead: (A + D) / 2
+        "sum",
+        lui(AT, 0x3F4C), ori(AT, AT, 0xCCCD), mtc1(AT, F[6]),      # 0.8
+        lui(AT, k_hi), ori(AT, AT, k_lo), mtc1(AT, F[7]),          # 0.2 / 99
+        mul_s(F[3], F[3], F[6]),
+        mul_s(F[5], F[5], F[7]),
+        div_s(F[3], F[3], F[4]),
+        add_s(F[0], F[3], F[5]),            # 0.8 S/S0 + 0.2 M/99
+        # A light injury: the PlGiTask's squad record of this player.
+        lui(T3, gi_hi), lw(T3, gi_lo, T3),  # plGi_Get
+        ("beqz", T3, "ret"),
+        lw(T5, 0xE4, FP_REG),              # the match, as the caller keeps it
+        lw(T3, 0, T3),                      # the two sides
+        subu(T6, A0, T5),
+        addiu(T6, T6, -0x1C0),
+        addiu(T7, ZERO, 0x238C),
+        divu(T6, T7),
+        mflo(T4),                          # side
+        mfhi(T6),                           # slot x 0x16c
+        ("beqz", T3, "ret"),                # no sides (GetTeamDataPointer's test)
+        sltiu(V0, T4, 2),
+        ("beqz", V0, "ret"),
+        sll(T4, T4, 2),
+        addu(T3, T3, T4),
+        lw(T3, 0, T3),
+        ("beqz", T3, "ret"),
+        NOP,
+        lw(T3, 0, T3),                      # the side's PlTeamData
+        ("beqz", T3, "ret"),
+        addiu(T7, ZERO, 0x16C),
+        divu(T6, T7),
+        addiu(T7, ZERO, 0x2A0),
+        NOP,
+        mflo(T6),                           # slot
+        NOP,
+        NOP,
+        mult3(T6, T6, T7),
+        addu(T3, T3, T6),
+        lw(T3, 0x22C, T3),                  # PlPinfo +0x20c, slot records from +0x20
+        andi(T3, T3, 0x200),                # light injury (plPinfo_IsLkega)
+        ("beqz", T3, "ret"),
+        lui(AT, 0x3F80),                    # 1.0
+        mtc1(AT, F[6]),
+        NOP,
+        sub_s(F[0], F[0], F[6]),            # injured: below every fit player
+        "ret",
+        jr(RA),
+        NOP,
+    ]
+    labels, n = {}, 0
+    for item in prog:
+        if isinstance(item, str):
+            labels[item] = n
+        else:
+            n += 1
+    out = []
+    for item in prog:
+        if isinstance(item, str):
+            continue
+        if isinstance(item, tuple):
+            op, *regs, label = item
+            off = labels[label] - (len(out) + 1)
+            if op == "b":
+                w = _i(0x04, 0, 0, off)
+            elif op == "beqz":
+                w = beqz(regs[0], off)
+            elif op == "bnez":
+                w = bnez(regs[0], off)
+            else:                           # bne rs, rt
+                w = _i(0x05, regs[0], regs[1], off)
+            out.append(w)
+        else:
+            out.append(item)
+    if len(out) > SUBS_SCORE_WORDS:
+        raise ValueError("computer-subs: the new score takes %d words, more than %d"
+                         % (len(out), SUBS_SCORE_WORDS))
+    return out + [NOP] * (SUBS_SCORE_WORDS - len(out))
+
+
+def plan_computer_subs(f, img):
+    """Jobs for --mod computer-subs."""
+    getter = struct.unpack("<3I", read_at(f, img, SLES_FILE, PLGI_GET - EXE_BASE, 12))
+    if getter[0] >> 16 != 0x3C03 or getter[1] != 0x03E00008 or getter[2] >> 16 != 0x8C62:
+        raise ValueError("%s 0x%x isn't plGi_Get's lui/jr/lw" % (SLES_FILE, PLGI_GET))
+    new = _subs_score_code(getter[0] & 0xFFFF, getter[2] & 0xFFFF)
+    jobs = [(GAME_FILE, SUBS_SCORE, SUBS_SCORE_OLD, words(*new),
+             "%s 0x%x (substitution score: stamina 80%%, a light injury first)"
+             % (GAME_FILE, SUBS_SCORE)),
+            (GAME_FILE, SUBS_CALLER, words(*SUBS_CALLER_OLD),
+             words(move(A0, S0), *SUBS_CALLER_OLD[1:]),
+             "%s 0x%x (the score gets the player's entry)" % (GAME_FILE, SUBS_CALLER))]
+    jobs += [(GAME_FILE, off, words(*ws), words(*ws),
+              "%s 0x%x (the caller as the score reads it)" % (GAME_FILE, off))
+             for off, ws in SUBS_GUARDS]
+    return word_jobs(f, img, "computer-subs", jobs)
 
 
 # --- the season-ticket status factor (DOC/ECONOMY.md#season-tickets) -----------
@@ -5897,6 +6098,9 @@ SWITCHES = (
     ("press-tendency", plan_press_tendency, [GAME_FILE],
      "Pressing: every level of a player's press tendency counts in matches "
      "(levels 2-4 all acted as 1)"),
+    ("computer-subs", plan_computer_subs, [GAME_FILE],
+     "Substitutions: a computer side takes off its tired players, stamina "
+     "counting as its weights intend, and a lightly injured player first"),
     ("national-cups", plan_national_cups, [SCHEDULE_FILE, STATION_FILE, LIST_FILE] + LIST_PACKS,
      "National cups a turn earlier, so the World National Cup's results can be viewed"),
     ("league-balance", plan_league_balance, [COMPE_FILE],
@@ -6106,7 +6310,7 @@ GROUPS = (       # (name, title, switches)
     ("club-fixes", "Club fixes",
      ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards")),
     ("match-fixes", "Match and import fixes",
-     ("rival-manager", "press-tendency", "vpf-styles", "vpf-positions")),
+     ("rival-manager", "press-tendency", "computer-subs", "vpf-styles", "vpf-positions")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

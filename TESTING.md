@@ -275,6 +275,20 @@ edition plays through a season.
 
 ### Fixes and stadiums
 
+- [ ] `--mod computer-subs`: who the computer takes off. Build
+      `python SRC/patch_disc.py patch "<your disc>.iso" LMAST-test-subs.iso
+      --mod computer-subs` and play career matches against computer
+      clubs into the last half hour (the computer makes no change before
+      the 45th minute). Note each change it makes: the player taken off
+      should be one of its most tired (lowest stamina), and a player who
+      picked up a light injury in the match, or came into it injured,
+      should be the first to go once it makes a change. It makes no more
+      changes than before, only different ones. Also say whether your own
+      side on auto game plan changes players the same way (that tells
+      whether the same code runs for it). A save state just before a
+      change helps
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] *Short.* `--mod press-tendency` by eye: a club of high-press
       players closes down harder than without it (the patch is checked
       in memory) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))

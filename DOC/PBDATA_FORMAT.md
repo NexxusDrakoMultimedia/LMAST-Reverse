@@ -461,7 +461,8 @@ behind (mode 0), +2 to sliders 0, 1, 4 and 5; when ahead (mode 4), −2,
 −2, −1 and −1 there and −1 to the offside trap. `GAMEPRG.REL 0xf3cb0`
 also switches on it, picking one of three 8 × 7 word tables by period
 and score (policies 0, 2 and 5 `0x2495d8`; 1, 3 and 6 `0x2496a0`; 4 and
-7 `0x249768`) for what looks like the substitutions. Both groupings fit
+7 `0x249768`): how many substitutions the computer makes
+([below](#the-computers-substitutions)). Both groupings fit
 the match policy's names (act boldly and change tactics a lot together;
 "rarely change" in the mildest group) better than the selection's,
 yet both read `+0x4888`.
@@ -1221,6 +1222,122 @@ hasn't been checked in game.
 python SRC/pbdata.py show DAT/PARAM/PBDATA_EU.PAC 4408     # tendency, item 0 first
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xdef30 40 --sles ISO/SLES_541.51   # feed pass: entries 0x519-0x51d
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x9a418 60 --sles ISO/SLES_541.51   # press
+```
+
+### The computer's substitutions
+
+A team the computer runs changes players by itself. Each time the
+routine runs, it ranks the players on the pitch, works out how many to
+take off, and takes them from the bottom of the ranking. It looks at
+stamina and at how attack- or defence-minded each player is. It never
+looks at an injury: a slightly injured player is ranked like any other,
+which is why he so often stays on (Nexxus's report, 2026-11-10, of a
+team on auto game plan). All **confirmed** from `GAMEPRG.REL` unless
+marked otherwise.
+
+`0xf4018` is the routine. `0xba810` (`fb::PlayerAI`'s code) calls it at
+`0xba968` and `0xbaa38` for a team that `0x732a0` returns 0 for,
+probably one no person controls (not traced).
+
+**Stamina in the match.** Before kick-off `0x143660` sets the player's
+match record `+0xf0` to (condition, `PlPinfo +0x240`, + 12,000) / 655,
+at most 99: 18 to 99. `0x97b28` copies it as a float to `+0x158` and
+`+0x168` of the player's parameter entry (`+0x15c` gets 100.0). In play
+`0x7aa48`–`0x7aa64` change `+0x158`, keep it between the float at
+`0x24915c` (0.0 in the file) and the kick-off value `+0x168`, and write
+it back to record `+0xf0` as a whole number. In match state 6 (not
+named) `0x7aa8c` adds 99. So record `+0xf0` is the live stamina, and a
+player can't end above his kick-off value.
+
+**The ranking.** `0xf4750` scores each player on the pitch; the list is
+sorted lowest first (`0x233518`, an introsort whose insertion step
+`0x233318` moves a player forward while his score is lower), and the
+lowest come off first. With S the live stamina, S₀ the kick-off value,
+A parameter 67 (attack minded) and D parameter 68 (defence minded), both
+0–99 ([who reads each parameter](#who-reads-each-parameter)):
+
+| Role (`0xd4b38`) | Level or ahead | Behind (`0xaadd8` below 0) |
+|---|---|---|
+| 0 | 100 | 100 |
+| 1 | 0.8 × S/S₀ + 0.2 × D | 0.8 × S/S₀ + 0.2 × (0.6 × A + 0.4 × D) |
+| 2 | 0.8 × S/S₀ + 0.2 × (A + D)/2 | 0.8 × S/S₀ + 0.2 × A |
+| 3 | 0.8 × S/S₀ + 0.2 × A | 0.8 × S/S₀ + 0.2 × A |
+
+Role 0 scores 100, so it is the keeper and never comes off; roles 1–3
+are probably defence, midfield and attack (**empirical** reading of the
+weights, not traced). A role above 3 scores 0.
+
+The weights look meant as 80% stamina and 20% mindedness, but the two
+are on different scales: S/S₀ runs 0–1 and A and D run 0–99. The
+stamina term adds at most 0.8, the mindedness term up to 19.8. So the
+ranking is by mindedness, and stamina only splits ties. A player on 10
+stamina of a kick-off 90 with D 60 scores 0.09 + 12 = 12.09; a fresh
+team-mate with D 50 scores 0.8 + 10 = 10.8 and comes off first.
+
+**How many.** `0xf3c18` returns the number to take off. It looks up a
+mode, 0–6, in the policy's table (above: `PlTeamData +0x4888`, the
+selection policy). The row is the clock stage from `0xaacc0`: 0 before
+the 30th minute, then 1 from 30, 2 from 45, 3 from 60, 4 from 70, 5 from
+80 and 6 from 90. The loop stops at 6, so the 7,200-second limit and
+row 7 are never used. The column is the goal difference, −3 to +3.
+Rows 0 and 1 hold mode 0 in all three tables, and the third table's
+row 2 too, so no one comes off before the 45th minute (60th for
+policies 4 and 7). It counts the tired players, those with record
+`+0xf0` below 26, and the substitutions left (`0x148a08` −
+`0x148a10` − `0x148a18`, not traced further):
+
+| Mode | Players taken off (`0xf3e8c`–`0xf3fdc`) |
+|---|---|
+| 0 | none |
+| 1 | the fewest of: the tired players, the substitutions left − 2, and 2 |
+| 2 | the fewest of: the tired players, the substitutions left − 1, and 2 |
+| 3 | the fewest of: the tired players, the substitutions left, and 2 |
+| 4 | 1, if 3 or more substitutions are left |
+| 5 | the fewer of the substitutions left − 1 and 2 |
+| 6 | the fewer of the substitutions left and 2 |
+
+Modes 4–6 change players whether or not anyone is tired; with the
+ranking above, those changes take off the least attack- or
+defence-minded players.
+
+**Who can go off and come on.** Each slot of the team has a flag word
+at `+0x1174` (`0x149670` tests a bit, `0x1496d0` sets it, `0x149708`
+clears it). `0x143f88` lets a player go off only when bits 2–7 and 9
+are clear; `0xf4a10` also keeps bench players with bit 0 or 1 set from
+coming on. `0x168f38` sets bit 3 for a red card or a second yellow
+(the foul result at match `+0x8974`, `+4`) and bit 2 for a heavy injury
+(`+8` = 2). A light injury (`+8` = 1) sets no bit. `0x148748` sets bit
+4 on the ten outfield players when it runs (it is only reached through
+a virtual call). The other bits' setters aren't traced. The same foul
+result reports the injury to the career through `PlGiTask::Injury`
+([`INJURIES.md`](INJURIES.md)).
+
+`0x1459b8` then pairs each player going off with one from the bench,
+and `0xf4958` makes each change.
+
+**The fix.** `--mod computer-subs` (LMASTER lite) rewrites `0xf4750` in
+its own 129 words. The mindedness term becomes 0.2 × M / 99, so stamina
+weighs 80% as the weights intend, and an outfield player with a light
+injury loses 1.0, so he ranks below every fit player. The injury is
+flag `0x200` of his `PlPinfo` record in the `PlGiTask`'s squad
+(`plPinfo_IsLkega`): `PlGiTask::Injury` sets it in play, and a player
+who starts the match injured has it already. The match records are
+built from the same squad (`0x1437e0`, with the two
+`GetTeamDataPointer` results that `0x193c` and `0x194c` keep), entry
+*i* from slot *i*, so the new code finds the slot from the player's
+entry: the caller now passes it in `$a0` (`0xf42ac`), and the match
+pointer is the one the caller keeps at `0xe4($fp)`. How many come off
+is unchanged, so a lightly injured player goes first only when the
+computer makes a change. Not seen in the game yet
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status),
+[`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf4018 330 --sles ISO/SLES_541.51   # the routine
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf4750 130 --sles ISO/SLES_541.51   # the ranking
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf3c18 255 --sles ISO/SLES_541.51   # how many
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x143660 70 --sles ISO/SLES_541.51   # stamina at kick-off
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x7aa00 45 --sles ISO/SLES_541.51    # stamina in play
 ```
 
 ## Abilities and the detail screen
@@ -2030,11 +2147,18 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   (`+0x65`) does.
 - Whether the match's two readers of the selection policy
   (`GAMEPRG.REL 0xd96e8` and `0xf3cb0`, `PlTeamData +0x4888`) were meant
-  to read the match policy (`+0x4889`), which nothing reads; what the
-  word tables at `0xf3cb0` decide (probably the substitutions). An
-  in-game test could tell: change a computer club's manager's
-  selection or match policy and watch its tactics and substitutions
-  ([The four policies](#the-developers-staff-editors)).
+  to read the match policy (`+0x4889`), which nothing reads (the word
+  tables at `0xf3cb0` decide how many substitutions the computer
+  makes). An in-game test could tell: change a computer club's
+  manager's selection or match policy and watch its tactics and
+  substitutions ([The four policies](#the-developers-staff-editors)).
+- The computer's substitutions
+  ([above](#the-computers-substitutions)): how often the routine runs,
+  what `0x732a0` checks, what roles `0xd4b38` returns, the three terms
+  of the substitutions left, the other bits of the flag word at
+  `+0x1174`, how a heavily injured player (bit 2, so never picked here)
+  is replaced, what match state 6 is, and whether a light injury
+  changes anything in the match.
 - Which end of a tactics slider (0–6) means more attacking, and so
   whether `plTeam_SetStyleTeamParam` giving a strength ratio above 1.19
   column 0 (the same as up to 0.79) instead of column 4 is intended.
