@@ -277,16 +277,17 @@ edition plays through a season.
 
 - [ ] `--mod computer-subs`: who the computer takes off. Build
       `python SRC/patch_disc.py patch "<your disc>.iso" LMAST-test-subs.iso
-      --mod computer-subs` and play career matches against computer
-      clubs into the last half hour (the computer makes no change before
-      the 45th minute). Note each change it makes: the player taken off
-      should be one of its most tired (lowest stamina), and a player who
-      picked up a light injury in the match, or came into it injured,
-      should be the first to go once it makes a change. It makes no more
-      changes than before, only different ones. Also say whether your own
-      side on auto game plan changes players the same way (that tells
-      whether the same code runs for it). A save state just before a
-      change helps
+      --mod computer-subs` and play career matches with your own side on
+      auto game plan, into the last half hour (no change comes before
+      the 45th minute). Your side's stamina bars show who is tired; the
+      computer's can't be seen. Note each change: the player taken off
+      should be one of the most tired, and a player who picked up a
+      light injury in the match, or came into it injured, should be the
+      first to go once a change is made. There are no more changes than
+      before, only different ones. If your side's changes look the same
+      as on the retail disc, say so: the code reads your auto game plan
+      only through a mode that is not confirmed. A save state just before
+      a change helps
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] *Short.* `--mod press-tendency` by eye: a club of high-press

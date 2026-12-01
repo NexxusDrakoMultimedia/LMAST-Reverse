@@ -1235,9 +1235,17 @@ which is why he so often stays on (Nexxus's report, 2026-11-10, of a
 team on auto game plan). All **confirmed** from `GAMEPRG.REL` unless
 marked otherwise.
 
-`0xf4018` is the routine. `0xba810` (`fb::PlayerAI`'s code) calls it at
-`0xba968` and `0xbaa38` for a team that `0x732a0` returns 0 for,
-probably one no person controls (not traced).
+`0xf4018` is the routine. `0xba810` (`fb::PlayerAI`'s code) calls it
+two ways. At `0xba968` it runs for a side no person controls: `0x732a0`
+is `PlGiTask::GetOperator(side) != 0`, a byte at `PlGiTask +0x8a` +
+side that `ResetGameIf` copies from the match's `PlGiParam` (`+0x14`,
+`+0x15`, SLES `0x2125b4`). At `0xbaa38` it runs for a side a person
+controls, when `0xd9d98` returns 0: that function reads a mode at the
+side's `PlTeamData +0x4988` and returns 1 for modes 0 and 1, which run
+their own code, and 0 for 2 and up. So your club takes the same route
+when its mode is 2, most likely the auto game plan (**empirical**
+reading: no code names the field). Before that call `0xba9f8` skips it
+when `0x1e4d28` (match state `+0x904`) returns non-zero, not traced.
 
 **Stamina in the match.** Before kick-off `0x143660` sets the player's
 match record `+0xf0` to (condition, `PlPinfo +0x240`, + 12,000) / 655,
@@ -2154,7 +2162,8 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   substitutions ([The four policies](#the-developers-staff-editors)).
 - The computer's substitutions
   ([above](#the-computers-substitutions)): how often the routine runs,
-  what `0x732a0` checks, what roles `0xd4b38` returns, the three terms
+  which game plan setting the mode at `PlTeamData +0x4988` holds and
+  what `0x1e4d28` checks, what roles `0xd4b38` returns, the three terms
   of the substitutions left, the other bits of the flag word at
   `+0x1174`, how a heavily injured player (bit 2, so never picked here)
   is replaced, what match state 6 is, and whether a light injury
