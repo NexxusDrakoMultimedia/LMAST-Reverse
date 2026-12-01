@@ -290,14 +290,10 @@ releases.
       switch: `tools/build_release.py` refuses an older pin. The version
       bump, pins, changelog and testing list are Nexxus's to make there
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
-- [ ] **distribute** Host the docs site (`python SRC/docsite.py build
-      site`) at lmaster.nexxusdrako.au (Nexxus's choice, 2026-11-19), on
-      Cloudflare Workers from the GitHub repo so it rebuilds on every push
-      (`wrangler.jsonc` names the `lmast-reverse` Worker and the `site/`
-      folder): the domain is Nexxus's to add
-      ([`README.md`](README.md#tools)); and the official
-      Intersex-Inclusive Progress Pride flag artwork for its footer, which
-      the design system doesn't hold yet
+- [ ] **distribute** The official Intersex-Inclusive Progress Pride flag
+      artwork for the docs site's footer, beside the queer-by-design
+      statement: the design system doesn't hold it yet
+      ([`README.md`](README.md#tools))
 - [ ] **rebuild** Optional: dual-layer images, for a disc that grows
       past a single-layer DVD
       ([`REBUILD.md`](DOC/REBUILD.md#limits))

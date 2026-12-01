@@ -165,7 +165,9 @@ modded disc's saves apart.
       Drako Multimedia design system tuned for reading (Nexxus's choice:
       maroon and gold, dark and light themes, Orbitron and Exo 2, the
       Acknowledgement of Country and the queer-by-design statement in
-      every footer); `check` resolves all 1,871 links and their anchors
+      every footer); `check` resolves all 1,871 links and their anchors.
+      Live at https://lmaster.nexxusdrako.au/ (2026-12-01), on Cloudflare
+      Workers from the GitHub repo (`wrangler.jsonc`), rebuilt on every push
       ([`README.md`](README.md#tools))
 - [x] The mod editor's history: every save keeps the files it replaces
       and its commands in the mod folder's `.history`, so the Log tab can
