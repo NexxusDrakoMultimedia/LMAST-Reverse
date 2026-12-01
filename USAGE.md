@@ -126,6 +126,29 @@ folder, and the Log tab shows them. You don't need them, but they
 record exactly what you changed, and running them again gives the same
 files.
 
+### Undo and export
+
+The editor keeps every save's history in the mod folder's `.history`
+folder: the files the save replaced, and its commands. Build disc leaves
+it out. The Log tab has two buttons for it:
+
+- **Undo last save** puts back the files the last save replaced, and
+  removes the ones it made, after showing you which. Press it again to
+  undo the save before. Unsaved edits in the tabs are lost, and it says
+  so first.
+- **Export as commands** writes your saves as a list of commands, with
+  the mod folder written as `{mod}`. It is your mod as a recipe: share
+  it, or rebuild the same files in a new folder:
+
+```bash
+python SRC/editor.py replay mymod.commands.txt mods/rebuilt --check mod
+```
+
+`--check` compares the rebuilt folder with the original, file by file.
+Files saved before the history began (or copied into the folder by
+hand) aren't in the list: the export names them. The same export from
+the command line: `python SRC/editor.py export mod mymod.commands.txt`.
+
 To start a mod again from scratch, delete its folder, or open a new
 one.
 

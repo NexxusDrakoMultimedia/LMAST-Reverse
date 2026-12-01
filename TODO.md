@@ -285,10 +285,6 @@ releases.
       run in the game. Later, but needed before the reverse engineering
       counts as complete (Nexxus's choice, 2026-11-01)
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release))
-- [ ] **edit** An undo and history panel in the mod editor: the editors
-      already log the command behind each save, so replay a session as a
-      script and export "my mod" as a reproducible command list that
-      rebuilds the same files ([`USAGE.md`](USAGE.md))
 - [ ] **distribute** The next LMASTER-Mod release pins LMAST-Reverse
       `0808c3c` or later, so its manifests list every write with its
       switch: `tools/build_release.py` refuses an older pin. The version

@@ -443,7 +443,7 @@ See [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md) and
 
 | Tool | Reads | Does |
 |---|---|---|
-| [`editor.py`](SRC/editor.py) | `DAT/`, `ISO/`, a mod folder | the mod editor: one window with a tab per kind of data ([`USAGE.md`](USAGE.md#the-mod-editor)), saving to a mod folder (`mod/` by default) and writing the matching `python SRC/...` command to `mod/editor.log`; File > Build disc makes the modded image or patch |
+| [`editor.py`](SRC/editor.py) | `DAT/`, `ISO/`, a mod folder | the mod editor: one window with a tab per kind of data ([`USAGE.md`](USAGE.md#the-mod-editor)), saving to a mod folder (`mod/` by default) and writing the matching `python SRC/...` command to `mod/editor.log`; keeps each save in `mod/.history` for Undo last save and Export as commands (`export`, and `replay` to rebuild a folder from them); File > Build disc makes the modded image or patch |
 | [`saveedit.py`](SRC/saveedit.py) | a career save on a PCSX2 folder memory card or card file (`.ps2`) | the save editor: a separate window for one save, through `save.py` ([`USAGE.md`](USAGE.md#the-save-editor), [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md)) |
 
 ```bash

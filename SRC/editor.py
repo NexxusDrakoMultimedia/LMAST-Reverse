@@ -15,6 +15,7 @@ files from outside DATA.CVM under disc/:
     mod/disc/SLES_541.51        an edited ISO/SLES_541.51
     mod/editor.log              the command line equivalent of every save
     mod/build.json              the Build disc dialog's paths and options
+    mod/.history/               each save's replaced files and commands (Undo, Export)
 
 The editor reads a file from the mod folder when it is there and from
 DAT/ (or ISO/) otherwise, so edits build up over several sessions. For the Japanese release give its folders:
@@ -189,15 +190,27 @@ Tabs:
              message number's text. --copies carries the pack into
              PRELOAD/STATIONFILE.PAC.
     Log      the commands the saves stood for, as written to editor.log.
+             Undo last save puts back the files the last save replaced
+             (and removes the ones it made); Export as commands writes
+             the saves as a command list that `replay` runs.
+
+Every save keeps the files it replaces in mod/.history/<n>/, with its
+commands, so it can be undone, last first, and the folder rebuilt from
+the commands (Build disc and patch_disc.py leave .history out).
 
 Usage:
     python SRC/editor.py open [<mod folder>] [--dat DAT] [--iso ISO]   # default: mod
+    python SRC/editor.py export <mod folder> <out.txt>      # the saves as commands
+    python SRC/editor.py replay <commands.txt> <new folder> [--check <mod folder>]
 """
 import codecs
 import contextlib
 import datetime
 import io
+import json
 import os
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -231,6 +244,7 @@ import uniform
 
 SLES = "SLES_541.51"
 MOD_OWN_FILES = ("editor.log", "build.json")    # the editor's files, not the game's
+HISTORY = ".history"      # each save's replaced files and commands (Mod.replace_new)
 WINDOW = (1280, 720)
 LIST_MIN = 360            # the narrowest the list gets when a page needs room
 BARS_PER_LINE = 8
@@ -284,14 +298,103 @@ class Mod:
         os.makedirs(self.root, exist_ok=True)
         with open(os.path.join(self.root, "editor.log"), "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n\n")
+        # The lines of the save replace_new just made go into its history entry.
+        if self._pending is not None:
+            entry, self._pending = self._pending, None
+            info = self.history_info(entry)
+            info["lines"] = list(lines)
+            self._write_info(entry, info)
+
+    # The history: each save's replaced files, so it can be undone, and its
+    # commands, so the folder can be rebuilt (export, replay).
+
+    _pending = None
+
+    def history_dir(self, entry=None):
+        base = os.path.join(self.root, HISTORY)
+        return base if entry is None else os.path.join(base, "%04d" % entry)
+
+    def history(self):
+        """The saves in the history, oldest first, as entry numbers."""
+        base = self.history_dir()
+        if not os.path.isdir(base):
+            return []
+        return sorted(int(n) for n in os.listdir(base)
+                      if n.isdigit() and os.path.isfile(os.path.join(base, n, "save.json")))
+
+    def history_info(self, entry):
+        with open(os.path.join(self.history_dir(entry), "save.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def _write_info(self, entry, info):
+        path = os.path.join(self.history_dir(entry), "save.json")
+        with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
+            json.dump(info, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        os.replace(path + ".new", path)
+
+    def rel(self, path):
+        return os.path.relpath(os.path.abspath(path), os.path.abspath(self.root)).replace("\\", "/")
+
+    def replace_new(self, temps):
+        """Move each written <file>.new over its target, keeping the files it
+        replaces (or noting that there were none) as a new history entry."""
+        entry = (self.history()[-1:] or [0])[0] + 1
+        folder = self.history_dir(entry)
+        files = []
+        for _, final in temps:
+            rel = self.rel(final)
+            existed = os.path.exists(final)
+            if existed:
+                keep = os.path.join(folder, "files", rel)
+                os.makedirs(os.path.dirname(keep), exist_ok=True)
+                shutil.copy2(final, keep)
+            files.append({"path": rel, "existed": existed})
+        os.makedirs(folder, exist_ok=True)
+        self._write_info(entry, {"files": files, "lines": [],
+                                 "moves": [[self.rel(t), self.rel(f)] for t, f in temps]})
+        for tmp, final in temps:
+            os.replace(tmp, final)
+        self._pending = entry
+
+    def undo(self):
+        """Put back the files the last save replaced (removing the ones it
+        made) and drop its entry. Returns its title, or None with no history."""
+        saves = self.history()
+        if not saves:
+            return None
+        entry = saves[-1]
+        info = self.history_info(entry)
+        for f in info["files"]:
+            path = os.path.join(self.root, f["path"])
+            if f["existed"]:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                shutil.copy2(os.path.join(self.history_dir(entry), "files", f["path"]), path + ".new")
+                os.replace(path + ".new", path)
+            elif os.path.exists(path):
+                os.remove(path)
+        shutil.rmtree(self.history_dir(entry))
+        title = history_title(info)
+        self.log(["# %s  Undo: %s" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), title)])
+        return title
+
+    def export(self):
+        """The history as a command list (export_text), and the edited files
+        it doesn't rebuild (saved before the history began, or put in by hand)."""
+        infos = [self.history_info(e) for e in self.history()]
+        made = {m[1] for info in infos for m in info["moves"]}
+        missing = [rel for rel in (self.rel(p) for _, p in self.targets()) if rel not in made]
+        return export_text(self, infos, missing), missing
 
     def targets(self):
         """[(patch_disc.py target, file)] for every edited file in the
         folder: <path under DAT>=file, and disc:<name>=file for disc/."""
         out = []
         for folder, dirs, files in os.walk(self.root):
-            # A <name>.new folder is a save in progress, like a .new file.
-            dirs[:] = sorted(d for d in dirs if not d.endswith(".new"))
+            # A <name>.new folder is a save in progress, like a .new file; the
+            # history holds the editor's own copies.
+            dirs[:] = sorted(d for d in dirs if not d.endswith(".new")
+                             and not (folder == self.root and d == HISTORY))
             rel_dir = os.path.relpath(folder, self.root).replace("\\", "/")
             for name in sorted(files):
                 if (rel_dir == "." and name in MOD_OWN_FILES) or name.endswith(".new"):
@@ -392,10 +495,123 @@ def value_input(parent, spec, label, get, apply):
     return w
 
 
-def replace_new(temps):
-    """Move each written <file>.new over its target."""
-    for tmp, final in temps:
-        os.replace(tmp, final)
+def history_title(info):
+    """A save's title: its log entry's first line after the date ("People: 3 changes")."""
+    first = info["lines"][0] if info.get("lines") else ""
+    return first.split("  ", 1)[1] if "  " in first else "a save"
+
+
+MOD_MARK = "{mod}"        # the mod folder, in an exported command list
+
+
+def split_cmdline(line):
+    """The arguments of a command line written by quote() (subprocess.list2cmdline),
+    by the Windows rules it follows: 2n backslashes before a quote are n and the
+    quote opens or closes; 2n+1 are n and a literal quote; others are literal."""
+    args, cur, quoted, have, i = [], [], False, False, 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            j = i
+            while j < len(line) and line[j] == "\\":
+                j += 1
+            n = j - i
+            if j < len(line) and line[j] == '"':
+                cur.append("\\" * (n // 2))
+                if n % 2:
+                    cur.append('"')
+                    i = j + 1
+                else:
+                    i = j
+                have = True
+                continue
+            cur.append("\\" * n)
+            i, have = j, True
+            continue
+        if c == '"':
+            quoted, have = not quoted, True
+        elif c in " \t" and not quoted:
+            if have:
+                args.append("".join(cur))
+            cur, have = [], False
+        else:
+            cur.append(c)
+            have = True
+        i += 1
+    if have:
+        args.append("".join(cur))
+    return args
+
+
+def export_text(mod, infos, missing):
+    """Each save's commands, then a `move` line for each file it replaced,
+    with the mod folder written as {mod}: `editor.py replay` runs them into
+    a folder of your choice, from the repo root."""
+    root = shown_path(os.path.abspath(mod.root))
+
+    def mark(line):
+        # Only whole path parts: "mods/jp" must not match inside "mods/jp2".
+        return re.sub(r'(?<![\w./\\-])%s(?=[/"\s]|$)' % re.escape(root), MOD_MARK, line)
+
+    out = ["# LMAST mod editor: the saves of %s as commands, oldest first (%s release:"
+           " --dat %s --iso %s)." % (root, mod.build_name(), mod.dat, mod.iso),
+           "# Rebuild them with: python SRC/editor.py replay <this file> <new mod folder>"]
+    if missing:
+        out.append("# Not rebuilt here (saved before the history began, or put in by hand): "
+                   + ", ".join(missing))
+    for info in infos:
+        out.append("")
+        out.append("# " + history_title(info))
+        out += [mark(line) for line in info["lines"] if line.startswith("python ")]
+        out += ["move %s/%s %s/%s" % (MOD_MARK, t, MOD_MARK, f) for t, f in info["moves"]]
+    return "\n".join(out) + "\n"
+
+
+def replay(script, folder, run=None):
+    """Run an exported command list into `folder` (export_text). Returns the
+    number of commands run. `run(args)` runs one tool command (subprocess by
+    default) and raises on failure."""
+    root = os.path.abspath(folder)
+
+    def args_of(line):
+        return [p.replace(MOD_MARK, root.replace("\\", "/")) for p in split_cmdline(line)]
+
+    def default_run(args):
+        r = subprocess.run([sys.executable] + args[1:], capture_output=True,
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        if r.returncode:
+            raise SystemExit("%s failed:\n%s" % (" ".join(args[1:3]),
+                                                 (r.stdout + r.stderr).decode("utf-8", "replace")))
+    run = run or default_run
+    n = 0
+    with open(script, encoding="utf-8") as f:
+        lines = [line.rstrip("\n") for line in f]
+    pending = []
+    for line in lines + [""]:
+        if line.startswith("python ") or not line.strip():
+            # A save's commands come before its moves; make the folders they write in.
+            if pending:
+                for tmp, final in pending:
+                    os.makedirs(os.path.dirname(final), exist_ok=True)
+                    os.replace(tmp, final)
+                    parent = os.path.dirname(tmp)
+                    if parent.endswith(".new") and not os.listdir(parent):
+                        os.rmdir(parent)
+                pending = []
+            if line.startswith("python "):
+                args = args_of(line)
+                for a in args:
+                    if a.startswith(root.replace("\\", "/")) and a.endswith(".new"):
+                        os.makedirs(os.path.dirname(a), exist_ok=True)
+                os.makedirs(root, exist_ok=True)
+                run(args)
+                n += 1
+        elif line.startswith("move "):
+            tmp, final = args_of(line)[1:]
+            pending.append((tmp, final))
+        elif not line.startswith("#"):
+            raise SystemExit("%s: can't read the line %r" % (script, line))
+    return n
 
 
 def remove_new(temps):
@@ -425,7 +641,7 @@ class Tab:
         self.app = app
         self.frame = ttk.Frame(app.notebook)
 
-    def load(self):
+    def load(self, done=None):
         pass
 
     def dirty(self):
@@ -924,7 +1140,7 @@ class PeopleTab(Tab):
             remove_new(temps)
             messagebox.showerror("People", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
 
         args = []
         last = None
@@ -1307,7 +1523,7 @@ class ClubsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Clubs", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         n = len(self.squad_changes) + len(self.team_changes)
         lines = log_lines("Clubs: %d changes" % n, commands, temps)
         mod.log(lines)
@@ -1584,7 +1800,7 @@ class NewClubTab(Tab):
             remove_new(temps)
             messagebox.showerror("New club", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args, last = [], None
         for (ti, ri, name), value in self.changes.items():
             if (ti, ri) != last:
@@ -1972,7 +2188,7 @@ class RegulationsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Regulations", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmds = []
         for (_, path, tool, changes, _), (new, _) in zip(files, temps):
             args, last = [], None
@@ -2175,7 +2391,7 @@ class TrainingTab(Tab):
             remove_new(temps)
             messagebox.showerror("Training", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args, last = [], None
         for (index, row, col), value in self.changes.items():
             t = training.TABLES[index]
@@ -2399,7 +2615,7 @@ class CampsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Camps", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args, last = [], None
         for (city, name), value in self.changes.items():
             if city != last:
@@ -2553,7 +2769,7 @@ class TacticsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Tactics", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args = []
         for r in sorted({r for r, _ in self.changes}):
             args.append(str(r))
@@ -2709,7 +2925,7 @@ class ToursTab(Tab):
             remove_new(temps)
             messagebox.showerror("Tours", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/tour.py", "set", quote(shown_path(self.path)),
                quote(shown_path(out + ".new"))] + [
             "%d=%d:%d" % (k, r, c) for k, (r, c) in self.changes.items()]
@@ -2959,7 +3175,7 @@ class ClubRankTab(Tab):
             remove_new(temps)
             messagebox.showerror("Club ranking", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/clubrank.py", "set", quote(shown_path(self.path)),
                quote(shown_path(out + ".new"))] + [
             "%s=%d" % kv for kv in self.changes.items()]
@@ -3130,7 +3346,7 @@ class CommentsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Comments", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args = []
         for entry, cells in edits.items():
             args.append(entry)
@@ -3342,7 +3558,7 @@ class FacilitiesTab(Tab):
             remove_new(temps)
             messagebox.showerror("Facilities", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args = ["%d.%d:%d:%s=%d" % (key + (record, fname, value))
                 for (key, record, fname), value in self.changes.items()]
         cmd = ["python", "SRC/plrcommon.py", "set", quote(shown_path(self.path)),
@@ -3534,7 +3750,7 @@ class ClubEventsTab(Tab):
             remove_new(temps)
             messagebox.showerror("PR events", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/clubevent.py", "set", quote(shown_path(src)),
                quote(shown_path(out + ".new"))] + [
             "%d:%s=%d" % (event, name, value) for (event, name), value in self.changes.items()]
@@ -4039,7 +4255,7 @@ class KitsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Kits", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         n = len(self.changes) + len(self.gk_changes) + len(self.lic_changes)
         lines = log_lines("Kits: %d changes" % n, commands, temps)
         mod.log(lines)
@@ -4312,7 +4528,7 @@ class TextTab(Tab):
             remove_new(temps)
             messagebox.showerror("Text", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         args = []
         for (cat, lang, rid, copy), text in self.changes.items():
             args += [str(cat), "%d:%d" % (rid, copy) if copy else str(rid), str(lang),
@@ -4531,7 +4747,7 @@ class NationalCalendarTab(Tab):
             remove_new(temps)
             messagebox.showerror("National calendar", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/natcal.py", "set", quote(shown_path(self.path)),
                quote(shown_path(out + ".new"))] + [
             "%d:%d:%s=%d" % (k + (v,)) for k, v in self.changes.items()]
@@ -4820,7 +5036,7 @@ class SeasonTab(Tab):
             remove_new(temps)
             messagebox.showerror("Season", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/initteam.py", "swap", quote(shown_path(self.path)),
                quote(shown_path(out + ".new"))] + ["%d:%d" % p for p in self.swaps]
         lines = log_lines("Season: %d swaps" % len(self.swaps), [cmd], temps)
@@ -4852,7 +5068,7 @@ class SeasonTab(Tab):
                 os.rmdir(folder)
             messagebox.showerror("Season", "Can't save the division sizes: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         os.rmdir(folder)
         cmd = ["python", "SRC/leaguesize.py", "build", quote(shown_path(self.param_dir())),
                quote(shown_path(folder))]
@@ -5089,7 +5305,7 @@ class FreeAgentsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Free agents", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/plrsim.py", "setfree", quote(shown_path(src)),
                quote(shown_path(out + ".new"))] + ["%d=%d" % c for c in self.changes.items()]
         n = len(self.changes)
@@ -5445,7 +5661,7 @@ class LinksTab(Tab):
             remove_new(temps)
             messagebox.showerror("Player links", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/plrsim.py", "setgroup", quote(shown_path(src)),
                quote(shown_path(out + ".new"))] + args
         n = sum(len(v) for v in self.ops.values())
@@ -5581,7 +5797,7 @@ class BasesTab(Tab):
             remove_new(temps)
             messagebox.showerror("Overseas bases", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         cmd = ["python", "SRC/plrsim.py", "setbranch", quote(shown_path(src)),
                quote(shown_path(out + ".new"))] + ["%d=%d" % c for c in self.changes.items()]
         n = len(self.changes)
@@ -5796,7 +6012,7 @@ class NationsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Nations & stadiums", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         stadiums = bool(self.changes["Stadiums"])
         n = sum(len(v) for v in self.changes.values())
         lines = log_lines("Nations & stadiums: %d changes" % n, cmds, temps)
@@ -6084,7 +6300,7 @@ class StadiumsTab(Tab):
                 if done:
                     self.load()
                 return False
-            replace_new(temps)
+            self.app.mod.replace_new(temps)
             cmd = ["python", "SRC/stadium.py", verb, quote(shown_path(src)),
                    quote(shown_path(out + ".new"))] + args
             lines = log_lines("Stadiums: %s" % what, [cmd], temps)
@@ -6351,7 +6567,7 @@ class CrestsTab(Tab):
             remove_new(temps)
             messagebox.showerror("Crests", "Can't save: %s" % e)
             return False
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         n = sum(len(e) for e in self.edits.values())
         lines = log_lines("Crests: %d edits" % n, cmds, temps)
         mod.log(lines)
@@ -6526,7 +6742,7 @@ class PlayerEditTab(Tab):
             return False
         cmd = ["python", "SRC/emblem.py", "set", quote(shown_path(self.path)),
                quote(shown_path(out + ".new"))] + [quote(e) for e in self.edits]
-        replace_new(temps)
+        self.app.mod.replace_new(temps)
         n = len(self.edits)
         lines = log_lines("Player editor: %d edits" % n, [cmd], temps)
         mod.log(lines)
@@ -6541,17 +6757,85 @@ class LogTab(Tab):
 
     def __init__(self, app):
         super().__init__(app)
+        bar = ttk.Frame(self.frame)
+        bar.pack(fill="x", padx=6, pady=6)
+        self.undo_button = ttk.Button(bar, text="Undo last save", command=self.undo)
+        self.undo_button.pack(side="left")
+        self.export_button = ttk.Button(bar, text="Export as commands...", command=self.export)
+        self.export_button.pack(side="left", padx=6)
+        self.history_label = ttk.Label(bar, text="")
+        self.history_label.pack(side="left", padx=8)
         self.text = tk.Text(self.frame, wrap="none", font="TkFixedFont", height=10)
         sb = ttk.Scrollbar(self.frame, orient="vertical", command=self.text.yview)
         self.text.configure(yscrollcommand=sb.set, state="disabled")
         sb.pack(side="right", fill="y")
         self.text.pack(fill="both", expand=True)
+        self.show_history()
 
     def write(self, lines):
         self.text.configure(state="normal")
         self.text.insert("end", "\n".join(lines) + "\n\n")
         self.text.see("end")
         self.text.configure(state="disabled")
+        self.show_history()
+
+    def show_history(self):
+        saves = self.app.mod.history()
+        if saves:
+            last = history_title(self.app.mod.history_info(saves[-1]))
+            text = "%d %s in this folder's history; the last: %s" % (
+                len(saves), "save" if len(saves) == 1 else "saves", last)
+        else:
+            text = "No saves in this folder's history yet"
+        self.history_label.configure(text=text)
+        self.undo_button.configure(state="normal" if saves else "disabled")
+        self.export_button.configure(state="normal" if saves else "disabled")
+
+    def undo(self):
+        mod = self.app.mod
+        saves = mod.history()
+        if not saves:
+            return
+        info = mod.history_info(saves[-1])
+        files = ["%s (%s)" % (f["path"], "put back" if f["existed"] else "removed")
+                 for f in info["files"]]
+        dirty = [t.title for t in self.app.tabs if t.dirty()]
+        question = "Undo \"%s\"?\n\n%s" % (history_title(info), "\n".join(files))
+        if dirty:
+            question += "\n\nThe unsaved changes in %s are lost too." % ", ".join(dirty)
+        if not messagebox.askyesno("Undo last save", question):
+            return
+        try:
+            title = mod.undo()
+        except (OSError, ValueError, KeyError) as e:
+            messagebox.showerror("Undo last save", "Couldn't undo: %s" % e)
+            return
+        self.write(["# Undo: %s" % title])
+        # Each tab shows `done` once loaded (the People tab loads in the background).
+        for tab in self.app.tabs:
+            tab.load(done="Undid %s" % title)
+        self.app.update_title()
+
+    def export(self):
+        from tkinter import filedialog
+        mod = self.app.mod
+        text, missing = mod.export()
+        name = os.path.basename(os.path.abspath(mod.root)) or "mod"
+        path = filedialog.asksaveasfilename(
+            title="Export the saves as commands", defaultextension=".txt",
+            initialdir=os.path.dirname(os.path.abspath(mod.root)),
+            initialfile=name + ".commands.txt", filetypes=[("Text", "*.txt")])
+        if not path:
+            return
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        done = "Wrote %s: python SRC/editor.py replay %s <new mod folder> rebuilds the saves" % (
+            shown_path(path), quote(shown_path(path)))
+        self.app.status(done)
+        if missing:
+            messagebox.showwarning("Export as commands", "%s\n\nThese files were saved before "
+                                   "the history began (or put in by hand), so the commands "
+                                   "don't rebuild them:\n%s" % (done, "\n".join(missing)))
 
 
 # --- building a disc ---------------------------------------------------------
@@ -7203,6 +7487,34 @@ def main(argv):
         if not os.path.isdir(dat):
             raise SystemExit("%s: not found; run from the repo root or give --dat" % dat)
         App(Mod(args[0] if args else "mod", dat, iso)).run()
+        return 0
+    if cmd == "export" and len(args) == 2:
+        text, missing = Mod(args[0], dat, iso).export()
+        with open(args[1], "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("%s: %d commands" % (args[1], sum(1 for line in text.splitlines()
+                                                 if line.startswith("python "))))
+        if missing:
+            print("not rebuilt (saved before the history began, or put in by hand): "
+                  + ", ".join(missing))
+        return 0
+    check = _opt(args, "--check")
+    if cmd == "replay" and len(args) == 2:
+        if os.path.exists(args[1]) and os.listdir(args[1]):
+            raise SystemExit("%s: not empty; replay into a new folder" % args[1])
+        n = replay(args[0], args[1])
+        print("%s: %d commands run" % (args[1], n))
+        if check:
+            # Every game file of the two folders, byte for byte.
+            a = {rel: p for rel, p in Mod(check).targets()}
+            b = {rel: p for rel, p in Mod(args[1]).targets()}
+            bad = sorted(set(a) ^ set(b)) + sorted(
+                rel for rel in set(a) & set(b) if open(a[rel], "rb").read() != open(b[rel], "rb").read())
+            for rel in bad:
+                print("  !! %s differs from %s" % (rel, check))
+            print("%d of %d files the same as %s" % (len(set(a) | set(b)) - len(bad),
+                                                      len(set(a) | set(b)), check))
+            return 1 if bad else 0
         return 0
     print(__doc__)
     return 1

@@ -150,6 +150,15 @@ modded disc's saves apart.
       window warns when a save's folder letter and layout disagree
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#editing),
       [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
+- [x] The mod editor's history: every save keeps the files it replaces
+      and its commands in the mod folder's `.history`, so the Log tab can
+      undo the last save (again and again, last first) and export the
+      saves as a command list with the folder as `{mod}`; `editor.py
+      replay <list> <folder> --check <mod>` rebuilds the folder from it and
+      compares. Driven through the widgets on both releases: five saves
+      (People twice, Regulations, Text, a division size), replayed to the
+      same 12 files, then undone back to the first People save's bytes
+      ([`USAGE.md`](USAGE.md#undo-and-export))
 
 ## The LMASTER Mod
 
