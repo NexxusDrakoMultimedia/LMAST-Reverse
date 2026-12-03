@@ -394,6 +394,19 @@ aside, and every switch works on the Japanese release.
       and the descriptions' text in every language
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
+- [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
+      (Nexxus's idea, 2026-12-04), to do with the sponsor work. It
+      offers with no conditions (any club status), pays 3,131,996 as a
+      main sponsor and 310,396 as a secondary sponsor (amounts as
+      Nexxus gave them, in the game's currency; which currency to
+      confirm), the secondary deal exempt from the cull of offers over
+      2 million (that cull is not traced yet), and takes 30% off the
+      cost of club bases in the Oceania region. Nexxus supplies any
+      assets (logo, boards). Left: a free or new sponsor record, its
+      name and description in every language, how a sponsor could
+      change the base costs (not traced), and the cull's code
+      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md),
+      [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-1-overseas-branches))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is
