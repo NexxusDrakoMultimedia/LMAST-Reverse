@@ -341,7 +341,8 @@ release, and `modern-font` and `title-banner` draw with a font file
 aside, and every switch works on the Japanese release.
 
 - [ ] **write** The player editor's text in French, German, Italian
-      and Spanish: in PAL's category 2000 the whole editor is "dummy"
+      and Spanish, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):
+      in PAL's category 2000 the whole editor is "dummy"
       or missing in those languages (about 229 messages each outside
       the call names: the labels 5-6, 1000-1153 and 2002-2015, the
       prompts from 3000, the item 203); English has them since
@@ -350,6 +351,15 @@ aside, and every switch works on the Japanese release.
       6000-6066 (67 Japanese, 64 per European language; English 6020
       is "dummy" and 6021 holds the Japanese 6020's sense) is shifted
       by one ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+- [ ] **write** The rest of the untranslated text in French, German,
+      Italian and Spanish, before LMASTER 1.0.0 (Nexxus's choice,
+      2026-12-03): list every message of `MES.PAC` that is "dummy",
+      empty or missing in one of those languages, or still holds the
+      English text, where English has real text (`python SRC/mbb.py
+      csv`), and the text the LMASTER switches add in English only;
+      then translate what the game shows
+      ([`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md))
 - [ ] **understand** Legends for imported players (Nexxus's idea,
       2026-12-03): whether a Virtua Pro Football player loaded in the
       editor goes through the legend check (`YRSTPRG.REL 0x1acd0`,
