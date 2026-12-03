@@ -256,9 +256,10 @@ languages: realnames.py writes SRC/realnames.csv's names into MES.PAC's
 name lists and the English messages that mention a competition. The
 lists grow, so it brings MES.PAC whole and needs --copies (and --dat) for
 the STATIONMES copies; it runs after the third tier's text. On the
-Japanese release the names are the English ones in ASCII, written into the
-Japanese text (slot 0; the competitions' mentions in other messages are
-left). The names include each club's stadium (category 10). It also
+Japanese release the names are realnames_ja_draft.csv's half-width
+katakana (Claude's, unchecked), written into the Japanese text (slot 0;
+the names the disc already has right and the competitions' mentions in
+other messages are left). The names include each club's stadium (category 10). It also
 gives Bayern's keeper, Cahwan, his real name, Oliver Kahn, in the player
 database the release reads (PBDATA_EU.PAC; PBDATA_JP.PAC, in katakana,
 on the Japanese release). See DOC/LMASTER_MOD.md#real-names.
@@ -5842,8 +5843,9 @@ def tier_text_edits():
 # third-tier, the text on the Japanese disc: the same messages in slot 0, in Japanese. Claude's draft
 # (Nexxus's choice, 2026-11-19 and 2026-11-21), written from the Japanese retail wording of each message
 # and in the game's style (full-width kana and kanji for sentences, half-width kana for division names), and
-# IN NEED OF A CHECKER: nobody on the project reads Japanese, so the grammar, the tone and the fit with the
-# neighbouring retail text are unchecked (TESTING.md, "The third tier's rules text in Japanese"). The
+# UNCHECKED: nobody on the project reads Japanese, so the grammar, the tone and the fit with the
+# neighbouring retail text are unchecked, and it ships as it is until someone reports a mistake
+# (Nexxus's choice, 2026-12-03; TESTING.md, "The third tier's rules text in Japanese"). The
 # division names in point 2 are the ones that message's retail text uses (487:1201 and 1204 spell the
 # middle dot as a full-width one, the tier names in 11:1142-1147 as a half-width one); the tier's name in
 # the sentences is 11:1142-1147's without ` ﾌﾟﾚｲｵﾌ`.
@@ -6177,8 +6179,8 @@ def plan_real_names(f, img, adopted=()):
     target_real_names edits, as it does a player database a target writes."""
     import realnames
     if img.port is not None:
-        notes = ["note: real-names: put the English names, in ASCII, in %s's Japanese text "
-                 "(slot 0)" % MES_FILE]
+        notes = ["note: real-names: put the real names in katakana in %s's Japanese text "
+                 "(slot 0); they are Claude's and unchecked" % MES_FILE]
     else:
         notes = ["note: real-names: put the names in %s" % MES_FILE]
     pb = PB_JP_FILE if img.port is not None else PB_EU_FILE
@@ -6436,8 +6438,8 @@ def plan_third_tier(f, img, adopted=()):
                             + tier_lists_words(f, img) + tier_uids_words(f, img)
                             + list(ONE_SEASON_END) + tier_menu_words(f, img))
     if img.port is not None:
-        notes = notes + ["note: third-tier: the Japanese rules text is Claude's draft and in need of a checker "
-                         "who reads Japanese (TESTING.md, The third tier's rules text in Japanese)"]
+        notes = notes + ["note: third-tier: the Japanese rules text is Claude's and unchecked "
+                         "(TESTING.md, The third tier's rules text in Japanese)"]
     return jobs, notes
 
 

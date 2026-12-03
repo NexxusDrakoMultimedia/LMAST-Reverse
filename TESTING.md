@@ -423,13 +423,13 @@ edition plays through a season.
       stadium's facilities screen: they should be Realism's, with no
       half-transparent logos or garbling
       ([`TEXMAP.md`](DOC/TEXMAP.md#the-japanese-release))
-- [ ] *Short.* A Japanese disc with `--mod real-names`: build it with
-      `python SRC/patch_disc.py patch "<the Japanese image>" out.iso
-      --mod real-names --copies --dat DAT_JP`, start a career, and look
-      at the club names in the league table, the schedule and the
-      player's own club field (the longest, 18 letters), a stadium name
-      and the competitions' names: Latin letters should show and fit,
-      with no garbling or cut-off text
+- [ ] *Short.* A Japanese disc with `--mod real-names` (the disc is
+      `LMAST-test-jp-names.iso`, LMASTER full, built 2026-12-03): start
+      a career, and look at the club names in the league table, the
+      schedule and the player's own club field, a stadium name and the
+      competitions' names: the katakana names should show and fit, with
+      no garbling or cut-off text (you needn't read them: they are
+      unchecked, Nexxus's choice, 2026-12-03)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 
 ### The third tier's rules text in Japanese (in need of a checker)
@@ -450,9 +450,10 @@ read each line for grammar, tone and fit, and say what to change; the
 corrections go into the `TT_JP_*` strings of `SRC/patch_disc.py` (someone
 else makes the edit), and the line moves from here to "checked" in
 [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc).
-With `--mod real-names` the tier names in the lists become English ASCII
-(`League One`), while the sentences below keep the retail katakana names,
-as every other retail Japanese message that mentions a name does.
+With `--mod real-names` the tier names in the lists become the draft's
+katakana real names (`ﾘｰｸﾞ･ﾜﾝ`), while the sentences below keep the
+retail katakana names, as every other retail Japanese message that
+mentions a name does.
 
 Each nation's messages, England to the Netherlands, in the order of the
 PAL edits (`SRC/patch_disc.py`, `tier_text_edits`). `{lf}` and the other

@@ -463,6 +463,12 @@ You can build the mod in three editions from named switches
       Oliver Kahn, on both releases. Every real player's first name was
       looked into and set aside (Nexxus's choice): about 100 fit in 18
       characters ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
+- [x] The real names in Japanese: `--mod real-names` writes the
+      690 katakana names of `SRC/realnames_ja_draft.csv` into the
+      Japanese disc's text and leaves the 379 it already has right. The
+      draft and the third tier's Japanese text ship unchecked until
+      someone reports a mistake (Nexxus's choice)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
 
 ## The end point
 

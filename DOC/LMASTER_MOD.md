@@ -1543,17 +1543,19 @@ German, Italian and Spanish names and a team's three-letter form.
 Japanese disc too ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#patching-a-japanese-disc)).
 Its `MES.PAC` has the same 1069 ids in the same order, with the names in
 half-width katakana in slot 0 (PAL's slot 0 holds the same katakana,
-unused). `realnames.py` writes each row's English name, in ASCII (cp932
-has no accented Latin letters, so "Željezničar" becomes "Zeljeznicar"
-and "Brøndby" "Brondby"), into slot 0 of categories 3, 4, 5, 6, 7, 9, 10
-and 11. The Japanese text has no categories 100003, 100009 or 100011,
-and numbers its nations' copy (7) from 6000 (PAL 5000). All 457 stadiums
-change (the three placeholders, "NOT", "USE" and "RIV", stay), so no
-katakana is left in the lists. The mentions of a competition in other
-messages stay in katakana. The game already
-shows Latin text in these lists ("NOT STADIUM", "BIR"), but whether the
-Japanese font fits an 18-letter club name in the player's club field
-isn't seen yet.
+unused). Since 2026-12-03 `realnames.py` writes the Japanese draft below
+into slot 0 of categories 3, 4, 9, 10 and 11: 98 clubs, 421 stadiums,
+48 competitions and 123 stages. The 379 rows the disc already names
+right (335 clubs and national teams, the 8 nations, 36 stadiums) stay
+as they are, and every club gets its three-letter form (category 5) in
+ASCII, as the game writes those ("BIR"; cp932 has no accented Latin
+letters, so a name loses its accents there). The Japanese text has no
+categories 100003, 100009 or 100011, and numbers its nations' copy (7)
+from 6000 (PAL 5000). The mentions of a competition in other messages
+stay as the game has them. Until 2026-12-03 the switch wrote every
+row's English name in ASCII instead. A Japanese LMASTER full disc built
+with it (`LMAST-test-jp-names.iso`, 2026-12-03) reads back `ｱｰｾﾅﾙ`,
+`ﾊｲﾊﾞﾘｰ ｽﾀｼﾞｱﾑ` and `ﾘｰｸﾞ･ﾜﾝ` (**empirical**); not yet seen in the game.
 
 **Japanese names (a draft).** Nexxus wants the real names in Japanese
 on the Japanese disc (2026-11-12), in half-width katakana like the
@@ -1577,9 +1579,11 @@ place (335 clubs and national teams, 8 nations, 36 stadiums). The
 game's own katakana for the unlicensed clubs, such as ﾊﾞｰﾐﾝｶﾞﾑ for
 Birmingham, is the model the draft follows. Nobody on the project
 reads Japanese, so the draft goes in as it is and stays until someone
-reports a mistake (Nexxus's choice, 2026-12-03): it becomes a column of
-`SRC/realnames.csv` that `realnames.py` writes into slot 0 in place of
-the ASCII name where it has one.
+reports a mistake (Nexxus's choice, 2026-12-03): `realnames.py` reads it beside
+`SRC/realnames.csv` and writes it into slot 0. A filled-in `correction`
+cell wins over the draft's name, and a row whose retail message no
+longer hashes to its `jah` (a name edited in the mod editor) is left as
+it is; `realnames.py info` marks either problem with `!!`.
 
 **Players (Nexxus's choices, 2026-12-03).** A player's name lives only
 in the player database, 18 characters at most, and 19,829 of the 27,950

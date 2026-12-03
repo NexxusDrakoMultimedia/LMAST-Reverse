@@ -26,10 +26,18 @@ realnames_phrases.csv holds the other languages' mentions, edited by
 hand: per row a message (category, id, language), a phrase of its game
 text and what replaces it (empty to keep it). Club names in other
 messages are left: many are city names too. The Japanese release's text
-(slot 0, names in katakana) gets the English names in ASCII (`ascii_name`),
-in the same lists, with no mentions changed: its category 7 numbers the
-nations from 6000, and it has no categories 100003, 100009 or 100011. See
-DOC/LMASTER_MOD.md#real-names for how the names were chosen.
+(slot 0, names in katakana) gets the real names in half-width katakana
+from realnames_ja_draft.csv, in the same lists, with no mentions changed:
+its category 7 numbers the nations from 6000, and it has no categories
+100003, 100009 or 100011. The draft is Claude's and unchecked (nobody on
+the project reads Japanese; Nexxus's choice, 2026-12-03, to use it until
+someone reports a mistake); a filled-in `correction` cell wins over it.
+Each draft row carries `jah`, the first 16 bytes of the SHA-256 of the
+retail message it replaces: a row whose message no longer matches (one
+edited in the mod editor) is left out. A name the Japanese disc already
+has right has no draft row and stays as it is; every club still gets its
+three-letter form, in ASCII. See DOC/LMASTER_MOD.md#real-names for how
+the names were chosen.
 
 Players keep their names, which only the player database holds
 (PARAM/PBDATA_EU.PAC, DOC/PBDATA_FORMAT.md#player-names), but for the
@@ -69,6 +77,7 @@ import mbb
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "realnames.csv")
 PHRASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "realnames_phrases.csv")
+JA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "realnames_ja_draft.csv")
 LANGS = (1, 2, 3, 4, 5)                 # en, fr, de, it, es
 JP = 0                                  # the Japanese release's only text slot
 JP_NATION_SHIFT = 1000                  # its category 7 is 6000 + PlNati, PAL's 5000 +
@@ -159,16 +168,44 @@ def is_japanese(pack):
     return True
 
 
-def japanese_rows(rows):
-    """`rows` for the Japanese text: each name is the English real name in
-    ASCII, in slot 0 (`JP`). The Japanese release has the same ids as PAL
-    (checked for every row), but names in katakana, which the real names
-    replace with Latin letters, as the game shows "NOT STADIUM" and
-    "BIR" in Latin already. The three-letter forms lose their accents too."""
+def load_japanese(path=JA_FILE):
+    """{(category, id): (katakana name, jah)} from the Japanese draft; a
+    `correction` wins over `ja_game_form`."""
+    out = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            out[(int(r["category"]), int(r["id"]))] = (
+                r["correction"].strip() or r["ja_game_form"], r["jah"])
+    return out
+
+
+def message_hash(pack, cat, rid):
+    """`jah`: the first 16 bytes, in hex, of the SHA-256 of a slot-0
+    message's raw bytes."""
+    import hashlib
+    m, k = pack.record(cat, JP, rid)
+    return hashlib.sha256(m.records[k][1]).hexdigest()[:32]
+
+
+def japanese_rows(rows, pack, ja=None, report=None):
+    """`rows` for the Japanese text (slot 0, `JP`): a row with a draft name
+    gets it, when its message still hashes to the row's `jah`; any other
+    row keeps the game's name. The Japanese release has the same ids as
+    PAL (checked for every row). A club keeps its three-letter form,
+    which the game writes in Latin letters ("BIR"), in ASCII. `report`, a
+    list, gets the rows left out for a changed message."""
+    ja = load_japanese() if ja is None else ja
     out = []
     for cat, rid, names, short in rows:
-        if 1 in names:
-            out.append((cat, rid, {JP: ascii_name(names[1])}, ascii_name(short)))
+        if 1 not in names:
+            continue
+        name = ja.get((cat, rid))
+        if name and message_hash(pack, cat, rid) != name[1]:
+            if report is not None:
+                report.append("%d:%d isn't the message the draft was made for: left as it is"
+                              % (cat, rid))
+            name = None
+        out.append((cat, rid, {JP: name[0]} if name else {}, ascii_name(short)))
     return out
 
 
@@ -255,7 +292,10 @@ def edits(pack, rows, mention_langs=MENTION_LANGS, phrases=None):
     out = []
     mention = {l: {} for l in LANGS + (JP,)}  # lang -> {game name, lower case: real name}
     comps = {rid: names for cat, rid, names, _ in rows if cat == COMP_CAT}
-    stadiums = {(rid, l) for cat, rid, names, _ in rows if cat == STADIUM_CAT for l in names}
+    # A stadium row with no name (the Japanese text's, where the game's is
+    # already right) still names the ground: no "<club> Stadium" over it.
+    stadiums = {(rid, l) for cat, rid, names, _ in rows if cat == STADIUM_CAT
+                for l in (names or (JP,))}
     for cat, rid, names, short in rows:
         if cat == TEAM_CAT:
             team = rid - TEAM_BASE
@@ -278,7 +318,7 @@ def edits(pack, rows, mention_langs=MENTION_LANGS, phrases=None):
                                         name + " " + stadium[len(game):].lstrip()))
                             break
             if short:
-                out += [(SHORT_CAT, l, SHORT_BASE + team, short) for l in (JP,) if JP in names]                     or [(SHORT_CAT, l, SHORT_BASE + team, short) for l in LANGS]
+                out += [(SHORT_CAT, l, SHORT_BASE + team, short) for l in (JP,) if JP in names or not names]                     or [(SHORT_CAT, l, SHORT_BASE + team, short) for l in LANGS]
         elif cat == STADIUM_CAT:
             out += [(cat, l, rid, name) for l, name in names.items()]
         elif cat == COMP_CAT:
@@ -352,8 +392,9 @@ def apply(data, rows=None):
     pack = open_pack(data)
     changed = 0
     rows = load() if rows is None else rows
+    left = []
     if is_japanese(pack):
-        todo = edits(pack, japanese_rows(rows), mention_langs=(), phrases={})
+        todo = edits(pack, japanese_rows(rows, pack, report=left), mention_langs=(), phrases={})
     else:
         todo = edits(pack, rows)
     for cat, l, rid, text in todo:
@@ -362,7 +403,7 @@ def apply(data, rows=None):
     out, report, _, errors = pack.build()
     if errors:
         raise ValueError("real-names: " + "; ".join(errors))
-    return out, ["%d messages changed" % changed] + report
+    return out, ["%d messages changed" % changed] + left + report
 
 
 def apply_players(file, data):
@@ -473,28 +514,42 @@ def cmd_info(mes_path):
 
 def cmd_info_japanese(pack, rows):
     """`info` for the Japanese release's text: every row's id must be in
-    slot 0 (and in its copy lists), and every name and short form must
-    encode in cp932 once in ASCII."""
-    jp = japanese_rows(rows)
+    slot 0 (and in its copy lists), every draft row must belong to a row
+    of realnames.csv and still match its retail message (`jah`), and every
+    katakana name and ASCII short form must encode."""
+    ja = load_japanese()
     problems = []
+    keys = {(cat, rid) for cat, rid, _, _ in rows}
+    problems += ["%d:%d is in %s but not in %s" % (cat, rid, os.path.basename(JA_FILE),
+                                                  os.path.basename(FILE))
+                 for cat, rid in sorted(set(ja) - keys)]
+    present = []
+    for row in rows:
+        try:
+            pack.text(row[0], JP, row[1])
+            present.append(row)
+        except ValueError as e:
+            problems.append(str(e))
+    left = []
+    jp = japanese_rows(present, pack, ja, report=left)
+    problems += left
     for cat, rid, names, short in jp:
-        for text in [names[JP]] + ([short] if short else []):
+        for text in list(names.values()) + ([short] if short else []):
             try:
                 mbb.encode(text, JP)
             except ValueError as e:
                 problems.append("%d:%d %s: %s" % (cat, rid, mbb.LANGS[JP], e))
-        try:
-            pack.text(cat, JP, rid)
-        except ValueError as e:
-            problems.append(str(e))
     edited = edits(pack, jp, mention_langs=(), phrases={})
     counts = {}
     for cat, _, _, _ in edited:
         counts[cat] = counts.get(cat, 0) + 1
-    print("%s (Japanese text): %d of %d names, in ASCII, in slot 0; %d list messages (%s)%s" % (
-        FILE.replace("\\", "/").split("/")[-1], len(jp), len(rows), len(edited),
-        ", ".join("%d in category %d" % (n, c) for c, n in sorted(counts.items())),
-        "  !! " + "; ".join(problems) if problems else ""))
+    named = sum(1 for _, _, names, _ in jp if names)
+    print("%s (Japanese text): %d of %d names in katakana from %s (unchecked), %d left as the "
+          "game has them; %d list messages (%s)%s" % (
+              os.path.basename(FILE), named, len(rows), os.path.basename(JA_FILE),
+              len(jp) - named, len(edited),
+              ", ".join("%d in category %d" % (n, c) for c, n in sorted(counts.items())),
+              "  !! " + "; ".join(problems) if problems else ""))
     missing = [r[1] for r in rows if 1 not in r[2]]
     if missing:
         print("  rows with no English name, left as the game has them: %d" % len(missing))
