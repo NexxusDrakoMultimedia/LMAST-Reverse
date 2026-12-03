@@ -420,7 +420,13 @@ You can build the mod in three editions from named switches
       switch in no edition, lists each nation's tier last there in place
       of cup qualifying (Nexxus's choice); its check is in `TESTING.md`
       ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
+- [x] The third tier in the Information menu merged into `third-tier`
+      for LMASTER 0.7.0 (Nexxus's choice, 2026-12-03), so full and max
+      have it; `tier-menu` is an alias. Each tier gets its own Match
+      description (30001:150–155, made from its second division's rules
+      in each language; the 30001 files take one more sector)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
 - [x] Stadium 117 and `moving-boards` (2026-12-03): 117 is never your
       ground (your club's maps to ids 0–101), so no moving board can be
       missing there; it is Manchester's and Ajax's in the retail data and
@@ -562,17 +568,17 @@ Confirmed in the game; each result is recorded in the doc linked.
 - [x] `--mod tier-menu`'s main leagues on `LMAST-test-tiermenu6.iso`
       (Nexxus's screenshots, 2026-12-03): a Rotherham player from club
       info shows the English League 1 block, a Cottbus player the 2nd
-      German League's ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+      German League's ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
 - [x] `--mod tier-menu`'s tier Records on `LMAST-test-tiermenu5.iso`
       (Nexxus's screenshots, 2026-12-03): the 3rd German League lists its
       made-up records from Essen, Oberhausen and Trier, and the 2nd German
       League its retail ones
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
 - [x] `--mod tier-menu` on `LMAST-test-tiermenu4.iso` (Nexxus's
       screenshots and save states, 2026-12-03, German career): each
       nation's third tier opens a league's pages with its own badge,
       after the states showed the pages come from the menu slot
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
 - [x] `--mod computer-subs` on `LMAST-test-subs.iso` (Nexxus's report,
       2026-12-03, own side on auto game plan): a lightly injured player
       came off with a tired one around the 80th minute, so the auto game

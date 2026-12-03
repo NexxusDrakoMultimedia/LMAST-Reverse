@@ -26,7 +26,7 @@ the others; clubs 1-441 get -1 first, 0x150d84, 1-459 with the third
 tier). The row's nation and division also place the UID in the ranking's own table of 6 nations x 2
 divisions (+0x2c + nation x 0x18 + division x 0xc), which picks each
 division's table-3 row. The loader keeps the row count (+0x40), so the
-table can grow: `add_leagues` appends rows, as patch_disc.py's tier-menu
+table can grow: `add_leagues` appends rows, as patch_disc.py's third-tier
 does for the third tiers (division 2, UIDs 165-176, which its patch keeps
 out of the 6 x 2 table).
 

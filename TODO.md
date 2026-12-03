@@ -421,12 +421,12 @@ aside, and every switch works on the Japanese release.
       PAL still holds it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned))
 - [ ] **understand** Third tier extras (Nexxus's branch, 2026-12-03):
-      the screens around the third tier, kept out of the editions until
-      the whole set works, the way `tier-menu` is now. Known so far: the
-      Information menu lists the tier and opens its league pages
-      (`tier-menu`, seen working; a table with games and a play-off are
-      still to see in `TESTING.md`)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). The tier's
+      the screens around the third tier. The Information menu lists the
+      tier and opens its league pages (built as `tier-menu`, seen
+      working, and merged into `third-tier` for LMASTER 0.7.0, Nexxus's
+      choice, 2026-12-03; a table with games and a play-off are still
+      to see in `TESTING.md`)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu)). The tier's
       players have no match statistics (Nexxus's report, a Gillingham
       player's page). Page 3 of the player screen (Season and Career
       Stats, your players only) would leave tier matches out, since
@@ -449,15 +449,12 @@ aside, and every switch works on the Japanese release.
       `+0x3c`, count `+0x40`, into a 6 nations × 2 divisions table at
       `+0x2c`, and `0x150ae0` gives each entrant its league through
       `0x151f10`), and a third division had no place in it. Now
-      `tier-menu` adds the tiers to that list, `CLUB_RANK_SYSTEM.TBB`
+      `third-tier` adds the tiers to that list, `CLUB_RANK_SYSTEM.TBB`
       table 4, and keeps them out of the 6 × 2 table (seen working from
-      club info, Nexxus's screenshots). Also seen: the tier's
-      Match description has no rules text (the second division's has
-      structure, regulations, promotion and relegation). Its Records,
-      N/A before, now get a made-up record from the tier's clubs
-      (`tier-menu`, seen working). Once the whole
-      set is tested, `tier-menu` is merged into `third-tier` (Nexxus's
-      plan)
+      club info, Nexxus's screenshots). The tier's Match description,
+      empty before, now has its own rules text (built, its check in
+      `TESTING.md`), and its Records, N/A before, a made-up record from
+      the tier's clubs (seen working)
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

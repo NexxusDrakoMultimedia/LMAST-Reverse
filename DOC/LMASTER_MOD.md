@@ -50,7 +50,7 @@ level:
 | `saves` | mod-saves | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | yes |
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs ([below](#improvements)) | – | – | yes |
-| `test-tools` | skip-tutorial, launcher, tier-menu | – | – | – |
+| `test-tools` | skip-tutorial, launcher | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
 each other are one switch, as the rule above says, so five old names
@@ -68,7 +68,9 @@ a disc built with `kit-eras` alone is no longer the same disc. Built with
 `lmaster-max`, the merged switches give the same disc byte for byte as
 the separate ones did (checked 2026-11-19, with `--test-build`).
 `lmaster-max` is still `lmaster-full` plus the two difficulty groups:
-the merged `transfer-fees` stays in `balance`.
+the merged `transfer-fees` stays in `balance`. On 2026-12-03 the test
+switch `tier-menu` was folded into `third-tier` the same way
+([below](#the-third-tier-in-the-information-menu)).
 
 ## The LMASTER seed
 
@@ -327,7 +329,7 @@ are built now: the first three as `--mod harder-economy`, the fourth as
 ### The third tier
 
 `--mod third-tier` (group `leagues`; Nexxus's idea, design agreed
-2026-10-26) gives every nation a hidden third tier and a harsher end to a
+2026-10-26) gives every nation a third tier and a harsher end to a
 career.
 
 The design:
@@ -514,6 +516,123 @@ What the code and data show, and how it was built:
   [`CLUB_LIMITS.md`](CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)).
   What is left to trace is in [`UID_LIMITS.md`](UID_LIMITS.md#still-unknown).
 
+### The third tier in the Information menu
+
+`third-tier` also lists each nation's third tier in the Information screen's
+Competitions menu, in the cup qualifying round's place, which leaves
+the menu in every nation to make room (Nexxus's choice: three rows
+were full); the qualifying rounds still play. The menu is a fixed
+table of competition ids in `SIMPRG.REL` (`0x213a40`,
+[`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#competitions)); the switch
+rewrites the six nations' rows, 72 bytes, as division 1, division 2,
+cup, league cup, the tier, then the play-off where there is one.
+**Tested in PCSX2** (Nexxus's reports, screenshots and save states,
+2026-12-03): the first build put the tier last (after the play-off)
+and the menu showed it, greyed like the others, but its pages were a
+cup round's ("Play-off" in England, "First qualifying round" in
+Germany, Trophy greyed). The states showed why: the page opens the
+right schedule (UID 173 for Germany's tier, 166 for France's, read
+from the module's selection), but an entry's pages come from its
+**slot**, not its competition. The menu tree (walker `0x478`, items at
+`0x212f00`) codes a slot as heading × 10 + entry (20–25 under Your
+Country, 30–35 under another nation) and its children as code × 10 + i,
+each labelled by its code; slot 4 is the qualifying round's (240/241,
+340/341) and slot 5 the play-off's. So the switch keeps the tier
+in slot 4 in every nation and the play-off in slot 5, and patches the
+walker: its two child branches (`0x638` and `0x6d4`) become one, and
+the words freed turn parent 24 into 21 and 34 into 31, so the tier's
+slot gets the second division's league pages (League Table, Top Goal
+Scorers, Assists, Ratings, Match description, Facts, Records). The
+second build showed the walker alone isn't enough (Nexxus's report
+and states, 2026-12-03, `LMAST-test-tiermenu3.iso`: the node was 210,
+League Table's code, but the window still listed "First qualifying
+round" and "Match description"): the window takes its number of
+items and their labels from the slot's own item entry. So the switch
+also gives codes 24 and 34 the second divisions' entries (7 and 6
+items from label 0, `0x213168` and `0x2131c8`; Japanese `0x20f560`,
+`0x20f5c0`). The relocated words in the branch keep their place, and
+the heading and entry are set when the slot is chosen (`0x3604`,
+`0x3668`), so the pages still read the tier's schedule. Built and read
+back on both releases. **Tested in PCSX2** (Nexxus's screenshots,
+2026-12-03, `LMAST-test-tiermenu4.iso`, a German career in August):
+the 3rd German League opens League Table, Top Goal Scorers, Assists,
+Ratings, Match description, Facts and Records, its Records page shows
+its rows (N/A before any game) and its Match description the tier's
+own badge (Dritte Deutsche Liga), and French League Division 3 opens
+the other nations' six league items. Still to see: a table with
+games played, and a play-off's pages. The Records page then showed
+N/A: it copies one of two records, your nation's first or second
+division's (seven rows of a club and a value, block 5 `+0x31954`,
+[`RAM_SEASON.md`](RAM_SEASON.md)), and a tier is neither. So the
+switch also gives each tier a made-up record from its own clubs
+(Nexxus's request, 2026-12-03), on the scale of a real third tier's
+season as the retail records are on the second divisions': the end
+of the page's setup (`SIMPRG.REL 0x66600`, five words, one run so the
+Japanese build places it whole, `0x65c84`) jumps to a 20-word routine
+in the code segment (`0xec100`, which grows to `0xc300` bytes) that
+copies the tier's record (table at `0xec160`, 6 × `0x38` bytes) over
+the page's copy for competitions 50–55. The record is fixed: the
+game's record updates (`0x254568`, `0x254630`) write only the two
+saved records, which is enough (Nexxus's choice, 2026-12-03: fixed
+records are fine, so long as the page shows more than N/A). Built on both releases (the page's record is `+0xac4` on
+PAL, `+0xac0` on the Japanese build, read from the setup's own
+`addiu`). **Tested in PCSX2** (Nexxus's screenshots, 2026-12-03,
+`LMAST-test-tiermenu5.iso`, a German career in August): the 3rd German
+League's Records list Essen (clean sheets sequence 9, consecutive wins
+12, most goals scored 81), Trier (least goals conceded 23, worst
+defeat 72) and Oberhausen (longest losing run 9, least goals scored
+24), and the 2nd German League's are the retail ones. A tier club's
+players then showed their league block (competition, games, appraisal
+points, goals) from the tier's Top Goal Scorers but not from club info
+(Nexxus's screenshots, 2026-12-03): club info reads the club's main
+league, which was −1 for every tier club, as the club ranking sets it
+only for the leagues in `CLUB_RANK_SYSTEM.TBB` table 4
+([`PARAM_DIR.md`](PARAM_DIR.md#club_rank_systemtbb-the-club-rankings-tables)).
+So the switch adds the twelve tier UIDs (165–176) to table 4 as
+division 2 of their nation (the file grows by 96 bytes), and rewrites
+the ranking's store (`SIMPRG.REL 0x150e68`, 14 words, the relocated
+`jal` at `0x150e94` kept; Japanese `0x14f280`) to skip its 6 × 2 table
+for a division 2. Built on both releases. **Tested in PCSX2**
+(Nexxus's screenshots, 2026-12-03, `LMAST-test-tiermenu6.iso`, a new
+German career in August): Rotherham's goalkeeper, from club info,
+shows the English League 1 block (1 game, 6.00), and Cottbus's the
+2nd German League's as before.
+(A rewrite of the
+competition lookup `0x4718` tried first is taken out: the states showed
+the opening play-offs, UIDs 142–147, aren't loaded in the season, so
+the lookup already finds the tier.)
+
+The tier's Match description was empty: the page shows message
+30001:(100 + its competition) (`SIMPRG.REL 0x149f90`, the task's
+`+0x18`; the second divisions' are 101, 107, 112, 117, 123 and 128), and
+retail has none for competitions 50–55. So the switch adds
+30001:150–155 in the five European languages (Nexxus's request,
+2026-12-03), each made from its second division's: the Player
+Regulations as they are (a tier copies its second division's
+regulation row), "3 team league (5 teams in your nation)", and a
+Promotion section, the winner up to the second division and its last
+club down in its place, named through that division's own variable
+(`{var:1:3156}`, `4044`, `4048`, `4012`, `4054`, `3154`, as the first
+divisions' Relegation lines name it), so `real-names` reaches it. The
+club count is written out: the second divisions' `{var:30001:70}` is
+`plRec_MatchRegulations(page value, 1)`'s club count (`0x96098`), a
+`REGULATION.TBB` row by UID read with a competition, which for 50–55 is
+another competition's row. The 30001 files don't have room in their
+slots (about 2 KB of text in each language, 0.4–1.3 KB free after the
+Relegation lines), so each takes one more sector and the later entries
+of `MES.PAC` move; the build writes `MES.PAC` whole, moves it if it
+needs to and rewrites the executable's copy of its index (`0x34df50`,
+[`REBUILD.md`](REBUILD.md#archives)). The Japanese release gets the same
+in slot 0, Claude's draft in need of a checker
+([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
+Built on both releases; not yet seen in the game.
+
+The menu, the Records and the main leagues were built and tested as a
+test switch, `tier-menu`, and merged into `third-tier` for LMASTER
+0.7.0 (Nexxus's choice, 2026-12-03); `tier-menu` is now an alias. What
+is left to see is in [`TESTING.md`](../TESTING.md#the-third-tier), on
+a whole season with LMASTER max.
+
 ## The text
 
 `--mod third-tier` rewrites the messages that state the rules the tier
@@ -533,6 +652,7 @@ down to the tier, and finishing last ends the game after one season
 | 487:902, the game over message | "we finished bottom of the league", not "nothing for the past two seasons" |
 | 30001:101, 107, 112, 117, 123, 128, the second divisions' rules screens | a Relegation section: the club placed last goes down to the tier, by name |
 | 832:433, 436, 442, 438, 440, 445, the second divisions' season-start news | a closing sentence: the bottom club goes down to the tier |
+| 30001:150–155, new: the tiers' Match description | structure, regulations and promotion ([above](#the-third-tier-in-the-information-menu)) |
 
 Which message belongs to which nation (**empirical**, from the data):
 the intros hold the retail sizes in the order England, France, Germany,
@@ -555,8 +675,9 @@ cut off at "es menor" (less than 8), and the nations of 1204 and 1205.
 `patch_disc.py` keeps the edits as short replacements and its own
 sentences (`tier_text_edits`), applied to `MES.PAC` by a target hook
 (`target_tier_text`): the disc's own file, or one a target writes (the
-editor's Text tab), which keeps its own edits. Every grown file stays in
-its slot, so no entry moves; `--copies` carries category 832 to its
+editor's Text tab), which keeps its own edits. Every edited file stays
+in its slot; the 30001 files, with the tiers' Match descriptions added,
+take one more sector each and move the later entries; `--copies` carries category 832 to its
 copies in `PRELOAD/NEWS1`–`5.PAC` and 11_5 to `STATIONMES5.PAC`. The Japanese
 release gets the same edits in slot 0 (`tier_text_edits_jp`, 2026-11-21), in
 need of a checker who reads Japanese
@@ -2006,12 +2127,11 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
 
 ## Test tools
 
-`skip-tutorial`, `launcher` and `tier-menu` are the group `test-tools`,
-in no edition. The first two help build test discs and are no part of
-the mod; `tier-menu` is a feature on trial, which joins an edition only
-once it is seen working (Nexxus's choice, 2026-12-03): once fully
-tested, it is to be merged into `third-tier` (Nexxus's plan,
-2026-12-03).
+`skip-tutorial` and `launcher` are the group `test-tools`, in no
+edition. They help build test discs and are no part of the mod. A
+feature on trial can join them until it is seen working, as the third
+tier's Information menu did
+([`tier-menu`](#the-third-tier-in-the-information-menu)).
 
 - **`--mod skip-tutorial`** (also `--skip-tutorial`; whole disc image
   only) skips a new career's opening playoffs, the tutorial, but runs
@@ -2042,92 +2162,6 @@ tested, it is to be merged into `third-tier` (Nexxus's plan,
   of test modules and viewers (`RootMainSeq.sqb`). It works, tested in
   PCSX2; the entries not yet tried are in [`TESTING.md`](../TESTING.md).
   Details: [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
-- **`--mod tier-menu`** (whole disc image only; turns on `third-tier`)
-  lists each nation's third tier in the Information screen's
-  Competitions menu, in the cup qualifying round's place, which leaves
-  the menu in every nation to make room (Nexxus's choice: three rows
-  were full); the qualifying rounds still play. The menu is a fixed
-  table of competition ids in `SIMPRG.REL` (`0x213a40`,
-  [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#competitions)); the switch
-  rewrites the six nations' rows, 72 bytes, as division 1, division 2,
-  cup, league cup, the tier, then the play-off where there is one.
-  **Tested in PCSX2** (Nexxus's reports, screenshots and save states,
-  2026-12-03): the first build put the tier last (after the play-off)
-  and the menu showed it, greyed like the others, but its pages were a
-  cup round's ("Play-off" in England, "First qualifying round" in
-  Germany, Trophy greyed). The states showed why: the page opens the
-  right schedule (UID 173 for Germany's tier, 166 for France's, read
-  from the module's selection), but an entry's pages come from its
-  **slot**, not its competition. The menu tree (walker `0x478`, items at
-  `0x212f00`) codes a slot as heading × 10 + entry (20–25 under Your
-  Country, 30–35 under another nation) and its children as code × 10 + i,
-  each labelled by its code; slot 4 is the qualifying round's (240/241,
-  340/341) and slot 5 the play-off's. So the switch now keeps the tier
-  in slot 4 in every nation and the play-off in slot 5, and patches the
-  walker: its two child branches (`0x638` and `0x6d4`) become one, and
-  the words freed turn parent 24 into 21 and 34 into 31, so the tier's
-  slot gets the second division's league pages (League Table, Top Goal
-  Scorers, Assists, Ratings, Match description, Facts, Records). The
-  second build showed the walker alone isn't enough (Nexxus's report
-  and states, 2026-12-03, `LMAST-test-tiermenu3.iso`: the node was 210,
-  League Table's code, but the window still listed "First qualifying
-  round" and "Match description"): the window takes its number of
-  items and their labels from the slot's own item entry. So the switch
-  also gives codes 24 and 34 the second divisions' entries (7 and 6
-  items from label 0, `0x213168` and `0x2131c8`; Japanese `0x20f560`,
-  `0x20f5c0`). The relocated words in the branch keep their place, and
-  the heading and entry are set when the slot is chosen (`0x3604`,
-  `0x3668`), so the pages still read the tier's schedule. Built and read
-  back on both releases. **Tested in PCSX2** (Nexxus's screenshots,
-  2026-12-03, `LMAST-test-tiermenu4.iso`, a German career in August):
-  the 3rd German League opens League Table, Top Goal Scorers, Assists,
-  Ratings, Match description, Facts and Records, its Records page shows
-  its rows (N/A before any game) and its Match description the tier's
-  own badge (Dritte Deutsche Liga), and French League Division 3 opens
-  the other nations' six league items. Still to see: a table with
-  games played, and a play-off's pages. The Records page then showed
-  N/A: it copies one of two records, your nation's first or second
-  division's (seven rows of a club and a value, block 5 `+0x31954`,
-  [`RAM_SEASON.md`](RAM_SEASON.md)), and a tier is neither. So the
-  switch also gives each tier a made-up record from its own clubs
-  (Nexxus's request, 2026-12-03), on the scale of a real third tier's
-  season as the retail records are on the second divisions': the end
-  of the page's setup (`SIMPRG.REL 0x66600`, five words, one run so the
-  Japanese build places it whole, `0x65c84`) jumps to a 20-word routine
-  in the code segment (`0xec100`, which grows to `0xc300` bytes) that
-  copies the tier's record (table at `0xec160`, 6 × `0x38` bytes) over
-  the page's copy for competitions 50–55. The record is fixed: the
-  game's record updates (`0x254568`, `0x254630`) write only the two
-  saved records, which is enough (Nexxus's choice, 2026-12-03: fixed
-  records are fine, so long as the page shows more than N/A). Built on both releases (the page's record is `+0xac4` on
-  PAL, `+0xac0` on the Japanese build, read from the setup's own
-  `addiu`). **Tested in PCSX2** (Nexxus's screenshots, 2026-12-03,
-  `LMAST-test-tiermenu5.iso`, a German career in August): the 3rd German
-  League's Records list Essen (clean sheets sequence 9, consecutive wins
-  12, most goals scored 81), Trier (least goals conceded 23, worst
-  defeat 72) and Oberhausen (longest losing run 9, least goals scored
-  24), and the 2nd German League's are the retail ones. A tier club's
-  players then showed their league block (competition, games, appraisal
-  points, goals) from the tier's Top Goal Scorers but not from club info
-  (Nexxus's screenshots, 2026-12-03): club info reads the club's main
-  league, which was −1 for every tier club, as the club ranking sets it
-  only for the leagues in `CLUB_RANK_SYSTEM.TBB` table 4
-  ([`PARAM_DIR.md`](PARAM_DIR.md#club_rank_systemtbb-the-club-rankings-tables)).
-  So the switch adds the twelve tier UIDs (165–176) to table 4 as
-  division 2 of their nation (the file grows by 96 bytes), and rewrites
-  the ranking's store (`SIMPRG.REL 0x150e68`, 14 words, the relocated
-  `jal` at `0x150e94` kept; Japanese `0x14f280`) to skip its 6 × 2 table
-  for a division 2. Built on both releases. **Tested in PCSX2**
-  (Nexxus's screenshots, 2026-12-03, `LMAST-test-tiermenu6.iso`, a new
-  German career in August): Rotherham's goalkeeper, from club info,
-  shows the English League 1 block (1 game, 6.00), and Cottbus's the
-  2nd German League's as before.
-  (A rewrite of the
-  competition lookup `0x4718` tried first is taken out: the states showed
-  the opening play-offs, UIDs 142–147, aren't loaded in the season, so
-  the lookup already finds the tier.) Part of the third tier extras in
-  [`TODO.md`](../TODO.md#the-lmaster-mod)
-  ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 ## Planned
 

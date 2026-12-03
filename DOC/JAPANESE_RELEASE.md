@@ -154,7 +154,7 @@ by the name in any case.
 
 ## The third tier on the Japanese disc
 
-`--mod third-tier` (the hidden third tier, [`CLUB_LIMITS.md`](CLUB_LIMITS.md),
+`--mod third-tier` (the third tier, [`CLUB_LIMITS.md`](CLUB_LIMITS.md),
 [`UID_LIMITS.md`](UID_LIMITS.md)) is 93 patched places in five files,
 six data files and some text. It builds for the Japanese disc since
 2026-11-12, and its rules text since 2026-11-21 (below). **Empirical**: all 93
@@ -195,7 +195,9 @@ Japanese). `tier_text_edits_jp` makes the same edits in slot 0 as
 30001, 30003, 832 and 35680, and the owner's farewell 487:902): the club
 and match counts of each second division, its last-place rule, the
 relegation sections and sentences, the warning, and every place that said
-"two years in a row". Claude wrote the lines from the retail Japanese of
+"two years in a row". It also adds the tiers' Match descriptions
+(30001:150–155) from the second divisions' Japanese rules, with
+`tier_rules_text`'s own lines for the structure and promotion. Claude wrote the lines from the retail Japanese of
 the same messages, and **they are in need of a checker**: no one on the
 project reads Japanese, so their grammar, tone and fit are unchecked
 (the lines to read are in [`TESTING.md`](../TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)).

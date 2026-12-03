@@ -225,10 +225,10 @@ also put the UID and its competition into the ranking's own table of 6
 nations × 2 divisions (object `+0x2c` + nation × `0x18` + division ×
 `0xc`, `0x150e68`–`0x150e9c`), whose entrant counts (`0x150b58`) pick
 each division's table 3 row. The loader keeps the row count (`+0x40`),
-so the table can grow: `--mod tier-menu` adds the third tiers' UIDs
+so the table can grow: `--mod third-tier` adds the third tiers' UIDs
 165–176 as division 2 and keeps them out of the 6 × 2 table, where a
 division 2 would land on the next nation's first division
-([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)).
+([`LMASTER_MOD.md`](LMASTER_MOD.md#the-third-tier-in-the-information-menu)).
 
 **Table 3's rows** (**confirmed**, `0x151ce0`). For a second division
 (division 1) the game takes the row with nation slot −1 and the

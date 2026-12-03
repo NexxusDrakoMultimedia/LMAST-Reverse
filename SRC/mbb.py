@@ -661,6 +661,24 @@ class MesPack:
         self.changed.setdefault((cat, lang), set()).add((rid, copy))
         return True
 
+    def add(self, cat, lang, rid, text):
+        """Append a message the file doesn't have (the game sorts a file's
+        records by id when it loads it, 0x30d1c8). Returns True if it was
+        added, False if the id is there already; ValueError if the text
+        doesn't encode or there is no such file."""
+        if (cat, lang) not in self.files:
+            raise ValueError("%d_%d.mbb: no such file" % (cat, lang))
+        m = self.files[(cat, lang)][4]
+        if any(r == rid for r, _ in m.records):
+            return False
+        try:
+            new = encode(text, lang)
+        except ValueError as e:
+            raise ValueError("%d_%d.mbb id %d: %s" % (cat, lang, rid, e)) from None
+        m.records.append((rid, new))
+        self.changed.setdefault((cat, lang), set()).add((rid, 0))
+        return True
+
     def room(self, cat, lang):
         """(bytes the file needs now, its original size, its slot). A file
         fits its slot while (need >> 11) + 1 sectors do (fits)."""

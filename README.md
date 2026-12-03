@@ -6,7 +6,7 @@
 Reverse-engineering notes and tools for the PAL PS2 release of
 **Let's Make a Soccer Team!** (`SLES_541.51`), and the mod built with
 them, the [LMASTER Mod](DOC/LMASTER_MOD.md): fixes for what the release
-cut or broke, real names, a hidden third tier and a harder economy. The
+cut or broke, real names, a third tier and a harder economy. The
 tools read the Japanese release (SLPM-66316) too.
 
 The repo has two halves:

@@ -108,7 +108,7 @@ pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, nationa
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font), eras (club-eras, club-kits), and test-tools
-(skip-tutorial, launcher, tier-menu), which is in no edition.
+(skip-tutorial, launcher), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -173,14 +173,15 @@ all season; the clamp's top becomes 500. fresh-clubs (balance) turns it
 on with 100, as auto-rest level 1. See
 DOC/TRAINING_FORMAT.md#computer-clubs-fatigue.
 
-tier-menu (a test, in no edition; to be merged into third-tier once
-tested) lists each nation's third tier in the Information screen's
-Competitions menu, a fixed table at DLL/SIMPRG.REL 0x213a40, in the cup
-qualifying entry's slot, with a league's pages, and gives each tier a
+third-tier also lists each nation's third tier in the Information
+screen's Competitions menu, a fixed table at DLL/SIMPRG.REL 0x213a40, in
+the cup qualifying entry's slot, with a league's pages (merged from the
+tier-menu test switch, which is now an alias). It gives each tier a
 made-up Records page from its own clubs (a routine and table in the code
-segment), and its clubs their main league (CLUB_RANK_SYSTEM.TBB table 4,
-for the player screen's league block). It turns on third-tier. See DOC/SCHEDULE_FORMAT.md#competitions
-and DOC/LMASTER_MOD.md#test-tools.
+segment), a Match description (MES.PAC 30001:150-155, whose files then
+take more sectors) and its clubs their main league (CLUB_RANK_SYSTEM.TBB
+table 4, for the player screen's league block). See
+DOC/SCHEDULE_FORMAT.md#competitions and DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
 National Cup (98-102) one turn earlier (schedule.shift_pack), so the World
@@ -498,6 +499,7 @@ the whole disc image. See DOC/REBUILD.md#archives.
 """
 import bisect
 import os
+import re
 import shutil
 import struct
 import sys
@@ -2739,11 +2741,12 @@ def plan_fresh_clubs(f, img):
 # 0x213a40, read as heading x 12 + entry x 2 by INFORMATION_MODULE's code
 # at 0x3ed0 and four other places): 9 headings of 6 u16 competition ids,
 # 0xffff for none. The third tier's 50-55 aren't in it, so it stays hidden.
-# tier-menu puts each nation's tier in the cup qualifying round's place,
+# third-tier puts each nation's tier in the cup qualifying round's place,
 # the fifth entry: division 1, division 2, cup, league cup, the tier, and
 # the play-off last where there is one. Qualifying leaves the menu in
-# every nation (Nexxus's choice, 2026-12-03); its matches still play. A
-# test switch, in no edition until it is seen working (Nexxus's choice).
+# every nation (Nexxus's choice, 2026-12-03); its matches still play.
+# Tested as the tier-menu switch, then merged into third-tier for LMASTER
+# 0.7.0 (Nexxus's choice, 2026-12-03).
 TIER_MENU = 0x213A40
 TIER_MENU_OLD = ((0, 1, 4, 5, 3, 2), (6, 7, 9, 10, 8, 0xFFFF), (11, 12, 14, 15, 13, 0xFFFF),
                  (16, 17, 20, 21, 19, 18), (22, 23, 25, 26, 24, 0xFFFF),
@@ -2857,7 +2860,7 @@ def tier_rank_rows():
 
 
 def file_tier_menu(f, img, dat):
-    """[(target, data)] for --mod tier-menu: CLUB_RANK_SYSTEM.TBB with the
+    """[(target, data)] for third-tier's menu: CLUB_RANK_SYSTEM.TBB with the
     tiers in table 4; [] when it has them."""
     import clubrank
     import tempfile
@@ -2939,8 +2942,10 @@ def _walker_words():
     return out
 
 
-def plan_tier_menu(f, img):
-    """Jobs for --mod tier-menu."""
+def tier_menu_words(f, img):
+    """third-tier's jobs for the Information menu: the tier's slot with a
+    league's pages, its made-up Records and the tiers' main leagues (the
+    code segment comes from plan_third_tier)."""
     def rows(table):
         return b"".join(struct.pack("<6H", *r) for r in table)
     jobs = [(NEGO_FILE, TIER_MENU, rows(TIER_MENU_OLD), rows(TIER_MENU_NEW),
@@ -2963,7 +2968,7 @@ def plan_tier_menu(f, img):
     else:
         word, = struct.unpack("<I", read_at(f, img, NEGO_FILE, at, 4))
     if word >> 16 != 0x2624:
-        raise ValueError("tier-menu: %s 0x%x isn't the Records page's addiu $a0, $s1"
+        raise ValueError("third-tier: %s 0x%x isn't the Records page's addiu $a0, $s1"
                          % (NEGO_FILE, at))
     jobs.append((NEGO_FILE, RANK_STORE) + _rank_store_words()
                 + ("%s 0x%x (club ranking: the tiers kept out of its 6 x 2 table)"
@@ -2971,10 +2976,9 @@ def plan_tier_menu(f, img):
     jobs.append((NEGO_FILE, RECORDS_SETUP_END) + _records_words(word & 0xFFFF)
                 + ("%s 0x%x (Records page: the tiers' records)" % (NEGO_FILE, RECORDS_SETUP_END),))
     code, table = tier_records_words()
-    jobs += list(code_segment_words(f, img)) + _region_jobs(
+    return jobs + _region_jobs(
         f, img, [(TIER_RECORDS, words(*code), "the tiers' records routine"),
                  (table, tier_records_table(), "the tiers' records")])
-    return word_jobs(f, img, "tier-menu", jobs)
 
 
 def sles_word_run(addr, old, new, what):
@@ -4180,7 +4184,7 @@ def words(*ws):
 # overlay with plain j/jal. The file keeps its size.
 # CAVE_SIZE grew from 0x400 to 0x1400 for club-eras' tables, to 0x4200 for kit-eras' and to
 # 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
-# to 0xc300 for tier-menu's records of the third tiers,
+# to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
@@ -5601,6 +5605,55 @@ TT_DROP = {      # the news, at the end: the next sentence often refers back to 
     5: " El último clasificado descenderá a la %s."}
 
 
+# The tiers' Match description (30001:150-155): the page shows 30001:(100 +
+# its competition) (SIMPRG.REL 0x149f90), and the tiers are competitions
+# 50-55, which retail has no text for. Each is built from its second
+# division's rules (30001:TT_RULES, the same language): the regulations
+# section as it is (a tier copies its second division's regulation row),
+# a structure line and a promotion section of our own. The club count is
+# written out: the second divisions' {var:30001:70} reads REGULATION.TBB
+# row (the page's value), a UID, with a competition (0x96098), which for
+# 50-55 is another competition's row.
+TT_TIER_RULES = 150
+TT_SECOND_VAR = (3156, 4044, 4048, 4012, 4054, 3154)    # {var:1:N}: each second division's name (30001:100 ...)
+TT_TIER_LEAGUE = {
+    0: "%sチームリーグ（自国のリーグは%sチーム）",
+    1: "%s team league (%s teams in your nation)", 2: "Ligue de %s équipes (%s dans votre pays)",
+    3: "Liga mit %s Mannschaften (%s in Ihrem Land)", 4: "Campionato a %s squadre (%s nella tua nazione)",
+    5: "Liga de %s equipos (%s en tu país)"}
+TT_TIER_UP = {
+    0: ("１位のクラブは%sに昇格", "%sの最下位のクラブが降格"),
+    1: ("The club placed 1st will be promoted to the %s.",
+        "The club placed last in the %s comes down in its place."),
+    2: ("Le club classé 1er sera promu en %s.", "Le dernier de %s descend à sa place."),
+    3: ("Der erstplatzierte Verein steigt auf in %s.", "Der Letzte von %s steigt dafür ab."),
+    4: ("La squadra prima classificata è promossa nel gruppo %s.",
+        "L'ultima classificata del gruppo %s retrocede al suo posto."),
+    5: ("El club que acaba 1º asciende a la %s.", "El último de la %s desciende en su lugar.")}
+
+
+def tier_rules_text(second, k, lang):
+    """The tier k's Match description in `lang`, from its second division's
+    rules text `second` (retail or with third-tier's Relegation added)."""
+    parts = second.split("{color:4}")
+    if len(parts) < 4:
+        raise ValueError("30001:%d language %d: not structure, regulations, promotion"
+                         % (TT_RULES[k], lang))
+    num =(lambda n: "".join(chr(0xFF10 + int(c)) for c in str(n))) if lang == 0 else str
+    name = "{var:1:%d}" % TT_SECOND_VAR[k]
+    struct_head, struct_body = parts[1].split("{/color}", 1)
+    lead = re.match(r"\n(?:\{lf\}| )?", struct_body).group()
+    rest = struct_body[len(lead):]
+    structure = (struct_head + "{/color}" + lead
+                 + TT_TIER_LEAGUE[lang] % (num(TIER_CLUBS), num(TIER_OWN_CLUBS))
+                 + rest[rest.find("\n"):])
+    up_head, up_body = parts[3].split("{/color}", 1)
+    lead = re.match(r"\n(?:\{lf\}| )?", up_body).group()
+    promotion = (up_head + "{/color}"
+                 + "".join(lead + line % name for line in TT_TIER_UP[lang]))
+    return "{color:4}".join([parts[0], structure, parts[2], promotion])
+
+
 def tier_text_edits():
     """[(category, id, language, edit)]: ("sub", old, new) replaces text
     found once, ("count", old, new) a club count before its word, ("block",
@@ -5702,9 +5755,10 @@ def tier_text_edit(text, lang, edit):
 
 
 def target_tier_text(file, data):
-    """A MES.PAC (the disc's, or a target's) with the third tier's text. An
-    entry that grows stays in its slot (mbb.MesPack); one past it would
-    move the later entries, which the text never needs."""
+    """A MES.PAC (the disc's, or a target's) with the third tier's text. The
+    edited files stay in their slots (mbb.MesPack); the 30001 files, with
+    the tiers' Match descriptions added, take more sectors and move the
+    later entries."""
     import mbb
     import tempfile
     if norm(file) != norm(MES_FILE):
@@ -5719,26 +5773,38 @@ def target_tier_text(file, data):
     # An image patched before already has the text (its edits build on one
     # another, so they can't be found a second time): the English intro's
     # added last line tells (the Japanese slot 0's, on the Japanese release).
+    # The tiers' Match descriptions are added apart, so an image with the
+    # older text gets them too.
+    langs = (0,) if jp else TT_LANGS
     if jp:
-        if pack.text(487, 0, 1100).endswith(TT_JP_BOTTOM):
-            return data
         tiers = [pack.text(11, 0, 1142 + k).replace(" ﾌﾟﾚｲｵﾌ", "") for k in range(len(TT_NATIONS))]
-        edits = tier_text_edits_jp(tiers)
+        edits = ([] if pack.text(487, 0, 1100).endswith(TT_JP_BOTTOM)
+                 else tier_text_edits_jp(tiers))
     else:
-        if pack.text(487, 1, 1100).endswith(TT_BOTTOM[1]):
-            return data
-        edits = tier_text_edits()
+        edits = [] if pack.text(487, 1, 1100).endswith(TT_BOTTOM[1]) else tier_text_edits()
     errors = []
     for cat, rid, lang, edit in edits:
         try:
             pack.set(cat, lang, rid, 0, tier_text_edit(pack.text(cat, lang, rid), lang, edit))
         except ValueError as e:
             errors.append("%d:%d language %d: %s" % (cat, rid, lang, e))
+    for k in range(len(TT_NATIONS)):
+        for lang in langs:
+            try:
+                pack.add(30001, lang, TT_TIER_RULES + k,
+                         tier_rules_text(pack.text(30001, lang, TT_RULES[k]), k, lang))
+            except ValueError as e:
+                errors.append("30001:%d language %d: %s" % (TT_TIER_RULES + k, lang, e))
+    if not pack.changed:
+        return data
+    # The tiers' Match descriptions don't fit the 30001 files' slots (about
+    # 2 KB of text in each language, 0.4-1.3 KB free), so those files take
+    # more sectors and the later entries move: MES.PAC goes as a whole file,
+    # which the build moves if it needs to and whose index in the executable
+    # (EXE_INDEXED) it rewrites.
     out, _, _, build_errors = pack.build()
     if errors or build_errors:
         raise ValueError("third-tier text: " + "; ".join(errors + build_errors))
-    if pack.moved:
-        raise ValueError("third-tier text: a message file outgrows its slot in %s" % MES_FILE)
     return out
 
 
@@ -6183,14 +6249,15 @@ def plan_own_stadium(f, img):
 def plan_third_tier(f, img, adopted=()):
     """Jobs for --mod third-tier: the code segment, the bigger save and its
     past records, clubs 442-459, their lists, the tiers' seasons and the
-    one-season game over, as one switch (the files come from
+    one-season game over and the tiers in the Information menu, as one
+    switch (the files come from
     file_third_tier, and its text goes into MES.PAC through
     target_tier_text)."""
     jobs, notes = word_jobs(f, img, "third-tier",
                             code_segment_words(f, img) + save_grow_words(f, img)
                             + past_record_words(f, img) + tier_clubs_words(f, img)
                             + tier_lists_words(f, img) + tier_uids_words(f, img)
-                            + list(ONE_SEASON_END))
+                            + list(ONE_SEASON_END) + tier_menu_words(f, img))
     if img.port is not None:
         notes = notes + ["note: third-tier: the Japanese rules text is Claude's draft and in need of a checker "
                          "who reads Japanese (TESTING.md, The third tier's rules text in Japanese)"]
@@ -6203,7 +6270,7 @@ def file_third_tier(f, img, dat):
     target_tier_text to write the text into (a MES.PAC target takes it
     there instead)."""
     return (file_tier_clubs(f, img, dat) + file_tier_uids(f, img, dat)
-            + [(MES_FILE, read_file(f, img, MES_FILE)[1])])
+            + file_tier_menu(f, img, dat) + [(MES_FILE, read_file(f, img, MES_FILE)[1])])
 
 
 # fanbase: a big fanbase counts for more. Merchandise sales start from a
@@ -6489,10 +6556,11 @@ SWITCHES = (
     ("slow-reputation", plan_slow_reputation, [SLES_FILE],
      "Balance: club status (reputation) rises half as fast; losses stay"),
     ("third-tier", plan_third_tier,
-     [SLES_FILE, SAVE_FILE, NEGO_FILE, DISC + "DLL/YRSTPRG.REL", OTEAM_FILE, MES_FILE]
+     [SLES_FILE, SAVE_FILE, NEGO_FILE, DISC + "DLL/YRSTPRG.REL", OTEAM_FILE, MES_FILE, RANK_FILE]
      + list(TIER_UID_FILES),
-     "LMASTER full: a hidden third tier under each second division; last place down, the "
-     "tier's winner up, the game over after one season last; new saves; needs --copies"),
+     "LMASTER full: a third tier under each second division, shown in the Information menu; "
+     "last place down, the tier's winner up, the game over after one season last; new saves; "
+     "needs --copies"),
     ("fanbase", plan_fanbase, [SLES_FILE, NEGO_FILE],
      "Balance: a bigger fanbase sells more merchandise and draws more fans and TV money"),
     ("merch-costs", plan_merch_costs, [NEGO_FILE],
@@ -6551,9 +6619,6 @@ SWITCHES = (
      "Japanese release; needs --font <file>)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
-    ("tier-menu", plan_tier_menu, [NEGO_FILE, SLES_FILE, RANK_FILE],
-     "Information menu: each nation's third tier with a league's pages and made-up "
-     "records, cup qualifying left out (a test, in no edition yet; turns on third-tier)"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "
@@ -6606,12 +6671,12 @@ HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits"
 SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
-                "title-banner": file_title_banner, "tier-menu": file_tier_menu}
+                "title-banner": file_title_banner}
 SWITCH_COPIES = ("third-tier", "real-names", "realism")
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
-                  "fresh-clubs": ("rested-clubs",), "tier-menu": ("third-tier",)}
+                  "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
-                                                  "tier-uids", "one-season-end")}
+                                                  "tier-uids", "one-season-end", "tier-menu")}
 # Merged on 2026-11-19: switches that needed each other are one switch (the
 # alias builds the whole merged switch, so an old build line that named only
 # part of it now gets all of it). tier3-eras is no switch: the eras take the
@@ -6649,7 +6714,7 @@ GROUPS = (       # (name, title, switches)
     ("eras", "Club eras", ("club-eras", "club-kits")),
     ("title-screen", "Title screen", ("title-banner",)),
     ("saves", "Separate saves", ("mod-saves",)),
-    ("test-tools", "Test tools", ("skip-tutorial", "launcher", "tier-menu")),
+    ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
 # rule, 2026-11-21): nothing that changes the balance, the look or the schedules,

@@ -76,9 +76,8 @@ takes its number of items and their labels from the parent's entry
 label 9, code 25 2 from label 11). A few parents are redirected to
 shared codes by the five groups at `0x213910` (Your Country `110` to
 `20`, another nation `1110`–`1114` to `30`).
-The test switch
-`--mod tier-menu` lists the tier last in each nation's row in place of
-cup qualifying ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). An entry is greyed out while its
+`--mod third-tier` lists the tier fifth in each nation's row in place
+of cup qualifying ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-third-tier-in-the-information-menu)). An entry is greyed out while its
 competition has no fixtures yet, and again some time after it has
 finished (Nexxus's report). The Greyed column is the state in those
 screenshots. That the game drops finished competitions to save memory

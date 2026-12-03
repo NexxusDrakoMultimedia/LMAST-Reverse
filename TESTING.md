@@ -304,19 +304,21 @@ edition plays through a season.
 
 ### The third tier
 
-- [ ] `--mod tier-menu`, what is left (a test switch; once fully tested
-      it is merged into `third-tier`). Seen working (Nexxus's
-      screenshots, 2026-12-03): each tier is the fifth entry and opens a
-      league's pages, with its own badge and made-up Records
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). Still to check,
-      on `LMAST-test-tiermenu6.iso` (`--mod tier-menu,skip-tutorial
-      --skip-nation Germany`; its tier players' league block is seen
-      working): at the season's end, the All Clubs Ranking and club
-      ranks look as before; later in the season, the tier's League Table,
-      Top Goal Scorers and Ratings with games played, and a nation's
-      play-off entry (England's, Italy's or the Netherlands'), which
-      should show its play-off pages
-      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions))
+- [ ] The third tier in the Information menu, what is left (merged
+      from `tier-menu` into `third-tier`, so in LMASTER full and max).
+      Seen working (Nexxus's screenshots, 2026-12-03): each tier is the
+      fifth entry and opens a league's pages, with its own badge,
+      made-up Records and its players' league block
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu)).
+      Still to check, over a whole season on `LMAST-test-max-tiers.iso`
+      (`--mod lmaster-max --copies --dat DAT --test-build`; Nexxus's
+      plan): the tier's new Match description (structure, regulations,
+      the winner up to the second division by name, its last club
+      down); the tier's League Table, Top Goal Scorers and Ratings with
+      games played; a nation's play-off entry (England's, Italy's or the
+      Netherlands'), which should show its play-off pages
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions)); at
+      the season's end, the All Clubs Ranking and club ranks as before
 - [ ] The third tier's lower cups on `LMAST-test-max-germany.iso` (its
       transfer windows, season's end, saving and loading are tested,
       [`CLUB_LIMITS.md`](DOC/CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)):
@@ -520,6 +522,17 @@ spells with a typo, `ふるいませませんでした`, is replaced):
 
 ```text
 今季はリーグ最下位に終わってしまいました…
+```
+
+**The tiers' Match description, 30001:150–155** (new messages, each
+made from its second division's rules, whose Player Regulations stay as
+they are). The structure line, and the promotion section's two lines,
+`<second division>` being that division's name variable:
+
+```text
+３チームリーグ（自国のリーグは５チーム）
+１位のクラブは<second division>に昇格
+<second division>の最下位のクラブが降格
 ```
 
 Things the reader should look at: whether `降格` (relegated) and

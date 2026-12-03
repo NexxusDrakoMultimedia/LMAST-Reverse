@@ -177,7 +177,7 @@ Each group holds the switches of one feature:
 | `text-fixes` | lite | wrong lines in the game's text |
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition |
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |
-| `leagues` | full | a hidden third tier under each second division, balanced league schedules, and the national cups a turn earlier |
+| `leagues` | full | a third tier under each second division, shown in the Information menu, balanced league schedules, and the national cups a turn earlier |
 | `names` | full | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
 | `stadiums` | full | every club at a ground of its real size, with sponsor boards |
 | `graphics` | full | LMAST Realism's crests and match pictures, and the game's main text in Roboto Condensed |
@@ -185,7 +185,7 @@ Each group holds the switches of one feature:
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, and computer clubs fresh all season |
-| `test-tools` | none | the tutorial skip and the developers' debug menu, for testing, and the third tier in the Information menu, on trial |
+| `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 
 Some switches need files that are not in this repository:
 
