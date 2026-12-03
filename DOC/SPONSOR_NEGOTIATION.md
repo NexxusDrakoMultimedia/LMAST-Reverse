@@ -59,7 +59,8 @@ shows its text through `0xc9288(this, id)` after `SetCategory(950)`
 | `0xc5c58` | note a negotiation | writes the sponsor id into the first free word of a 20-word list at `this+0x12f0`. In PAL nothing else reads this list |
 | `0xc62d8` | screen setup | clears the 20 words of the list |
 | `0xc8ee0` | judge the bid | `0x16aa98(id, fee × 100, bid)`. The result goes to `+0x2f4`. On success `0x16a9e0(id, bid / 100, term)`, on failure `0x16a980(id)` |
-| `0x16aa98` | acceptance test | reads the sponsor's database record (`plSponsor_GetDb`, `0x160dc0`; [`ECONOMY.md`](ECONOMY.md#sponsors)) and the town's economy (`pwkTown_Keiki`). It picks a factor from the byte table at `0x1dad80` and the float table at `0x1dada8`, and accepts if bid ≤ fee × factor. No random numbers |
+| `0x16aa98` | acceptance test | reads the sponsor's database record (`plSponsor_GetDb`, `0x160dc0`; [`ECONOMY.md`](ECONOMY.md#sponsors)) and the town's economy (`pwkTown_Keiki`). It picks a factor from the byte table at `0x1dad80` and the float table at `0x1dada8`, and accepts if bid ≤ fee × factor. No random numbers ([below](#how-much-a-sponsor-accepts)) |
+| `0x16aa58` | factor column | returns byte `0x1dad80`[record `+0x38` × 5 + economy]; 2 if `+0x38` isn't 0–6 or the economy isn't 0–4 |
 | `0x16a9e0` | accept | writes the new fee (`+0xc`) and term (`+5`) into the sponsor's candidate entry (list at `0x1da918`) |
 | `0x16a980` | refuse | clears the sponsor's candidate entry, so it leaves the list for the season |
 | `0xc69c4`-`0xc6a3c` | state 0x11 | message 122 and sound 0xd on success, 124 and sound 0xc on failure |
@@ -68,6 +69,60 @@ shows its text through `0xc9288(this, id)` after `SetCategory(950)`
 
 So everything after the check works as it did in Japan. Only the check's
 body is gone.
+
+## How much a sponsor accepts
+
+**Confirmed** (`0x16aa98`, `0x16aa58`): a bid is accepted when it is at
+most the listed fee × a factor between 1.0 and 1.8. The factor comes
+from two fields of the sponsor's record and the economy
+(`pwkTown_Keiki`, 0–4; 0 is the boom, where fees are 1.25 times the
+base, and 4 the slump, 0.75 times, see
+[`ECONOMY.md`](ECONOMY.md#sponsors)):
+
+```text
+column = byte table 0x1dad80 [record +0x38] [economy]
+factor = float table 0x1dada8 [record +0x8] [column]
+accept if bid <= listed fee × factor
+```
+
+The float table, 7 rows by record `+0x8` and 5 columns (an eighth row
+is all zero and unused). Row 0 is the most generous:
+
+| `+0x8` | Column 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0 | 1.8 | 1.6 | 1.5 | 1.4 | 1.3 |
+| 1 | 1.6 | 1.5 | 1.4 | 1.3 | 1.2 |
+| 2 | 1.5 | 1.4 | 1.3 | 1.3 | 1.2 |
+| 3 | 1.5 | 1.4 | 1.3 | 1.2 | 1.2 |
+| 4 | 1.4 | 1.4 | 1.3 | 1.2 | 1.1 |
+| 5 | 1.4 | 1.3 | 1.2 | 1.1 | 1.1 |
+| 6 | 1.3 | 1.3 | 1.2 | 1.1 | 1.0 |
+
+The byte table picks the column by record `+0x38` (rows) and the
+economy (columns, boom to slump), so `+0x38` says how a sponsor reacts
+to the economy:
+
+| `+0x38` | Boom | 1 | 2 | 3 | Slump |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 1 | 1 |
+| 2 | 1 | 2 | 2 | 2 | 3 |
+| 3 | 0 | 1 | 2 | 3 | 4 |
+| 4 | 2 | 2 | 2 | 2 | 2 |
+| 5 | 3 | 3 | 3 | 3 | 3 |
+| 6 | 3 | 3 | 3 | 4 | 4 |
+
+Type 3 follows the economy all the way; 1, 4 and 5 ignore it; 0 and 6
+lean one way. **Empirical** (all 212 records): `+0x8` is 0–6 (19, 27,
+36, 31, 34, 34 and 31 records) and `+0x38` is 0–6 (22, 27, 35, 36, 36,
+40 and 16), in every combination. So the best case, a type-0 sponsor of
+row 0, takes up to 1.8 times its fee, and the worst, row 6 in a slump,
+not a penny over.
+
+Africmap Airways (record 170, the first main sponsor of a new career)
+is row 5, type 3: it accepts up to 1.4 times its fee in a boom, 1.3,
+1.2, then 1.1 in the two worst economies. The test below fits: a bid
+11% over was accepted, so the economy was one of the first three.
 
 ## The restored check
 
@@ -130,15 +185,15 @@ can't cost the club its last main sponsor candidate.
 
 ## Still unknown
 
-- Whether the Japanese release limits negotiations some other way. Its
-  check keeps no count, so a limit like the "remaining negotiations" of
-  message 61 would sit elsewhere. No PAL code was found that shows 61 or
-  63, or keeps such a counter. They may be layout text in the screen's
-  CSE file. The Japanese `SIMPRG.REL`'s Sponsor screen is the place to
-  look.
-- Which acceptance factor applies to which economy and sponsor type: the
-  layouts of the tables at `0x1dad80` (bytes, 5 × 7) and `0x1dada8`
-  (floats).
+- Where messages 61 and 63 show, if anywhere. Neither Sponsor screen
+  passes 61 or 63 as a message id: the Japanese overlay's screen
+  (SIMPRG.REL `0xc2000`–`0xcb000`) holds 61 only as screen state
+  numbers and 63 only as a resource id (`0xc9d6c`), and the Japanese
+  check keeps no count. They may be layout text in the screen's CSE
+  file, or unused. Either way the Japanese release has no limit on
+  negotiations beyond one per sponsor in the code traced.
+- What else record fields `+0x8` and `+0x38` do, beyond the
+  acceptance factor.
 - Message 123 (success with a changed term) has no caller.
 - The "Remaining 1" line on the sponsor panel (seen in the test above) is
   probably message 60, remaining contract slots (1 for the main sponsor),
@@ -150,5 +205,6 @@ can't cost the club its last main sponsor candidate.
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 950 --lang 1
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xc6630 4 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xc8ee0 58 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x16aa58 60 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO_JP/DLL/SIMPRG.REL 0xc4b70 12 --sles ISO_JP/SLPM_663.16
 ```

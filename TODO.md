@@ -62,11 +62,6 @@ assumes they are being done.
    `EMBLEM/` folder's reading
    ([the task](#data),
    [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb)).
-5. **Parameters: sponsors**: where message 61's "remaining
-   negotiations" text is used, if anywhere, and the acceptance tables.
-   A trace in the game code, so nothing waits on it
-   ([the task](#parameters),
-   [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -175,11 +170,6 @@ The club game:
       engine's chance of an injury and of a heavy one (what writes the
       foul record's word at `+8`)
       ([`INJURIES.md`](DOC/INJURIES.md#still-unknown))
-- [ ] **understand** Sponsors: where message 61's "remaining
-      negotiations" text is used, if anywhere (the Japanese release
-      only stops a second negotiation with the same sponsor), and the
-      acceptance tables
-      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#still-unknown))
 - [ ] **understand** The rest of the parameter files' open fields:
       [`REGULATION_FORMAT.md`](DOC/REGULATION_FORMAT.md#still-unknown),
       [`CLUBRESULT_FORMAT.md`](DOC/CLUBRESULT_FORMAT.md#still-unknown),
