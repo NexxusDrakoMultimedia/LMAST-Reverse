@@ -248,7 +248,9 @@ for 216, team 435's name is Al-Hyde, not AL-Hyde (categories 3, 4
 and 100003, and the STATIONMES copies of 3 and 4), and the youth
 academy's second comment on a candidate (700:8657-8663) rates charisma
 (the Japanese text's star quality) instead of potential, and its
-TACTICSLARGE and TACTICSMATCHLARGE copies get the same bytes. A MES.PAC
+TACTICSLARGE and TACTICSMATCHLARGE copies get the same bytes, and five
+of the player editor's legend names (2000:9064-9264) are spelt right
+(Kohler, Sammer, Kempes). A MES.PAC
 target gets the fixes in its own bytes; the Japanese release is left
 alone. See DOC/LMASTER_MOD.md#retail-text-fixes.
 
@@ -6083,6 +6085,19 @@ CHARISMA_COPIES = {lang: ["PRELOAD/TACTICSLARGE%d.PAC" % lang, "PRELOAD/TACTICSM
                    for lang in TT_LANGS}
 NAME_LISTS = ((3, 2000), (4, 3000), (100003, 2000))
 STATIONMES = ["PRELOAD/STATIONMES%d.PAC" % n for n in TT_LANGS]
+# The player editor's legends (DOC/EMBLEM_DIR.md#the-legends): YRSTPRG.REL
+# 0x1acd0 lower-cases the name typed and strcmps it with 2000:9000-9299, so
+# a misspelt name can only be matched by typing the slip. The same strings
+# in all five European languages (category 2000 has no PRELOAD copy).
+# (id, retail, fixed), the real players only: the Captain Tsubasa rows
+# (78-99) are left as they are, their stray spaces included (Nexxus's
+# choice, 2026-12-03: they may make way for the LMAST community).
+LEGEND_FIXES = (
+    (9113, "juurgen kohler", "jurgen kohler"),
+    (9117, "mathias sammer", "matthias sammer"),
+    (9064, "kenpes", "kempes"), (9164, "mario kenpes", "mario kempes"),
+    (9264, "kenpes", "kempes"),
+)
 
 
 def retail_text_edits():
@@ -6094,6 +6109,8 @@ def retail_text_edits():
         for cat, base in NAME_LISTS:
             for lang in TT_LANGS:
                 edits.append((cat, base + team, lang, ("name", old, new)))
+    edits += [(2000, rid, lang, ("sub", old, new))
+              for rid, old, new in LEGEND_FIXES for lang in TT_LANGS]
     return edits
 
 

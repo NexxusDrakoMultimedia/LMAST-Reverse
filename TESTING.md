@@ -601,7 +601,11 @@ never with `--skip-tutorial`, which skips the opening playoffs
       Look for missing or Japanese text, and see that the player joins
       the youth team with the name and look you chose. Then, with VPF
       Import On, see that the year start is as on the retail disc
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor)).
+      Partly seen (Nexxus's report, 2026-12-03): the offer comes and Yes
+      opens Player Edit, but its first question loads a VPF player on Yes
+      and closes the editor on No. The rest waits for a fix that sends No
+      on to the build steps
 - [ ] The modern font and the title banner on a full or max disc
       (`python SRC/patch_disc.py patch "<the PAL image>" out.iso --mod
       lmaster-max --font "RobotoCondensed[wght].ttf" --version 0.5.0

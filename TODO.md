@@ -340,6 +340,23 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
+- [ ] **understand** Player Edit's No (Nexxus's choice, 2026-12-03):
+      `player-editor` reaches Player Edit, but its first question,
+      "load a Virtua Pro Football player?" (step 29 of the switch at
+      `SIMPRG.REL 0x14bc10`), closes the editor on No where the
+      Japanese release goes on to the build steps (step 32 on). Find the
+      code that handles step 29's answer and send No to step 32; then
+      VPF Import can stay on too. Nexxus has PCSX2 save states of the
+      question in slots 1–5
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+- [ ] **write** The LMAST community in the legends (Nexxus's idea,
+      2026-12-03): for 1.0.0, Discord-community easter eggs, starting
+      with the player editor's *Captain Tsubasa* legends (rows 78–99,
+      nation 0xff, so any nation matches), whose names and templates
+      could become community members', which also takes the Tsubasa
+      names off the disc. Needs each member's consent and a name of at
+      most 19 characters, lower case, in all five languages
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
 - [ ] **write** Sponsors' operation by era (Nexxus's idea, 2026-12-03):
       a part of the eras that rewrites each sponsor record's operation
       (`+0x38`, 0–6) at each club era, so the companies that boom and

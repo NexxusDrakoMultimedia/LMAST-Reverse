@@ -364,10 +364,21 @@ with string *i* sets `+0x60` to *i* mod 100, the row of table 26. The
 three hundreds are three ways to type one legend: the surname
 ("beckenbauer", 9009), the full name ("franz beckenbauer", 9109), and
 the surname again (9209, perhaps a variant in other languages). The
+comparison is a plain `strcmp` of the first 19 characters, lower-cased,
+against each string in turn; the first match wins and nothing is
+trimmed, so a stray space in a string must be typed too. The five
+European languages share the same strings. The
 template then applies only if its nation and position (bytes 0 and 6)
 match the player's (`0x1ade0`, `0x1ae38`); the player is then built
-from table 26 (`0x1ba58`) instead of tables 0–23. The list begins with
-Zoff, Banks, Maier, Yashin, Vogts and Nilton Santos. **Confirmed** from
+from table 26 (`0x1ba58`) instead of tables 0–23. Nation 0xff matches
+any nation. Positions match by group, through `plMisc_Apos2Pos`
+(SLES `0x5319b0`, `0x5319a0`): GK; DF (LSB, RSB, CB); MF (LWB to OM);
+FW (LWG, RWG, FW). The list begins with
+Zoff, Banks, Maier, Yashin, Vogts and Nilton Santos. Rows 78–99 are
+*Captain Tsubasa* characters. Five strings misspell real players
+("juurgen kohler", "mathias sammer", "kenpes" twice and "mario
+kenpes"); `--mod retail-text` corrects them
+([`LMASTER_MOD.md`](LMASTER_MOD.md#retail-text-fixes)). **Confirmed** from
 the code; not tried in the game. `python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
 are in order and that the cumulative rows (14, 28) never fall, on both

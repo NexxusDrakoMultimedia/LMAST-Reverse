@@ -723,6 +723,7 @@ rules, is separate ([The text](#the-text)).
 | Spanish intro to the division (487:1100) | "Hay 216 equipos" | 26 |
 | Team 435's name (categories 3, 4 and 100003, ids 2435 and 3435) | "AL-Hyde" | "Al-Hyde" (Nexxus's report), in all five languages |
 | The youth academy's second comment on a candidate (700:8657-8663) | "He seems to have almost no potential" and so on: the Japanese rates star quality, so it can contradict the summary line ("a superb player with great potential"); 8659 says charisma in English and Spanish, is untranslated in French and Italian, and repeats 8657 in German | the same seven lines rate charisma ("almost no charisma" up to "superb charisma") in all five languages ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed); Nexxus's report, 2026-11-10) |
+| The player editor's legend names (2000:9064, 9113, 9117, 9164, 9264) | "juurgen kohler", "mathias sammer", "kenpes", "mario kenpes": the editor matches the typed name exactly, so these legends answer only to the misspelling | "jurgen kohler", "matthias sammer", "kempes", "mario kempes" in all five languages ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-legends)). The *Captain Tsubasa* rows (78–99) are left as they are, since they may make way for the LMAST community (Nexxus's choice, 2026-12-03) |
 
 The point-2 fixes follow the Italian texts, which name each nation's
 own league and place. Category 487 has no `PRELOAD` copy, so its files
@@ -2224,10 +2225,24 @@ player, and you are in the top division or past the first two seasons.
 On the Japanese release the switch does nothing and says so, as its
 year start makes the offer without the module.
 
-Not yet tested in PCSX2 ([`TESTING.md`](../TESTING.md#newer-switches)).
-Open: whether the PAL editor makes a whole player with no Virtua Pro
-Football record behind it, and whether its screens show their English
-text throughout.
+Tested in PCSX2 on `LMAST-test-editor.iso` with VPF Import off (Nexxus's
+report, 2026-12-03): Misato makes the offer at the year start (week 1,
+July) and Yes opens Player Edit. But Player Edit's first step,
+"Would you like to load a Virtua Pro Football player?" (2000:3149),
+loads a VPF player on Yes and closes the editor on No. So the switch
+reaches the editor, but it can't yet build a player from scratch, and
+it stays in no edition's tested list until it can.
+
+On the Japanese release the same question (about *World Football
+Climax*) comes first and the build steps follow it: "First, let's edit
+the player's appearance" (3150), items, name, nationality, suitability
+areas. The PAL release keeps those steps and their English text, and
+the PAL manual (p.34) describes the full editor, so No was cut late
+rather than the editor removed. The step that shows 3149 is step 29
+(0x1d) of the switch at `SIMPRG.REL 0x14bc10`; 3150 is step 32. The
+code that handles step 29's answer isn't found yet. The plan (Nexxus's
+choice, 2026-12-03): No goes on to the build steps, and with that VPF
+Import can stay on as well, since Yes still loads a VPF player.
 
 ## Test tools
 
