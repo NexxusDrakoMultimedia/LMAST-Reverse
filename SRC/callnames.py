@@ -89,6 +89,36 @@ CODE_NEW = (
 )
 
 
+# What a clip says, heard (Nexxus's listening, 2026-12-03), where the
+# players' names don't tell: two players who disagree, and clips that say
+# more than one word. These are names of their own in the list.
+HEARD = {                 # clip: name   (the clip's file)
+    4811: "Manchev",          # ENG_BA_WCP_0368_EV
+    5193: "Santa Cruz",       # ENG_BA_WCP_0559_EV
+    5517: "Trabelsi",         # ENG_BA_WCP_0721_EV
+    5559: "Huysegems",        # ENG_BA_WCP_0742_EV
+    5769: "Van Dijk",         # ENG_BA_WCP_0847_EV
+    5835: "Rui Costa",        # ENG_BA_WCP_0880_EV
+    6427: "De Los Santos",    # ENG_BA_WCP_1176_EV
+    6573: "De La Pena",       # ENG_BA_WCP_1249_EV
+    6705: "Dario Silva",      # ENG_BA_WCP_1315_EV
+    6725: "Curro Torres",     # ENG_BA_WCP_1325_EV
+    6781: "Jose Mari",        # ENG_BA_WCP_1353_EV
+    6919: "Gabri",            # ENG_BA_WCP_1422_EV
+    6959: "De Jong",          # ENG_BA_WCP_1442_EV
+    6993: "Paulo Ferreira",   # ENG_BA_WCP_1459_EV
+    7391: "Julio Cesar",      # ENG_BA_WCP_1742_EV
+    8073: "Di Canio",         # ENG_BA_WCP_2083_EV
+    8811: "Luis Garcia",      # ENG_BA_WCP_2510_EV
+    9411: "Carrera",          # ENG_BA_WCP_2810_EV
+    10155: "Martin",          # ENG_BA_WCP_3182_EV (Martin Palermo)
+}
+# Words a surname starts with, which the commentary says with it
+# ("Van Dijk", "De Jong", "Di Canio", "Santa Cruz": Nexxus's listening).
+PARTICLES = {"van", "von", "de", "der", "den", "di", "da", "das", "do", "dos", "del",
+             "della", "la", "le", "los", "du", "santa", "ten", "ter"}
+
+
 def tbl_rows(data):
     """The ids of a .TBL (u16 BE rows, u8 cols, u16 BE ids)."""
     rows, cols = struct.unpack(">H", data[:2])[0], data[2]
@@ -135,7 +165,12 @@ def label_of(names):
         if n > 1:
             return word, n < len(distinct)
     w = _words(distinct[0])
-    return (w[-1].title() if w else distinct[0]), len(distinct) > 1
+    if not w:
+        return distinct[0], len(distinct) > 1
+    k = len(w) - 1
+    while k > 0 and w[k - 1].lower() in PARTICLES:
+        k -= 1
+    return " ".join(x.title() for x in w[k:]), len(distinct) > 1
 
 
 def entries(by):
@@ -143,7 +178,7 @@ def entries(by):
     lowest)."""
     seen = {}
     for clip in sorted(by):
-        word, doubt = label_of(by[clip])
+        word, doubt = (HEARD[clip], False) if clip in HEARD else label_of(by[clip])
         if word not in seen:
             seen[word] = (word, clip, sorted(set(by[clip])), doubt)
     return sorted(seen.values(), key=lambda e: (_key(e[0]), e[0]))

@@ -597,16 +597,16 @@ never with `--skip-tutorial`, which skips the opening playoffs
       Play from a memory-card save, not a save state: a state taken in or
       near the editor holds the old code and glitches the player. At the
       commentary-name step, see that the initials read "Ab-Amb",
-      "Amb-Az", "Ba-Bat" and so on to "Z" in ten groups, and that each
+      "Amb-Az", "Ba-Bel" and so on to "Z" in ten groups, and that each
       opens a list of surnames ("Abbiati", "Abeijon", ...; the last is
       "Zwarthoed"). Pick one, finish the player, put him in a match and
       listen for the commentator saying that name. Then see that Yes
-      still loads a VPF player. The list's names come from the players
-      who share each clip, not from listening: `names/callnames-listening/`
-      (made by the session that built the disc; git-ignored) holds 252
-      clips and `listening.csv`, the names to check by ear. Write what
-      you hear in its last column where it differs
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+      still loads a VPF player. 252 of the clips were checked by ear
+      (Nexxus's listening, 2026-12-03); the rest are named from the
+      players who use them, so a name the commentator says differently
+      is worth reporting
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] The modern font and the title banner on a full or max disc
       (`python SRC/patch_disc.py patch "<the PAL image>" out.iso --mod
       lmaster-max --font "RobotoCondensed[wght].ttf" --version 0.5.0

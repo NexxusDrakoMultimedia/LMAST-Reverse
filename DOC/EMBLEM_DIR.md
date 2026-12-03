@@ -423,10 +423,18 @@ languages' archives. `--mod player-editor` turns them into the list
 (`callnames.py`, Nexxus's choice, 2026-12-03):
 
 - each clip is named by the word its players share in
-  `PBDATA_EU.PAC`, or a lone player's last word, and kept once per
-  word: 2,064 names in alphabetical order. For 38 the players
-  disagree (often a first name, "Sergio", "Jean"), and the word is the
-  most common one;
+  `PBDATA_EU.PAC`, or a lone player's surname (its last word, with
+  the particles before it: "Van Dijk", "De Jong", "Di Canio"), and
+  kept once per name: 2,077 names in alphabetical order. For 34 the
+  players disagree, mostly over a shared first name ("Sergio",
+  "Jean"), and the word is the most common one;
+- 19 clips are named by ear (Nexxus's listening, 2026-12-03, of 252
+  clips: the doubtful ones, the second clips of repeated names and
+  40 lone players). Five shared by two players say the other one's
+  name ("Trabelsi" for Gerardo, "Martin" for Martin Palermo), and
+  14 second clips are names of their own ("Santa Cruz", "Rui
+  Costa", "Julio Cesar"). The 40 lone players all say their last
+  word, and every particle surname heard is said whole;
 - the 45 initials become letters, the biggest split in two or three
   ("Ab-Amb", "Amb-Az"), on the retail grid, with group labels such as
   "Ab-Bou";
@@ -434,9 +442,10 @@ languages' archives. `--mod player-editor` turns them into the list
   and the code at `0x1b89dc` reads it as the Japanese release does,
   with `_EX` = `_EV` + 1 and a 0 kept for both.
 
-The names are worked out from the database, not from listening.
+Apart from the 19 heard, the names are worked out from the database.
 `python SRC/callnames.py list DAT` writes each name with its clip and
-players, to check by ear.
+players, to check by ear; a name heard goes into `HEARD` in
+`callnames.py`.
 
 ## Editing
 
@@ -549,8 +558,8 @@ seen in the game.
   default first item of each body part is shown as worn.
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
-- The call names: what each PAL name clip actually says (the list's
-  names come from the players who use the clip), what `WC0000` sounds
+- The call names: what the clips not yet heard say (252 of 2,238
+  were; the rest are named from the players who use them), what `WC0000` sounds
   like, how a player reaches the four "Climax" names on the Japanese
   release, and whether the editor's grid draws labels longer than one
   letter ([The call names](#the-call-names)).

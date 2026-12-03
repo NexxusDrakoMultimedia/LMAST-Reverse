@@ -6907,7 +6907,7 @@ SWITCHES = (
      "Player editor: with VPF Import off, the year start offers to make an edit "
      "player in the game's own editor, and No to loading a VPF player builds one "
      "from scratch, as in the Japanese release; the commentary calls him by a "
-     "name chosen from the 2,064 it speaks; needs --copies"),
+     "name chosen from the 2,077 it speaks; needs --copies"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),

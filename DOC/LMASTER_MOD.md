@@ -2257,7 +2257,7 @@ from PAL's commentary as well as from its text: whatever you pick, an
 edited player is called with clip 1, the sound every PAL player
 without a spoken name gets
 ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)). So the switch
-rebuilds the list from the 2,064 names PAL's commentary does speak
+rebuilds the list from the 2,077 names PAL's commentary does speak
 (`callnames.py`, Nexxus's choice over romanising the Japanese list,
 2026-12-03): the names in all five languages, the 45 initials as
 letters ("Ab-Amb" ... "Z") on the retail grid, the clip table
