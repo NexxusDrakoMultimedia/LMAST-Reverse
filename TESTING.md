@@ -589,27 +589,23 @@ never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
 - [ ] The player editor (`--mod player-editor`; the test disc is
-      `LMAST-test-editor.iso`, built with `python SRC/patch_disc.py patch
-      "<the PAL image>" LMAST-test-editor.iso --mod player-editor,retail-text
+      `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch
+      "<the PAL image>" LMAST-test-editor4.iso --mod player-editor,retail-text
       --copies --dat DAT`). Seen (Nexxus's report, 2026-12-03): with VPF
       Import Off the offer comes at the year start, Yes opens Player Edit,
-      and No builds a player through every screen; the first rebuilt
-      list showed only five groups, and the strong-area window said
-      "dummy". Left: the call names and the English labels.
-      Play from a memory-card save, not a save state: a state taken in or
-      near the editor holds the old code and glitches the player. See
-      that no English screen of the editor says "dummy" (the strong-area
-      window reads "Preferred Areas" and "Up to 3 more"). At the
-      commentary-name step, see that all ten groups are offered, "Ab-By"
-      to "Y-Z", that their initials read "Ab-Amb", "Amb-Az", "Ba-Bel"
-      and so on to "Z", and that each
-      opens a list of surnames ("Abbiati", "Abeijon", ...; the last is
-      "Zwarthoed"). Pick one, finish the player, put him in a match and
-      listen for the commentator saying that name. Then see that Yes
-      still loads a VPF player. 252 of the clips were checked by ear
-      (Nexxus's listening, 2026-12-03); the rest are named from the
-      players who use them, so a name the commentator says differently
-      is worth reporting
+      No builds a player through every screen, the legends apply, all ten
+      call-name groups open, and the commentator says the call name
+      ("Carter"). Left: VPF Import On. Play from a memory-card save, not a
+      save state (a state taken in or near the editor holds the old code
+      and glitches the player). With VPF Import On in the game settings
+      and no edit player in the club, see that the year start still makes
+      the offer, with and without a VPF save on the card, that Yes to the
+      editor's first question loads a VPF player, and that No builds one.
+      While there, see that no English label of the editor says "dummy"
+      or runs past its box ("Commentary", the sleeves' "Short" and
+      "Long"). 252 of the clips were checked by ear (Nexxus's listening,
+      2026-12-03); the rest are named from the players who use them, so a
+      name the commentator says differently is worth reporting
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] The modern font and the title banner on a full or max disc

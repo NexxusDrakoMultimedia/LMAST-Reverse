@@ -199,7 +199,7 @@ right after `Pwk.CheckPlayerEdit` (`DAT_JP/SEQ/ROOTYEARSTARTSEQ.SQB`
 PAL release kept the Japanese editor, but reaches it only after a
 Virtua Pro Football player has been loaded, and never with VPF Import
 off. The LMASTER Mod's `player-editor` makes module 68 give branch 0
-when VPF Import is off, as the Japanese year start does
+at once whatever VPF Import is set to, as the Japanese year start does
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor)).
 
 Inside the editor, `PLAYEREDIT_MODULE::CPlayerEditModule` runs 23

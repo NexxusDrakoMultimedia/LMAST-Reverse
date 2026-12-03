@@ -499,11 +499,12 @@ You can build the mod in three editions from named switches
       draft and the third tier's Japanese text ship unchecked until
       someone reports a mistake (Nexxus's choice)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
-- [x] `--mod player-editor` (group `players`, full and max): with VPF
-      Import off, the year start offers to make an edit player in the
+- [x] `--mod player-editor` (group `players`, full and max): whatever
+      VPF Import is set to, the year start offers to make an edit player in the
       game's own editor, as in the Japanese release. The PAL release
-      kept the editor but its CheckActionPlayerData module always
-      skipped the offer with VPF Import off; one word changes that. In
+      kept the editor but its CheckActionPlayerData module skipped the
+      offer with VPF Import off, and with it on unless a VPF player was
+      loaded; two words change that. In
       the editor, No to "load a Virtua Pro Football player?" ended it;
       the Japanese target, the build from scratch, is written back
       (`YRSTPRG.REL 0x27f0`), and the question says what No does in all

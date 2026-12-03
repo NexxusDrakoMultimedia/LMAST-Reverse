@@ -349,9 +349,9 @@ the first of the three positions, leaving the others 0 (GK) instead of
 and the words saved write 13 to the second and third positions of the
 edit work and the PlPinfo. player-editor (LMASTER full and max; whole
 disc image only) lets the year start offer the game's own player editor
-when the game settings' VPF Import is off, as the Japanese release does:
-CheckActionPlayerData (DLL/SAVEPRG.REL 0x4590c) ends with branch 0, not
-1, so event 19 runs. In the editor, No to "load a Virtua Pro Football
+whatever the game settings' VPF Import is, as the Japanese release does:
+CheckActionPlayerData (DLL/SAVEPRG.REL 0x45900, 0x4590c) ends at once
+with branch 0, not 1 or the VPF load, so event 19 runs. In the editor, No to "load a Virtua Pro Football
 player?" goes on to the build from scratch (DLL/YRSTPRG.REL 0x27f0:
 state 9, not 22, the end), and the question (MES.PAC 2000:3149) says
 so in all five languages. MES.PAC goes as a whole file, so it needs
@@ -2525,10 +2525,16 @@ def plan_vpf_positions(f, img):
 # YRSTPRG.REL). The Japanese release runs event 19 without the module.
 # The module's constructor (SAVEPRG.REL 0x458b0) reads the game settings'
 # VPF Import (option byte 0xe; 1 is Off) and, when it is off, ends at once
-# with branch 1, so the offer never came. Storing 0 there instead makes
-# the year start with VPF Import off work as the Japanese one does; with
-# it on, nothing changes (the module still loads a Virtua Pro Football
-# player first).
+# with branch 1, so the offer never came; when it is on, the module's
+# update opens a Virtua Pro Football load and goes on only if a player
+# was loaded. Storing 0 there instead, and taking that path whatever the
+# setting (the bne at 0x45900 becomes a nop; its delay slot still runs),
+# makes the year start work as the Japanese one does in both. The VPF
+# load stays in the editor, on Yes to its first question (Nexxus's
+# choice, 2026-12-03: both settings before release).
+PLAYER_EDITOR_ON_AT = 0x45900
+PLAYER_EDITOR_ON_OLD = 0x14620005                     # bne $v1, $v0, 0x45918  On: the VPF load
+PLAYER_EDITOR_ON_NEW = 0x00000000                     # nop
 PLAYER_EDITOR_AT = 0x4590c
 PLAYER_EDITOR_OLD = (0xae030190,)                     # sw $v1, 0x190($s0)  branch 1
 PLAYER_EDITOR_NEW = (0xae000190,)                     # sw $zero, 0x190($s0) branch 0
@@ -2581,6 +2587,12 @@ PLAYER_EDITOR_LABELS = {
     5: ("dummy", "Appearance Edit"),
     6: ("dummy", "Item Selection"),
     1093: ("dummy", "OK"),
+    # Retail English the game shows badly (Nexxus's report, 2026-12-03):
+    # the call-name item in lower case, and the sleeves' choices too long
+    # for their box.
+    1010: ("commentary ", "Commentary"),
+    1150: ("Short sleeve ", "Short"),
+    1151: ("Long sleeve ", "Long"),
     2002: ("dummy", "Equipped Items"),
     2003: ("dummy", "Item Description"),
     2013: ("dummy", "Preferred Areas"),
@@ -2747,9 +2759,13 @@ def plan_player_editor(f, img, adopted=()):
         # has no CheckActionPlayerData module.
         return [], ["note: player-editor: the Japanese release offers its player editor "
                     "already (DOC/GAME_FLOW.md#the-edit-player-invitation)"]
-    words = [(SAVE_FILE, PLAYER_EDITOR_AT, struct.pack("<I", *PLAYER_EDITOR_OLD),
+    words = [(SAVE_FILE, PLAYER_EDITOR_ON_AT, struct.pack("<I", PLAYER_EDITOR_ON_OLD),
+              struct.pack("<I", PLAYER_EDITOR_ON_NEW),
+              "%s 0x%x (CheckActionPlayerData: VPF Import on takes the same path as off)"
+              % (SAVE_FILE, PLAYER_EDITOR_ON_AT)),
+             (SAVE_FILE, PLAYER_EDITOR_AT, struct.pack("<I", *PLAYER_EDITOR_OLD),
               struct.pack("<I", *PLAYER_EDITOR_NEW),
-              "%s 0x%x (CheckActionPlayerData: VPF Import off goes on to the editor)"
+              "%s 0x%x (CheckActionPlayerData: goes on to the editor)"
               % (SAVE_FILE, PLAYER_EDITOR_AT)),
              (PLAYER_EDITOR_NO_FILE, PLAYER_EDITOR_NO_AT,
               struct.pack("<I", PLAYER_EDITOR_NO_OLD), struct.pack("<I", PLAYER_EDITOR_NO_NEW),
@@ -6967,8 +6983,8 @@ SWITCHES = (
      "keep goal (two empty positions were stored as GK)"),
     ("player-editor", plan_player_editor,
      [SAVE_FILE, PLAYER_EDITOR_NO_FILE, MES_FILE, CALLNAMES_CODE_FILE, CALLNAMES_SOUND_FILE],
-     "Player editor: with VPF Import off, the year start offers to make an edit "
-     "player in the game's own editor, and No to loading a VPF player builds one "
+     "Player editor: whatever VPF Import is set to, the year start offers to make an "
+     "edit player in the game's own editor, and No to loading a VPF player builds one "
      "from scratch, as in the Japanese release; the commentary calls him by a "
      "name chosen from the 2,077 it speaks; needs --copies"),
     ("season-status", plan_season_status, [SLES_FILE],

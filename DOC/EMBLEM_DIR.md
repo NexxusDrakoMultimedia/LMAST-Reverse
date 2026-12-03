@@ -470,6 +470,13 @@ Apart from the 19 heard, the names are worked out from the database.
 players, to check by ear; a name heard goes into `HEARD` in
 `callnames.py`.
 
+Tested in PCSX2 (Nexxus's report, 2026-12-03): the editor shows the
+ten groups and their labels ("Ab-By", "Ca-Car"), the last group opens
+on its initials and Y lists its 10 names ("Yakin" to "Young"), and a
+player built
+with the call name "Carter" (Ted Carter) is called "Carter" by the
+commentator in a match.
+
 ## Editing
 
 `emblem.py set` edits `EDIT_EMBLEM.TBB`, `EDIT_FLAG.TBB` and
@@ -583,9 +590,8 @@ seen in the game.
   (the palette build wasn't traced).
 - The call names: what the clips not yet heard say (252 of 2,238
   were; the rest are named from the players who use them), what `WC0000` sounds
-  like, how a player reaches the four "Climax" names on the Japanese
-  release, and whether the editor's grid draws labels longer than one
-  letter ([The call names](#the-call-names)).
+  like, and how a player reaches the four "Climax" names on the
+  Japanese release ([The call names](#the-call-names)).
 
 ## Checking the claims
 
