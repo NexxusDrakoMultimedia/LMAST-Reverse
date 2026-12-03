@@ -86,6 +86,10 @@ and match tendencies are understood well enough to change.
       times its fee, by its size, its operation and the economy; no
       code shows the "remaining negotiations" text in either release
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts))
+- [x] Which sponsors you are offered: those whose conditions your club
+      meets (club status, overseas branches, division, records, European
+      entry); the big companies need a high club status
+      ([`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered))
 - [x] The travelling salesman's items and their match boosts
       ([`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#the-salesmans-items))
 

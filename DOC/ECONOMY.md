@@ -482,8 +482,8 @@ candidate's fee is set when the candidate list is built (`0x1690a0`,
 kind) × the business-cycle factor, 1.25, 1.1, 1.0, 0.9 or 0.75 (doubles
 at `0x1daba0` and `0x1dac40`), stored at the candidate's `+0xc`. Signing
 books fee × 100 as income 0, once (`0xc8234`). A bigger club isn't paid
-more by the same sponsor; it is offered bigger ones (which sponsors a
-club is offered isn't traced).
+more by the same sponsor; it is offered bigger ones, through the
+sponsors' conditions ([below](#which-sponsors-you-are-offered)).
 
 Record `+0x8` is the company's size (0, the biggest, to 6) and `+0x38`
 its operation (0, excellent, to 6, in a slump), the two ratings the
@@ -506,6 +506,47 @@ Japanese release has and PAL cuts.
 The LMASTER Mod's `club-kits` (its sponsor tiers part) sorts the 199 main
 sponsors by this fee to give each club tier its own slice of them
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-tiers)).
+
+### Which sponsors you are offered
+
+**Confirmed** (`SIMPRG.REL 0x169818`): the Sponsor screen's candidates
+are the sponsors whose conditions your club meets. For each record the
+builder reads a condition kind, a threshold and a parameter: for the
+main sponsor list `+0x1c` (u8 kind), `+0x1e` (u16 threshold) and
+`+0x20` (u16), then a second kind and threshold at `+0x22` and `+0x24`;
+the other list uses `+0x28`, `+0x2a` and `+0x2c`. A handler from the
+table at `0x1da458` (23 kinds) measures your club, and the sponsor
+passes when the measure is at least the threshold (at most for kinds
+0x11, 0x1a and 0x1b, which the code negates). A passing sponsor must
+also be free in the flag table at `0x1da930` (`0x169720`), and goes
+into the list that `0x169b88` turns into candidates, each with its fee
+and term (`0x1690a0`, `0x1691a8`).
+
+| Kind | Handler | Measures |
+|---|---|---|
+| 0 | `0x161c00` | `pwkGen_Keika`, the time elapsed in the career |
+| 1 | `0x161c28` | `pwkTeam_Status`, your club status (0–65,535) |
+| 2–14 | `0x161c50`… | your overseas branch in region kind − 2 (`pwkTown_GetPlOverseasBranchPointer`): its level + 1, or −1 with none |
+| 15 | `0x161ec0` | 1 after the first season if you are in your league's top division, else −1 |
+| 16 | `0x161f10` | the same for another division (`pwkLg_GetMyDiv`) |
+| 17 | `0x161f60` | your league's past record (`0x160ff8`, `pwkRec_GetCompePastRecord`) |
+| 18 | `0x161f88` | a competition's past record for your nation |
+| 19 | `0x161fe8` | your league's MVP record (`0x161238`) |
+| 20 | `0x162020` | your league's Best XI record (`0x1611d0`) |
+| 21 | `0x162058` | a European competition entry (`pwkRec_CheckELEntry_TeamUserOnly`) |
+| 22 | `0x162090` | nothing: always passes |
+
+**Empirical** (the 199 main sponsors): 98 have no condition (kind 22).
+The status thresholds are 12,000 to 50,000, and they follow the size:
+the size-0 companies need a status of 40,000 or more, a league record
+or the MVP; the size-1 companies mostly 35,000 to 40,000; sizes 4–6 need
+at most a low status (one at 12,000), an overseas branch or the kind-16
+division condition. Five records (two each of sizes 0 and 1, one of
+size 2) have kind 25, past the table's 23 kinds, and the builder skips
+a sponsor whose kind is 23 or more (`0x1698a8`), so they are never
+offered as main sponsor. So the offers already follow your club's standing,
+by status rather than by the world ranking the LMASTER sponsor tiers
+use.
 
 ## TV contracts
 
@@ -815,7 +856,10 @@ breaks even. Tour income is unchanged.
   the club byte `+0xa0` in an offer is.
 - What the PR events' byte 6 bonus was for (`0x20df48` is a stub), and
   how often a tour's hosts ask for players.
-- Which sponsors a club is offered, and what `+0x18` is for (suppliers?).
+- How `0x169b88` picks the candidates from the eligible list (how many,
+  and whether at random), what the flag table at `0x1da930` marks, what
+  the conditions' parameter (`+0x20`) does, and what `+0x18` is for
+  (suppliers?).
 - What a TV contract's term adds (G000's 4-year contracts are 15% over
   the formula), how often `Pwk.CheckTV` pays, and what each station
   record's fields mean.

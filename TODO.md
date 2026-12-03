@@ -45,17 +45,20 @@ assumes they are being done.
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
 2. **The LMASTER Mod: the Japanese in-game player editor in the PAL
-   release**, a possible feature for full and max: first find its code
-   in the Japanese executable and whether PAL still holds it. Research
+   release**, a possible feature for full and max, open only when the
+   game settings' VPF Import is off (Nexxus's idea, 2026-12-03). PAL
+   still holds the editor (`PLAYEREDIT_MODULE`, with English text);
+   find how the Japanese release opens it and how PAL could. Research
    in the game code, so nothing waits on it
    ([the task](#the-lmaster-mod),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
-3. **Parameters: which sponsors your club is offered**: how the Sponsor
-   screen's candidate list is drawn (`SIMPRG.REL 0x1690a0`, `0x1691a8`),
-   so that the offers could follow your club's tier as the computer
-   clubs' sponsors do. A trace in the game code, so nothing waits on it
+3. **Parameters: how the Sponsor screen picks from the eligible
+   sponsors** (`SIMPRG.REL 0x169b88`): the offers already follow your
+   club status through each sponsor's conditions; left is how many
+   candidates are drawn and how, before deciding whether the offers
+   should follow the LMASTER tiers instead
    ([the task](#parameters),
-   [`ECONOMY.md`](DOC/ECONOMY.md#sponsors)).
+   [`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered)).
 4. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
    2026-12-03): each club era gives the sponsors new operation ratings,
    so different companies boom or slump from era to era and negotiate
@@ -167,11 +170,12 @@ The club game:
       engine's chance of an injury and of a heavy one (what writes the
       foul record's word at `+8`)
       ([`INJURIES.md`](DOC/INJURIES.md#still-unknown))
-- [ ] **understand** Which sponsors your club is offered: how the
-      Sponsor screen's candidate lists are drawn (`SIMPRG.REL 0x1690a0`,
-      `0x1691a8`), for offers that follow your club's tier (Nexxus's
-      wish, 2026-12-03)
-      ([`ECONOMY.md`](DOC/ECONOMY.md#sponsors))
+- [ ] **understand** How the Sponsor screen picks candidates from the
+      sponsors whose conditions your club meets (`SIMPRG.REL 0x169b88`),
+      the flag table at `0x1da930` and the conditions' parameter, for
+      offers that could follow your club's tier (Nexxus's wish,
+      2026-12-03)
+      ([`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered))
 - [ ] **understand** The rest of the parameter files' open fields:
       [`REGULATION_FORMAT.md`](DOC/REGULATION_FORMAT.md#still-unknown),
       [`CLUBRESULT_FORMAT.md`](DOC/CLUBRESULT_FORMAT.md#still-unknown),

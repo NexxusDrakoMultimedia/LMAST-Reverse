@@ -2242,10 +2242,18 @@ started:
   you make an edit player in the game; the PAL release has no editor
   and imports one from Virtua Pro Football instead
   ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#confirmed-from-the-game-code)).
-  Restoring it would need: where the Japanese editor's screens live
-  (its overlay and `SIMPRG.REL`/`SAVEPRG.REL` entry points), whether
-  the PAL code still holds them unreachable or they were cut, and the
-  English text for its screens. Nothing is traced yet.
+  The PAL release still holds an editor: `PLAYEREDIT_MODULE` in
+  `YRSTPRG.REL` (sequencer module 63), with its tables
+  (`EDIT_PLAYER.TBB`) and English text (message category 2000: Player
+  Edit, Param Edit, Face Edit, Style Edit), which the PAL game uses for
+  the Virtua Pro Football import
+  ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#edit_playertbb)). Nexxus's idea
+  (2026-12-03): open the editor in the game, but only when the game
+  settings' VPF Import is off, so the two ways of bringing in an edit
+  player don't meet. Left: how the Japanese release starts the editor
+  and from which menu, how the PAL release reaches module 63 (events,
+  and `Pwk.CheckPlayerEdit`), and where the VPF Import setting is
+  kept.
 
 - **Club eras, what is left** (Nexxus's idea, 2026-11-19). The managers
   ([Club eras](#club-eras)), the suppliers and kits ([Kit eras](#kit-eras),
