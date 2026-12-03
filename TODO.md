@@ -50,6 +50,18 @@ assumes they are being done.
    in the game code, so nothing waits on it
    ([the task](#the-lmaster-mod),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
+3. **Parameters: which sponsors your club is offered**: how the Sponsor
+   screen's candidate list is drawn (`SIMPRG.REL 0x1690a0`, `0x1691a8`),
+   so that the offers could follow your club's tier as the computer
+   clubs' sponsors do. A trace in the game code, so nothing waits on it
+   ([the task](#parameters),
+   [`ECONOMY.md`](DOC/ECONOMY.md#sponsors)).
+4. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+   2026-12-03): each club era gives the sponsors new operation ratings,
+   so different companies boom or slump from era to era and negotiate
+   accordingly, with each description's last sentence swapped to match
+   ([the task](#the-lmaster-mod),
+   [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
 
 ## The goals, and what each still needs
 
@@ -155,6 +167,11 @@ The club game:
       engine's chance of an injury and of a heavy one (what writes the
       foul record's word at `+8`)
       ([`INJURIES.md`](DOC/INJURIES.md#still-unknown))
+- [ ] **understand** Which sponsors your club is offered: how the
+      Sponsor screen's candidate lists are drawn (`SIMPRG.REL 0x1690a0`,
+      `0x1691a8`), for offers that follow your club's tier (Nexxus's
+      wish, 2026-12-03)
+      ([`ECONOMY.md`](DOC/ECONOMY.md#sponsors))
 - [ ] **understand** The rest of the parameter files' open fields:
       [`REGULATION_FORMAT.md`](DOC/REGULATION_FORMAT.md#still-unknown),
       [`CLUBRESULT_FORMAT.md`](DOC/CLUBRESULT_FORMAT.md#still-unknown),
@@ -327,6 +344,17 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
+- [ ] **write** Sponsors' operation by era (Nexxus's idea, 2026-12-03):
+      a part of the eras that rewrites each sponsor record's operation
+      (`+0x38`, 0–6) at each club era, so the companies that boom and
+      slump change and so does how much each accepts in a negotiation.
+      Each description (message 950:1000 + id) ends with a sentence
+      that names the operation; swap it for the new rating's. Left:
+      where the records live at run time (an overlay table, so a
+      routine or a per-era copy), how the eras would pick the ratings,
+      and the descriptions' text in every language
+      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is
