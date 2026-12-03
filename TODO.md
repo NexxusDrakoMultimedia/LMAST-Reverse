@@ -49,11 +49,26 @@ assumes they are being done.
    designs can swap while each club keeps its own colours. The choice
    of designs is Nexxus's
    ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_listtbb)).
-3. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
-   Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
-   the third tier's rules text is written and waits for a checker too
+3. **The LMASTER Mod: the real names in Japanese**: the draft of 690
+   katakana names (`SRC/realnames_ja_draft.csv`) goes in as it is, as a
+   column of `SRC/realnames.csv` that `realnames.py` writes into slot 0
+   in place of the ASCII names. Nobody on the project reads Japanese, so
+   the Japanese text ships unchecked until someone reports a mistake
+   (Nexxus's choice, 2026-12-03)
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
    [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
+4. **The LMASTER Mod: the Japanese in-game player editor in the PAL
+   release**, a possible feature for full and max: first find its code
+   in the Japanese executable and whether PAL still holds it. Research
+   in the game code, so nothing waits on it
+   ([the task](#the-lmaster-mod),
+   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
+5. **The starting season: what adds a year to the age shown** for
+   players and staff on a `--skip-tutorial` career. A trace in the game
+   code, nothing waits on it, and it settles whether the skip needs a
+   fix before testers use it again
+   ([the task](#the-starting-season),
+   [`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -359,19 +374,18 @@ aside, and every switch works on the Japanese release.
       (Nexxus's choice, 2026-11-13). The release itself is Nexxus's call,
       when testing, features and reverse engineering feel complete; this
       is its one firm requirement. Every switch and LMASTER lite, full
-      and max build on the Japanese disc. Left: the third tier's rules
-      text in Japanese (written and built in, Nexxus's choice of
-      2026-11-19) needs a reader of Japanese to check it
-      ([`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)),
-      and a Japanese disc built with the switches needs playing in the
+      and max build on the Japanese disc. The Japanese text Claude wrote
+      ships unchecked until someone reports a mistake (Nexxus's choice, 2026-12-03;
+      [`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)).
+      Left: a Japanese disc built with the switches needs playing in the
       game beyond the tutorial's playoffs (a third-tier disc boots,
       starts a career and saves and loads, Nexxus's reports 2026-11-12)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc))
 - [ ] **write** The real names in Japanese on the Japanese disc
       (Nexxus's wish, 2026-11-12): `--mod real-names` there writes the
       English names in ASCII for now. A draft of 690 names in half-width
-      katakana is made (`SRC/realnames_ja_draft.csv`) and waits for a
-      reader of Japanese; then it becomes a column of
+      katakana is made (`SRC/realnames_ja_draft.csv`) and goes in
+      unchecked (Nexxus's choice, 2026-12-03): it becomes a column of
       `SRC/realnames.csv` that `realnames.py` writes into slot 0
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
 - [ ] **distribute** LMASTER Mod's build for the two switches that draw

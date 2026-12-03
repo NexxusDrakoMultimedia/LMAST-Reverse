@@ -1575,10 +1575,11 @@ such as the Premier League, and 123 stages). 379 rows stay as the
 retail Japanese has them, since they already name the real club or
 place (335 clubs and national teams, 8 nations, 36 stadiums). The
 game's own katakana for the unlicensed clubs, such as ﾊﾞｰﾐﾝｶﾞﾑ for
-Birmingham, is the model the draft follows. Once a reader of Japanese
-has checked it, it becomes a column of `SRC/realnames.csv` that
-`realnames.py` writes into slot 0 in place of the ASCII name where it
-has one.
+Birmingham, is the model the draft follows. Nobody on the project
+reads Japanese, so the draft goes in as it is and stays until someone
+reports a mistake (Nexxus's choice, 2026-12-03): it becomes a column of
+`SRC/realnames.csv` that `realnames.py` writes into slot 0 in place of
+the ASCII name where it has one.
 
 **Players (Nexxus's choices, 2026-12-03).** A player's name lives only
 in the player database, 18 characters at most, and 19,829 of the 27,950

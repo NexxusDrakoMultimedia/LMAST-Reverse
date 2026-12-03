@@ -201,6 +201,7 @@ relegation sections and sentences, the warning, and every place that said
 the same messages, and **they are in need of a checker**: no one on the
 project reads Japanese, so their grammar, tone and fit are unchecked
 (the lines to read are in [`TESTING.md`](../TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)).
+They ship as they are until someone reports a mistake (Nexxus's choice, 2026-12-03).
 **Empirical**: a disc built with `--mod third-tier,real-names --copies
 --dat DAT_JP` holds each edited message as built, nothing outgrows its
 slot, a second run changes nothing, and `PRELOAD/NEWS*.PAC` carries

@@ -441,7 +441,8 @@ Japanese retail wording of the same messages, in the game's own style
 names, as the retail text has them), and **it is in need of a checker**:
 nobody on the project reads Japanese (Nexxus, 2026-11-21), so the
 grammar, the tone and the fit with the neighbouring retail text are
-unchecked. Since 2026-11-21 `patch_disc.py --mod third-tier` writes it
+unchecked. It ships as it is until someone reports a mistake
+(Nexxus's choice, 2026-12-03). Since 2026-11-21 `patch_disc.py --mod third-tier` writes it
 into slot 0 of a Japanese disc (`tier_text_edits_jp`, with a note saying
 it needs a checker; a disc built with it, read back, holds every line
 below and fits its slots). The check for a person who reads Japanese:
