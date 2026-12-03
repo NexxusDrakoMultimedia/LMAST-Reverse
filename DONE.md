@@ -73,7 +73,7 @@ and match tendencies are understood well enough to change.
       an injury lasts at one recovery step a turn
       ([`INJURIES.md`](DOC/INJURIES.md#the-injury-chance))
 - [x] How much a main sponsor accepts in a negotiation: up to 1.0–1.8
-      times its fee, by two fields of its record and the economy; no
+      times its fee, by its size, its operation and the economy; no
       code shows the "remaining negotiations" text in either release
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts))
 - [x] The travelling salesman's items and their match boosts

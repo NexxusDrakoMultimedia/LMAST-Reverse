@@ -485,6 +485,13 @@ books fee × 100 as income 0, once (`0xc8234`). A bigger club isn't paid
 more by the same sponsor; it is offered bigger ones (which sponsors a
 club is offered isn't traced).
 
+Record `+0x8` is the company's size (0, the biggest, to 6) and `+0x38`
+its operation (0, excellent, to 6, in a slump), the two ratings the
+Sponsor screen shows (**empirical**, from the descriptions and fees);
+they set how much a sponsor accepts in a
+negotiation
+([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
+
 **Empirical** (read from the overlay): 210 records have fees (all but
 211 and 212). `+0x14` runs £500,000–£45M (median £3.45M; the table holds the fee in
 hundredths of the stored money, £1 = 6, so £ = the value × 100 ÷ 6: 30,000

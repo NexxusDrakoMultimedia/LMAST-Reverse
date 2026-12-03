@@ -74,21 +74,23 @@ body is gone.
 
 **Confirmed** (`0x16aa98`, `0x16aa58`): a bid is accepted when it is at
 most the listed fee × a factor between 1.0 and 1.8. The factor comes
-from two fields of the sponsor's record and the economy
+from the sponsor's size and operation, the two ratings the Sponsor
+screen shows for a company (from Tiny to Huge, and from very bad to
+very good; Nexxus's report), and the economy
 (`pwkTown_Keiki`, 0–4; 0 is the boom, where fees are 1.25 times the
 base, and 4 the slump, 0.75 times, see
 [`ECONOMY.md`](ECONOMY.md#sponsors)):
 
 ```text
-column = byte table 0x1dad80 [record +0x38] [economy]
-factor = float table 0x1dada8 [record +0x8] [column]
+column = byte table 0x1dad80 [operation, record +0x38] [economy]
+factor = float table 0x1dada8 [size, record +0x8] [column]
 accept if bid <= listed fee × factor
 ```
 
-The float table, 7 rows by record `+0x8` and 5 columns (an eighth row
-is all zero and unused). Row 0 is the most generous:
+The float table, 7 rows by size and 5 columns (an eighth row is all
+zero and unused). Size 0, the biggest companies, is the most generous:
 
-| `+0x8` | Column 0 | 1 | 2 | 3 | 4 |
+| Size (`+0x8`) | Column 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
 | 0 | 1.8 | 1.6 | 1.5 | 1.4 | 1.3 |
 | 1 | 1.6 | 1.5 | 1.4 | 1.3 | 1.2 |
@@ -98,11 +100,10 @@ is all zero and unused). Row 0 is the most generous:
 | 5 | 1.4 | 1.3 | 1.2 | 1.1 | 1.1 |
 | 6 | 1.3 | 1.3 | 1.2 | 1.1 | 1.0 |
 
-The byte table picks the column by record `+0x38` (rows) and the
-economy (columns, boom to slump), so `+0x38` says how a sponsor reacts
-to the economy:
+The byte table picks the column by operation (rows) and the economy
+(columns, boom to slump):
 
-| `+0x38` | Boom | 1 | 2 | 3 | Slump |
+| Operation (`+0x38`) | Boom | 1 | 2 | 3 | Slump |
 |---|---|---|---|---|---|
 | 0 | 0 | 0 | 0 | 1 | 1 |
 | 1 | 1 | 1 | 1 | 1 | 1 |
@@ -112,17 +113,32 @@ to the economy:
 | 5 | 3 | 3 | 3 | 3 | 3 |
 | 6 | 3 | 3 | 3 | 4 | 4 |
 
-Type 3 follows the economy all the way; 1, 4 and 5 ignore it; 0 and 6
-lean one way. **Empirical** (all 212 records): `+0x8` is 0–6 (19, 27,
-36, 31, 34, 34 and 31 records) and `+0x38` is 0–6 (22, 27, 35, 36, 36,
-40 and 16), in every combination. So the best case, a type-0 sponsor of
-row 0, takes up to 1.8 times its fee, and the worst, row 6 in a slump,
-not a penny over.
+**Empirical** (all 212 records), checked against each company's
+description (message 950:1000 + id) and its main sponsor fee
+(`+0x14`):
+
+| Value | Size (`+0x8`): records, fee range (stored) | Operation (`+0x38`): records, description |
+|---|---|---|
+| 0 | 19, 1,050,000–2,700,000 | 22, "Extremely good" or "Excellent performance" |
+| 1 | 27, 450,000–900,000 | 27, "Good performance" |
+| 2 | 36, 210,000–501,000 | 35, "Performance swayed by market" |
+| 3 | 31, 195,000–270,000 | 36, "Affected by state of market" |
+| 4 | 34, 90,000–207,000 | 36, "Stable performance" |
+| 5 | 34, 30,000–135,000 | 40, "No longer in its prime. Poor performance" |
+| 6 | 31, 0–90,000 | 16, "In slump due to competition" |
+
+So a company "affected by the state of the market" (3) follows the
+economy all the way, one "swayed by the market" (2) partly; good,
+stable and poor ones ignore it; excellent ones get less generous in a
+slump and slumping ones get stingier. The best case, a huge company
+with excellent operation in a boom, takes up to 1.8 times its fee; the
+worst, a tiny one that is slumping or market-bound in a slump, not a
+penny over.
 
 Africmap Airways (record 170, the first main sponsor of a new career)
-is row 5, type 3: it accepts up to 1.4 times its fee in a boom, 1.3,
-1.2, then 1.1 in the two worst economies. The test below fits: a bid
-11% over was accepted, so the economy was one of the first three.
+is size 5, operation 3: it accepts up to 1.4 times its fee in a boom,
+1.3, 1.2, then 1.1 in the two worst economies. The test below fits: a
+bid 11% over was accepted, so the economy was one of the first three.
 
 ## The restored check
 
@@ -192,8 +208,8 @@ can't cost the club its last main sponsor candidate.
   check keeps no count. They may be layout text in the screen's CSE
   file, or unused. Either way the Japanese release has no limit on
   negotiations beyond one per sponsor in the code traced.
-- What else record fields `+0x8` and `+0x38` do, beyond the
-  acceptance factor.
+- Where the size and operation are drawn on the Sponsor screen, and
+  what else they do beyond the acceptance factor.
 - Message 123 (success with a changed term) has no caller.
 - The "Remaining 1" line on the sponsor panel (seen in the test above) is
   probably message 60, remaining contract slots (1 for the main sponsor),
