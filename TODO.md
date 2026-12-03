@@ -38,24 +38,18 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: every player with a first name and a surname**
-   (`S.Aguero` as Sergio Aguero): find how wide the name fields are and
-   what `realnames.py` and `--mod real-names` already cover, then build
-   a switch. The first step is research, and nothing waits on it
-   ([the task](#the-lmaster-mod),
-   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
-2. **The LMASTER Mod: the 475 combination records that never load**:
+1. **The LMASTER Mod: the 475 combination records that never load**:
    a fix that could go in lite, with the addresses already traced. It
    needs a way to tell over PINE which combination ran, so the extra
    records can be judged in a match first
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
-3. **The LMASTER Mod: computer clubs' kits changing by season**, data
+2. **The LMASTER Mod: computer clubs' kits changing by season**, data
    only through `UNIFORM_LIST.TBB`: pick which shirt, shorts and socks
    designs can swap while each club keeps its own colours. The choice
    of designs is Nexxus's
    ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_listtbb)).
-4. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+3. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -408,12 +402,6 @@ investigated yet unless it says so: each needs the cause found in the
 game code, then a switch or a decision to set it aside. The first few
 are menu and data problems; the match bugs come after them.
 
-- [ ] **understand** Idea: every player shown with a first name and a
-      surname (`S.Aguero` as Sergio Aguero, `Cahwan` as Oliver Kahn,
-      `L.Ginster` with Ginster's first name). Check how far the name
-      fields allow it and what `realnames.py` and `--mod real-names`
-      already cover
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] **understand** Idea (Nexxus, 2026-11-10): computer clubs' kits
       changing from season to season, as the sponsors do. The unlicensed
       clubs' kits come from `UNIFORM_LIST.TBB`'s designs and colours; a

@@ -265,7 +265,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Play styles of an imported Virtua Pro Football player | bug (a compare function that subtracts pointers) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record): the import's qsort compare (`SAVEPRG.REL 0x3df00`) never reads the ratings, so slot t keeps style t when rated 70+, and 18 of the 22 VPF styles never come in; G.Binns, rated 86 in a style that doesn't count, came in with none | `--mod vpf-styles`: the compare's 4 words load both ratings and return b − a through the tail of the executable's `strcmp`, and one more rates style 0 ("none") at 0 in the sorted copy so it never takes a slot ([`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record)) | restored, tested in PCSX2: an edited V. Drake came in with four styles in slots 1–4 where the retail import gives one |
 | The moving advert board (advert slot 4) doesn't show at the last ground | bug (data), in PAL | [`STADIUM_DIR.md`](STADIUM_DIR.md#the-request-in-a-match): the style needs boards 43 and 52 on in the ground's row, and the level-4 rows (ids 96–101, the ones `CONV_INFO_BUILD` reaches; the seventh `ho04a` row, 117, isn't in that table and is left as it is) have them off and the LCD set on | `--mod moving-boards` (lite): bytes 42–69 of those rows made like the level-3 grounds' (plain boards on, LCD set off), so the moving board and the LCD board each change something at every level. Computer clubs' level-4 grounds show the plain boards too. 96 bytes in `BUILD_STADIUM.TBB`, no copies | built 2026-11-10 as `LMAST-test-boards.iso`, not yet tested in PCSX2 (Nexxus's report, 2026-11-10) |
 | Retail text: wrong leagues in two Game Over conditions, the Spanish intro's club count, "AL-Hyde" | broken text, in PAL | [Retail text fixes](#retail-text-fixes) | `--mod retail-text` (lite): the messages' own text in `MES.PAC`, and the name's `STATIONMES` copies | tested in PCSX2 with the real names on `LMAST-test-names.iso` (Nexxus's report, 2026-10-30) |
-| Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`; `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
+| Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`, and Bayern's keeper as Oliver Kahn in the player database (2026-12-03; built and read back on both releases, not yet seen in the game); `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
 | Crest presets 4–11 in three tables | broken data (a missing byte) | [`EMBLEM_DIR.md`](EMBLEM_DIR.md): tables 93, 101, 105 of `EDIT_EMBLEM.TBB` | record 4 rewritten as `04 00`, its accessory and the 8 bytes after the stray `00` (adding the key alone would make it 13 bytes), so every table is 12 whole records; the file keeps its size. `--mod crest-layers` (lite), through `emblem.py fixlayers`; the Japanese file is the same | built and read back on both releases (2026-12-03). Not yet seen in the game ([`TESTING.md`](../TESTING.md#data)) |
 | The rival's manager by style | bug (wrong register), in both releases (Japanese `0x25e8e8`) | [`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#the-rival-club-tables-6-7-and-8): the loop at `0x25e6d0` finds the record for the rival's style, but its load reads record 0, so the rival always gets H.Raphanel (898), never I.Ricardo (1,970), L.Alfano (1,247) or L.Nobili (1,246) | one instruction at `0x25e6d8`: `lw $s3, 8($a0)` (`8c930008`) becomes `lw $s3, 4($v1)` (`8c730004`). The rival's style is already the opposite of yours (`0x5531e0`), so its manager then matches it. `--mod rival-manager` | fixed, tested in PCSX2 (Nexxus's report): in a new Teamwork career in England, the rival SC Dunstable's Information screen showed a different policy area (the big blue area on the right, which follows the manager) from the unpatched game. The game never shows the rival manager's name. The other three styles weren't tried |
 | The press tendency counts only as 0 or 1 | bug (a constant), in both releases | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-tendencies): both press readers clamp a player's level to a per-side cap, which a career match leaves at its constructor's 2 (`GAMEPRG.REL 0x74320`), and each reader turns 2 into the cap 1 with a `movz` in the delay slot after setting 4, so levels 2–4 act as 1 | `movz $s0, $a1, $v0` (`0x9a474`, `00a2800a`) and `movz $s0, $a3, $v0` (`0x9a52c`, `00e2800a`) become `nop`, which keeps the cap 4 for all five levels. `--mod press-tendency` (lite) | **Checked over PINE** in a German league match on `LMAST-test-season2.iso` (2026-10-31): both readers' words read 0 (`nop`) in memory, with the caps at `02` as expected. A first version patched the cap's setter `0x74380` instead, which a career match never runs: its word was in memory and both caps still read 2. Whether high-press sides play differently is Nexxus's judgement ([`TESTING.md`](../TESTING.md)) |
@@ -1579,6 +1579,31 @@ Birmingham, is the model the draft follows. Once a reader of Japanese
 has checked it, it becomes a column of `SRC/realnames.csv` that
 `realnames.py` writes into slot 0 in place of the ASCII name where it
 has one.
+
+**Players (Nexxus's choices, 2026-12-03).** A player's name lives only
+in the player database, 18 characters at most, and 19,829 of the 27,950
+are an initial and a surname
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#player-names)). `real-names`
+gives a real name only to a made-up name that stands for a real player:
+`Cahwan`, Bayern's keeper (record 2,100 and his national-team copy,
+26,087), becomes `Oliver Kahn`. The Japanese release reads
+`PBDATA_JP.PAC`, whose names are surnames in katakana, so there `ｶｰﾜﾝ`
+becomes `ｶｰﾝ`. The list is `PLAYERS` in `SRC/realnames.py`; a search
+of the six leagues' clubs found no other clear case. A record that
+holds neither name (a player renamed in the editor) is left as it is.
+A career already started keeps its players' old names.
+
+Giving every real player his first name was looked into and set aside.
+Matching the shortened names against Wikidata's 2005-06 squads and
+openfootball's 2006 World Cup squads gave about 90 club players and 8
+national-team players whose full name fits in 18 characters: the other
+shortened names are made-up players or real names too long to write
+out. A middle form (`Morten G. Pedersen`) would have been fine. If the
+idea comes back, the names may come from Wikidata and openfootball
+(both public domain) and be checked by hand against FBref,
+Transfermarkt or FIFA 06, with nothing copied from those; PES and
+StatsBomb's open data aren't used. Made-up players and the made-up
+national squads keep their names.
 
 **Stadiums.** All 457 clubs have a stadium row (`realnames.csv`
 category 10): the ground they played at in 2005-06 (Nexxus's choice,

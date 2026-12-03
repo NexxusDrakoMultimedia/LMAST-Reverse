@@ -457,6 +457,12 @@ You can build the mod in three editions from named switches
       Records page gets a made-up record from its own clubs. The player
       screen's other pages need no change
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
+- [x] Players' names read and counted: three forms, and where the
+      shortened ones are ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#player-names)).
+      `--mod real-names` gives Bayern's keeper, `Cahwan`, his real name,
+      Oliver Kahn, on both releases. Every real player's first name was
+      looked into and set aside (Nexxus's choice): about 100 fit in 18
+      characters ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
 
 ## The end point
 

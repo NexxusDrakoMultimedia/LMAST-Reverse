@@ -740,6 +740,13 @@ never with `--skip-tutorial`, which skips the opening playoffs
       this also shows which copy the game reads); try another language
       if you can
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
+- [ ] *Short.* Oliver Kahn's name with `--mod real-names` (the disc is
+      `LMAST-test-kahn.iso`, built 2026-12-03 with real-names alone):
+      start a new career, open Bayern's squad from club info and
+      Germany's squad, and check that the keeper reads "Oliver Kahn",
+      whole, where the retail game shows "Cahwan"; say which screens
+      you looked at
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
 
 ## The end point
 

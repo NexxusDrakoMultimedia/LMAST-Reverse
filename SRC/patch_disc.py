@@ -258,8 +258,10 @@ lists grow, so it brings MES.PAC whole and needs --copies (and --dat) for
 the STATIONMES copies; it runs after the third tier's text. On the
 Japanese release the names are the English ones in ASCII, written into the
 Japanese text (slot 0; the competitions' mentions in other messages are
-left). The names include each club's stadium (category 10). See
-DOC/LMASTER_MOD.md#real-names.
+left). The names include each club's stadium (category 10). It also
+gives Bayern's keeper, Cahwan, his real name, Oliver Kahn, in the player
+database the release reads (PBDATA_EU.PAC; PBDATA_JP.PAC, in katakana,
+on the Japanese release). See DOC/LMASTER_MOD.md#real-names.
 
 special-stadium (LMASTER full and max) makes the Special stadium, the
 biggest a club can build, hold 100,000 at each level instead of 110,000,
@@ -6144,11 +6146,23 @@ def plan_retail_text(f, img, adopted=()):
 # and the English messages that mention a competition. The lists grow, so
 # their STATIONMES copies grow too: the switch brings MES.PAC as a whole
 # file and needs --copies, like the third tier, whose text it follows
-# (the tier's added sentences name the tiers' leagues).
+# (the tier's added sentences name the tiers' leagues). It also gives the
+# made-up names that stand for a real player their real one (Cahwan is
+# Oliver Kahn) in the player database the game reads: PBDATA_EU.PAC, or
+# PBDATA_JP.PAC on the Japanese release (Localize_GetLanguage 0,
+# DOC/JAPANESE_RELEASE.md). No copy of the records is on the disc.
+PB_EU_FILE, PB_JP_FILE = "PARAM/PBDATA_EU.PAC", "PARAM/PBDATA_JP.PAC"
+
+
 def target_real_names(file, data):
-    """A MES.PAC target with the real names in its own bytes."""
+    """A MES.PAC or player database target with the real names in its own
+    bytes."""
     import realnames
-    return realnames.apply(data)[0] if norm(file) == norm(MES_FILE) else data
+    if norm(file) == norm(MES_FILE):
+        return realnames.apply(data)[0]
+    if norm(file) in (norm(PB_EU_FILE), norm(PB_JP_FILE)):
+        return realnames.apply_players(file, data)[0]
+    return data
 
 
 def file_real_names(f, img, dat):
@@ -6158,12 +6172,22 @@ def file_real_names(f, img, dat):
 
 
 def plan_real_names(f, img, adopted=()):
-    """--mod real-names writes no bytes of its own: its MES.PAC is a whole
-    file (file_real_names), which target_real_names edits."""
+    """Jobs for --mod real-names: the players' names in the player database
+    the release reads. Its MES.PAC is a whole file (file_real_names), which
+    target_real_names edits, as it does a player database a target writes."""
+    import realnames
     if img.port is not None:
-        return [], ["note: real-names: put the English names, in ASCII, in %s's Japanese text "
-                    "(slot 0)" % MES_FILE]
-    return [], ["note: real-names: put the names in %s" % MES_FILE]
+        notes = ["note: real-names: put the English names, in ASCII, in %s's Japanese text "
+                 "(slot 0)" % MES_FILE]
+    else:
+        notes = ["note: real-names: put the names in %s" % MES_FILE]
+    pb = PB_JP_FILE if img.port is not None else PB_EU_FILE
+    if norm(pb) in adopted:
+        return [], notes + ["note: real-names: renamed the players in the target's %s" % pb]
+    path, data = read_file(f, img, pb)
+    new, report = realnames.apply_players(pb, data)
+    notes += ["note: real-names: %s: %s" % (pb, line) for line in report]
+    return diff_jobs(path, 0, data, new, "real-names: the players' real names"), notes
 
 
 # own-stadium: your club's stadium takes your name, "<name> Stadium", in
@@ -6736,9 +6760,10 @@ SWITCHES = (
      "Text: the Game Over conditions for Spain and the Netherlands name their own leagues, "
      "the Spanish intro's 216 clubs are 26, AL-Hyde is Al-Hyde, and a youth candidate's "
      "second comment rates charisma, not potential"),
-    ("real-names", plan_real_names, [MES_FILE],
+    ("real-names", plan_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE],
      "LMASTER full: every league, competition, club, stadium and national team under its "
-     "real name of the era, in five languages; needs --copies"),
+     "real name of the era, in five languages, and Bayern's keeper as Oliver Kahn; "
+     "needs --copies"),
     ("own-stadium", plan_own_stadium, [SLES_FILE],
      "Names: your club's stadium is named after you (\"<your name> Stadium\"), not your city"),
     ("special-stadium", plan_special_stadium,
@@ -6811,7 +6836,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "retail-text": (target_retail_text, [MES_FILE],
                                 STATIONMES + sum(CHARISMA_COPIES.values(), [])),
                 "third-tier": (target_tier_text, [MES_FILE], []),
-                "real-names": (target_real_names, [MES_FILE], []),
+                "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "special-stadium": (target_special_stadium, [COMMON_FILE, STADIUM_DATA_FILE],
                                     [STATION_FILE] + STADIUM_DATA_PACKS),
                 "real-grounds": (target_real_grounds,

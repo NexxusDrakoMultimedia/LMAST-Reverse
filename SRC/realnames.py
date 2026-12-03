@@ -31,10 +31,19 @@ in the same lists, with no mentions changed: its category 7 numbers the
 nations from 6000, and it has no categories 100003, 100009 or 100011. See
 DOC/LMASTER_MOD.md#real-names for how the names were chosen.
 
+Players keep their names, which only the player database holds
+(PARAM/PBDATA_EU.PAC, DOC/PBDATA_FORMAT.md#player-names), but for the
+made-up names that stand for a real player (PLAYERS: Cahwan, Bayern's
+keeper, is Oliver Kahn). `apply_players` gives those their real name in
+the club record and the national-team copy. The Japanese release reads
+PBDATA_JP.PAC, whose names are surnames in katakana, and gets the real
+surname in katakana.
+
 Usage:
     python realnames.py info   <DAT/MESSAGE/MES.PAC>       # check the names against the disc
     python realnames.py import <table.csv> [out.csv]      # from mbb.py names' table, filled in
     python realnames.py apply  <MES.PAC> <out.PAC>        # write the real names
+    python realnames.py apply  <PBDATA_EU.PAC> <out.PAC>  # the players' (or PBDATA_JP.PAC)
 
 `import` takes the table `mbb.py names` writes, with its "real name"
 columns filled in (a name ending in "?" isn't taken), and writes
@@ -91,6 +100,13 @@ LIST_CATS = {3, 4, 5, 6, 7, 8, 9, 10, 11, 960, 961, 100003, 100006, 100009, 1000
 SHORT_OVERRIDES = {"Manchester City": "MCI", "Manchester United": "MUN",
                    "Sheffield Wed": "SHW", "Sheffield United": "SHU"}
 TAG = re.compile(r"(\{[^}]*\})")
+# Made-up names that stand for a real player (DOC/PBDATA_FORMAT.md#player-names):
+# the player records (his club's and his national-team copy) and, per
+# player database, the game's name and the real one. The Japanese
+# database names players by surname, in half-width katakana.
+PLAYERS = [((2100, 26087), {"PBDATA_EU.PAC": ("Cahwan", "Oliver Kahn"),
+                            "PBDATA_JP.PAC": ("\uff76\uff70\uff9c\uff9d",      # Kawan
+                                              "\uff76\uff70\uff9d")})]         # Kan
 
 
 # Letters with no cp850 code (the European text's encoding, DOC/MBB_FORMAT.md)
@@ -349,6 +365,37 @@ def apply(data, rows=None):
     return out, ["%d messages changed" % changed] + report
 
 
+def apply_players(file, data):
+    """A player database's bytes (PBDATA_EU.PAC or PBDATA_JP.PAC, by the
+    file name) with PLAYERS' real names; (bytes, report lines). A record
+    that holds neither name (renamed in the editor, or the Japanese disc's
+    other European database) is left as it is."""
+    import pbdata
+    base = os.path.basename(file).upper()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, base)
+        with open(path, "wb") as g:
+            g.write(data)
+        db = pbdata.PbData(path)
+    entry1, changed, report = bytearray(db.data), 0, []
+    size = db.sizes[pbdata.KINDS.index("players")]
+    for ids, names in PLAYERS:
+        if base not in names or not db.data:
+            continue
+        game, real = names[base]
+        for i in ids:
+            r = db.record("players", i)
+            if r.name == game:
+                r.set_name(real)
+                entry1[i * size:(i + 1) * size] = r.encode()
+                changed += 1
+            elif r.name != real:
+                report.append("player %d is %r, not %r: left as it is" % (i, r.name, game))
+    if not changed:
+        return data, ["0 players renamed"] + report
+    return pbdata.rebuild(db, bytes(entry1)), ["%d players renamed" % changed] + report
+
+
 def cmd_info(mes_path):
     with open(mes_path, "rb") as f:
         pack = open_pack(f.read())
@@ -476,7 +523,11 @@ def cmd_apply(mes_path, out_path):
     if os.path.abspath(out_path) == os.path.abspath(mes_path):
         raise SystemExit("refusing to overwrite the input; write to a new file")
     with open(mes_path, "rb") as f:
-        out, report = apply(f.read())
+        data = f.read()
+    if os.path.basename(mes_path).upper().startswith("PBDATA"):
+        out, report = apply_players(mes_path, data)
+    else:
+        out, report = apply(data)
     with open(out_path, "wb") as f:
         f.write(out)
     for line in report:

@@ -164,6 +164,66 @@ sets the 83 team numbers, and squads are called up from the club players
 ([National team call-ups](#national-team-call-ups)). Mode 1 (`0x24d4d8`,
 from `PwkCallbackCommand_PromotionEnd`) isn't traced.
 
+### Player names
+
+A player's name is the record's `char[19]`, up to 18 characters and a
+zero (**confirmed** as 19 bytes from `readBitsStr`; no name in the data
+is longer than 18, **empirical**). It is the only copy of the name on
+the disc: `MES.PAC` holds no player names, so `--mod real-names`
+([`LMASTER_MOD.md`](LMASTER_MOD.md#real-names)) writes here, and only
+for the made-up name below that stands for a real player. A
+career save keeps its own copy of each of its players' record header,
+name included ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)),
+so a name changed on the disc doesn't reach a career already started.
+
+The names come in three forms (**empirical**, all 27,950 players):
+
+| Form | Players | Examples |
+|---|---|---|
+| first name and surname | 7,568 | `Thierry Henry`, `Lionel Messi`, `Jussi Jaaskelainen` (18) |
+| initial (or initials) and surname | 19,829 | `S.Aguero`, `B.Schweinsteiger`, `O.G.Solskjaer` |
+| one name | 553 | `Ronaldinho`, `Xavi`, `Deco` |
+
+Where the shortened names are, among players 0–25,590 (the club,
+pool and tier players; **empirical**, from the squads of
+`OTEAMMEMBER.TBB`):
+
+| Players | Total | Shortened | What they are |
+|---|---|---|---|
+| in a real club's squad | 8,424 | 1,147 | mostly real players whose full name doesn't fit in 18 characters (`Shaun Wright-Phillips`, `Ruud van Nistelrooy`, `Bastian Schweinsteiger`), and made-up players that fill the squad to 25 |
+| in the 102 squads that are shortened throughout | 2,550 | 2,550 | made-up clubs' players (Malta, Luxembourg, Algeria and others) |
+| in no squad (the pool the game draws new players from) | 14,617 | 14,517 | made up, often after famous people (`L.Garrel`, `V.Jarre`, `M.Furtwangler`, `R.Lavoisier`), with a few real young players among them (`S.Aguero`, 9,815, likely Sergio Agüero, 17 in 2005; not checked) |
+
+So the developers wrote the full name wherever it fit. At a real club
+the shortened names spread evenly over the first 20 squad slots (about
+30 each) and pile up in the last ones (94, 117 and 159 in slots 22–24);
+249 sit in slots 20–24 with a shirt number of 30 or more. Those are the
+fillers, named after famous people too: `M.Bardot` (Nancy),
+`C.Deneuve` (Laval), `N.Bizet` (Le Havre), `C.Bellucci` (AC Milan),
+`C.Gabbana` (Empoli). One real player has a made-up name: `Cahwan`,
+Bayern's slot 0, shirt 1, aged 36 (record 2,100, and 26,087 in the
+German national block), is Oliver Kahn; `--mod real-names` gives him
+his name. A search of the six leagues' clubs against Wikidata's 2005-06
+squads found no other clear case: 663 names at those clubs matched
+nobody, mostly players Wikidata lacks, and those rated 10 or more were
+read by eye.
+
+The national-team blocks (26,041–27,949) shorten 1,165 of their 1,909
+names. Some squads are real (England, France, Italy, Spain, Portugal,
+Brazil, Argentina and others); others are made up throughout: Germany
+(but for `Cahwan`), the Netherlands, Japan, South Korea, the United
+States (`B.Affleck`, `M.Wayne`), Croatia, the Czech Republic and most
+of the smaller nations. The made-up and famous-name readings above are
+by eye.
+
+On the Japanese release, `PBDATA_JP.PAC`, the database its game reads
+([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#differences-in-the-data-empirical)),
+names players by surname in half-width katakana (`ﾊﾞﾗｯｸ`, 2,108), and
+Kahn is `ｶｰﾜﾝ` there too (2,100 and 26,087). Its `PBDATA_EU.PAC`, which
+that game doesn't read, has `Oliver Kahn` at 2,100, names written
+another way (`Bixente LIZARAZU`, 2,101) and other national squads
+(26,087 is `Di Domenico`) (**empirical**).
+
 ### Managers and coaches (81 bytes, 642 bits used)
 
 `char[19]` name, then (bits × count at offset): 8 `+0x14` (nationality,
@@ -2148,6 +2208,11 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
 
 ## Still unknown
 
+- Player names: whether every screen shows an 18-character name whole
+  (349 retail names use all 18), and whether a made-up player besides
+  `Cahwan` stands for a real one outside the six leagues' clubs, or
+  rated under 10 there, where nobody has looked
+  ([Player names](#player-names)).
 - Whether anything reads `castno` (`+0x30`, always 0); no reader was
   found.
 - Tendencies ([The tendencies](#the-tendencies)): what the two checks
