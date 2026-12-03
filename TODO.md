@@ -450,11 +450,20 @@ are menu and data problems; the match bugs come after them.
 - [ ] **understand** Bug: on a switch of play from wing to wing, the
       player chosen to receive the ball is sometimes from the wrong side
       of the pitch. Find the receiver pick (the call-up of the selected
-      player on a long pass) and what it measures from. The 2026-12-04
-      state (slot 2) is a long ball from the centre to the right wing,
-      to Union's player at index 5; next, read the pass intentions'
-      scores (the `DecisionFactorPass_*` scorers) for each candidate
-      receiver, from a state paused as the pass is chosen
+      player on a long pass) and what it measures from. The receiver
+      pick is traced (`RoleBallCarrier` `0x11aed8`; own side only, side
+      frame per slot). The 2026-12-04 state (slot 2) is a long ball from
+      the centre to the right wing, to Union's player at index 5; next,
+      read the scorers' values for each candidate from a state paused
+      as the pass is chosen
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
+- [ ] **write** Bug: side 1's front and killer passes never choose a
+      ball in behind the defence, because the kick loops negate the
+      defenders' line but not the kick's target y (`GAMEPRG.REL
+      0xdfc44`, `0xdd250`, `0xdd588`, `0xdd890`). Design a LMASTER fix
+      (a second `neg.s` does not fit in place, so it likely needs a
+      code cave), then
+      test that side 1's through balls change
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.

@@ -905,6 +905,40 @@ and from the team object's `+0x1788`, and read as
     wing, played ahead of him. Union's left side had players at index
     4 (−190.0, 11.2) and 8 (−141.0, 208.6). Which player Nexxus
     expected is not recorded.
+  - **How the receiver is picked** (**confirmed**, from a workflow of
+    10 readers on 2026-12-04, each finding checked by two more and the
+    one that held checked again by hand). The ball carrier's role,
+    `RoleBallCarrier` method `0x11aed8`, loops over its own side's
+    players only (side from `0xa9d58`, the slot), skips the passer,
+    keeps those within a distance band, and sorts each by the angle of
+    (candidate − passer): under 60° a front pass, 60° to 120° a square
+    or side pass, 120° or more a back pass. Positions are first put in
+    the side's own frame (`0xa5b40` and `0x35ad0` negate x and y for
+    side 1), so a slot keeps its direction: side 0 always attacks +y.
+    The half-time swap moves the clubs between the slots, not the
+    direction. A switch of play (`IntentionSideChangePass`) is offered
+    only when the passer and the candidate both stand more than 115.03
+    from the centre line on opposite wings (`0x11b724`, `0x11b88c`), and
+    `0xe08b0` drops it when they are 250 or less apart.
+    `IntentionSet_WithBall` method `0xf2a48` stores the receiver at
+    `+0x240`. In state
+    2 the passer stood at x 3.05 and the receiver 225 away, so this was
+    not a switch-of-play intention.
+  - **A side 1 bug in the through ball** (**confirmed**). When
+    `IntentionFrontPass` (`0xdfc3c` to `0xdfc48`) and
+    `IntentionKillerPass` (`0xdd248`, `0xdd580`, `0xdd888`) choose a
+    kick from the candidates, they look for the first whose target y
+    lies beyond the defenders' line (`match +0x10410`, world
+    coordinates). For side 1 they negate the line but not the target y,
+    while their own validity checks (`0xdf268` to `0xdf280`) negate
+    both. So a side 1 passer only accepts a kick aimed back toward his
+    own goal; in practice none matches, and the pass keeps the default
+    kick record (from `0x33d98`) instead of a ball in behind the
+    defence. The receiver id is not changed, but the front and killer
+    passes of whichever club holds slot 1 (one half of every match) are
+    scored on the wrong kick, which can tip the choice to another pass
+    or receiver (**inferred**). State 2's passer was side 0, so this
+    did not touch that pass.
   - The play's own `+0xc` is not a receiver. The pass intention clears
     it right after it stores the kick (`GAMEPRG.REL 0xdb6fc`), and
     `0xf8d70` copies it from the play being replaced, so it counts up
