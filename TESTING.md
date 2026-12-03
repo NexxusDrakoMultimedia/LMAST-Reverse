@@ -133,6 +133,16 @@ the other records show in the game as the editor says they will.
       table 15's {min, max} for one ability raised to {90, 90}, so every
       new player gets 90 there
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
+- [ ] *Short.* Potential and the starting abilities: in a career on
+      the retail disc, save a state (any slot) while a computer club's
+      player is on screen, for example T.Langerak (id 11605) or Lionel
+      Messi (4115), and say which slot and which player. The state's
+      three experience values per ability (current, growth limit, cap)
+      are compared with the prediction: the cap is the database level
+      moved by the potential's fixed offsets, the limit 87% of it, the
+      current value lower by the age's S value. Nothing needs to be
+      looked at in the game
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities))
 - [ ] The Player links tab: one edit
       ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#writing-the-streams))
 - [ ] The Tours, Tactics and Comments tabs: one edit from each (a tour

@@ -122,6 +122,12 @@ range and is editable in a tab, or is shown to have no effect.
       scores, why team 465 and the call-up's flag `0x300` matter, and
       what `pwkOteam_InitNonresident` mode 1 does with the fixed squads
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#national-team-call-ups))
+- [ ] **understand** Reincarnated players and growth spurts: where the
+      game reuses a retired player's id for a new young player and sets
+      his age, which date byte the strongest spurt tests, and how
+      `0x243a80` turns a spurt's strength into experience (Ohayoghurt's
+      question, 2026-12-04)
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities))
 - [ ] **understand** Stadiums: byte `+0x0c` of your stadium record and
       the names of its 6 advert slots
       ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#still-unknown))

@@ -156,6 +156,73 @@ database's physical, skill and mental growth types), column = age − 16.
 `pwkGUtl_AddExp`, so it is taken from the ability's experience. The disc's
 values run from 0 when young to 5–7 from the late twenties on.
 
+### Growth types and age
+
+Not in this file, but it decides how much a practice gives: the growth
+coefficient, a table of unsigned bytes at SLES `0x54dd18`, 16 growth
+types × 25 ages (16–40). `pwkGUtl_GetPhysical/Skill/MentalGrowCoe`
+(`0x245ef8`–`0x245f58`) read it at the player's growth type for the
+group (`PlPinfo +0x1e2`–`+0x1e4`) and age − 16; `SIMPRG.REL 0x15a0a0`
+picks the group from table 2. The weekly training gain of each ability
+is multiplied by 1 + coe ÷ 10 (`SIMPRG.REL 0x1597bc`), so a coefficient
+of 10 doubles it and 0 leaves the plain gain. All **confirmed**.
+
+- Types 0–14 peak at exactly 10; type 15 never goes above 8, and is 8
+  from 23 to 31.
+- The career totals are nearly equal: 83–88 for types 0–11, 95 for
+  types 12–15 (two peaks each, except 15). An early type spends them in
+  fewer years.
+- The same row serves all three groups; only the decline (tables 3–5)
+  differs by group.
+
+The coefficient summed over the years before decline starts (the
+first age with a decline above 0), with the yearly average
+(**confirmed**, the tables as they are on the PAL disc):
+
+| Type | Peak (coe 10) | Physical: decline from, coe before, a year | Skill | Mental |
+|---|---|---|---|---|
+| 0 | 21 | 22, 36, 6.0 | 22, 36, 6.0 | 24, 52, 6.5 |
+| 1 | 23 | 24, 46, 5.8 | 24, 46, 5.8 | 25, 55, 6.1 |
+| 2 | 25 | 26, 52, 5.2 | 26, 52, 5.2 | 27, 61, 5.5 |
+| 3 | 23–24 | 25, 54, 6.0 | 25, 54, 6.0 | 25, 54, 6.0 |
+| 4 | 25 | 26, 42, 4.2 | 26, 42, 4.2 | 28, 58, 4.8 |
+| 5 | 27 | 28, 45, 3.8 | 28, 45, 3.8 | 30, 61, 4.4 |
+| 6 | 29 | 30, 50, 3.6 | 30, 50, 3.6 | 32, 66, 4.1 |
+| 7 | 27–28 | 29, 54, 4.2 | 29, 54, 4.2 | 30, 63, 4.5 |
+| 8 | 29 | 30, 42, 3.0 | 30, 42, 3.0 | 32, 58, 3.6 |
+| 9 | 31 | 32, 47, 2.9 | 32, 47, 2.9 | 34, 63, 3.5 |
+| 10 | 33 | 34, 53, 2.9 | 34, 53, 2.9 | 36, 69, 3.5 |
+| 11 | 31–32 | 33, 56, 3.3 | 33, 56, 3.3 | 34, 65, 3.6 |
+| 12 | 22 and 27 | 23, 30, 4.3 | 23, 30, 4.3 | 24, 39, 4.9 |
+| 13 | 24 and 29 | 25, 30, 3.3 | 25, 30, 3.3 | 25, 30, 3.3 |
+| 14 | 26 and 31 | 27, 30, 2.7 | 27, 30, 2.7 | 27, 30, 2.7 |
+| 15 | – | 28, 51, 4.3 | 30, 67, 4.8 | 30, 67, 4.8 |
+
+So an early bloomer does grow faster in the years before his decline
+(a coefficient of about 6 a year against about 3 for a late type), but
+not more over a career: the late type has as much growth, later, and
+declines later. Training only fills the gap up to each ability's growth
+limit; the growth spurts raise the limit
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#explodetype-and-team-combos)),
+and potential plays no part in either
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#potential-and-the-starting-abilities)).
+
+**Two players compared** (Ohayoghurt's question, 2026-12-04). The start
+is the current value as a share of the cap when the record is built
+(87% × (100 − 3S) / 100, `PBDATA_FORMAT.md`); "left" is the coefficient
+summed from that age on:
+
+| Player | Types (P/S/M) | Start, % of cap | Coefficient now | Left |
+|---|---|---|---|---|
+| Lionel Messi, 18 | 1 / 0 / 1 | 58 / 64 / 61 | 4 / 5 / 4 | 79 / 76 / 79 |
+| T.Langerak, 26 | 5 / 12 / 15 | 74 / 71 / 71 | 8 / 8 / 8 | 61 / 46 / 60 |
+| T.Langerak reincarnated at 17 | 5 / 12 / 15 | 50 / 61 / 58 | 0 / 0 / 0 | 88 / 95 / 95 |
+
+A reincarnated Langerak has more growth ahead of him than Messi, but
+almost none of it in his first seasons: his physical and mental
+coefficients stay near 0 until about 19–20, his skill one until about
+18.
+
 ### Facilities (tables 6–8)
 
 For each ability, `0x159c68` adds up the bonus of every facility the club
@@ -300,6 +367,9 @@ turn advances, not when "Conduct Training" is chosen (Nexxus's report).
   types' names are an open question in
   [`CAMP_FORMAT.md`](CAMP_FORMAT.md#still-unknown).
 - Whether anything reads columns 64–70 of the facility tables.
+- The growth coefficient ([above](#growth-types-and-age)) is known from
+  the code only: how much faster an early and a late type of the same
+  age grow in a season hasn't been measured in the game.
 - Computer clubs' fatigue ([above](#computer-clubs-fatigue)): which
   screens and matches build a computer player's record (the function
   around `0x24b420` has no name; it tests `plTeam_CheckInMyTeam` first),
@@ -317,4 +387,7 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159998 72 --sles ISO/SLES_541.51    # 
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159b68 30 --sles ISO/SLES_541.51    # staff ability
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159eb0 120 --sles ISO/SLES_541.51   # decline, team, camp, practice
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 246830 6                        # match growth row
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkGUtl_GetSkillGrowCoe             # the coefficient table 0x54dd18
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 15a0a0 34 --sles ISO/SLES_541.51    # the group picks the coefficient
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 1596ec 60 --sles ISO/SLES_541.51    # gain x (1 + coe / 10)
 ```

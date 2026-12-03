@@ -104,8 +104,8 @@ names the fields the editor labels leave out.
 | 4 | 4 | `+0x43` | explodetype | source name `explodetype`, 0–15 ×4: probably meant for the growth spurts (`pwkExplo_*`, see [explodetype](#explodetype-and-team-combos)). No label in the developers' editor. Mostly 0 (15,718, 24,808, 27,428 and 27,917 players), more often set for low-ranked players. Kept in the save but read by nothing: only the save's serializers touch `PlPinfo +0x1db`–`+0x1de` (its game copy) in the executable or any overlay |
 | 3 | 1 | `+0x47` | moti_type | motivation type, 0–7. **confirmed** |
 | 3 | 1 | `+0x48` | cond_type | condition type, 0–7. No reader found outside the debug and save code |
-| 5 | 1 | `+0x49` | potential | the developers' range is 0–31; the database uses 0–7. Read by `plPinfo_InitEditAbil` (`0x21b2b8`) |
-| 4 | 3 | `+0x4a` | growth | physical, skill and mental growth types, 0–15. **confirmed** (`pwkGUtl_GetPhysical/Skill/MentalGrowCoe`, `0x245ef8`–`0x245f58`) |
+| 5 | 1 | `+0x49` | potential | the developers' range is 0–31; the database uses 0–7. Only sets how far each ability's ceiling is moved from the database level when the record is built; nothing reads it for growth ([Potential and the starting abilities](#potential-and-the-starting-abilities)). **confirmed** (`plPinfo_InitAbil` `0x21b4c0`) |
+| 4 | 3 | `+0x4a` | growth | physical, skill and mental growth types, 0–15: the starting abilities by age ([below](#potential-and-the-starting-abilities)) and the training multiplier by age ([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)). **confirmed** (`pwkGUtl_GetPhysical/Skill/MentalGrowCoe`, `0x245ef8`–`0x245f58`) |
 | 3 | 1 | `+0x4d` | travel | travel tolerance, 0–7. **confirmed** |
 | 3 | 1 | `+0x4e` | injury_res | injury resistance, 0–7. **confirmed** |
 | 3 | 1 | `+0x4f` | recovery | recovery, 0–7. **confirmed** |
@@ -1450,7 +1450,8 @@ worked out from them.
 **Groups (confirmed, `plPinfo_Abil2PSM` `0x216f10`).** Abilities 0–18
 return 1, 19–25 return 0, and 26–63 return 2. `plPinfo_InitAbil`
 (`0x21b470`) uses the group to pick which growth byte (`+0x4a`, `+0x4b`,
-`+0x4c`) scales an ability's random start offset. From the bars below,
+`+0x4c`) sets an ability's starting value
+([below](#potential-and-the-starting-abilities)). From the bars below,
 0–18 are skills, 19–25 physical and 26–63 mental, which fits the name
 (P/S/M).
 
@@ -1506,6 +1507,70 @@ categories ([Ability names](#ability-names)): 0's main abilities are its
 
 `python SRC/pbdata.py show` prints both the bars and the hexagon, and
 `csv` adds the bars as columns.
+
+### Potential and the starting abilities
+
+A database ability level is the player's ceiling, not where he starts.
+When the game builds a player's record from the database
+(`plPinfo_InitDb` `0x21b648`, which a computer club's players go
+through every time the game needs them), `plPinfo_InitAbil`
+(`0x21b470`) gives each of the 64 abilities its three experience values
+(current, growth limit and cap, `PlPinfo +0xa` + 6 × ability,
+[`RAM_CAREER.md`](RAM_CAREER.md)). All **confirmed** from that
+function:
+
+1. **Potential moves the ceiling a little.** Potential (`+0x49`, 8 and
+   up read as 7) picks a row of 7 odds at `0x5332b0`. A draw from the
+   row gives *k*, then the offset is a random 0 to *k* + 1, added or
+   taken away on a coin flip, and the level is clamped to 0–99. That
+   level is the cap. The random seed (`0x5eaca8`) is set to 0 at the
+   start of every call, so the offsets don't vary: every player with
+   the same potential gets the same offset on the same ability.
+2. **The growth limit starts at 87% of the cap**, in levels, whatever
+   the age.
+3. **The current value is the limit × (100 − 3S) / 100**, where S comes
+   from a table at `0x532e00` (`0x21b1f0`): 3 groups × 16 growth types
+   × 25 ages (16–40, clamped), signed bytes 4–17. S is low at the
+   type's best years and high for the young and the old, so a
+   16-year-old starts at about 50–60% of his cap and a player at his
+   best age at about 77% (S = 4).
+
+The offsets for each potential, worked out by running the game's
+random number generator (`fcEuroRand`, multiplier `0x41c64e6d`,
+increment `0x3039`) over the 64 abilities (**empirical**, not yet seen
+in a save):
+
+| Potential | Players | Mean offset | Mean size | Range |
+|---|---|---|---|---|
+| 0 | 13,538 | −0.09 | 0.50 | −3 to +2 |
+| 1 | 3,446 | −0.09 | 0.53 | −4 to +3 |
+| 2 | 2,550 | −0.14 | 0.64 | −5 to +4 |
+| 3 | 2,863 | −0.23 | 0.77 | −6 to +5 |
+| 4 | 2,383 | −0.23 | 0.92 | −6 to +6 |
+| 5 | 1,369 | −0.31 | 1.12 | −7 to +6 |
+| 6 | 1,025 | −0.33 | 1.33 | −7 to +7 |
+| 7 | 776 | −0.39 | 1.55 | −7 to +7 |
+
+So a higher potential spreads the ceiling wider without raising it, and
+nothing reads potential after the record is built. How a player grows
+from there is the growth types' work: the training multiplier by age
+([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)) fills
+the gap to the growth limit, and the growth spurts raise the limit
+towards the cap ([below](#explodetype-and-team-combos)). The question
+came from Ohayoghurt (2026-12-04), who asked whether early bloomers
+grow faster.
+
+An edit player made in the player editor goes through
+`plPinfo_InitEditAbil` (`0x21b280`) instead, the same steps with a
+growth limit of (90 − S)% of the cap.
+
+**Reincarnated players.** The save keeps only a computer club's
+player's id, age, shirt, contract and flags, and late in a career the
+game reuses retired players' ids for new young players
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md)). So a reincarnated player keeps
+his record's potential, growth types and ceilings, and only his age
+changes (**empirical**, from the save layout). Where the game picks the
+id and sets the young age isn't traced.
 
 ### Ability names
 
@@ -1723,7 +1788,25 @@ kept in the save and read by nothing.
 "Explode" is the game's word for a growth spurt: the `pwkExplo_*`
 functions (`0x243348`–`0x2441c0`) check monthly and yearly triggers
 (`pwkExplo_Month` `0x243b80`), then `pwkExplo_SetExploExp` (`0x243348`)
-adds experience to all 64 abilities. Whether a player can have one
+works on all 64 abilities. For each it raises the growth limit
+(`PlPinfo +0xc` + 6 × ability) by a table value × 300 × a random 0.9 to
+1.1, capped at the cap (`+0xe`), then adds about as much experience
+through `pwkGUtl_AddExp`. The table is `0x54d6f8`, signed halfwords,
+one row of 64 per position kind (`plMisc_Apos2Epos`). All
+**confirmed**. A spurt is the only thing traced that raises the growth
+limit, so it is how a player gets past 87% of his ceiling
+([Potential and the starting abilities](#potential-and-the-starting-abilities)).
+
+`pwkExplo_Month` passes a strength to `0x243a80` with each trigger:
+4.0 (kind `0x11`) when the skill growth coefficient
+(`pwkGUtl_GetSkillGrowCoe`) is exactly 10, the year of the type's peak
+([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)), and a
+byte of the date (`3($sp)` after `pwkGen_GetDate`) equals 1; the other
+triggers pass 1.2 or 2.0. Which date byte that is, and how `0x243a80`
+turns the strength into the spurt, aren't pinned down: it multiplies the
+strength by five factors from `0x2430c8`–`0x2432d8` first. So type 15,
+whose coefficient never reaches 10, never gets that trigger, and types
+12–14 can get it twice. Whether a player can have one
 depends on his age against a table picked by the skill growth type
 `+0x4b` (`0x243020`, table `0x54d6e0`), and on `PlPinfo +0x270`/`+0x271`,
 which `plPinfo_InitExplo` clears. So `explodetype` looks like a planned
@@ -2208,6 +2291,14 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
 
 ## Still unknown
 
+- Potential and growth
+  ([Potential and the starting abilities](#potential-and-the-starting-abilities)):
+  the starting values are worked out from the code and a copy of the
+  random number generator, and haven't been read from a save state yet;
+  where the game picks a retired player's id for a reincarnated player
+  and sets his young age; which date byte the strongest growth spurt
+  (strength 4.0) tests, and how `0x243a80` turns a spurt's strength into
+  experience ([explodetype](#explodetype-and-team-combos)).
 - Player names: whether every screen shows an 18-character name whole
   (349 retail names use all 18), and whether a made-up player besides
   `Cahwan` stands for a real one outside the six leagues' clubs, or
@@ -2300,4 +2391,8 @@ python SRC/pbdata.py csv DAT/PARAM/PBDATA_EU.PAC players players.csv
 python SRC/initteam.py squads DAT/PARAM 7                          # Chelsea, with names
 python SRC/sles_disasm.py ISO/SLES_541.51 dis initBpmaster getPbase readBits__Q25Param11PlBitsClassi
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plBits_DecPlPbaseEx plBits_DecPlMbaseEx plBits_DecPlSbaseEx
+python SRC/sles_disasm.py ISO/SLES_541.51 dis plPinfo_InitAbil__ plPinfo_InitEditAbil   # potential and the start
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 21b1f0 36                      # S from 0x532e00
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkExplo_SetExploExp pwkExplo_Month__   # the growth spurts
+python SRC/pbdata.py list DAT/PARAM/PBDATA_EU.PAC --find langerak
 ```

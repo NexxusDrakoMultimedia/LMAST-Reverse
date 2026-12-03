@@ -55,6 +55,14 @@ You can edit players, staff, clubs, kits, crests and stadium looks.
       sets (20, 21), the 100 legends a player named after one turns
       into (26), and your club's rank (25)
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
+- [x] What potential and the growth types do: potential only moves each
+      ability's ceiling by a small fixed offset when the record is built;
+      the growth types set the starting values and the training
+      multiplier by age, so an early type grows faster before his
+      decline but not more over a career; reincarnated players keep
+      their record (Ohayoghurt's question)
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities),
+      [`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#growth-types-and-age))
 
 ## Parameters
 
