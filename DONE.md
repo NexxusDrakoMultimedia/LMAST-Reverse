@@ -413,6 +413,19 @@ You can build the mod in three editions from named switches
       both releases; its check in the game is in `TESTING.md`
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] The Information screen's Competitions tab (2026-12-03): its menu
+      is a fixed table of 9 headings × 6 competition ids in `SIMPRG.REL`
+      (`0x213a40`), which holds none of the third tier's 50–55, so the
+      tier stays hidden by the table itself. `--mod tier-menu`, a test
+      switch in no edition, lists each nation's tier last there in place
+      of cup qualifying (Nexxus's choice); its check is in `TESTING.md`
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+- [x] Stadium 117 and `moving-boards` (2026-12-03): 117 is never your
+      ground (your club's maps to ids 0–101), so no moving board can be
+      missing there; it is Manchester's and Ajax's in the retail data and
+      is left as it is
+      ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
 
 ## The end point
 

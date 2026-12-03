@@ -185,7 +185,7 @@ Each group holds the switches of one feature:
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, and computer clubs fresh all season |
-| `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
+| `test-tools` | none | the tutorial skip and the developers' debug menu, for testing, and the third tier in the Information menu, on trial |
 
 Some switches need files that are not in this repository:
 

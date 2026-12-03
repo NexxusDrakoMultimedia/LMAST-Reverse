@@ -108,7 +108,7 @@ pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, nationa
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font), eras (club-eras, club-kits), and test-tools
-(skip-tutorial, launcher), which is in no edition.
+(skip-tutorial, launcher, tier-menu), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -172,6 +172,12 @@ turn of the season (10 x rand(turn), clamped to 0..1000), so it grew
 all season; the clamp's top becomes 500. fresh-clubs (balance) turns it
 on with 100, as auto-rest level 1. See
 DOC/TRAINING_FORMAT.md#computer-clubs-fatigue.
+
+tier-menu (a test, in no edition) lists each nation's third tier last
+in the Information screen's Competitions menu, a fixed table at
+DLL/SIMPRG.REL 0x213a40, and drops the cup qualifying entry to make
+room in every nation. It turns on third-tier. See
+DOC/SCHEDULE_FORMAT.md#competitions.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
 National Cup (98-102) one turn earlier (schedule.shift_pack), so the World
@@ -2714,6 +2720,36 @@ def plan_fresh_clubs(f, img):
     """--mod fresh-clubs turns on rested-clubs (SWITCH_IMPLIES), whose plan
     writes the lower cap; it has no words of its own."""
     return [], []
+
+
+# --- the third tier in the Information menu (DOC/SCHEDULE_FORMAT.md#competitions)
+
+# The Information screen's Competitions menu is a fixed table (SIMPRG.REL
+# 0x213a40, read as heading x 12 + entry x 2 by INFORMATION_MODULE's code
+# at 0x3ed0 and four other places): 9 headings of 6 u16 competition ids,
+# 0xffff for none. The third tier's 50-55 aren't in it, so it stays hidden.
+# tier-menu rewrites the six nations' rows as division 1, division 2, cup,
+# league cup, the play-off where there is one, and the tier last; the cup
+# qualifying round leaves the menu in every nation (Nexxus's choice,
+# 2026-12-03). Its matches still play. A test switch, in no edition until
+# it is seen working in the game (Nexxus's choice).
+TIER_MENU = 0x213A40
+TIER_MENU_OLD = ((0, 1, 4, 5, 3, 2), (6, 7, 9, 10, 8, 0xFFFF), (11, 12, 14, 15, 13, 0xFFFF),
+                 (16, 17, 20, 21, 19, 18), (22, 23, 25, 26, 24, 0xFFFF),
+                 (27, 28, 31, 32, 30, 29))
+TIER_MENU_NEW = ((0, 1, 4, 5, 2, 50), (6, 7, 9, 10, 51, 0xFFFF), (11, 12, 14, 15, 52, 0xFFFF),
+                 (16, 17, 20, 21, 18, 53), (22, 23, 25, 26, 54, 0xFFFF),
+                 (27, 28, 31, 32, 29, 55))
+
+
+def plan_tier_menu(f, img):
+    """Jobs for --mod tier-menu."""
+    def rows(table):
+        return b"".join(struct.pack("<6H", *r) for r in table)
+    return word_jobs(f, img, "tier-menu", [
+        (NEGO_FILE, TIER_MENU, rows(TIER_MENU_OLD), rows(TIER_MENU_NEW),
+         "%s 0x%x (Information menu: the third tier in, cup qualifying out)"
+         % (NEGO_FILE, TIER_MENU))])
 
 
 def sles_word_run(addr, old, new, what):
@@ -6287,6 +6323,9 @@ SWITCHES = (
      "Japanese release; needs --font <file>)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
+    ("tier-menu", plan_tier_menu, [NEGO_FILE],
+     "Information menu: each nation's third tier listed last, cup qualifying left out "
+     "(a test, in no edition yet; turns on third-tier)"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "
@@ -6342,7 +6381,7 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "title-banner": file_title_banner}
 SWITCH_COPIES = ("third-tier", "real-names", "realism")
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
-                  "fresh-clubs": ("rested-clubs",)}
+                  "fresh-clubs": ("rested-clubs",), "tier-menu": ("third-tier",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
                                                   "tier-uids", "one-season-end")}
 # Merged on 2026-11-19: switches that needed each other are one switch (the
@@ -6382,7 +6421,7 @@ GROUPS = (       # (name, title, switches)
     ("eras", "Club eras", ("club-eras", "club-kits")),
     ("title-screen", "Title screen", ("title-banner",)),
     ("saves", "Separate saves", ("mod-saves",)),
-    ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
+    ("test-tools", "Test tools", ("skip-tutorial", "launcher", "tier-menu")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
 # rule, 2026-11-21): nothing that changes the balance, the look or the schedules,

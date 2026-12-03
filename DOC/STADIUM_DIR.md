@@ -161,7 +161,16 @@ models exist and only the row's switches keep them from showing.
 The LMASTER Mod's `moving-boards` switch (lite) makes the level-4 rows
 like the level-3 ones. It changes stadiums 96–101, the ones
 `CONV_INFO_BUILD` reaches; stadium 117, the seventh `ho04a` row, isn't in
-that table. [`LMASTER_MOD.md`](LMASTER_MOD.md#status) lists the switch
+that table, so it is never your ground (your club's ground always maps
+through it to ids 0–101, the Special stadium to 96–101), and only your
+ground gets board style 1. In the retail data 117 is Manchester's and
+Ajax's home (`python SRC/initteam.py teams DAT/PARAM`), which show the
+row's own boards, the LCD set among them; the switch leaves it alone,
+so with `moving-boards` alone those two are the only computer clubs'
+grounds with the LCD set. With `real-grounds` (LMASTER full and max)
+117 takes row 116's `aw04b` look instead
+([`LMASTER_MOD.md`](LMASTER_MOD.md#stadiums)).
+[`LMASTER_MOD.md`](LMASTER_MOD.md#status) lists the switch
 in the `club-fixes` group. Not yet seen in the game: `LMAST-test-boards.iso`
 was built on 2026-11-10 for the check.
 

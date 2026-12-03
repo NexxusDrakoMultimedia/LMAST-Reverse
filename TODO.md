@@ -38,18 +38,13 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: two small questions** behind switches that already
-   ship: where the Information screen's Competitions tab takes its list
-   from ([`UID_LIMITS.md`](DOC/UID_LIMITS.md#still-unknown)), and
-   whether stadium 117 should get the moving boards
-   ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
-2. **The LMASTER Mod: the candidates from the manager's fields**: the
+1. **The LMASTER Mod: the candidates from the manager's fields**: the
    match reading the selection policy, the strength ratio above 1.19
    getting column 0, and the training plan's rows out of step with the
    policy names. The first follows its check in
    [`TESTING.md`](TESTING.md#parameters)
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-3. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+2. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -425,15 +420,6 @@ aside, and every switch works on the Japanese release.
       player editor in the PAL release; first find its code and whether
       PAL still holds it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned))
-- [ ] **understand** Whether stadium 117 (the seventh `ho04a` row, which
-      `CONV_INFO_BUILD` doesn't list) should get the moving-boards
-      treatment, and what reaches it in the game (`PARAM/STADIUM_DATA`,
-      the rival's ground, the real grounds' ids 102–118)
-      ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
-- [ ] **understand** Where the Information screen's Competitions tab
-      takes its competition list from (it leaves out the third-tier
-      leagues, as the design wants, so it must use a list of its own)
-      ([`UID_LIMITS.md`](DOC/UID_LIMITS.md#still-unknown))
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

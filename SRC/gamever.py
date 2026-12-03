@@ -123,6 +123,7 @@ ADDRESSES = (
     ("patch_disc", "SUBS_SCORE", "GAMEPRG.REL", 0x40),
     ("patch_disc", "PLGI_GET", "exe", 0xc),
     ("patch_disc", "FATIGUE_CLAMP", "exe", 0x1c),
+    ("patch_disc", "TIER_MENU", "SIMPRG.REL", 0x48),
 )
 
 

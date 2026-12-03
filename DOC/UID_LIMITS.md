@@ -242,8 +242,10 @@ the sizes the same every season.
 (`LMAST-test-tieruids2.iso`, UIDs 165–170 then): a new career plays
 into September past the tiers' first game days, the All Clubs Ranking
 lists the tier clubs, and the Information screen's Competitions tab
-doesn't list the tiers, as the design wants (it must take its
-competitions from a list of its own; not traced). With the movements
+doesn't list the tiers, as the design wants: its menu is a fixed table
+of competition ids that holds none of 50–55 (**confirmed**,
+`SIMPRG.REL 0x213a40`,
+[`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#competitions)). With the movements
 (`LMAST-test-tiers.iso`, an England career with the tutorial skip): the
 Champions Division's table after its first game day has 24 clubs, your
 club and the rival among them (Nexxus's report, with a screenshot). In a
@@ -300,9 +302,6 @@ both versions move one club each way.
 
 - When a schedule's pool slots are freed, and the true peak of each
   pool over a season.
-- Where the Information screen's Competitions tab takes its list from.
-  It doesn't show the tiers, as the design wants, so it must use a list
-  of its own; that list isn't traced.
 
 ## Checking the claims
 

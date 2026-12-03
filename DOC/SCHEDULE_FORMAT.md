@@ -48,7 +48,18 @@ Group A`, ...), which weren't matched to UIDs.
 The career's Information screen lists the competitions by country (Nexxus's
 report, with screenshots from a Spanish club in its first season). The
 heading of your own nation reads "Your Country", and the order within a
-country is not the id order. An entry is greyed out while its
+country is not the id order. The menu is a fixed table in
+`SIMPRG.REL` (**confirmed**, `0x213a40`, read by
+`INFORMATION_MODULE::CInformationModule`'s code at `0x3ed0` and four
+other places): nine headings of six u16 competition ids, `0xffff` for
+an empty slot, read as heading × 12 + entry × 2 (the heading from the
+module's byte `+0x59f0`). Its rows are the Information menu column
+below, in order: England, France, Germany, Italy, Spain, the
+Netherlands, European Cup, Other Major Cups and National Match. A
+competition missing from it never shows: 33, 44, 46, 48 and 49, and the
+third tier's 50–55 ([`UID_LIMITS.md`](UID_LIMITS.md)). The test switch
+`--mod tier-menu` lists the tier last in each nation's row in place of
+cup qualifying ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). An entry is greyed out while its
 competition has no fixtures yet, and again some time after it has
 finished (Nexxus's report). The Greyed column is the state in those
 screenshots. That the game drops finished competitions to save memory
@@ -151,6 +162,7 @@ League" and so on. Every competition 0–71 has at least one
 | `0x20ad10` | `ScheEuro_TeamEntryList::initMakeList` | the 9 `make_list` tables |
 | `0x20b188` | `ScheEuro_TeamEntryList::requestMakeList` | `make_list` table 0 rows. The jump table at `0x52fb10` picks the source |
 | `0x21dc60` | `Param::plRec_MatchRegulations(group)` | `REGULATION.TBB` row = UID. VS UIDs 148–163 can be overridden at runtime |
+| `SIMPRG.REL 0x213a40` (read at `0x3ed0`, `0x4180`, `0x426c`, `0x45e8`, `0x47e4`) | `INFORMATION_MODULE::CInformationModule` | the Information screen's competition menu: 9 headings × 6 u16 ids, `0xffff` empty |
 
 ## Turns
 

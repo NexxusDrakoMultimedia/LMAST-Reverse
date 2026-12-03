@@ -50,7 +50,7 @@ level:
 | `saves` | mod-saves | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | yes |
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs ([below](#improvements)) | – | – | yes |
-| `test-tools` | skip-tutorial, launcher | – | – | – |
+| `test-tools` | skip-tutorial, launcher, tier-menu | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
 each other are one switch, as the rule above says, so five old names
@@ -2006,8 +2006,10 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
 
 ## Test tools
 
-`skip-tutorial` and `launcher` are the group `test-tools`, in no edition.
-They help build test discs; they are no part of the mod.
+`skip-tutorial`, `launcher` and `tier-menu` are the group `test-tools`,
+in no edition. The first two help build test discs and are no part of
+the mod; `tier-menu` is a feature on trial, which joins an edition only
+once it is seen working (Nexxus's choice, 2026-12-03).
 
 - **`--mod skip-tutorial`** (also `--skip-tutorial`; whole disc image
   only) skips a new career's opening playoffs, the tutorial, but runs
@@ -2038,6 +2040,18 @@ They help build test discs; they are no part of the mod.
   of test modules and viewers (`RootMainSeq.sqb`). It works, tested in
   PCSX2; the entries not yet tried are in [`TESTING.md`](../TESTING.md).
   Details: [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
+- **`--mod tier-menu`** (whole disc image only; turns on `third-tier`)
+  lists each nation's third tier last in the Information screen's
+  Competitions menu, and drops the cup qualifying entry in every nation
+  to make room (Nexxus's choice: three rows were full). The menu is a
+  fixed table of competition ids in `SIMPRG.REL` (`0x213a40`,
+  [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#competitions)); the switch
+  rewrites the six nations' rows, 72 bytes, as division 1, division 2,
+  cup, league cup, the play-off where there is one, then the tier. The
+  qualifying rounds still play. Built and read back on both releases
+  (Japanese `0x20fe40`); not seen in the game, so whether the screens
+  it opens handle a tier league is open
+  ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 ## Planned
 

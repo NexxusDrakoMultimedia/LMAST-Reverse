@@ -304,6 +304,19 @@ edition plays through a season.
 
 ### The third tier
 
+- [ ] *Short.* `--mod tier-menu`, the third tier in the Information
+      menu (a test switch; it joins an edition only once this passes):
+      on `LMAST-test-tiermenu.iso` (built with `python SRC/patch_disc.py
+      patch "<your disc>.iso" LMAST-test-tiermenu.iso --mod tier-menu
+      --copies --dat DAT`), start a career, open Information >
+      Competitions and look at each nation: the tier should be the last
+      entry and the cup qualifying entry gone. Open your nation's tier
+      and look at its table, results and fixtures once it has games, and
+      say whether every page shows its clubs and names, whether it greys
+      out as the other leagues do, and whether anything freezes or shows
+      garbage
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools),
+      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions))
 - [ ] The third tier's lower cups on `LMAST-test-max-germany.iso` (its
       transfer windows, season's end, saving and loading are tested,
       [`CLUB_LIMITS.md`](DOC/CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)):
