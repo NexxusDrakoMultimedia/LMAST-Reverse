@@ -409,7 +409,9 @@ grid at `0x118cc`) shows message 10000 + start + row (`0x6910`).
 
 The groups' menu depends on the language (`Localize_GetLanguage`, 0
 for Japanese). `0x11310` shows 10 groups, labels from 1094, for
-Japanese and 5 for any other language (`0x11344`, `0x1136c`). `0x11718`
+Japanese and 5 for any other language (`0x11344`, `0x1136c`), and
+`0x113e0` and `0x114d8` open a group only below 10 for Japanese and
+below 5 for the others (`0x11464`, `0x11514`). `0x11718`
 then lists the chosen group's initials from `0x32838` for Japanese (10
 rows of {count, first label − 1000}, the kana shape: 5, 5, 5, 5, 5, 5,
 5, 3, 5, 2 from 1104) and from `0x32888` for the others (PAL's 5 rows:
@@ -451,8 +453,10 @@ languages' archives. `--mod player-editor` turns them into the list
   word, and every particle surname heard is said whole;
 - the 45 initials become letters, the biggest split in two or three
   ("Ab-Amb", "Amb-Az"), on the retail grid, with group labels such as
-  "Ab-By", and the group menu drops its two language branches
-  (`0x11334`, `0x1173c`), so every language gets the 10 groups;
+  "Ab-By", and the group menu takes the Japanese path in every
+  language (two branches dropped, `0x11334` and `0x1173c`, and two
+  limits raised from 5 to 10, `0x11464` and `0x11514`), so the 10
+  groups are listed and open;
 - `WCEP_NAME_F` row *k* gets name *k*'s `_EV` clip (0 past the list),
   and the code at `0x1b89dc` reads it as the Japanese release does,
   with `_EX` = `_EV` + 1 and a 0 kept for both.

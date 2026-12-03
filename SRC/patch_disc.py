@@ -2728,9 +2728,9 @@ def callnames_jobs(f, img):
          retail(CALLNAMES_SOUND_FILE, callnames.WCEP_AT, b["wcep"], CALLNAMES_RETAIL_CRC["wcep"]),
          b["wcep"], "%s 0x%x (WCEP_NAME_F: each call name's clip)"
          % (CALLNAMES_SOUND_FILE, callnames.WCEP_AT)),
-    ] + [(CALLNAMES_YRST_FILE, off, struct.pack("<I", old), b"\0\0\0\0",
+    ] + [(CALLNAMES_YRST_FILE, off, struct.pack("<I", old), struct.pack("<I", new),
           "%s 0x%x (the 10-group call-name menu in every language)" % (CALLNAMES_YRST_FILE, off))
-         for off, old in callnames.MENU_BRANCHES] + [
+         for off, old, new in callnames.MENU_WORDS] + [
         # The Japanese menu's initials per group, which the grid follows:
         # held as it is, refused if it isn't the retail shape.
         (CALLNAMES_YRST_FILE, callnames.GROUP_TABLE, group_table, group_table,

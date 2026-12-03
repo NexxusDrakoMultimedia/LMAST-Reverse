@@ -2269,11 +2269,14 @@ file in its slot.
 The first look at the rebuilt list (Nexxus's report, 2026-12-03) showed
 the groups, but only five of them: the editor gives the Japanese
 language 10 groups and every other language 5 (`YRSTPRG.REL 0x11310`),
-with each group's initials from a 5-row European table
-(`0x11718`), so the names from "Mel" on could not be reached
-([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)). The switch drops
-both language branches, so every language gets the Japanese
-10-group menu, which the grid follows. The strong-area window still
+opens only the first five (`0x113e0`, `0x114d8`), and takes each
+group's initials from a 5-row European table (`0x11718`), so the names
+from "Mel" on could not be reached
+([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)). The switch gives
+every language the Japanese 10-group menu, which the grid follows. A
+disc with only the listing fixed showed all ten groups, but the last
+five would not open (Nexxus's report, 2026-12-03); the limits on
+opening are raised too. The strong-area window still
 said "dummy" too: the switch now gives the editor's English the 68
 labels and prompts PAL left as "dummy" or out, translated from the
 Japanese (`PLAYER_EDITOR_LABELS`: "Preferred Areas", "Up to 3 more",
