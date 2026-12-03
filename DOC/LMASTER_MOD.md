@@ -2041,32 +2041,53 @@ once it is seen working (Nexxus's choice, 2026-12-03).
   PCSX2; the entries not yet tried are in [`TESTING.md`](../TESTING.md).
   Details: [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 - **`--mod tier-menu`** (whole disc image only; turns on `third-tier`)
-  lists each nation's third tier last in the Information screen's
-  Competitions menu, and drops the cup qualifying entry in every nation
-  to make room (Nexxus's choice: three rows were full). The menu is a
-  fixed table of competition ids in `SIMPRG.REL` (`0x213a40`,
+  lists each nation's third tier in the Information screen's
+  Competitions menu, in the cup qualifying round's place, which leaves
+  the menu in every nation to make room (Nexxus's choice: three rows
+  were full); the qualifying rounds still play. The menu is a fixed
+  table of competition ids in `SIMPRG.REL` (`0x213a40`,
   [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#competitions)); the switch
   rewrites the six nations' rows, 72 bytes, as division 1, division 2,
-  cup, league cup, the play-off where there is one, then the tier. The
-  qualifying rounds still play. Built and read back on both releases
-  (Japanese `0x20fe40`). **Tested in PCSX2** (Nexxus's report and
-  screenshots, 2026-12-03, `LMAST-test-tiermenu.iso`, an England career
-  with the tutorial skip, July week 4): the English menu reads Premier
-  Division, Champions Division, English Cup, English League Cup,
-  Champions Division Playoff, English League 1, greyed as the others
-  are, and League 1 opens. But its page offers "Play-off" and "Match
-  description" (Trophy greyed) and the generic English League badge, not
-  a league's pages: competitions 50–55 also own the opening play-offs
-  (UIDs 142–147, `first-promote`, turns 93–95 of the year before), and
-  the screen shows the first schedule of the competition, the play-off,
-  not the tier league (UIDs 165–176) (Nexxus: "could use more
-  polish"). So the switch now also rewrites that lookup,
-  `SIMPRG.REL 0x4718`, in its own 36 words: UIDs 142–147 give
-  competition 48, in no menu row, so the tier's entry finds the tier
-  league; the group-stage ranges give the same as before, and the two
-  relocated calls keep their words. Built and read back on both
-  releases (Japanese `0x46e8`), not yet seen in the game. Part of the
-  third tier extras in [`TODO.md`](../TODO.md#the-lmaster-mod)
+  cup, league cup, the tier, then the play-off where there is one.
+  **Tested in PCSX2** (Nexxus's reports, screenshots and save states,
+  2026-12-03): the first build put the tier last (after the play-off)
+  and the menu showed it, greyed like the others, but its pages were a
+  cup round's ("Play-off" in England, "First qualifying round" in
+  Germany, Trophy greyed). The states showed why: the page opens the
+  right schedule (UID 173 for Germany's tier, 166 for France's, read
+  from the module's selection), but an entry's pages come from its
+  **slot**, not its competition. The menu tree (walker `0x478`, items at
+  `0x212f00`) codes a slot as heading × 10 + entry (20–25 under Your
+  Country, 30–35 under another nation) and its children as code × 10 + i,
+  each labelled by its code; slot 4 is the qualifying round's (240/241,
+  340/341) and slot 5 the play-off's. So the switch now keeps the tier
+  in slot 4 in every nation and the play-off in slot 5, and patches the
+  walker: its two child branches (`0x638` and `0x6d4`) become one, and
+  the words freed turn parent 24 into 21 and 34 into 31, so the tier's
+  slot gets the second division's league pages (League Table, Top Goal
+  Scorers, Assists, Ratings, Match description, Facts, Records). The
+  second build showed the walker alone isn't enough (Nexxus's report
+  and states, 2026-12-03, `LMAST-test-tiermenu3.iso`: the node was 210,
+  League Table's code, but the window still listed "First qualifying
+  round" and "Match description"): the window takes its number of
+  items and their labels from the slot's own item entry. So the switch
+  also gives codes 24 and 34 the second divisions' entries (7 and 6
+  items from label 0, `0x213168` and `0x2131c8`; Japanese `0x20f560`,
+  `0x20f5c0`). The relocated words in the branch keep their place, and
+  the heading and entry are set when the slot is chosen (`0x3604`,
+  `0x3668`), so the pages still read the tier's schedule. Built and read
+  back on both releases. **Tested in PCSX2** (Nexxus's screenshots,
+  2026-12-03, `LMAST-test-tiermenu4.iso`, a German career in August):
+  the 3rd German League opens League Table, Top Goal Scorers, Assists,
+  Ratings, Match description, Facts and Records, its Records page shows
+  its rows (N/A before any game) and its Match description the tier's
+  own badge (Dritte Deutsche Liga), and French League Division 3 opens
+  the other nations' six league items. Still to see: a table with
+  games played, and a play-off's pages. (A rewrite of the
+  competition lookup `0x4718` tried first is taken out: the states showed
+  the opening play-offs, UIDs 142–147, aren't loaded in the season, so
+  the lookup already finds the tier.) Part of the third tier extras in
+  [`TODO.md`](../TODO.md#the-lmaster-mod)
   ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 ## Planned

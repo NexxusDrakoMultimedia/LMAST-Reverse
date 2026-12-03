@@ -304,22 +304,16 @@ edition plays through a season.
 
 ### The third tier
 
-- [ ] `--mod tier-menu`, the third tier in the Information menu (a test
-      switch; it joins an edition only once this passes). The menu
-      itself is seen right (Nexxus's report, 2026-12-03, England): the
-      tier last, qualifying gone, greyed like the others. Its pages
-      showed the opening play-off instead of the league, which the
-      switch now fixes ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
-      On `LMAST-test-tiermenu2.iso` (`--mod tier-menu,skip-tutorial`,
-      an England career), open English League 1 and check that its menu
-      is a league's, as the Champions Division's is (League Table, Top
-      Goal Scorers, Assists, Ratings, Match description, Facts, Records;
-      Nexxus's screenshot, 2026-12-03), and its pages fill once it has
-      games, that
-      another nation's tier opens too, and that the European League and
-      the national cups still open their groups as before
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools),
-      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions))
+- [ ] `--mod tier-menu`, what is left (a test switch; it joins an edition
+      only once the third tier extras are done). Seen working (Nexxus's
+      screenshots, 2026-12-03, `LMAST-test-tiermenu4.iso`): each tier is
+      the fifth entry and opens a league's pages, with its own badge
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). Still to check,
+      on the same disc later in the season: the tier's League Table, Top
+      Goal Scorers and Ratings with games played, and a nation's
+      play-off entry (England's, Italy's or the Netherlands'), which should
+      show its play-off pages
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions))
 - [ ] The third tier's lower cups on `LMAST-test-max-germany.iso` (its
       transfer windows, season's end, saving and loading are tested,
       [`CLUB_LIMITS.md`](DOC/CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)):

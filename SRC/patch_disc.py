@@ -2736,87 +2736,84 @@ def plan_fresh_clubs(f, img):
 # 0x213a40, read as heading x 12 + entry x 2 by INFORMATION_MODULE's code
 # at 0x3ed0 and four other places): 9 headings of 6 u16 competition ids,
 # 0xffff for none. The third tier's 50-55 aren't in it, so it stays hidden.
-# tier-menu rewrites the six nations' rows as division 1, division 2, cup,
-# league cup, the play-off where there is one, and the tier last; the cup
-# qualifying round leaves the menu in every nation (Nexxus's choice,
-# 2026-12-03). Its matches still play. A test switch, in no edition until
-# it is seen working in the game (Nexxus's choice).
+# tier-menu puts each nation's tier in the cup qualifying round's place,
+# the fifth entry: division 1, division 2, cup, league cup, the tier, and
+# the play-off last where there is one. Qualifying leaves the menu in
+# every nation (Nexxus's choice, 2026-12-03); its matches still play. A
+# test switch, in no edition until it is seen working (Nexxus's choice).
 TIER_MENU = 0x213A40
 TIER_MENU_OLD = ((0, 1, 4, 5, 3, 2), (6, 7, 9, 10, 8, 0xFFFF), (11, 12, 14, 15, 13, 0xFFFF),
                  (16, 17, 20, 21, 19, 18), (22, 23, 25, 26, 24, 0xFFFF),
                  (27, 28, 31, 32, 30, 29))
-TIER_MENU_NEW = ((0, 1, 4, 5, 2, 50), (6, 7, 9, 10, 51, 0xFFFF), (11, 12, 14, 15, 52, 0xFFFF),
-                 (16, 17, 20, 21, 18, 53), (22, 23, 25, 26, 54, 0xFFFF),
-                 (27, 28, 31, 32, 29, 55))
+TIER_MENU_NEW = ((0, 1, 4, 5, 50, 2), (6, 7, 9, 10, 51, 0xFFFF), (11, 12, 14, 15, 52, 0xFFFF),
+                 (16, 17, 20, 21, 53, 18), (22, 23, 25, 26, 54, 0xFFFF),
+                 (27, 28, 31, 32, 55, 29))
+
+# An entry's pages come from its slot, not its competition: the menu tree
+# (walker SIMPRG.REL 0x478, items at 0x212f00) gives the slot a code,
+# heading x 10 + entry (20-25 under Your Country, 30-35 under another
+# nation), and the slot's children are code x 10 + i, each labelled by its
+# code. Slot 4 is the qualifying round's: 240/241 and 340/341, "First
+# qualifying round" and "Match description". The walker's two child
+# branches (0x638, adding the index, and 0x6d4, not) become one: 0x6d4
+# clears $s7 and joins the first, and the room it frees takes a test that
+# turns parent 24 into 21 and 34 into 31, so the tier's slot gets the
+# second division's league pages (League Table, Top Goal Scorers, Assists,
+# Ratings, Match description, Facts, Records) with their labels. The
+# heading and entry are set when the slot is chosen (0x3604, 0x3668), so
+# the pages still read the tier's schedule. The relocated words in the
+# branch (0x6d4, 0x6dc, 0x730) keep their place; 0x560's branch now goes
+# to the test.
+WALK_BRANCH = 0x560                 # beq $s3, $v0, 0x638 -> the redirect
+WALK_BRANCH_OLD = 0x12620035
+WALK_A, WALK_B = 0x638, 0x6D4       # the two child branches
+WALK_S7 = 0x6D8                     # between the relocated 0x6d4 and 0x6dc
+WALK_FREE, WALK_FREE_END = 0x6E0, 0x730
+WALK_TAIL = 0x734                   # 0x734-0x738, after the relocated 0x730
+WALK_OLD = bytes.fromhex(           # 0x6d4-0x73b as the file holds it
+    "2100023c3000092418394724fcffe8242d280000010026260a00a22c0a004010182029028010050021"
+    "104400211047000000438cf8ff03560100a52421108800010015240000508c2d88c0000500222ef0ff"
+    "40142d2800000400a0162100023c0a00022418800202")
+TIER_SLOTS = ((24, 21), (34, 31))   # the tier's slot -> the second division's
+# The submenu's window is built from the slot's own item entry (0x3694,
+# 0x3ca8): +8 the number of items, +9 where the labels come from, +0xa the
+# first label. So the tier's slots, 24 and 34, also take the second
+# divisions' 7 and 6 items from label 0 (League Table onward) in place of
+# the qualifying round's 2 from label 9.
+MENU_ITEMS = 0x212F00               # 161 x 16 bytes: u32, u32 code, u8 count, u8 kind, u16 label, ...
+TIER_ITEMS = ((38, "0203090009000000", "0703000000000000"),   # code 24, as 21's
+              (44, "0203090009000000", "0603000000000000"))   # code 34, as 31's
 
 
-# A menu entry finds its schedule among the loaded ones
-# (getNowCompetitionUIDList, kept at module +0x5098): the first UID whose
-# competition, from 0x4718, is the entry's. Competitions 50-55 also own
-# the opening play-offs, UIDs 142-147 (first-promote), loaded the year
-# before and still loaded in the first season, so the tier's entry found
-# the play-off. 0x4718 is rewritten in its own 36 words: the list is read
-# before GetScheEuro (so $s1 isn't needed), the four group-stage ranges
-# become two tests, and UIDs 142-147 give 48 (the Youth League, not in
-# the menu), so they match nothing. Its two calls keep their words, which
-# the loader relocates (GetScheEuro at 0x472c, getScheCompe_FromTBB at
-# 0x4788).
-UID_COMPE = 0x4718
-UID_COMPE_OLD = bytes.fromhex(
-    "d0ffbd272000b07f1000b17f2d80a0000000bfff0000000c2d8880002d204000808010009850228e"
-    "2180020200000586c6ffa2240a00422c0f00401422000224bcffa2240900422c0b00401423000224"
-    "a9ffa2241000422c070040142d00022499ffa2241400422c030040142f0002240000000c28008424"
-    "2000b07b1000b17b0000bfdf0800e0033000bd2700000000")
+def _branch(at, to, rs=0, rt=0, op=0x04):
+    """A branch at `at` to `to` (op 0x04 beq, 0x05 bne)."""
+    return _i(op, rs, rt, (to - at - 4) // 4)
 
 
-def _uid_compe_code():
-    """The new 0x4718 (36 words, the last the padding before 0x47a8)."""
-    def lh(rt, off, rs): return _i(0x21, rs, rt, off)
-    def subu(rd, rs, rt): return _r(rs, rt, rd, 0x23)
-    jal_ext = 0x0C000000                    # the loader writes the target (external reloc)
-    prog = [
-        addiu(SP, SP, -0x30),
-        sq(S0, 0x20, SP),
-        sd(RA, 0, SP),
-        lw(V0, 0x5098, A0),                 # the module's UID list
-        sll(A1, A1, 2),
-        jal_ext,                            # 0x472c: GetScheEuro
-        addu(S0, V0, A1),                   # &list[i]
-        move(A0, V0),
-        lh(A1, 0, S0),                      # the UID
-        addiu(V1, A1, -58),
-        sltiu(AT, V1, 19),                  # 58-76: the European League's groups and rounds
-        ("beqz", AT, "knockout"),
-        sltiu(AT, V1, 10),
-        addiu(V0, ZERO, 35),
-        ("b", "ret"),
-        subu(V0, V0, AT),                   # 58-67 -> 34, 68-76 -> 35
-        "knockout",
-        addiu(V1, A1, -87),
-        sltiu(AT, V1, 36),                  # 87-122: the national cups' groups and rounds
-        ("beqz", AT, "playoff"),
-        sltiu(AT, V1, 16),
-        addiu(V0, ZERO, 47),
-        subu(V0, V0, AT),
-        ("b", "ret"),
-        subu(V0, V0, AT),                   # 87-102 -> 45, 103-122 -> 47
-        "playoff",
-        addiu(V1, A1, -142),
-        sltiu(V1, V1, 6),                   # 142-147: the opening play-offs
-        ("bnez", V1, "ret"),
-        addiu(V0, ZERO, 48),                # -> 48, in no menu row
-        jal_ext,                            # 0x4788: getScheCompe_FromTBB
-        addiu(A0, A0, 0x28),
-        "ret",
-        lq(S0, 0x20, SP),
-        NOP,                                # (was lq $s1: no longer saved)
-        ld(RA, 0, SP),
-        jr(RA),
-        addiu(SP, SP, 0x30),
-        NOP,
-    ]
-    out = _assemble(prog)
-    assert len(out) == 36 and out[5] == jal_ext and out[28] == jal_ext, len(out)
+def _walker_words():
+    """[(offset, old word, new word)] for the walker."""
+    old = {WALK_B + 4 * k: struct.unpack_from("<I", WALK_OLD, 4 * k)[0]
+           for k in range(len(WALK_OLD) // 4)}
+    S3, S7 = 19, 23
+    out = [(WALK_BRANCH, WALK_BRANCH_OLD, _branch(WALK_BRANCH, WALK_FREE, S3, V0))]
+    out.append((WALK_S7, old[WALK_S7], move(S7, ZERO)))
+    (s1, t1), (s2, t2) = TIER_SLOTS
+    f = WALK_FREE
+    code = [addiu(AT, ZERO, s1),                    # f+0x00
+            _branch(f + 0x04, f + 0x14, S0, AT, 0x05),  # bne $s0, 24 -> the second test
+            addiu(AT, ZERO, s2),                    # (delay)
+            _branch(f + 0x0C, WALK_A),              # b the first branch
+            addiu(S0, ZERO, t1),                    # (delay) 24 -> 21
+            _branch(f + 0x14, WALK_A, S0, AT, 0x05),    # f+0x14: bne $s0, 34 -> as it was
+            NOP,
+            _branch(f + 0x1C, WALK_A),
+            addiu(S0, ZERO, t2)]                    # (delay) 34 -> 31
+    words_at = {f + 4 * k: w for k, w in enumerate(code)}
+    assert f + 4 * len(code) <= WALK_FREE_END
+    for a in range(WALK_FREE, WALK_FREE_END, 4):
+        out.append((a, old[a], words_at.get(a, NOP)))
+    for a in (WALK_TAIL, WALK_TAIL + 4):
+        out.append((a, old[a], NOP))
     return out
 
 
@@ -2824,13 +2821,18 @@ def plan_tier_menu(f, img):
     """Jobs for --mod tier-menu."""
     def rows(table):
         return b"".join(struct.pack("<6H", *r) for r in table)
-    return word_jobs(f, img, "tier-menu", [
-        (NEGO_FILE, TIER_MENU, rows(TIER_MENU_OLD), rows(TIER_MENU_NEW),
-         "%s 0x%x (Information menu: the third tier in, cup qualifying out)"
-         % (NEGO_FILE, TIER_MENU)),
-        (NEGO_FILE, UID_COMPE, UID_COMPE_OLD, words(*_uid_compe_code()),
-         "%s 0x%x (Information menu: the opening play-offs match no entry)"
-         % (NEGO_FILE, UID_COMPE))])
+    jobs = [(NEGO_FILE, TIER_MENU, rows(TIER_MENU_OLD), rows(TIER_MENU_NEW),
+             "%s 0x%x (Information menu: the third tier in, cup qualifying out)"
+             % (NEGO_FILE, TIER_MENU))]
+    jobs += [(NEGO_FILE, at, words(old), words(new),
+              "%s 0x%x (Information menu walker: the tier's slot takes league pages)"
+              % (NEGO_FILE, at))
+             for at, old, new in _walker_words()]
+    jobs += [(NEGO_FILE, MENU_ITEMS + 16 * i + 8, bytes.fromhex(old), bytes.fromhex(new),
+              "%s 0x%x (Information menu: the tier's slot lists the league's items)"
+              % (NEGO_FILE, MENU_ITEMS + 16 * i + 8))
+             for i, old, new in TIER_ITEMS]
+    return word_jobs(f, img, "tier-menu", jobs)
 
 
 def sles_word_run(addr, old, new, what):

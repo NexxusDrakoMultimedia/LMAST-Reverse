@@ -63,6 +63,19 @@ module keeps the loaded UIDs (`getNowCompetitionUIDList`, at module
 `+0x5098`, filled at `SIMPRG.REL 0x3bcc`) and `0x4718` gives a UID's
 competition, with UIDs 58–67, 68–76, 87–102 and 103–122 (the European
 and national cups' groups and rounds) counted as 34, 35, 45 and 47.
+An entry's pages come from its slot, not its competition
+(**confirmed**, the menu tree's walker `SIMPRG.REL 0x478` and items at
+`0x212f00`, 161 × 16 bytes): a slot's code is heading × 10 + entry
+(20–25 under Your Country, 30–35 under another nation, 40–43 the
+European cups), its children are code × 10 + i, and each child's label
+comes from its code (200–206 League Table to Records, 240 "First
+qualifying round", 250 "Play-off"). An item entry is `{u32, u32 code,
+u8 items, u8 label source, u16 first label, ...}`: the submenu's window
+takes its number of items and their labels from the parent's entry
+(`0x3694`, `0x3ca8`; code 21 has 7 items from label 0, code 24 2 from
+label 9, code 25 2 from label 11). A few parents are redirected to
+shared codes by the five groups at `0x213910` (Your Country `110` to
+`20`, another nation `1110`–`1114` to `30`).
 The test switch
 `--mod tier-menu` lists the tier last in each nation's row in place of
 cup qualifying ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). An entry is greyed out while its

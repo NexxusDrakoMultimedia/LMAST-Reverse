@@ -423,9 +423,9 @@ aside, and every switch works on the Japanese release.
 - [ ] **understand** Third tier extras (Nexxus's branch, 2026-12-03):
       the screens around the third tier, kept out of the editions until
       the whole set works, the way `tier-menu` is now. Known so far: the
-      Information menu lists the tier (`tier-menu`, seen working), and
-      the switch now also makes the tier's entry open the tier league
-      instead of the opening play-off (built, its check in `TESTING.md`)
+      Information menu lists the tier and opens its league pages
+      (`tier-menu`, seen working; a table with games and a play-off are
+      still to see in `TESTING.md`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). The tier's
       players have no match statistics (Nexxus's report, a Gillingham
       player's page). Your club's statistics row comes from
@@ -442,8 +442,9 @@ aside, and every switch works on the Japanese release.
       +0x41f4` (or the UID the caller passes) and the figures from
       `jmScheEuro_GetPlayerRecord` (`0x2e71f0`, through the schedule's
       entrants), showing nothing when that fails; which of the two fails
-      for a tier club isn't traced. The tier's page also shows the
-      generic English League badge
+      for a tier club isn't traced (still empty on
+      `LMAST-test-tiermenu4.iso`, Nexxus's screenshot of a Gillingham
+      player)
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

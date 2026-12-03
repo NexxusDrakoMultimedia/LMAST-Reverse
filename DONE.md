@@ -559,6 +559,11 @@ Confirmed in the game; each result is recorded in the doc linked.
       keeps its retail manager and the opening playoffs are unchanged
       (Nexxus's state, 2026-11-19, read with `p2state.py`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
+- [x] `--mod tier-menu` on `LMAST-test-tiermenu4.iso` (Nexxus's
+      screenshots and save states, 2026-12-03, German career): each
+      nation's third tier opens a league's pages with its own badge,
+      after the states showed the pages come from the menu slot
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
 - [x] `--mod computer-subs` on `LMAST-test-subs.iso` (Nexxus's report,
       2026-12-03, own side on auto game plan): a lightly injured player
       came off with a tired one around the 80th minute, so the auto game
