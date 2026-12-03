@@ -172,7 +172,7 @@ Each group holds the switches of one feature:
 |---|---|---|
 | `training-fixes` | lite | training camps, drill names and the salesman's items work as intended |
 | `injury-fixes` | lite | two injury-table errors fixed |
-| `club-fixes` | lite | season tickets, PR event odds, popularity and moving advert boards |
+| `club-fixes` | lite | season tickets, PR event odds, popularity, moving advert boards, and computer clubs' fatigue capped as auto-rest caps yours |
 | `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, and the Virtua Pro Football import |
 | `text-fixes` | lite | wrong lines in the game's text |
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition |
@@ -184,7 +184,7 @@ Each group holds the switches of one feature:
 | `eras` | full | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
-| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation |
+| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, and computer clubs fresh all season |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 
 Some switches need files that are not in this repository:

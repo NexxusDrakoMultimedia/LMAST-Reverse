@@ -98,13 +98,13 @@ both in -V.
 Groups: training-fixes (camp-types, camp-cities, camp-santiago,
 camp-clubs, drill-names, salesman-items), injury-fixes (injury-value,
 injury-row), club-fixes (season-status, pr-cycle,
-overseas-pop, cup-last16, moving-boards), match-fixes
+overseas-pop, cup-last16, moving-boards, rested-clubs), match-fixes
 (rival-manager, press-tendency, computer-subs, vpf-styles,
 vpf-positions), text-fixes (retail-text), title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
-pr-costs, camp-costs, tour-costs), leagues (league-balance, national-cups,
+pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font), eras (club-eras, club-kits), and test-tools
@@ -165,6 +165,13 @@ so stamina hardly counted, and read no injury; it is rewritten in its
 own words with the mindedness over 99 and a light injury (the PlGiTask
 squad's flag 0x200) taking 1.0 off. See
 DOC/PBDATA_FORMAT.md#the-computers-substitutions.
+
+rested-clubs caps computer clubs' players' fatigue at 500, as auto-rest
+level 3 keeps yours. SLES 0x24af58 rolls their fatigue afresh from the
+turn of the season (10 x rand(turn), clamped to 0..1000), so it grew
+all season; the clamp's top becomes 500. fresh-clubs (balance) turns it
+on with 100, as auto-rest level 1. See
+DOC/TRAINING_FORMAT.md#computer-clubs-fatigue.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
 National Cup (98-102) one turn earlier (schedule.shift_pack), so the World
@@ -2672,6 +2679,47 @@ def plan_computer_subs(f, img):
               "%s 0x%x (the caller as the score reads it)" % (GAME_FILE, off))
              for off, ws in SUBS_GUARDS]
     return word_jobs(f, img, "computer-subs", jobs)
+
+
+# --- computer clubs' fatigue (DOC/TRAINING_FORMAT.md#computer-clubs-fatigue) ----
+
+# A computer club's player keeps no fatigue: SLES 0x24af58, when his full
+# record is made, rolls it as 10 x rand(turn of the season) - 6 x (PlPbase
+# +0x18) - 60 x rand(recovery + 3), clamped to 0..1000, and his condition
+# from it. The turn runs 0-95 from July, so his fatigue grows all season,
+# to about 870 by June, while your squad on auto-rest stays at or below
+# 100, 300 or 500 (SIMPRG.REL 0x15a4b8, tables 0x1d9cb8 and 0x1d9cc8).
+# rested-clubs lowers the clamp's top to 500 (auto-rest level 3);
+# fresh-clubs, in the balance group, turns it on with 100 (level 1).
+FATIGUE_CLAMP = 0x24B0A8            # subu $a0, $s0, $v0, then the 0..1000 clamp
+FATIGUE_CLAMP_OLD = (0x02022023, 0x04810003, 0x288303E9, 0x10000003, 0x0000202D,
+                     0x240203E8, 0x0043200A)
+FATIGUE_CAPS = {"rested-clubs": 500, "fresh-clubs": 100}
+fatigue_cap = FATIGUE_CAPS["rested-clubs"]      # set by cmd_patch from the switches
+
+
+def plan_rested_clubs(f, img):
+    """Jobs for --mod rested-clubs (with fresh-clubs on, its lower cap)."""
+    cap = fatigue_cap
+    new = list(FATIGUE_CLAMP_OLD)
+    new[2] = slti(V1, A0, cap + 1)              # slti $v1, $a0, cap + 1
+    new[5] = addiu(V0, ZERO, cap)               # addiu $v0, $zero, cap
+    switch = "fresh-clubs" if cap == FATIGUE_CAPS["fresh-clubs"] else "rested-clubs"
+    return word_jobs(f, img, switch, [
+        sles_word_run(FATIGUE_CLAMP, FATIGUE_CLAMP_OLD, new,
+                      "computer players' fatigue at most %d" % cap)])
+
+
+def plan_fresh_clubs(f, img):
+    """--mod fresh-clubs turns on rested-clubs (SWITCH_IMPLIES), whose plan
+    writes the lower cap; it has no words of its own."""
+    return [], []
+
+
+def sles_word_run(addr, old, new, what):
+    """Consecutive words of SLES_541.51 from address `addr`."""
+    return (SLES_FILE, addr - 0xff000, words(*old), words(*new),
+            "%s 0x%x (%s)" % (SLES_FILE, addr, what))
 
 
 # --- the season-ticket status factor (DOC/ECONOMY.md#season-tickets) -----------
@@ -6133,6 +6181,9 @@ SWITCHES = (
     ("pr-cycle", plan_pr_cycle, [SLES_FILE],
      "PR events: the business cycle changes their chance as its table intends "
      "(an average economy took 10% off every event)"),
+    ("rested-clubs", plan_rested_clubs, [SLES_FILE],
+     "Fatigue: computer clubs' players tire no more than a squad on auto-rest "
+     "(at most 500, as auto-rest level 3; it grew all season, to about 870 by June)"),
     ("mobile-site", plan_mobile_site, [SLES_FILE],
      "PR events: the cut Renew Mobile Site can be booked again (from 2010-11, like "
      "Renew Home Page)"),
@@ -6157,6 +6208,9 @@ SWITCHES = (
      "Harder economy: half as many fans buy season tickets"),
     ("injury-odds", plan_injury_odds, [SLES_FILE],
      "Balance: injuries of six months or longer about twice as common, rested players too"),
+    ("fresh-clubs", plan_fresh_clubs, [],
+     "Balance: computer clubs' players stay fresh all season (fatigue at most 100, as "
+     "auto-rest level 1; turns on rested-clubs)"),
     ("injury-lines", plan_injury_lines,
      [SLES_FILE, MES_FILE] + sum(INJURY_TEXT_PACKS.values(), []),
      "Injuries: the cut \"two months\" and \"nine months\" condition lines come back"),
@@ -6287,7 +6341,8 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner}
 SWITCH_COPIES = ("third-tier", "real-names", "realism")
-SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",)}
+SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
+                  "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
                                                   "tier-uids", "one-season-end")}
 # Merged on 2026-11-19: switches that needed each other are one switch (the
@@ -6308,7 +6363,8 @@ GROUPS = (       # (name, title, switches)
       "salesman-items")),
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",
-     ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards")),
+     ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards",
+      "rested-clubs")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "vpf-styles", "vpf-positions")),
     ("text-fixes", "Text fixes", ("retail-text",)),
@@ -6317,7 +6373,7 @@ GROUPS = (       # (name, title, switches)
       "season-demand")),
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
-      "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs")),
+      "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),
@@ -6939,6 +6995,8 @@ def main(argv):
     kit_eras = sponsor_tiers = kit_standards = "club-kits" in mods
     tier3_eras = {"club-eras", "club-kits", "third-tier"} <= mods
     third_tier = "third-tier" in mods
+    global fatigue_cap
+    fatigue_cap = FATIGUE_CAPS["fresh-clubs" if "fresh-clubs" in mods else "rested-clubs"]
     nation = _opt(args, "--skip-nation", None)
     if nation is not None:
         names = [n.lower() for n in SKIP_NATIONS]

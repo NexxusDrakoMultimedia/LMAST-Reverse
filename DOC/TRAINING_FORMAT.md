@@ -200,6 +200,59 @@ fatigue recovery, 125 early injury recovery, 130 low-frequency therapy,
 rehabilitation. In the Japanese release they didn't relieve fatigue
 through this table.
 
+## Computer clubs' fatigue
+
+Your players' fatigue (`PlPinfo +0x23c`, 0–1000) builds up from
+matches and training and falls with rest, and auto-rest sends a player
+to rest at a set level. A computer club's players don't train and keep
+no fatigue: the game makes one up each time it builds a player's full
+record, and that made-up fatigue grows with the turn of the season.
+So in spring their squads are tired, and a side on auto-rest can beat
+them (Nexxus's report, 2026-12-03).
+
+**Auto-rest** (**confirmed**, `SIMPRG.REL 0x15a4b8`, called from the
+menu picker `0x15a300`): with the level L in the training record's word
+0 set, a player rests (menu 27) when his power (`+0x24c`) is at most
+`table1[L]` or his fatigue is at least `table2[L]` (`0x1d9cb8`,
+`0x1d9cc8`). A heavily injured player always rests (`plPinfo_IsHkega`
+first).
+
+| Level | Rests when power ≤ | or fatigue ≥ |
+|---|---|---|
+| 1 | 800 | 100 |
+| 2 | 600 | 300 |
+| 3 | 400 | 500 |
+
+**A computer club's player** (**confirmed**, SLES `0x24af58`, called
+at `0x24b420` while a player's record is built, after `plPinfo_InitDb`
+and `plPinfo_InitPOWER_MOTI_COND_KAN`): power, form and fatigue are
+rolled from a seed of the player's id and the date
+(`fcEuroRand_GetSuitableSeed`), with T the turn of the season
+(`PlDate +2`, 0–95 from July, [`RAM_CAREER.md`](RAM_CAREER.md)), X
+the word at `PlPinfo +0x1b0` (`PlPbase +0x18`, which holds the rank)
+and rand(n) a whole number below n. Each is clamped to 0–1000:
+
+| Field | Value |
+|---|---|
+| power `+0x24c` | a base and range by professionalism (`PlPbase +0x3f`, table `0x54f138`) − 5 × rand(T) + 6X |
+| form `+0x24e` | `plPinfo_kanLowLimit` + 100 + 20 × rand(T) + 6X |
+| fatigue `+0x23c` | 10 × rand(T) − 6X − 60 × rand(recovery + 3) |
+| condition `+0x240` (the return value) | 65,535 × (0.67 × power + 0.33 × form) / 1,000 × (1 − 0.5 × fatigue / 1,000) |
+
+The fatigue term starts at 0 in July and can reach 470 by January and
+870 by June; at its worst it halves the condition. The condition also
+sets the stamina a player starts a match with
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-computers-substitutions)).
+
+**The fix.** `--mod rested-clubs` (LMASTER lite) lowers the fatigue
+clamp's top from 1,000 to 500, as auto-rest level 3 keeps your squad:
+`slti $v1, $a0, 0x3e9` and `addiu $v0, $zero, 0x3e8` at `0x24b0b0` and
+`0x24b0bc` take 501 and 500. `--mod fresh-clubs` (LMASTER max, in
+`balance`) turns it on with 100, as level 1. Power and form are left
+as they are. Not seen in the game yet
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status),
+[`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
+
 ## Editing
 
 ```bash
@@ -247,6 +300,11 @@ turn advances, not when "Conduct Training" is chosen (Nexxus's report).
   types' names are an open question in
   [`CAMP_FORMAT.md`](CAMP_FORMAT.md#still-unknown).
 - Whether anything reads columns 64–70 of the facility tables.
+- Computer clubs' fatigue ([above](#computer-clubs-fatigue)): which
+  screens and matches build a computer player's record (the function
+  around `0x24b420` has no name; it tests `plTeam_CheckInMyTeam` first),
+  so how often the fatigue is rolled; and whether the whole word X at
+  `PlPinfo +0x1b0` is the rank or holds more.
 
 ## Checking the claims
 

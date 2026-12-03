@@ -122,6 +122,7 @@ ADDRESSES = (
     ("patch_disc", "CLUB_ERAS_CODE", "exe", 0x4),
     ("patch_disc", "SUBS_SCORE", "GAMEPRG.REL", 0x40),
     ("patch_disc", "PLGI_GET", "exe", 0xc),
+    ("patch_disc", "FATIGUE_CLAMP", "exe", 0x1c),
 )
 
 

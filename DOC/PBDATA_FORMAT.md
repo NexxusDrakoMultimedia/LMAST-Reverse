@@ -1243,8 +1243,9 @@ side that `ResetGameIf` copies from the match's `PlGiParam` (`+0x14`,
 controls, when `0xd9d98` returns 0: that function reads a mode at the
 side's `PlTeamData +0x4988` and returns 1 for modes 0 and 1, which run
 their own code, and 0 for 2 and up. So your club takes the same route
-when its mode is 2, most likely the auto game plan (**empirical**
-reading: no code names the field). Before that call `0xba9f8` skips it
+when its mode is 2 or more, which the auto game plan sets: Nexxus's
+side on auto game plan made its changes through this routine (tested
+below; no code names the field). Before that call `0xba9f8` skips it
 when `0x1e4d28` (match state `+0x904`) returns non-zero, not traced.
 
 **Stamina in the match.** Before kick-off `0x143660` sets the player's
@@ -1336,9 +1337,14 @@ built from the same squad (`0x1437e0`, with the two
 entry: the caller now passes it in `$a0` (`0xf42ac`), and the match
 pointer is the one the caller keeps at `0xe4($fp)`. How many come off
 is unchanged, so a lightly injured player goes first only when the
-computer makes a change. Not seen in the game yet
-([`LMASTER_MOD.md`](LMASTER_MOD.md#status),
-[`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
+computer makes a change ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
+
+**Tested in PCSX2** (Nexxus's report, 2026-12-03, on
+`LMAST-test-subs.iso` with Nexxus's own side on auto game plan, so the
+auto game plan does run this routine): around the 80th minute a lightly
+injured player came off together with a player who had reached the
+stamina threshold. With a strong squad few players got tired enough for
+a change at all, as modes 1–3 need a player below 26.
 
 ```bash
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf4018 330 --sles ISO/SLES_541.51   # the routine
@@ -2162,7 +2168,7 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   substitutions ([The four policies](#the-developers-staff-editors)).
 - The computer's substitutions
   ([above](#the-computers-substitutions)): how often the routine runs,
-  which game plan setting the mode at `PlTeamData +0x4988` holds and
+  which game plan settings modes 0 and 1 at `PlTeamData +0x4988` are,
   what `0x1e4d28` checks, what roles `0xd4b38` returns, the three terms
   of the substitutions left, the other bits of the flag word at
   `+0x1174`, how a heavily injured player (bit 2, so never picked here)

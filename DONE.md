@@ -399,9 +399,19 @@ You can build the mod in three editions from named switches
       the ranking of who goes; the live stamina; the flags that bar a
       player), and `--mod computer-subs` (lite) rewrites the ranking so
       stamina weighs 80% and a lightly injured player goes first
-      (Nexxus's choice). Built and read back on both releases; its check
-      in the game is in `TESTING.md`
+      (Nexxus's choice). Built and read back on both releases, and seen
+      working in the game ([below](#tests-in-pcsx2))
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] Computer clubs' fatigue (2026-12-03), for Nexxus's report that
+      the computer's squads tire badly in the second half of the season:
+      a computer player's fatigue is rolled afresh from the turn of the
+      season and so grows to about 870 by June, while auto-rest keeps
+      yours at 100, 300 or 500. `--mod rested-clubs` (lite) caps it at
+      500 and `--mod fresh-clubs` (max, `balance`) at 100 (Nexxus's
+      choice), two words of the fatigue clamp. Built and read back on
+      both releases; its check in the game is in `TESTING.md`
+      ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 
 ## The end point
@@ -536,3 +546,8 @@ Confirmed in the game; each result is recorded in the doc linked.
       keeps its retail manager and the opening playoffs are unchanged
       (Nexxus's state, 2026-11-19, read with `p2state.py`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
+- [x] `--mod computer-subs` on `LMAST-test-subs.iso` (Nexxus's report,
+      2026-12-03, own side on auto game plan): a lightly injured player
+      came off with a tired one around the 80th minute, so the auto game
+      plan runs the same routine
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions))
