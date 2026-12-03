@@ -17,6 +17,19 @@ Five TBB tables, which the club ranking (SIMPRG.REL, loader 0x150c10-
     4  18 x {s16 UID, s16 nation,           the leagues the year end waits
              s16 division, s16 0}            for (0x150dd8)
 
+Table 4 (0x150dd8): each row whose year row is loaded this season (the
+year row's kind: 0 always, 1 only in your nation, 2 only in the others)
+is requested from the schedule loader, and the loader's callback
+(0x150a80) gives each of the league's entrants that UID as its main
+league (0x151f10: PlTeamData +0x41f4 for your club, club record +0x9c for
+the others; clubs 1-441 get -1 first, 0x150d84, 1-459 with the third
+tier). The row's nation and division also place the UID in the ranking's own table of 6 nations x 2
+divisions (+0x2c + nation x 0x18 + division x 0xc), which picks each
+division's table-3 row. The loader keeps the row count (+0x40), so the
+table can grow: `add_leagues` appends rows, as patch_disc.py's tier-menu
+does for the third tiers (division 2, UIDs 165-176, which its patch keeps
+out of the 6 x 2 table).
+
 Table 1 (0x152128): each pass walks the rows of its kind. A row with a
 competition >= 0 that had a result this year (0x1520e0) gives points[n]
 to the club in entry n of its past record (pwkRec_GetCompePastRecord),
@@ -97,6 +110,8 @@ POSITIONS_AT = 2
 NATIONS = 52                    # nations 1-52 are ranked (0x151d58, 0x151e60)
 EURO6 = 6                       # nation slots 1-6: the league nations
 SCHEDULE_UIDS = 164             # SCHEDULE_FORMAT.md: UIDs 0-163
+TIER_UIDS = range(165, 177)     # patch_disc.py's third tiers (division 2 rows)
+LEAGUES = 4                     # table 4
 COMPETITIONS = 72               # PLSCHE_COMPE 0-71
 COMPE_NAME_CATEGORY, COMPE_NAME_BASE = 100009, 10000    # SCHEDULE_FORMAT.md
 KINDS = {0: "to the club's nation (52 tallies)", 1: "to the nation (145 tallies)",
@@ -112,9 +127,10 @@ def load(path):
     if len(raw) != len(SHAPES):
         raise ValueError("expected %d tables, not %d" % (len(SHAPES), len(raw)))
     for t, (rows, size) in enumerate(SHAPES):
-        # Table 3 may have grown (addrows); the others keep their size.
+        # Tables 3 and 4 may have grown (addrows, add_leagues); the others
+        # keep their size.
         n = len(raw[t].data)
-        if (n % size or n < rows * size) if t == RANKS else n != rows * size:
+        if (n % size or n < rows * size) if t in (RANKS, LEAGUES) else n != rows * size:
             raise ValueError("table %d is %d bytes, not %d x %d" % (t, n, rows, size))
         raw[t].data = bytearray(raw[t].data)
     return buf, end, raw
@@ -222,6 +238,16 @@ def add_rows(raw, division, size):
     return added
 
 
+def add_leagues(raw, rows):
+    """Append table 4 rows [(UID, nation, division)] it lacks. Returns
+    the rows added."""
+    have = {(u, n, d) for u, n, d, _ in year_end_leagues(raw)}
+    added = [r for r in rows if tuple(r) not in have]
+    for uid, nation, division in added:
+        raw[LEAGUES].data += struct.pack("<4h", uid, nation, division, 0)
+    return added
+
+
 # --- edits -------------------------------------------------------------------
 
 def field(key, ranks=None):
@@ -296,8 +322,9 @@ def check(raw):
         if any(p < 0 for p in positions):
             problems.append("table 3 row %d: a negative position" % row)
     for uid, nation, division, zero in year_end_leagues(raw):
-        if not (0 <= uid < SCHEDULE_UIDS and 1 <= nation <= EURO6 and division in (0, 1)
-                and zero == 0):
+        if not ((0 <= uid < SCHEDULE_UIDS and division in (0, 1)
+                 or uid in TIER_UIDS and division == 2)
+                and 1 <= nation <= EURO6 and zero == 0):
             problems.append("table 4: %d, %d, %d, %d" % (uid, nation, division, zero))
     return problems
 
@@ -307,8 +334,8 @@ def encode_file(buf, end, raw):
     if problems:
         raise ValueError("; ".join(problems))
     # A table 3 with added rows moves table 4, and the header's end of data
-    # with it; otherwise the file keeps its size.
-    grown = len(raw[RANKS].data) != raw[RANKS].size
+    # with it, as do rows added to table 4; otherwise the file keeps its size.
+    grown = any(len(raw[t].data) != raw[t].size for t in (RANKS, LEAGUES))
     out = tbb.build(raw, None if grown and end else end, tbb.trailer(buf, raw))
     if not grown and len(out) != len(buf):
         raise ValueError("rebuilt file is %d bytes, not %d" % (len(out), len(buf)))

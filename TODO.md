@@ -448,14 +448,14 @@ aside, and every switch works on the Japanese release.
       1–440 to −1; the loop at `0x150de0` walks the module's league list at
       `+0x3c`, count `+0x40`, into a 6 nations × 2 divisions table at
       `+0x2c`, and `0x150ae0` gives each entrant its league through
-      `0x151f10`), and a third division has no place in it. Fix: either
-      a third division in that list and table, or a step after it that
-      gives each tier club its tier league's UID (a code-segment routine
-      over the loaded tier schedules' entrants). Also seen: the tier's
+      `0x151f10`), and a third division had no place in it. Now
+      `tier-menu` adds the tiers to that list, `CLUB_RANK_SYSTEM.TBB`
+      table 4, and keeps them out of the 6 × 2 table (seen working from
+      club info, Nexxus's screenshots). Also seen: the tier's
       Match description has no rules text (the second division's has
       structure, regulations, promotion and relegation). Its Records,
       N/A before, now get a made-up record from the tier's clubs
-      (`tier-menu`, built, its check in `TESTING.md`). Once the whole
+      (`tier-menu`, seen working). Once the whole
       set is tested, `tier-menu` is merged into `third-tier` (Nexxus's
       plan)
 

@@ -178,7 +178,8 @@ tested) lists each nation's third tier in the Information screen's
 Competitions menu, a fixed table at DLL/SIMPRG.REL 0x213a40, in the cup
 qualifying entry's slot, with a league's pages, and gives each tier a
 made-up Records page from its own clubs (a routine and table in the code
-segment). It turns on third-tier. See DOC/SCHEDULE_FORMAT.md#competitions
+segment), and its clubs their main league (CLUB_RANK_SYSTEM.TBB table 4,
+for the player screen's league block). It turns on third-tier. See DOC/SCHEDULE_FORMAT.md#competitions
 and DOC/LMASTER_MOD.md#test-tools.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
@@ -2812,6 +2813,65 @@ TIER_RECORD_ROWS = {                # competition: 7 x (club, value)
 }
 
 
+# A club's main league (club record +0x9c, your club's PlTeamData +0x41f4),
+# which the player page's league block reads from club info, comes from the
+# club ranking (SIMPRG.REL 0x150d38): every league in CLUB_RANK_SYSTEM.TBB
+# table 4 whose year row loads this season is requested, and the loader's
+# callback (0x150a80) gives its entrants that UID (0x151f10). The tiers had
+# no rows, so their clubs kept -1 (Nexxus's save state, 2026-12-03). The
+# switch adds rows for UIDs 165-176 as division 2 of their nation, and the
+# loop's store into the ranking's 6 nations x 2 divisions table (+0x2c +
+# nation x 0x18 + division x 0xc, 0x150e68-0x150e9c) skips division 2,
+# which would land on the next nation's first division. The rewrite keeps
+# the relocated jal getScheCompe_FromTBB at 0x150e94 in place.
+RANK_STORE = 0x150E68
+RANK_STORE_OLD = (0x86300002, 0x24040018, 0x86220004, 0x2403000C, 0x02048018, 0x0240282D,
+                  0x00431018, 0x03C0202D, 0x2610002C, 0x02708021, 0x02028021, 0x0C000000,
+                  0xAE120000, 0xAE020004)
+RANK_FILE = "PARAM/CLUB_RANK_SYSTEM.TBB"
+
+
+def _rank_store_words():
+    """The loop's store, old and new (one run, the jal kept)."""
+    S0, S1, S2, S3, S7, FP = 16, 17, 18, 19, 23, 30
+    skip = RANK_STORE + 0x38                    # sw $s7, 0xc($s3), as before
+    new = (lh(V0, 4, S1),                       # division
+           slti(AT, V0, 2),
+           _branch(RANK_STORE + 8, skip, AT, ZERO),     # beqz: division 2, no table
+           lh(S0, 2, S1),                       # (delay) nation
+           sll(S0, S0, 1), addu(S0, S0, V0),    # 2 x nation + division
+           addiu(V1, ZERO, 0xC), mult3(S0, S0, V1),
+           addu(S0, S3, S0),
+           sw(S2, 0x2C, S0),                    # the UID
+           move(A1, S2),
+           RANK_STORE_OLD[11],                  # jal getScheCompe_FromTBB (relocated)
+           move(A0, FP),
+           sw(V0, 0x30, S0))                    # its competition
+    return words(*RANK_STORE_OLD), words(*new)
+
+
+def tier_rank_rows():
+    """Table 4 rows for the tiers: (UID, nation, division 2)."""
+    return [(uid, k + 1, 2) for base in (TIER_UID_FIRST, TIER_UID_OWN)
+            for k, uid in enumerate(range(base, base + TIER_NATIONS))]
+
+
+def file_tier_menu(f, img, dat):
+    """[(target, data)] for --mod tier-menu: CLUB_RANK_SYSTEM.TBB with the
+    tiers in table 4; [] when it has them."""
+    import clubrank
+    import tempfile
+    _, data = read_file(f, img, RANK_FILE)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, clubrank.FILE)
+        with open(path, "wb") as g:
+            g.write(data)
+        buf, end, raw = clubrank.load(path)
+    if not clubrank.add_leagues(raw, tier_rank_rows()):
+        return []
+    return [(RANK_FILE, clubrank.encode_file(buf, end, raw))]
+
+
 def tier_records_table():
     """The six tiers' records, 0x38 bytes each, competitions 50-55."""
     return b"".join(struct.pack("<IB3x", club, value)
@@ -2905,6 +2965,9 @@ def plan_tier_menu(f, img):
     if word >> 16 != 0x2624:
         raise ValueError("tier-menu: %s 0x%x isn't the Records page's addiu $a0, $s1"
                          % (NEGO_FILE, at))
+    jobs.append((NEGO_FILE, RANK_STORE) + _rank_store_words()
+                + ("%s 0x%x (club ranking: the tiers kept out of its 6 x 2 table)"
+                   % (NEGO_FILE, RANK_STORE),))
     jobs.append((NEGO_FILE, RECORDS_SETUP_END) + _records_words(word & 0xFFFF)
                 + ("%s 0x%x (Records page: the tiers' records)" % (NEGO_FILE, RECORDS_SETUP_END),))
     code, table = tier_records_words()
@@ -4077,6 +4140,7 @@ def ori(rt, rs, imm): return _i(0x0D, rs, rt, imm)
 def lui(rt, imm): return _i(0x0F, 0, rt, imm)
 def lw(rt, off, rs): return _i(0x23, rs, rt, off)
 def lbu(rt, off, rs): return _i(0x24, rs, rt, off)
+def lh(rt, off, rs): return _i(0x21, rs, rt, off)
 def lhu(rt, off, rs): return _i(0x25, rs, rt, off)
 def sb(rt, off, rs): return _i(0x28, rs, rt, off)
 def sw(rt, off, rs): return _i(0x2B, rs, rt, off)
@@ -6487,7 +6551,7 @@ SWITCHES = (
      "Japanese release; needs --font <file>)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
-    ("tier-menu", plan_tier_menu, [NEGO_FILE, SLES_FILE],
+    ("tier-menu", plan_tier_menu, [NEGO_FILE, SLES_FILE, RANK_FILE],
      "Information menu: each nation's third tier with a league's pages and made-up "
      "records, cup qualifying left out (a test, in no edition yet; turns on third-tier)"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
@@ -6542,7 +6606,7 @@ HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits"
 SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
-                "title-banner": file_title_banner}
+                "title-banner": file_title_banner, "tier-menu": file_tier_menu}
 SWITCH_COPIES = ("third-tier", "real-names", "realism")
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
                   "fresh-clubs": ("rested-clubs",), "tier-menu": ("third-tier",)}

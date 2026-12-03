@@ -559,6 +559,15 @@ Confirmed in the game; each result is recorded in the doc linked.
       keeps its retail manager and the opening playoffs are unchanged
       (Nexxus's state, 2026-11-19, read with `p2state.py`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
+- [x] `--mod tier-menu`'s main leagues on `LMAST-test-tiermenu6.iso`
+      (Nexxus's screenshots, 2026-12-03): a Rotherham player from club
+      info shows the English League 1 block, a Cottbus player the 2nd
+      German League's ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+- [x] `--mod tier-menu`'s tier Records on `LMAST-test-tiermenu5.iso`
+      (Nexxus's screenshots, 2026-12-03): the 3rd German League lists its
+      made-up records from Essen, Oberhausen and Trier, and the 2nd German
+      League its retail ones
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
 - [x] `--mod tier-menu` on `LMAST-test-tiermenu4.iso` (Nexxus's
       screenshots and save states, 2026-12-03, German career): each
       nation's third tier opens a league's pages with its own badge,

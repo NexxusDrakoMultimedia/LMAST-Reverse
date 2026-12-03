@@ -2098,9 +2098,31 @@ tested, it is to be merged into `third-tier` (Nexxus's plan,
   copies the tier's record (table at `0xec160`, 6 × `0x38` bytes) over
   the page's copy for competitions 50–55. The record is fixed: the
   game's record updates (`0x254568`, `0x254630`) write only the two
-  saved records. Built on both releases (the page's record is `+0xac4` on
+  saved records, which is enough (Nexxus's choice, 2026-12-03: fixed
+  records are fine, so long as the page shows more than N/A). Built on both releases (the page's record is `+0xac4` on
   PAL, `+0xac0` on the Japanese build, read from the setup's own
-  `addiu`); not yet seen in the game. (A rewrite of the
+  `addiu`). **Tested in PCSX2** (Nexxus's screenshots, 2026-12-03,
+  `LMAST-test-tiermenu5.iso`, a German career in August): the 3rd German
+  League's Records list Essen (clean sheets sequence 9, consecutive wins
+  12, most goals scored 81), Trier (least goals conceded 23, worst
+  defeat 72) and Oberhausen (longest losing run 9, least goals scored
+  24), and the 2nd German League's are the retail ones. A tier club's
+  players then showed their league block (competition, games, appraisal
+  points, goals) from the tier's Top Goal Scorers but not from club info
+  (Nexxus's screenshots, 2026-12-03): club info reads the club's main
+  league, which was −1 for every tier club, as the club ranking sets it
+  only for the leagues in `CLUB_RANK_SYSTEM.TBB` table 4
+  ([`PARAM_DIR.md`](PARAM_DIR.md#club_rank_systemtbb-the-club-rankings-tables)).
+  So the switch adds the twelve tier UIDs (165–176) to table 4 as
+  division 2 of their nation (the file grows by 96 bytes), and rewrites
+  the ranking's store (`SIMPRG.REL 0x150e68`, 14 words, the relocated
+  `jal` at `0x150e94` kept; Japanese `0x14f280`) to skip its 6 × 2 table
+  for a division 2. Built on both releases. **Tested in PCSX2**
+  (Nexxus's screenshots, 2026-12-03, `LMAST-test-tiermenu6.iso`, a new
+  German career in August): Rotherham's goalkeeper, from club info,
+  shows the English League 1 block (1 game, 6.00), and Cottbus's the
+  2nd German League's as before.
+  (A rewrite of the
   competition lookup `0x4718` tried first is taken out: the states showed
   the opening play-offs, UIDs 142–147, aren't loaded in the season, so
   the lookup already finds the tier.) Part of the third tier extras in

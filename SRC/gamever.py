@@ -126,6 +126,7 @@ ADDRESSES = (
     ("patch_disc", "TIER_MENU", "SIMPRG.REL", 0x48),
     ("patch_disc", "WALK_B", "SIMPRG.REL", 0x40),
     ("patch_disc", "RECORDS_SETUP", "SIMPRG.REL", 0x6c),
+    ("patch_disc", "RANK_STORE", "SIMPRG.REL", 0x38),
 )
 
 
