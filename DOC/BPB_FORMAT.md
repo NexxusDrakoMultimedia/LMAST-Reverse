@@ -862,6 +862,19 @@ and from the team object's `+0x1788`, and read as
   the ball. Both teams' `RoleBallCarrier` (static, `0x5979a0` and
   `0x5990a0`) share one `IntentionSet_WithBall` and held no carrier
   (−1 at `+0x30`), so the run's decision was no longer in memory.
+- **The sides swap between the halves** (**empirical**). In state 2,
+  later in the same match as state 1, the controller and players that
+  were the rival's hold Union Berlin's records (the same shuffle,
+  patterns 300, 284 and 380), and Union Berlin's participants carry
+  side 0. So "side 0" and the first 11 players follow the slot, not the
+  club: tell the clubs apart by their records or team id.
+- **State 2, the wrong receiver.** Union Berlin's player 9 runs
+  `PlayPass` (object `0x1ca0370`, `0x80` bytes, slot id 10 at `+0xc`,
+  vtable word at `+0x44`; his `PlayRWTB` follows it) and was the last
+  ball holder, in zone 7 near the centre. The other 20 outfield players
+  run `PlayRunToPoint` or mark. So the state holds the pass as it is
+  made; which receiver it picked is in fields of `PlayPass` (`+0x48`
+  to `+0x7c`) or in the pass intentions that scored it, not traced yet.
 - Nexxus's report: since the LMASTER build, combinations run much more
   often, and where players used to turn and run backwards they now
   often run a combination instead. Whether a switch causes it is not

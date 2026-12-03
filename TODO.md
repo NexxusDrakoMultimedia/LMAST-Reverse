@@ -450,9 +450,11 @@ are menu and data problems; the match bugs come after them.
 - [ ] **understand** Bug: on a switch of play from wing to wing, the
       player chosen to receive the ball is sometimes from the wrong side
       of the pitch. Find the receiver pick (the call-up of the selected
-      player on a long pass) and what it measures from. A state is in
-      (2026-12-04 slot 2, saved a little late)
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#still-unknown))
+      player on a long pass) and what it measures from. The 2026-12-04
+      state (slot 2) holds the passer in `PlayPass`; next, trace
+      `PlayPass`'s fields and the pass intentions' scores to read the
+      receiver it picked
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
       Find the move order that sends the ball carrier back. The
