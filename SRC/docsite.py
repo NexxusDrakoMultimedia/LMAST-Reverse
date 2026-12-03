@@ -406,6 +406,8 @@ code { font: 14px/20px ui-monospace, "Cascadia Mono", Consolas, monospace; backg
 pre { position: relative; background: var(--surface-raised); border: 1px solid var(--line-soft);
       padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
 pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+h1 code, h2 code, h3 code, h4 code, h5 code, h6 code { font: inherit; color: inherit; background: none;
+       border: 0; padding: 0; letter-spacing: inherit; }
 .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line); border-radius: 4px;
         background: var(--surface); color: var(--ink-muted); font: 600 12px "Exo 2", sans-serif;
         padding: 2px 8px; cursor: pointer; opacity: 0; }
