@@ -2049,8 +2049,20 @@ once it is seen working (Nexxus's choice, 2026-12-03).
   rewrites the six nations' rows, 72 bytes, as division 1, division 2,
   cup, league cup, the play-off where there is one, then the tier. The
   qualifying rounds still play. Built and read back on both releases
-  (Japanese `0x20fe40`); not seen in the game, so whether the screens
-  it opens handle a tier league is open
+  (Japanese `0x20fe40`). **Tested in PCSX2** (Nexxus's report and
+  screenshots, 2026-12-03, `LMAST-test-tiermenu.iso`, an England career
+  with the tutorial skip, July week 4): the English menu reads Premier
+  Division, Champions Division, English Cup, English League Cup,
+  Champions Division Playoff, English League 1, greyed as the others
+  are, and League 1 opens. But its page offers "Play-off" and "Match
+  description" (Trophy greyed) and the generic English League badge, not
+  a league's pages: competitions 50–55 also own the opening play-offs
+  (UIDs 142–147, `first-promote`, turns 93–95 of the year before), and
+  the screen shows the first schedule of the competition, the play-off,
+  not the tier league (UIDs 165–176). Needs that lookup changed before
+  it joins an edition (Nexxus: "could use more polish"); it is part of
+  the third tier extras, with the tier's missing player statistics, in
+  [`TODO.md`](../TODO.md#the-lmaster-mod)
   ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 ## Planned

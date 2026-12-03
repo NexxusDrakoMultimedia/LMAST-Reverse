@@ -420,6 +420,20 @@ aside, and every switch works on the Japanese release.
       player editor in the PAL release; first find its code and whether
       PAL still holds it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned))
+- [ ] **understand** Third tier extras (Nexxus's branch, 2026-12-03):
+      the screens around the third tier, kept out of the editions until
+      the whole set works, the way `tier-menu` is now. Known so far: the
+      Information menu lists the tier (`tier-menu`, seen working), but
+      its pages show the opening play-off, since competitions 50–55 also
+      own UIDs 142–147 and the screen takes a competition's first
+      schedule ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)); the
+      tier's players have no match statistics (Nexxus's report, a
+      Gillingham player's page); a lead, unchecked: the season-stats
+      row comes from the competition through `0x267bf8`, where 5 means
+      no record ([`RAM_MATCH.md`](DOC/RAM_MATCH.md)), though that path is
+      written for your club's players; and the tier's page shows the
+      generic English League badge. Find the screen's competition to
+      UID lookup first, then where other clubs' statistics are kept
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the
