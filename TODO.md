@@ -62,6 +62,11 @@ assumes they are being done.
    `EMBLEM/` folder's reading
    ([the task](#data),
    [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb)).
+5. **Parameters: sponsors**: where message 61's "remaining
+   negotiations" text is used, if anywhere, and the acceptance tables.
+   A trace in the game code, so nothing waits on it
+   ([the task](#parameters),
+   [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#still-unknown)).
 
 ## The goals, and what each still needs
 
