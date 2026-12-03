@@ -186,8 +186,9 @@ can play or share.
      saves get: careers in `-F`, or `-M` with any difficulty switch, and
      VS data in `-V`.
    - **Graphics** holds `modern-font` (the game's main text in Roboto
-     Condensed, for the European languages) and `realism`, which puts
-     LMAST Realism's crests and match pictures on the disc. The **Font file** box holds the font's file,
+     Condensed, for the European languages), `realism`, which puts
+     LMAST Realism's crests and match pictures on the disc, and
+     `wide-money` (up to 12 digits of euros and pounds). The **Font file** box holds the font's file,
      filled in when the editor finds it. The **LMAST Realism pack
      folder** box holds the pack's folder (a clone at `../LMAST-Realism`
      is filled in for you; change either box with Browse). If a ticked

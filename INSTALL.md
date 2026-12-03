@@ -180,7 +180,7 @@ Each group holds the switches of one feature:
 | `leagues` | full | a third tier under each second division, shown in the Information menu, balanced league schedules, and the national cups a turn earlier |
 | `names` | full | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
 | `stadiums` | full | every club at a ground of its real size, with sponsor boards |
-| `graphics` | full | LMAST Realism's crests and match pictures, and the game's main text in Roboto Condensed |
+| `graphics` | full | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
 | `eras` | full | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
 | `players` | full | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |

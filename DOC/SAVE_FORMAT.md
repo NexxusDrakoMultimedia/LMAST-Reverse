@@ -143,6 +143,26 @@ value gives that yen amount. So yen are the stored value × 100 ÷ 3, and
 £1 = ¥200. The stored unit (rate 12) isn't one of the three
 currencies.
 
+**How money is shown.** The screens show at most 10 digits of euros or
+pounds and 12 of yen, whatever the save holds. `wpMoney_GetStringMoney`
+(`0x29caa8`) converts the money to the chosen currency, then clamps it:
+yen to ±999,999,999,999 (`0x29cb08`–`0x29cb58`), euros and pounds to
+±9,999,999,999 (`0x29cb5c`–`0x29cbac`), though their digits are filled
+into a 12-digit template, `000,000,000,000` (`0x39f440`). Above
+£9,999,999,999 (stored 59,999,999,994) the money keeps counting and the
+screens keep showing 9,999,999,999. The header behind the counter
+(`WP::CTopBar::DrawMoney`, `0x2ad200`) draws its grey zeros from
+`0,000,000,000` (`0x559108`), or from `0000億0000万0000円` (`0x5590f0`)
+for yen in Japanese. The value is read as an s64 all the way
+(`WP::CNumberCounter::GetViewValue`, `0x29d148`, `ld`; `%ld` is 64-bit
+in this compiler). The conversion is the real ceiling:
+`plMisc_MoneyRate` multiplies before it divides, so above about
+3.07 × 10¹⁸ stored (about €768 quadrillion) the product overflows and
+the shown amount turns negative. The Japanese executable has the same
+clamps (`0x29bbc8`) and a 12-digit header template, `000,000,000,000`
+(SLPM `0x555248`). `--mod wide-money` lifts the euro and pound clamp to
+12 digits ([`LMASTER_MOD.md`](LMASTER_MOD.md#wide-money)).
+
 **Finances.** Money moves through `pwkGen_Income` (`0x244570`) and
 `pwkGen_Pay` (`0x2445f8`). Both change the s64 at block 0 `+0x0` and
 book the amount under a type in the month's accounts. When adding

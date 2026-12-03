@@ -527,6 +527,13 @@ You can build the mod in three editions from named switches
       The game settings' bytes are mapped too: VPF Import took Foul
       Replay's
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-game-settings-block-7))
+- [x] `--mod wide-money` (group `graphics`): euros and pounds show up to
+      12 digits, as yen do, where the retail game stops at
+      9,999,999,999, and the PAL header draws 12 grey zeros. How money
+      is shown is mapped: the clamps, the templates and where the
+      conversion overflows
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#wide-money),
+      [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 
 ## The end point
 

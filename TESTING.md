@@ -779,6 +779,17 @@ never with `--skip-tutorial`, which skips the opening playoffs
       whole, where the retail game shows "Cahwan"; say which screens
       you looked at
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
+- [ ] *Short.* 12 digits of money with `--mod wide-money` (the disc is
+      `LMAST-test-wide-money.iso`, built 2026-12-04 as LMASTER max with
+      `--test-build`; the memory card `LMAST-test-wide-money.ps2` in
+      PCSX2's memcards folder holds Nexxus's Union Berlin career with
+      the money set to £123,456,789,012). Put the card in slot 1, load
+      the career and check: the header shows `123,456,789,012` with no
+      grey zeros left, nothing overlaps the date or runs off its box;
+      the Finances screens show the same amount whole; and the club
+      plays on through a turn. Say how it looks, with a screenshot if
+      you can
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#wide-money))
 
 ## The end point
 

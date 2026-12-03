@@ -108,7 +108,7 @@ transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
-graphics (realism, modern-font), eras (club-eras, club-kits), players
+graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
 (player-editor), and test-tools
 (skip-tutorial, launcher), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
@@ -6934,6 +6934,87 @@ def plan_tour_costs(f, img):
     return plan_rates(f, img, "tour-costs")
 
 
+# --- wide-money: 12 digits of money (DOC/LMASTER_MOD.md#wide-money) -----------
+
+# wpMoney_GetStringMoney (SLES 0x29caa8) converts the money to the chosen
+# currency (plMisc_MoneyRate) and clamps it before it is drawn: yen to
+# +-999,999,999,999 (0x29cb08), euros and pounds to +-9,999,999,999
+# (0x29cb5c), though their digits go into a 12-digit template,
+# "000,000,000,000" (0x39f440). The yen clamp doesn't depend on the
+# currency, so the euro and pound branch (bnez $v0 at 0x29caf8) is sent to
+# it: 3 words on from its delay slot instead of 0x18. The Japanese build
+# (0x29bbc8) has the same shape with its own distance, so the run
+# slti $v0, $s0, 3; bnez $v0; addiu $v0, $zero, 3 is found in the
+# executable where ori $v0, $zero, 0xe8d4 (the 12-digit bound) follows
+# 3 words on, and its branch is checked to land on ori $v0, $zero, 0x9502
+# (the 10-digit one). The header (WP::CTopBar::DrawMoney, SLES 0x2ad200) draws its
+# grey zeros from "0,000,000,000" (0x559108): the PAL lui/addiu pair that
+# loads it (0x2ad23c and 0x2ad25c, both lui $a1 on the way to 0x2ad260)
+# loads the 12-digit template instead. The Japanese header already loads
+# a 12-digit one (SLPM 0x555248).
+MONEY_CLAMP_RUN = (0x2A020003, 0x24020003)      # slti $v0, $s0, 3 ... addiu $v0, $zero, 3
+MONEY_BOUND_10 = 0x34029502                     # ori $v0, $zero, 0x9502
+MONEY_BOUND_12 = 0x3402E8D4                     # ori $v0, $zero, 0xe8d4
+MONEY_TO_12 = 3                                 # words from the delay slot to the yen clamp
+MONEY_HEADER = ((0x2AD23C, 0x3C050056, 0x3C05003A),  # lui $a1, 0x56 -> 0x3a
+                (0x2AD25C, 0x3C050056, 0x3C05003A),
+                (0x2AD260, 0x24A59108, 0x24A5F440))  # addiu $a1, $a1, 0x9108 -> 0xf440
+MONEY_TEMPLATE_10 = (0x559108, b"0,000,000,000\0")
+MONEY_TEMPLATE_12 = (0x39F440, b"000,000,000,000\0")
+
+
+def plan_wide_money(f, img):
+    """Jobs for --mod wide-money: euros and pounds clamped at 12 digits,
+    and (PAL) 12 grey zeros in the header."""
+    if img.kind != "disc image":
+        raise ValueError("wide-money patches the executable, so it needs the whole disc "
+                         "image, not %s" % img.kind)
+    exe = SLES_FILE if img.port is None else JP_EXE_FILE
+    size = img.entry(exe).size
+    data = read_raw(f, img, exe, 0, size)
+    words = struct.unpack("<%dI" % (size // 4), data[:size // 4 * 4])
+    # The run also occurs twice in __ieee754_atan2 and atan2f; only the
+    # money clamp has the 12-digit bound 3 words on from the delay slot.
+    hits = [i + 1 for i in range(len(words) - 5)
+            if words[i] == MONEY_CLAMP_RUN[0] and words[i + 2] == MONEY_CLAMP_RUN[1]
+            and words[i + 1] >> 16 == 0x1440 and words[i + 2 + MONEY_TO_12] == MONEY_BOUND_12]
+    if len(hits) != 1:
+        raise ValueError("wide-money: %d places hold the money clamp's branch in %s, not 1; "
+                         "not the retail executable?" % (len(hits), exe))
+    at = hits[0]                                # the bnez, as a word index
+    held = words[at] & 0xFFFF
+    new = bnez(V0, MONEY_TO_12)
+    jobs, notes = [], []
+    if held == MONEY_TO_12:
+        notes.append("note: wide-money: the clamp is already 12 digits")
+    elif words[at + 1 + held] != MONEY_BOUND_10:
+        raise ValueError("wide-money: %s 0x%x doesn't branch to the 10-digit clamp; "
+                         "not the retail executable?" % (exe, at * 4 + EXE_BASE))
+    else:
+        jobs.append(Job(exe, at * 4, struct.pack("<I", new),
+                        "%s 0x%x (euros and pounds clamped at 12 digits)" % (exe, at * 4 + EXE_BASE),
+                        "wide-money"))
+    if img.port is not None:
+        notes.append("note: wide-money: the Japanese header already draws 12 grey zeros")
+        return jobs, notes
+    for addr, text in (MONEY_TEMPLATE_10, MONEY_TEMPLATE_12):
+        if data[addr - EXE_BASE:addr - EXE_BASE + len(text)] != text:
+            raise ValueError("wide-money: %s 0x%x doesn't hold %r; not the retail executable?"
+                             % (exe, addr, text[:-1].decode()))
+    for addr, old, to in MONEY_HEADER:
+        h = words[(addr - EXE_BASE) // 4]
+        if h == to:
+            continue
+        if h != old:
+            raise ValueError("wide-money: %s 0x%x doesn't hold the expected code; "
+                             "not the retail executable?" % (exe, addr))
+        jobs.append(Job(exe, addr - EXE_BASE, struct.pack("<I", to),
+                        "%s 0x%x (the header's 12 grey zeros)" % (exe, addr), "wide-money"))
+    if not jobs:
+        return [], ["note: wide-money is already applied"]
+    return jobs, notes
+
+
 # --- the switch table ----------------------------------------------------------
 
 # (name, plan, files it edits, description), in the order they run. A
@@ -7104,6 +7185,9 @@ SWITCHES = (
      "--copies and --dat"),
     ("modern-font", plan_modern_font, [SLES_FILE, FONT_FILE],
      "Graphics: the game's main text in Roboto Condensed (PAL release; needs --font <file>)"),
+    ("wide-money", plan_wide_money, [SLES_FILE],
+     "Graphics: money shows up to 12 digits in euros and pounds (999,999,999,999, "
+     "not 9,999,999,999), with 12 grey zeros in the header"),
     ("title-banner", plan_title_banner, TITLE_PACKS,
      "Title screen: a banner names the LMASTER Mod, its version and its edition (PAL and "
      "Japanese release; needs --font <file>)"),
@@ -7203,7 +7287,7 @@ GROUPS = (       # (name, title, switches)
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),
     ("stadiums", "Stadiums", ("special-stadium", "real-grounds", "sponsor-boards")),
-    ("graphics", "Graphics", ("realism", "modern-font")),
+    ("graphics", "Graphics", ("realism", "modern-font", "wide-money")),
     ("eras", "Club eras", ("club-eras", "club-kits")),
     ("players", "Edit players", ("player-editor",)),
     ("title-screen", "Title screen", ("title-banner",)),

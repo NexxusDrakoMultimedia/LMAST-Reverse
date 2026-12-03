@@ -45,7 +45,7 @@ level:
 | `leagues` | league-balance, national-cups, third-tier | – | yes | yes |
 | `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes |
 | `stadiums` | special-stadium, real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes |
-| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)) | – | yes | yes |
+| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), wide-money ([below](#wide-money)) | – | yes | yes |
 | `eras` (title "Club eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)) | – | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes |
 | `saves` | mod-saves | – | yes | yes |
@@ -2141,6 +2141,46 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   new one, and on the rebuilt disc (`LMAST-test-font2.iso`) the stray
   pixels are gone (Nexxus's report, 2026-11-14).
 
+## Wide money
+
+`--mod wide-money` (group `graphics`, LMASTER full and max, not lite:
+it changes the look and fixes nothing) shows up to 12 digits of euros
+and pounds, as the game already does for yen (Nexxus's request,
+2026-12-04). The retail game clamps the euro and pound amount it shows
+at 9,999,999,999, so a club richer than that keeps showing
+£9,999,999,999, and the header's counter has 10 places of grey zeros
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), "How money is
+shown"). The money itself is never clamped.
+
+```bash
+python SRC/patch_disc.py patch <retail iso> out.iso --mod wide-money
+```
+
+- **The clamp** (**confirmed**, `wpMoney_GetStringMoney`): the euro and
+  pound branch (`bnez $v0` at `0x29caf8`) jumps to the yen clamp at
+  `0x29cb08` instead of its own at `0x29cb5c`. The yen clamp doesn't
+  depend on the currency, so euros and pounds then stop at
+  ±999,999,999,999. Their digits already go into a 12-digit template.
+  One word changes (`14400018` → `14400003`). This clamp feeds every
+  screen that shows an amount, so every one can now show 11 or 12
+  digits.
+- **The header** (**confirmed**, `WP::CTopBar::DrawMoney`): its grey
+  zeros are loaded from `0,000,000,000` (`0x559108`) by the pair `lui
+  $a1, 0x56` (`0x2ad23c` and `0x2ad25c`, the two ways to `0x2ad260`) and
+  `addiu $a1, $a1, -0x6ef8` (`0x2ad260`). They load the game's own
+  `000,000,000,000` (`0x39f440`) instead: `lui $a1, 0x3a` and `addiu
+  $a1, $a1, -0xbc0`. Three words change.
+- **The Japanese release:** the switch finds the clamp's branch by its
+  words (`slti $v0, $s0, 3`, `bnez $v0`, `addiu $v0, $zero, 3`, with
+  the 12-digit bound 3 words on; the same run also appears twice in the
+  maths library's `atan2`, which the bound rules out) and changes it at
+  SLPM `0x29bc18` (`1440000f` → `14400003`). Its header already loads a
+  12-digit template, so it writes nothing there and says so.
+- **Not known yet:** whether the header's box has room for the four
+  extra characters, and whether the other money screens fit 11 or 12
+  digits. Only a club with more than £9,999,999,999 shows the
+  difference there ([`TESTING.md`](../TESTING.md)).
+
 ## Title banner
 
 `--mod title-banner` (group `title-screen`, in every edition, Nexxus's
@@ -2395,6 +2435,8 @@ hold them as tasks. The open questions behind the candidates:
   third tier rewrites ([The text](#the-text)).
 - Why Renew Mobile Site was disabled
   ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#still-unknown)).
+- Whether the header and the other money screens fit 12 digits of
+  euros or pounds ([Wide money](#wide-money)).
 - Which preloaded copy of the youth academy's comments the screen reads:
   `retail-text` patches both (`TACTICSLARGE` and `TACTICSMATCHLARGE`), so
   the first test on a disc says ([`TESTING.md`](../TESTING.md)).
