@@ -460,6 +460,13 @@ You can build the mod in three editions from named switches
       loops in place. Built and read back on both releases
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] Which combination each team runs (2026-12-04): `combiwatch.py`
+      finds both clubs' combination controllers in a save state or a
+      running PCSX2, reads each one's side from the team, and prints the
+      record running or last tried and the 11 it holds; `watch` logs
+      each start and tallies them per club. Checked against the four
+      save states of Nexxus's report
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations))
 - [x] The short `EDIT_EMBLEM` layer tables 93, 101 and 105 (2026-12-03):
       record 4 lost its key and holds a stray byte, so the crest editor
       found nothing for keys 4-11 of samples 20, 22 and 23, layer 1.

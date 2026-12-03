@@ -39,11 +39,10 @@ tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
 1. **The LMASTER Mod: the 475 combination records that never load**:
-   a fix that could go in lite, with the addresses already traced. The
-   running combination can now be read from memory (the team's
-   controller `+0x0` and `+0x6c4`, seen in a save state, 2026-12-04), so
-   what is left is a reader over PINE or from states, to judge the extra
-   records in a match first
+   a fix that could go in lite, with the addresses already traced.
+   `combiwatch.py watch pine` now logs every combination a team starts,
+   so what is left is a test disc that loads the extra records, then a
+   match watched with it to judge whether they play sensibly
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
 2. **Parameters: how the Sponsor screen picks from the eligible
@@ -445,7 +444,7 @@ aside, and every switch works on the Japanese release.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] **understand** Candidate: let the unused combination records load,
       and fix the pattern repeat check; decide first whether the extra
-      records play sensibly
+      records play sensibly (`combiwatch.py watch` logs which ones run)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] **understand** Candidate, waiting on Nexxus's decision: the 32
       dialogue categories cut before both releases (derby interviews, a

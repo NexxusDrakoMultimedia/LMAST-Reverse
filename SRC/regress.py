@@ -315,6 +315,8 @@ def checks():
         ("sponsortiers_selftest", ["sponsortiers.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The PCSX2 state checker's own test (a synthetic memory image; no state file needed).
         ("p2state_selftest", ["p2state.py", "selftest"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        # The combination watcher's reads and watch logic, on a synthetic memory image.
+        ("combiwatch_selftest", ["combiwatch.py", "selftest"], []),
         # The keeper kits of the kit standard (--mod club-kits).
         ("uniform_keepers", ["uniform.py", "keepers", "DAT/PLAYER"], ["DAT/PLAYER"]),
         # The executable's sound-bank and music tables, against SOUND/*.DAT.

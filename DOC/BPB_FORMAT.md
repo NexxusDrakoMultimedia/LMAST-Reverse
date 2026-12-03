@@ -457,19 +457,26 @@ match parameter for its kind:
 | 348–443 | 19–24 (`CA`) | 72: counterattack |
 | 444–539 | 25–30 (`PO`) | the average of 73 and 74 |
 
-If the roll fails, `0xc6288` is called on `+0x15c8`. The candidate
-starts (`0xc1af0`, the script by `0xc7770`, then `0xc1b08`) when
-`+0x15e0` is then non-zero; otherwise the next one is tried.
-**Confirmed**: `0xc1af0` stores the candidate's entry at the
-controller's `+0x6c0` and the record number of its combination object
-(entry `+0x80`, object `+0x4c`) at the controller's `+0x0`, and
-`0xc1b08` gives each participant (up to 4 words at the entry, `0x20`
-apart, the player in the low 16 bits) its order through `0xbefe0`,
-then sets the state to 4 (`0xc1958`). So the controller's `+0x0` is
-the record that runs or ran last, and `+0x6c4` = 4 while it runs
-([read from save states](#tested-in-pcsx2)). So the
+**Confirmed** (`0xc15a8` to `0xc1668`): for each candidate in turn,
+`0xc1af0` first stores its entry at the controller's `+0x6c0` and the
+record number of its combination object (entry `+0x80`, object `+0x4c`)
+at the controller's `+0x0`, and `0xc7770` loads its script. Then comes
+the roll. If the roll fails, `0xc6288` is called on `+0x15c8`. Either
+way the candidate starts only when `+0x15e0` is non-zero; otherwise the
+next one is tried. To start, `0xc1b08` gives each participant (up to 4
+words at the entry, `0x20` apart, the player in the low 16 bits) its
+order through `0xbefe0`, then sets the state to 4 (`0xc1958`). So the
 club's attack patterns come first, and a basic combination runs when
 none of them passes.
+
+So `+0x6c4` = 4 while a combination runs, and `+0x0` is then its
+record ([read from save states](#tested-in-pcsx2)). In any other state
+`+0x0` is only the last candidate tried, which may have failed. The
+clubs swap controllers at half-time, so until the next candidate is
+tried a controller's `+0x0` can hold the other club's record.
+[`combiwatch.py`](../SRC/combiwatch.py) reads all of this from a save
+state or a running PCSX2: the controller fields it uses are in its
+usage text.
 
 `0xc2340` copies a record into its combination object:
 
@@ -824,9 +831,9 @@ and from the team object's `+0x1788`, and read as
 
 | State | Side 0 | Side 1 |
 |---|---|---|
-| 1 | rival, idle (state 1), last ran basic record 14 | Union Berlin, **running record 300** (state 4, mode 3), participants 4, 9 and 7 |
-| 2 | rival, idle, last ran record 284 | Union Berlin, idle, last ran record 380 |
-| 3, 4 | Union Berlin, idle, last ran record 29 | team 120, idle, last ran record 12 |
+| 1 | rival, idle (state 1), last tried basic record 14 | Union Berlin, **running record 300** (state 4, mode 3), participants 4, 9 and 7 |
+| 2 | Union Berlin, idle, last tried record 284 | rival, idle; `+0x0` still holds 380, Union Berlin's record from before half-time |
+| 3, 4 | Union Berlin, idle, last tried record 29 | team 120, idle, last tried record 12 |
 
 - **The running combination shows in memory.** In state 1, Nexxus saw
   a combination play out, and Union Berlin's controller held record
@@ -838,13 +845,18 @@ and from the team object's `+0x1788`, and read as
   in both matches (a new shuffle each match, its patterns 300, 284 and
   380 both times), the rival set 0.
 - **The repeat check's bug, seen in a match.** Team 120's three
-  pattern slots all hold record 412 (pattern 22, `CA`): the check that
+  pattern slots all hold record 412 (pattern 23, `CA04`): the check that
   should stop a pattern being drawn twice only catches pattern 1.
 - **The team pointers.** The match engine G holds two team pointers at
-  `G + 0xa7f8` and `G + 0xa820` (**empirical**), but not by side: in
-  state 1 the first is side 0's team, in state 2 side 1's. Static
-  copies at `0x59ad04` and `0x59c404` matched in the first match and
-  were 0 in the second. A participant word carries the side in bit 16.
+  `G + 0xa7f8` and `G + 0xa820` (**empirical**), in club order, not by
+  side: the first is the home club's team in all four states (side 0
+  in states 1, 3 and 4, side 1 in state 2). Static copies at
+  `0x59ad04` and `0x59c404` matched in the first match and were 0 in
+  the second. A team's side is `[[team] + 0xc]` (**confirmed**:
+  `0xa9d58`, which `0xc1634` calls on the controller's `+0x15bc`, the
+  team the constructor `0xc07d8` stores there); it agreed with the
+  slot in all four states. A participant word carries the side in bit
+  16 too.
 - **What each player is doing** (**empirical**, state 3, checked on all
   22 players). Each player has one object of every play class, built
   with its slot id (`0xf7a80`, `0x104830`, `0x92560`–`0x9267c`), its
@@ -1002,4 +1014,17 @@ python SRC/bpb.py cbb DAT/GAME/COMBINATION2.CBB 0 3
 python SRC/sqb.py dis "DAT/GAME/COMBINATION2.CSB#2"
 python SRC/sles_disasm.py ISO/SLES_541.51 dis GetPLAYBOOK__Q33Pwk12PlayBookData makeBookTop SplitID
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc7a78 60 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc15a8 50 --sles ISO/SLES_541.51
+```
+
+`combiwatch.py` reads each team's combination controller from a save
+state's EE memory (`eeMemory.bin`, or the `.p2s` itself) or, as
+`pine`, from a running PCSX2. `watch` prints each combination as it
+starts and a tally per club at the end. `selftest` checks its reads on
+a built memory image.
+
+```bash
+python SRC/combiwatch.py show eeMemory.bin
+python SRC/combiwatch.py watch pine
+python SRC/combiwatch.py selftest
 ```
