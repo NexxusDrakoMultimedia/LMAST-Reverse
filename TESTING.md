@@ -197,7 +197,11 @@ match AI behaves.
       player in front that dribbles it out also works. Report the slot:
       the ball carrier's and the team's AI state can then be read from
       the state's memory
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md))
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md)). Nexxus sent four
+      on 2026-12-04, kept in PCSX2's `sstates/kept` folder: a
+      combination (read: [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)),
+      a wrong receiver and a backwards run (both saved a little late),
+      and the ball rolling out of touch. A stuck ball is still wanted
 
 ## Text
 

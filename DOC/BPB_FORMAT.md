@@ -459,7 +459,15 @@ match parameter for its kind:
 
 If the roll fails, `0xc6288` is called on `+0x15c8`. The candidate
 starts (`0xc1af0`, the script by `0xc7770`, then `0xc1b08`) when
-`+0x15e0` is then non-zero; otherwise the next one is tried. So the
+`+0x15e0` is then non-zero; otherwise the next one is tried.
+**Confirmed**: `0xc1af0` stores the candidate's entry at the
+controller's `+0x6c0` and the record number of its combination object
+(entry `+0x80`, object `+0x4c`) at the controller's `+0x0`, and
+`0xc1b08` gives each participant (up to 4 words at the entry, `0x20`
+apart, the player in the low 16 bits) its order through `0xbefe0`,
+then sets the state to 4 (`0xc1958`). So the controller's `+0x0` is
+the record that runs or ran last, and `+0x6c4` = 4 while it runs
+([read from save states](#tested-in-pcsx2)). So the
 club's attack patterns come first, and a basic combination runs when
 none of them passes.
 
@@ -802,6 +810,45 @@ preset area 8, sends participants 1 and 2 to area 0 (`Combi3 13` returns
 area 0 is the area just made (`0xc3878` stores it) wasn't checked. The
 participants are the ones the record's slots found
 ([above](#how-a-team-uses-the-combinations)).
+
+## Tested in PCSX2
+
+Nexxus's report, 2026-12-04: four save states of two career matches on
+an LMASTER max disc (0.7.0), Union Berlin (Nexxus's club, team 1)
+away to the rival (team 2) in states 1 and 2 and at home to team 120 in
+states 3 and 4. State 1 was saved while a combination ran; the others
+show other match bugs (`TODO.md`). Each team's controller was found
+from its vtable word (`0x253108` + the overlay's base, at `+0x161c`)
+and from the team object's `+0x1788`, and read as
+[above](#how-a-team-uses-the-combinations):
+
+| State | Side 0 | Side 1 |
+|---|---|---|
+| 1 | rival, idle (state 1), last ran basic record 14 | Union Berlin, **running record 300** (state 4, mode 3), participants 4, 9 and 7 |
+| 2 | rival, idle, last ran record 284 | Union Berlin, idle, last ran record 380 |
+| 3, 4 | Union Berlin, idle, last ran record 29 | team 120, idle, last ran record 12 |
+
+- **The running combination shows in memory.** In state 1, Nexxus saw
+  a combination play out, and Union Berlin's controller held record
+  300 (attack pattern 16, a `CT` pattern through the middle) in state 4,
+  with three participants. So a state, or a live read over PINE, can
+  tell which combination runs: controller `+0x0` and `+0x6c4`.
+- **Each team's 11 records** were as the setup above gives: 8 basic
+  records of one set and three pattern records. Union Berlin got set 1
+  in both matches (a new shuffle each match, its patterns 300, 284 and
+  380 both times), the rival set 0.
+- **The repeat check's bug, seen in a match.** Team 120's three
+  pattern slots all hold record 412 (pattern 22, `CA`): the check that
+  should stop a pattern being drawn twice only catches pattern 1.
+- **The team pointers.** The match engine G holds two team pointers at
+  `G + 0xa7f8` and `G + 0xa820` (**empirical**), but not by side: in
+  state 1 the first is side 0's team, in state 2 side 1's. Static
+  copies at `0x59ad04` and `0x59c404` matched in the first match and
+  were 0 in the second. A participant word carries the side in bit 16.
+- Nexxus's report: since the LMASTER build, combinations run much more
+  often, and where players used to turn and run backwards they now
+  often run a combination instead. Whether a switch causes it is not
+  checked.
 
 ## Still unknown
 

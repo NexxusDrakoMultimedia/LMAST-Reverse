@@ -39,9 +39,11 @@ tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
 1. **The LMASTER Mod: the 475 combination records that never load**:
-   a fix that could go in lite, with the addresses already traced. It
-   needs a way to tell over PINE which combination ran, so the extra
-   records can be judged in a match first
+   a fix that could go in lite, with the addresses already traced. The
+   running combination can now be read from memory (the team's
+   controller `+0x0` and `+0x6c4`, seen in a save state, 2026-12-04), so
+   what is left is a reader over PINE or from states, to judge the extra
+   records in a match first
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
 2. **Parameters: how the Sponsor screen picks from the eligible
@@ -448,12 +450,15 @@ are menu and data problems; the match bugs come after them.
 - [ ] **understand** Bug: on a switch of play from wing to wing, the
       player chosen to receive the ball is sometimes from the wrong side
       of the pitch. Find the receiver pick (the call-up of the selected
-      player on a long pass) and what it measures from
+      player on a long pass) and what it measures from. A state is in
+      (2026-12-04 slot 2, saved a little late)
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#still-unknown))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
-      Find the move order that sends the ball carrier back
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#still-unknown))
+      Find the move order that sends the ball carrier back. A state is
+      in (2026-12-04 slot 3, a little late: the carrier was fouled).
+      Nexxus now sees combinations run where players used to turn back
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: the ball sticks at a player's feet or in no
       man's land and the player stands still for a while, in quick play
       sometimes for a whole half. Find what holds the ball carrier's
