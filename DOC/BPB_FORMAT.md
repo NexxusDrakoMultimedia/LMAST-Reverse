@@ -869,12 +869,32 @@ and from the team object's `+0x1788`, and read as
   side 0. So "side 0" and the first 11 players follow the slot, not the
   club: tell the clubs apart by their records or team id.
 - **State 2, the wrong receiver.** Union Berlin's player 9 runs
-  `PlayPass` (object `0x1ca0370`, `0x80` bytes, slot id 10 at `+0xc`,
-  vtable word at `+0x44`; his `PlayRWTB` follows it) and was the last
-  ball holder, in zone 7 near the centre. The other 20 outfield players
-  run `PlayRunToPoint` or mark. So the state holds the pass as it is
-  made; which receiver it picked is in fields of `PlayPass` (`+0x48`
-  to `+0x7c`) or in the pass intentions that scored it, not traced yet.
+  `PlayPass` (object `0x1ca0370`, `0x80` bytes, vtable word at `+0x44`;
+  his `PlayRWTB` follows it) and was the last ball holder, in zone 7
+  near the centre. The other 20 outfield players run `PlayRunToPoint`
+  or mark. So the state holds the pass as it is made.
+  - The pass is stored as a `0x30`-byte kick record at the play's
+    `+0x50` (copied there by `GAMEPRG.REL 0xf8f00`). Its points are
+    16-bit integers in units of 1/25.6 (**confirmed**: the pass builder
+    `GAMEPRG.REL 0x56f68` multiplies by 25.6 and rounds before each
+    `sh`, and the pass intention at `GAMEPRG.REL 0xdb60c` reads `+0xc`
+    to `+0x10` and `+6` to `+0xa` back, times 0.0390625).
+  - The record's `+0xc` to `+0x10` is the target point. In state 2 it
+    is (12.34, 62.93, 0), and the passer's object (the play's owner at
+    `+8`, `0x1ca0250`) holds the same point as floats at `+0x60`
+    (12.36, 62.92, 0, 1.0); no other player's object has it set
+    (**empirical**, this state only). `+6` to `+0xa` is (213.0, 157.4,
+    1.09), which is off the pitch, so it is not a position; what it is
+    is not traced.
+  - The play's own `+0xc` is not a receiver. The pass intention clears
+    it right after it stores the kick (`GAMEPRG.REL 0xdb6fc`), and
+    `0xf8d70` copies it from the play being replaced, so it counts up
+    from the kick (10 in `PlayPass`, 9 in `PlayRWTB`): most likely
+    frames (**empirical**).
+  - Which player stood at the target is not known yet: the players'
+    positions in memory are not found. The objects' `+0x1860` holds a
+    vec4 that is a point for side 1's players but not side 0's, so it
+    is not their position.
 - Nexxus's report: since the LMASTER build, combinations run much more
   often, and where players used to turn and run backwards they now
   often run a combination instead. Whether a switch causes it is not
