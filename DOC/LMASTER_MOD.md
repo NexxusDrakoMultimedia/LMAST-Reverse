@@ -2059,10 +2059,14 @@ once it is seen working (Nexxus's choice, 2026-12-03).
   a league's pages: competitions 50–55 also own the opening play-offs
   (UIDs 142–147, `first-promote`, turns 93–95 of the year before), and
   the screen shows the first schedule of the competition, the play-off,
-  not the tier league (UIDs 165–176). Needs that lookup changed before
-  it joins an edition (Nexxus: "could use more polish"); it is part of
-  the third tier extras, with the tier's missing player statistics, in
-  [`TODO.md`](../TODO.md#the-lmaster-mod)
+  not the tier league (UIDs 165–176) (Nexxus: "could use more
+  polish"). So the switch now also rewrites that lookup,
+  `SIMPRG.REL 0x4718`, in its own 36 words: UIDs 142–147 give
+  competition 48, in no menu row, so the tier's entry finds the tier
+  league; the group-stage ranges give the same as before, and the two
+  relocated calls keep their words. Built and read back on both
+  releases (Japanese `0x46e8`), not yet seen in the game. Part of the
+  third tier extras in [`TODO.md`](../TODO.md#the-lmaster-mod)
   ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 ## Planned

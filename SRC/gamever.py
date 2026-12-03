@@ -124,6 +124,7 @@ ADDRESSES = (
     ("patch_disc", "PLGI_GET", "exe", 0xc),
     ("patch_disc", "FATIGUE_CLAMP", "exe", 0x1c),
     ("patch_disc", "TIER_MENU", "SIMPRG.REL", 0x48),
+    ("patch_disc", "UID_COMPE", "SIMPRG.REL", 0x40),
 )
 
 

@@ -423,17 +423,27 @@ aside, and every switch works on the Japanese release.
 - [ ] **understand** Third tier extras (Nexxus's branch, 2026-12-03):
       the screens around the third tier, kept out of the editions until
       the whole set works, the way `tier-menu` is now. Known so far: the
-      Information menu lists the tier (`tier-menu`, seen working), but
-      its pages show the opening play-off, since competitions 50–55 also
-      own UIDs 142–147 and the screen takes a competition's first
-      schedule ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)); the
-      tier's players have no match statistics (Nexxus's report, a
-      Gillingham player's page); a lead, unchecked: the season-stats
-      row comes from the competition through `0x267bf8`, where 5 means
-      no record ([`RAM_MATCH.md`](DOC/RAM_MATCH.md)), though that path is
-      written for your club's players; and the tier's page shows the
-      generic English League badge. Find the screen's competition to
-      UID lookup first, then where other clubs' statistics are kept
+      Information menu lists the tier (`tier-menu`, seen working), and
+      the switch now also makes the tier's entry open the tier league
+      instead of the opening play-off (built, its check in `TESTING.md`)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). The tier's
+      players have no match statistics (Nexxus's report, a Gillingham
+      player's page). Your club's statistics row comes from
+      `PLRESOURCESIM` entry 8, which lists UIDs 0–163 only, so a tier
+      match (UIDs 165–176) counts as kind 5, not counted
+      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-8-statistics-row-per-schedule-uid));
+      12 of its 16 records for the VS UIDs 148–163, already kind 5, could
+      list the tier UIDs instead, same size; that is page 3 of the player
+      screen, Season and Career Stats, shown for your players only. Page
+      1's league block (competition, games, appraisal points, goals,
+      assists, cards), shown for every player and empty for a tier club's
+      (Nexxus's screenshots), is `WP::CDetailManager::ConvertPlayer_CompeRecord`
+      (SLES `0x284f90`): it takes the team's league UID from `PlTeamData
+      +0x41f4` (or the UID the caller passes) and the figures from
+      `jmScheEuro_GetPlayerRecord` (`0x2e71f0`, through the schedule's
+      entrants), showing nothing when that fails; which of the two fails
+      for a tier club isn't traced. The tier's page also shows the
+      generic English League badge
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

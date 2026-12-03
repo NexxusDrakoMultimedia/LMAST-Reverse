@@ -2639,6 +2639,17 @@ def _subs_score_code(gi_hi, gi_lo):
         jr(RA),
         NOP,
     ]
+    out = _assemble(prog)
+    if len(out) > SUBS_SCORE_WORDS:
+        raise ValueError("computer-subs: the new score takes %d words, more than %d"
+                         % (len(out), SUBS_SCORE_WORDS))
+    return out + [NOP] * (SUBS_SCORE_WORDS - len(out))
+
+
+def _assemble(prog):
+    """Words for `prog`: instruction words, label strings, and branches
+    ("b", label), ("beqz"|"bnez", reg, label), ("bne", rs, rt, label)
+    whose offsets are counted in words from the delay slot."""
     labels, n = {}, 0
     for item in prog:
         if isinstance(item, str):
@@ -2663,10 +2674,7 @@ def _subs_score_code(gi_hi, gi_lo):
             out.append(w)
         else:
             out.append(item)
-    if len(out) > SUBS_SCORE_WORDS:
-        raise ValueError("computer-subs: the new score takes %d words, more than %d"
-                         % (len(out), SUBS_SCORE_WORDS))
-    return out + [NOP] * (SUBS_SCORE_WORDS - len(out))
+    return out
 
 
 def plan_computer_subs(f, img):
@@ -2742,6 +2750,76 @@ TIER_MENU_NEW = ((0, 1, 4, 5, 2, 50), (6, 7, 9, 10, 51, 0xFFFF), (11, 12, 14, 15
                  (27, 28, 31, 32, 29, 55))
 
 
+# A menu entry finds its schedule among the loaded ones
+# (getNowCompetitionUIDList, kept at module +0x5098): the first UID whose
+# competition, from 0x4718, is the entry's. Competitions 50-55 also own
+# the opening play-offs, UIDs 142-147 (first-promote), loaded the year
+# before and still loaded in the first season, so the tier's entry found
+# the play-off. 0x4718 is rewritten in its own 36 words: the list is read
+# before GetScheEuro (so $s1 isn't needed), the four group-stage ranges
+# become two tests, and UIDs 142-147 give 48 (the Youth League, not in
+# the menu), so they match nothing. Its two calls keep their words, which
+# the loader relocates (GetScheEuro at 0x472c, getScheCompe_FromTBB at
+# 0x4788).
+UID_COMPE = 0x4718
+UID_COMPE_OLD = bytes.fromhex(
+    "d0ffbd272000b07f1000b17f2d80a0000000bfff0000000c2d8880002d204000808010009850228e"
+    "2180020200000586c6ffa2240a00422c0f00401422000224bcffa2240900422c0b00401423000224"
+    "a9ffa2241000422c070040142d00022499ffa2241400422c030040142f0002240000000c28008424"
+    "2000b07b1000b17b0000bfdf0800e0033000bd2700000000")
+
+
+def _uid_compe_code():
+    """The new 0x4718 (36 words, the last the padding before 0x47a8)."""
+    def lh(rt, off, rs): return _i(0x21, rs, rt, off)
+    def subu(rd, rs, rt): return _r(rs, rt, rd, 0x23)
+    jal_ext = 0x0C000000                    # the loader writes the target (external reloc)
+    prog = [
+        addiu(SP, SP, -0x30),
+        sq(S0, 0x20, SP),
+        sd(RA, 0, SP),
+        lw(V0, 0x5098, A0),                 # the module's UID list
+        sll(A1, A1, 2),
+        jal_ext,                            # 0x472c: GetScheEuro
+        addu(S0, V0, A1),                   # &list[i]
+        move(A0, V0),
+        lh(A1, 0, S0),                      # the UID
+        addiu(V1, A1, -58),
+        sltiu(AT, V1, 19),                  # 58-76: the European League's groups and rounds
+        ("beqz", AT, "knockout"),
+        sltiu(AT, V1, 10),
+        addiu(V0, ZERO, 35),
+        ("b", "ret"),
+        subu(V0, V0, AT),                   # 58-67 -> 34, 68-76 -> 35
+        "knockout",
+        addiu(V1, A1, -87),
+        sltiu(AT, V1, 36),                  # 87-122: the national cups' groups and rounds
+        ("beqz", AT, "playoff"),
+        sltiu(AT, V1, 16),
+        addiu(V0, ZERO, 47),
+        subu(V0, V0, AT),
+        ("b", "ret"),
+        subu(V0, V0, AT),                   # 87-102 -> 45, 103-122 -> 47
+        "playoff",
+        addiu(V1, A1, -142),
+        sltiu(V1, V1, 6),                   # 142-147: the opening play-offs
+        ("bnez", V1, "ret"),
+        addiu(V0, ZERO, 48),                # -> 48, in no menu row
+        jal_ext,                            # 0x4788: getScheCompe_FromTBB
+        addiu(A0, A0, 0x28),
+        "ret",
+        lq(S0, 0x20, SP),
+        NOP,                                # (was lq $s1: no longer saved)
+        ld(RA, 0, SP),
+        jr(RA),
+        addiu(SP, SP, 0x30),
+        NOP,
+    ]
+    out = _assemble(prog)
+    assert len(out) == 36 and out[5] == jal_ext and out[28] == jal_ext, len(out)
+    return out
+
+
 def plan_tier_menu(f, img):
     """Jobs for --mod tier-menu."""
     def rows(table):
@@ -2749,7 +2827,10 @@ def plan_tier_menu(f, img):
     return word_jobs(f, img, "tier-menu", [
         (NEGO_FILE, TIER_MENU, rows(TIER_MENU_OLD), rows(TIER_MENU_NEW),
          "%s 0x%x (Information menu: the third tier in, cup qualifying out)"
-         % (NEGO_FILE, TIER_MENU))])
+         % (NEGO_FILE, TIER_MENU)),
+        (NEGO_FILE, UID_COMPE, UID_COMPE_OLD, words(*_uid_compe_code()),
+         "%s 0x%x (Information menu: the opening play-offs match no entry)"
+         % (NEGO_FILE, UID_COMPE))])
 
 
 def sles_word_run(addr, old, new, what):

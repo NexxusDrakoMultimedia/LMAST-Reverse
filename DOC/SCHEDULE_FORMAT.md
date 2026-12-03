@@ -57,7 +57,13 @@ module's byte `+0x59f0`). Its rows are the Information menu column
 below, in order: England, France, Germany, Italy, Spain, the
 Netherlands, European Cup, Other Major Cups and National Match. A
 competition missing from it never shows: 33, 44, 46, 48 and 49, and the
-third tier's 50–55 ([`UID_LIMITS.md`](UID_LIMITS.md)). The test switch
+third tier's 50–55 ([`UID_LIMITS.md`](UID_LIMITS.md)). An entry opens
+the first loaded schedule of its competition (**confirmed**): the
+module keeps the loaded UIDs (`getNowCompetitionUIDList`, at module
+`+0x5098`, filled at `SIMPRG.REL 0x3bcc`) and `0x4718` gives a UID's
+competition, with UIDs 58–67, 68–76, 87–102 and 103–122 (the European
+and national cups' groups and rounds) counted as 34, 35, 45 and 47.
+The test switch
 `--mod tier-menu` lists the tier last in each nation's row in place of
 cup qualifying ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). An entry is greyed out while its
 competition has no fixtures yet, and again some time after it has
