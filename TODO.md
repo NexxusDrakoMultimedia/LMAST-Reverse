@@ -62,11 +62,6 @@ assumes they are being done.
    `EMBLEM/` folder's reading
    ([the task](#data),
    [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb)).
-5. **Parameters: injuries**: how many game days an injury value lasts,
-   the injury chance, and what makes the match report a heavy injury. A
-   trace in the game code, so nothing waits on it
-   ([the task](#parameters),
-   [`INJURIES.md`](DOC/INJURIES.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -170,8 +165,10 @@ The club game:
       each sponsor frees
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#still-unknown),
       [`CAMP_FORMAT.md`](DOC/CAMP_FORMAT.md#still-unknown))
-- [ ] **understand** Injuries: how many game days an injury value lasts,
-      the injury chance, and what makes the match report a heavy injury
+- [ ] **understand** Injuries: what calls the practice run (once a turn
+      fits the condition line's labels, but isn't traced), and the match
+      engine's chance of an injury and of a heavy one (what writes the
+      foul record's word at `+8`)
       ([`INJURIES.md`](DOC/INJURIES.md#still-unknown))
 - [ ] **understand** Sponsors: where message 61's "remaining
       negotiations" text is used, if anywhere (the Japanese release

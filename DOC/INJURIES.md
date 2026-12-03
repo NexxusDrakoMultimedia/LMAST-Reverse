@@ -45,8 +45,12 @@ by age. A rested player almost never gets one:
 The condition line counts down as the player recovers. A "six months"
 injury later shows "three months" and then a light-injury message.
 "Three months" is only a label: how many game days an injury value
-lasts depends on the recovery rate (below), which hasn't been timed in
-game.
+lasts depends on the recovery rate (below). Worked out from the code,
+the labels fit one recovery step a turn: a resting player loses about
+180 a step, so a kind-3 injury lasts about 28 turns (three and a half
+months, at 8 turns a month) and a "week" one 2–4 turns
+([below](#how-long-an-injury-lasts), **empirical**: not timed in the
+game).
 
 That is the retail game. The LMASTER Mod's `injury-odds` doubles the
 long injuries ([below](#more-long-injuries-injury-odds)) and
@@ -57,7 +61,7 @@ long injuries ([below](#more-long-injuries-injury-odds)) and
 
 | Address | Symbol | What it shows |
 |---|---|---|
-| `0x21aa00` | `plPinfo_CheckKega` | the practice injury check. Returns at once for a match (`PlPracNo` −1, `0x21aa38`), so its match branches are dead code. At most 3 injuries until the counter at `0x390840` is reset by `plPinfo_CheckKegaInitialize` (`0x21a9f0`). The chance is `0x219f90`(age, `+0x1e6`, fatigue, power, motivation) out of 10,000 |
+| `0x21aa00` | `plPinfo_CheckKega` | the practice injury check. Returns at once for a match (`PlPracNo` −1, `0x21aa38`), so its match branches are dead code. At most 3 injuries until the counter at `0x390840` is reset by `plPinfo_CheckKegaInitialize` (`0x21a9f0`). The chance is `0x219f90`(age, injury resistance `+0x1e6`, fatigue, power, motivation, medical room, practice number) out of 10,000 ([below](#the-injury-chance)) |
 | `0x21aad4`–`0x21ab08` | (same) | an injured player who gets a kind no worse than his current one gets his current kind + 1 instead (8 at most) |
 | `0x21ab38`–`0x21abb4` | (same) | a heavy practice injury (kind ≥ 3) only happens to a player in your squad, and only if another of your 25 players can play. Otherwise there is no injury |
 | `0x21a068` | `judgeKegaKind` | picks the kind: row = (fatigue `+0x23c` + 50 at age 30–34, + 100 at 35+) ÷ 100 of a 9-column percentage table. Practice uses `0x532c28`, matches use `0x532c90` |
@@ -65,7 +69,10 @@ long injuries ([below](#more-long-injuries-injury-odds)) and
 | `0x111730` | `fcEuroRand_Get0toI` | `(rand16 × n) >> 16`, so 0 to n − 1. `calcKegav` never picks past the last pair |
 | SIMPRG.REL `0x163638`–`0x16370c` | (match results) | match injuries: for each of up to 8 injury records in the result, `judgeKegaKind` with the match table, the same +1 rule, then: if the record's word at `+8` is 0, kinds 3+ become 0; otherwise kinds 0–2 become 3. Then `calcKegav` and `_plPinfo_SetKega` |
 | `0x211758` | `PlGiTask::Injury` | the match engine's injury report. Its last argument, `PlInjuryType`, sets the light (0) or heavy (non-zero) flag. GAMEPRG.REL calls it with 1 at `0x19cf78` and `0x19eefc`, and with 0 at `0x19d030` and `0x19efa4`. SIMPRG.REL `0x17275c` (the simulated match) takes it from a table |
-| SIMPRG.REL `0x158d50`–`0x158dc8` | (practice) | each practice slot: the injury check, then for an injured player `plPinfo_CalcKegaDecrease` and `plPinfo_CheckRecover` (`0x21ae30`) |
+| GAMEPRG.REL `0x19cee8`, `0x19ee6c` | (match engine) | both report sites, right after the card report, read the word at `+8` of the foul record (match state `+0x891c` + `0x58`, set at `0x19cc98`): 2 reports a heavy injury, 1 a light one, anything else none |
+| SIMPRG.REL `0x158c98`, `0x158d50`–`0x158dc8` | (practice) | each practice slot, for your own team's players (`pwkTeam_GetMyTeamData`): the injury check, then for an injured player `plPinfo_CalcKegaDecrease` and `plPinfo_CheckRecover` (`0x21ae30`). A player already injured or recovered in this run is skipped. Practices 26–28 (conditioning, rest, extra rest) and the six at SIMPRG.REL `0x1d9c10` (124, 125, 130, 131, 132, 134: fatigue recovery, early injury recovery, the two therapies, breathing, rehabilitation) skip the injury check |
+| SIMPRG.REL `0x158a68`, `0x159908` | (practice) | the two callers of the slot: the team practice (as practice `0x17`, the practice match, on a tour or when a flag is set) and the individual practice (in `0x159548`, which `0x158a8c` calls). So a run gives an injured player up to two recovery steps |
+| SIMPRG.REL `0x15a300`, `0x15a4b8` | (practice menu) | a heavily injured player (`plPinfo_IsHkega`) is put on team practice `0x1c`, extra rest; the automatic rest choice returns 27 |
 | `0x21ac28` | `plPinfo_CalcKegaDecrease` | recovery per slot: a base by practice number (match −1: 70, or 0–20; `0x1b`/`0x1c` 180; `0x7d`/`0x84` 250; `0x82`/`0x83` 300; `0x86` 400; others 0–60), × (1 + a staff factor from the table at `0x532a28` + 0.0015 × the coaches' points) × (1 + (26 − age) ÷ 52) |
 | `0x216dc8` | `plPinfo_KegaRecoverDaysChno` | the condition-line message, below |
 | `0x285778`–`0x2857e0` | `WP::CDetailManager::ConvertPlayer_Condition` | shows message `chno + 1` of category 200 for an injured player |
@@ -74,6 +81,71 @@ That the word at `+8` of a match injury record is the `PlInjuryType` is
 **empirical**: it is the only light/heavy value the match engine reports,
 but the copy into the result (`PlGiTask::GetResult`, `0x211dc8`) hasn't
 been traced.
+
+### The injury chance
+
+`0x219f90` gives the chance of a practice injury, out of 10,000, as a
+random base times one plus three terms (all **confirmed**):
+
+```text
+chance = base × (1 + age term + medical room term + practice term)
+```
+
+| Term | Function | Value |
+|---|---|---|
+| base | `0x219e18` | a random value from min to max in the table at `0x532ae8`: 10 rows × 8 columns × (s16 min, s16 max) |
+| age | `0x219dd8` | 0 under 23, +0.1 at 23–31, +0.2 at 32 and over |
+| medical room | `0x21a288` | −0.05, −0.1 or −0.15 for the best of club-house equipment 33, 34 and 35 (Medical Room 1–3, message 750:833–835) among the 8 slots of `pwkTeam_GetChouse` `+5` |
+| practice | `0x219f50` | +0.15 for the practice match (23, `0x17`), +0.05 for practice numbers 0–6, otherwise 0 |
+
+A player who already has a light injury gets `0x21a030`(value) =
+value ÷ 300 + 10 more.
+
+The column is the player's injury resistance, `PlPinfo` `+0x1e6`
+(0–7, copied from the player database's byte `+0x4e`; see
+[`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)). The row is (fatigue × 4 ÷ 10 +
+1000 − power + a motivation part) ÷ 120, held to 0–9. The motivation
+part (thresholds at `0x532970`, adds at `0x532988`) is 200 for
+motivation up to 13,107, 150 up to 19,660, 50 up to 26,214 and 0 above.
+So a tired, weak or unmotivated player lands in a later row:
+
+| Row | Column 0 | Column 3 | Column 7 |
+|---|---|---|---|
+| 0 | 10–90 | 10–85 | 10–80 |
+| 1 | 20–90 | 20–85 | 10–80 |
+| 2 | 10–100 | 10–90 | 20–85 |
+| 3 | 30–100 | 30–90 | 30–85 |
+| 4 | 50–100 | 30–100 | 30–90 |
+| 5 | 30–110 | 50–100 | 10–100 |
+| 6 | 50–150 | 50–110 | 30–100 |
+| 7 | 100–200 | 100–180 | 70–150 |
+| 8 | 150–300 | 100–300 | 100–200 |
+| 9 | 150–350 | 100–350 | 100–250 |
+
+So a rested player risks well under 1% a practice slot, and an
+exhausted one up to about 5%; a higher resistance mostly lowers the top
+of the range.
+
+### How long an injury lasts
+
+The recovery step (`plPinfo_CalcKegaDecrease`, in the table above) runs
+in each practice slot an injured player is in, up to two a run (team
+and individual practice). A heavily injured player is put on extra rest
+(base 180), and a light one keeps his practice. Assuming one run a turn
+(96 turns a year, 8 a month; **empirical**, the call of the run each
+turn isn't traced), a resting player with no staff bonus at age 26
+loses about 180 a turn:
+
+| Injury | Value | Turns | About |
+|---|---|---|---|
+| kind 0 | 250–600 | 2–4 | a week to two |
+| kind 3 | 4,000–6,000 | 22–33 | three to four months |
+| kind 5 | 10,001+ | 56+ | seven months or more |
+
+These fit the labels on the condition line ("a week", "three months"),
+which suggests the labels were set for one step a turn. A heavy injury
+also turns light on the way down (below), and the light messages then
+count the rest. Not timed in the game.
 
 ### The kind tables
 
@@ -242,11 +314,14 @@ injury in the right range on the Squad screen.
 
 ## Still unknown
 
-- How many game days one injury value lasts: how often practice slots
-  run, and which practice number an injured player gets.
-- What `0x219f90` computes (the injury chance) and what `+0x1e6` is.
-- What decides a heavy or light report in the match engine
-  (GAMEPRG.REL around `0x19cf00` and `0x19ee80`).
+- How often the practice run happens: once a turn fits the condition
+  line's labels, but the call isn't traced (`0x158330` sits in the
+  training module's table at SIMPRG.REL `0x20f3bc`; its caller is
+  unknown), and no recovery has been timed in the game.
+- What the match engine writes into the foul record's word at `+8` (2
+  heavy, 1 light): the chance of a match injury, and of a heavy one.
+- Why the practice term counts practice numbers 0–6 and not 7, which
+  may be an off-by-one in the game.
 - How kind 8 shows on the condition line (`0x285778` skips the
   message for it).
 - What the heavy-to-light chances at `0x532aa0` and `0x532d98` are, so
@@ -259,6 +334,10 @@ injury in the right range on the Squad screen.
 python SRC/sles_disasm.py ISO/SLES_541.51 dis judgeKegaKind calcKegav plPinfo_KegaRecoverDaysChno
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plPinfo_CheckKega__
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x163638 60 --sles ISO/SLES_541.51
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x219f90 40
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x219e18 50
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x158c98 80 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x19cee8 40 --sles ISO/SLES_541.51
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --lang 1 --cat 200
 python -c "import sys; sys.path.insert(0, 'SRC'); import patch_disc as p; d = open('ISO/SLES_541.51', 'rb').read(); print(p.injury_odds({a: d[a - p.EXE_BASE:a - p.EXE_BASE + 99] for a in p.INJURY_TABLES}))"
 ```

@@ -66,6 +66,12 @@ and match tendencies are understood well enough to change.
       path kinds
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-tendencies),
       [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md))
+- [x] The practice injury chance (a random base by fatigue, power,
+      motivation and injury resistance, raised by age and the practice
+      match, lowered by the medical room), how the match engine marks a
+      heavy injury, which practices skip the injury check, and how long
+      an injury lasts at one recovery step a turn
+      ([`INJURIES.md`](DOC/INJURIES.md#the-injury-chance))
 - [x] The travelling salesman's items and their match boosts
       ([`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#the-salesmans-items))
 
