@@ -38,7 +38,24 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+1. **The LMASTER Mod: every player with a first name and a surname**
+   (`S.Aguero` as Sergio Aguero): find how wide the name fields are and
+   what `realnames.py` and `--mod real-names` already cover, then build
+   a switch. The first step is research, and nothing waits on it
+   ([the task](#the-lmaster-mod),
+   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
+2. **The LMASTER Mod: the 475 combination records that never load**:
+   a fix that could go in lite, with the addresses already traced. It
+   needs a way to tell over PINE which combination ran, so the extra
+   records can be judged in a match first
+   ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
+   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
+3. **The LMASTER Mod: computer clubs' kits changing by season**, data
+   only through `UNIFORM_LIST.TBB`: pick which shirt, shorts and socks
+   designs can swap while each club keeps its own colours. The choice
+   of designs is Nexxus's
+   ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_listtbb)).
+4. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -347,49 +364,21 @@ aside, and every switch works on the Japanese release.
       (SLPM-66316), except the modern font, which may be PAL only
       (Nexxus's choice, 2026-11-13). The release itself is Nexxus's call,
       when testing, features and reverse engineering feel complete; this
-      is its one firm requirement. Every switch builds on the Japanese
-      disc, and so do LMASTER lite, full and max (`real-names` and
-      `third-tier` 2026-11-12, `club-kits`, `club-eras` and `realism`
-      2026-11-21). Left:
-      the third tier's rules text in Japanese (Nexxus's choice,
-      2026-11-19: write it in Japanese; written and built in on
-      2026-11-21, `tier_text_edits_jp`, but **in need of a checker**: no
-      one on the project reads Japanese, so a reader of Japanese must
-      check it in [`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)),
-      and running a Japanese disc built
-      with the switches in the game (a third-tier disc boots, starts a
-      career, reaches the tutorial's playoffs and saves and loads,
-      Nexxus's reports 2026-11-12)
+      is its one firm requirement. Every switch and LMASTER lite, full
+      and max build on the Japanese disc. Left: the third tier's rules
+      text in Japanese (written and built in, Nexxus's choice of
+      2026-11-19) needs a reader of Japanese to check it
+      ([`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)),
+      and a Japanese disc built with the switches needs playing in the
+      game beyond the tutorial's playoffs (a third-tier disc boots,
+      starts a career and saves and loads, Nexxus's reports 2026-11-12)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc))
 - [ ] **write** The real names in Japanese on the Japanese disc
       (Nexxus's wish, 2026-11-12): `--mod real-names` there writes the
-      English names in ASCII for now. The 1,069 names (clubs, stadiums,
-      nations, competitions and stages) would need half-width katakana
-      forms like the original game's (Nexxus's choice, 2026-11-12), in a
-      new column of `SRC/realnames.csv` that `realnames.py` writes into
-      slot 0 in place of the ASCII name where it has one (`mbb.py`
-      already encodes the half-width kana and the voiced-kana bytes,
-      [`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#japanese-voiced-kana)). A draft
-      can be made here, but someone who reads Japanese should check it
-      (the game's own katakana names for the unlicensed clubs are in the
-      Japanese `MES.PAC` to follow, such as ﾊﾞｰﾐﾝｶﾞﾑ for Birmingham).
-      Nexxus's rule, 2026-11-19: names the Japanese disc already has in
-      Japanese stay as they are. A draft is made in
-      `names/real-names-japanese-draft.csv` (git-ignored, with the retail
-      Japanese beside each name) and its shareable twin
-      `SRC/realnames_ja_draft.csv` (tracked, no game text: each row carries
-      a `jah`, the first 16 bytes of the SHA-256 of the retail message's
-      raw bytes in hex, as in the SakaTsuku Tokudaigou 2 English patch's
-      `docs/l10n-format.md`; the id is the key and the hash only proves
-      the row still points at the message it was written for, and a
-      blank `correction` column is for a reader of Japanese): 690 names in
-      katakana, full width to read and half width as the game writes
-      them (98 clubs, 421 stadiums, 48 competitions and 123 stages, the
-      competitions in their real-world names, such as the Premier
-      League), and 379 rows left as the retail Japanese text has them,
-      which already name the real club or place (335 clubs and national
-      teams, 8 nations, 36 stadiums); it waits for a reader of Japanese, then
-      becomes a column of `SRC/realnames.csv`
+      English names in ASCII for now. A draft of 690 names in half-width
+      katakana is made (`SRC/realnames_ja_draft.csv`) and waits for a
+      reader of Japanese; then it becomes a column of
+      `SRC/realnames.csv` that `realnames.py` writes into slot 0
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
 - [ ] **distribute** LMASTER Mod's build for the two switches that draw
       with a font file (`modern-font` and `title-banner`, 2026-11-13):
@@ -402,45 +391,17 @@ aside, and every switch works on the Japanese release.
       and fix the pattern repeat check; decide first whether the extra
       records play sensibly
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [ ] **understand** Candidate, waiting on Nexxus's decision: the 32
+      dialogue categories cut before both releases (derby interviews, a
+      facilities tour, notices). Restoring them needs new triggers in
+      the event system and new English text, so decide first whether
+      the mod should add new content
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
+      [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
 - [ ] **understand** Possible, for full and max: the Japanese in-game
       player editor in the PAL release; first find its code and whether
       PAL still holds it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned))
-- [ ] **understand** Third tier extras (Nexxus's branch, 2026-12-03):
-      the screens around the third tier. The Information menu lists the
-      tier and opens its league pages (built as `tier-menu`, seen
-      working, and merged into `third-tier` for LMASTER 0.7.0, Nexxus's
-      choice, 2026-12-03; a table with games and a play-off are still
-      to see in `TESTING.md`)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu)). The tier's
-      players have no match statistics (Nexxus's report, a Gillingham
-      player's page). Page 3 of the player screen (Season and Career
-      Stats, your players only) would leave tier matches out, since
-      `PLRESOURCESIM` entry 8 lists UIDs 0–163 only
-      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-8-statistics-row-per-schedule-uid)),
-      but your club never plays a tier match (the game is over first,
-      Nexxus's note), so it needs no change. Page 1's league block (competition, games, appraisal points, goals,
-      assists, cards), shown for every player and empty for a tier club's
-      (Nexxus's screenshots), is `WP::CDetailManager::ConvertPlayer_CompeRecord`
-      (SLES `0x284f90`): it takes the team's league UID from `PlTeamData
-      +0x41f4` (or the UID the caller passes) and the figures from
-      `jmScheEuro_GetPlayerRecord` (`0x2e71f0`, through the schedule's
-      entrants), showing nothing when that fails. The league UID is what
-      fails (Nexxus's save state on `LMAST-test-tiermenu4.iso`, 2026-12-03):
-      every tier club's main league (club record `+0x9c`, which
-      `pwkOteam_GetTeamData` copies to `+0x41f4`) is −1, Offenbach (117)
-      and Siegen (121) as much as the added clubs 442–459, while Chelsea's
-      reads 0. The club ranking sets it (`SIMPRG.REL 0x150d84` resets clubs
-      1–440 to −1; the loop at `0x150de0` walks the module's league list at
-      `+0x3c`, count `+0x40`, into a 6 nations × 2 divisions table at
-      `+0x2c`, and `0x150ae0` gives each entrant its league through
-      `0x151f10`), and a third division had no place in it. Now
-      `third-tier` adds the tiers to that list, `CLUB_RANK_SYSTEM.TBB`
-      table 4, and keeps them out of the 6 × 2 table (seen working from
-      club info, Nexxus's screenshots). The tier's Match description,
-      empty before, now has its own rules text (built, its check in
-      `TESTING.md`), and its Records, N/A before, a made-up record from
-      the tier's clubs (seen working)
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

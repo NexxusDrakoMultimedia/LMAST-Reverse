@@ -597,6 +597,17 @@ for a division 2. Built on both releases. **Tested in PCSX2**
 German career in August): Rotherham's goalkeeper, from club info,
 shows the English League 1 block (1 game, 6.00), and Cottbus's the
 2nd German League's as before.
+The player screen's other pages need no change. Page 1's league block
+is `WP::CDetailManager::ConvertPlayer_CompeRecord` (SLES `0x284f90`):
+it takes the league UID from the team's `PlTeamData +0x41f4`, which
+`pwkOteam_GetTeamData` (`0x24ba08`) copies from the club record's
+`+0x9c` (the main league above), and the figures from
+`jmScheEuro_GetPlayerRecord` (`0x2e71f0`), and shows nothing when that
+fails. Page 3 (Season and Career Stats, your players only) would leave
+tier matches out, since `PLRESOURCESIM` entry 8 lists UIDs 0–163 only
+([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#entry-8-statistics-row-per-schedule-uid)),
+but your club never plays a tier match (the game is over first,
+Nexxus's note), so it stays as it is.
 (A rewrite of the
 competition lookup `0x4718` tried first is taken out: the states showed
 the opening play-offs, UIDs 142–147, aren't loaded in the season, so
@@ -1543,6 +1554,31 @@ messages stay in katakana. The game already
 shows Latin text in these lists ("NOT STADIUM", "BIR"), but whether the
 Japanese font fits an 18-letter club name in the player's club field
 isn't seen yet.
+
+**Japanese names (a draft).** Nexxus wants the real names in Japanese
+on the Japanese disc (2026-11-12), in half-width katakana like the
+original game's (Nexxus's choice, 2026-11-12); names the Japanese disc
+already has in Japanese stay as they are (Nexxus's rule, 2026-11-19).
+`mbb.py` already encodes the half-width kana and the voiced-kana bytes
+([`MBB_FORMAT.md`](MBB_FORMAT.md#japanese-voiced-kana)). A draft is
+made in `names/real-names-japanese-draft.csv` (git-ignored, with the
+retail Japanese beside each name) and its shareable twin
+`SRC/realnames_ja_draft.csv` (tracked, no game text). Each row of the
+twin carries a `jah`, the first 16 bytes in hex of the SHA-256 of the
+retail message's raw bytes, as in the SakaTsuku Tokudaigou 2 English
+patch's `docs/l10n-format.md`: the id is the key, and the hash only
+proves the row still points at the message it was written for. A blank
+`correction` column is for a reader of Japanese. 690 names are in
+katakana, full width to read and half width as the game writes them
+(98 clubs, 421 stadiums, 48 competitions in their real-world names,
+such as the Premier League, and 123 stages). 379 rows stay as the
+retail Japanese has them, since they already name the real club or
+place (335 clubs and national teams, 8 nations, 36 stadiums). The
+game's own katakana for the unlicensed clubs, such as ﾊﾞｰﾐﾝｶﾞﾑ for
+Birmingham, is the model the draft follows. Once a reader of Japanese
+has checked it, it becomes a column of `SRC/realnames.csv` that
+`realnames.py` writes into slot 0 in place of the ASCII name where it
+has one.
 
 **Stadiums.** All 457 clubs have a stadium row (`realnames.csv`
 category 10): the ground they played at in 2005-06 (Nexxus's choice,

@@ -449,6 +449,14 @@ You can build the mod in three editions from named switches
       missing there; it is Manchester's and Ajax's in the retail data and
       is left as it is
       ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
+- [x] The third tier's screens (Nexxus's branch, 2026-12-03): every
+      tier club's main league (club record `+0x9c`) was −1, as the club
+      ranking set it only for the leagues of `CLUB_RANK_SYSTEM.TBB`
+      table 4; `third-tier` adds the tiers there, so a tier club's
+      players show their league block from club info. Each tier's
+      Records page gets a made-up record from its own clubs. The player
+      screen's other pages need no change
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu))
 
 ## The end point
 
