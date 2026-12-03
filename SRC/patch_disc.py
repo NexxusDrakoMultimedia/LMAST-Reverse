@@ -2589,8 +2589,10 @@ PLAYER_EDITOR_LABELS = {
     1093: ("dummy", "OK"),
     # Retail English the game shows badly (Nexxus's report, 2026-12-03):
     # the call-name item in lower case, and the sleeves' choices too long
-    # for their box.
+    # for their box; 1149, sleeves that follow the season (季節), reads
+    # "Auto" beside them (Nexxus's choice).
     1010: ("commentary ", "Commentary"),
+    1149: ("Season ", "Auto"),
     1150: ("Short sleeve ", "Short"),
     1151: ("Long sleeve ", "Long"),
     2002: ("dummy", "Equipped Items"),

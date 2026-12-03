@@ -602,7 +602,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
       the offer, with and without a VPF save on the card, that Yes to the
       editor's first question loads a VPF player, and that No builds one.
       While there, see that no English label of the editor says "dummy"
-      or runs past its box ("Commentary", the sleeves' "Short" and
+      or runs past its box ("Commentary", the sleeves' "Auto", "Short" and
       "Long"). 252 of the clips were checked by ear (Nexxus's listening,
       2026-12-03); the rest are named from the players who use them, so a
       name the commentator says differently is worth reporting

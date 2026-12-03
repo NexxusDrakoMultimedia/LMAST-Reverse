@@ -2289,7 +2289,9 @@ Japanese (`PLAYER_EDITOR_LABELS`: "Preferred Areas", "Up to 3 more",
 name's confirmation, whose PAL line spoke of looks), and fixes three
 retail labels the game showed badly (Nexxus's report, 2026-12-03):
 "commentary" becomes "Commentary", and the sleeves' "Short sleeve" and
-"Long sleeve", too long for their box, "Short" and "Long". The French,
+"Long sleeve", too long for their box, "Short" and "Long", with
+"Season" beside them (sleeves that follow the season) as "Auto"
+(Nexxus's choice, after LMASTER 0.7.0). The French,
 German, Italian and Spanish editor is still "dummy" throughout.
 
 Tested in PCSX2 on `LMAST-test-editor3.iso` (Nexxus's report,
