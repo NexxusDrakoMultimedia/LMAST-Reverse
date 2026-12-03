@@ -47,6 +47,7 @@ level:
 | `stadiums` | special-stadium, real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)) | – | yes | yes |
 | `eras` (title "Club eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)) | – | yes | yes |
+| `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes |
 | `saves` | mod-saves | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | yes |
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs ([below](#improvements)) | – | – | yes |
@@ -283,6 +284,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Tactics of a much stronger club | bug? (a missing case), in both releases (Japanese `0x22f46c`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): `plTeam_SetStyleTeamParam` picks a column of slider steps (`0x534438`) from the strength ratio; above 1.19 it gives column 0, the same as up to 0.79, and column 4 (the opposite steps) is never used | one instruction at `0x22ef8c`: `movn $v1, $zero, $v0` (`0002180b`) becomes `addu $v1, $v1, $v0` (`00621821`), so the column is 3 + (ratio > 1.19). `$v0` is overwritten by the next instruction. `--mod strong-tactics` (lite) | built and read back on both releases (2026-12-03). Not yet seen in the game ([`TESTING.md`](../TESTING.md#parameters)) |
 | Goalkeeping aptitude of imported VPF players | bug (unset fields left at 0), in PAL (the Japanese release has no import) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record), found by Ohayoghurt: the import stores only the first of a player's three positions (`SAVEPRG.REL 0x3ebc4`, `0x3ebd0`); the other two stay 0, the goalkeeper's cell, instead of 13 (none), and each gives the goalkeeper cell one more level, so every imported outfield player has goalkeeping level 2 | `--mod vpf-positions`: the main-position picker the import runs just before (`0x3ddc8`, its only caller `0x3ebb4`) loses its 9-case jump table (`0x547c0`): the same cells are worked out in a few words (3*i*/2 for an even index *i*, 3(*i* − 1)/2 + 1 for an odd one, plus 1 when the player leans right), and the words saved write 13 to positions 2 and 3 of the edit work (`+0x24`, `+0x28`) and the `PlPinfo` (`+0x1b8`, `+0x1bc`), through the caller's `$s1` and `$s5`. 19 words at `0x3de48`; the two relocated words of the table's address (`0x3de58`, `0x3de60`) stay as they are. Players imported before the fix keep the extra level in the save | restored, tested in PCSX2 (Nexxus's report, 2026-11-01): on `LMAST-test-vpfpos.iso` (this switch alone) G.Binns, a forward, came in with only his forward cell lit and the goalkeeper box dark. The old and new picker were also run in a small MIPS simulator for all 9 indices and both leanings: the same cell every time, and all four positions set to 13 |
 | Coach's training plan by policy | broken data (rows out of step with the names), in both releases (Japanese `SIMPRG.REL 0x224d70`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): the plan has 6 rows (`SIMPRG.REL 0x228cc0`) for 8 training policies; man-marking (3) gets the physical row, physical (4) the formation row, and formation, condition and match practice (5–7) the match row | 8 rows in the code segment (`0xec300`): retail's six as they were, and two new ones for man-marking and condition (no free bytes follow the retail table). The clamp `slti`/`movz` at `SIMPRG.REL 0xf0850` becomes `lui`/`addiu $t8` to the new table, and the four row reads (`0xf085c`, `0xf08b0`, `0xf08fc`, `0xf0944`) add `$t8` instead of `$sp`. `--mod training-plan` (lite). Only the player's own club uses the plan (computer clubs train without it) | built and read back on both releases (2026-12-03; Japanese `0xef5a0`). The new rows' practices are a first proposal. Not yet seen in the game ([`TESTING.md`](../TESTING.md#parameters)) |
+| The in-game player editor | cut from PAL's year start (the Japanese release offers it) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation): with VPF Import off, CheckActionPlayerData (`SAVEPRG.REL`) always skips event 52, the offer to make a player | `--mod player-editor` (full and max): branch 0 instead of 1 (`0x4590c`, one word), so the offer comes as in the Japanese release ([below](#the-player-editor)) | built; not yet tested in PCSX2 |
 
 ## Improvements
 
@@ -2195,6 +2197,38 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
   picture; each pack's entry is stamped and checked by `titlebanner.py
   info`), and a full or max disc.
 
+## The player editor
+
+`--mod player-editor` (group `players`, LMASTER full and max; built
+2026-12-03; whole disc image only) lets you make an edit player in the
+game's own editor, as in the Japanese release, when the game settings'
+VPF Import is off. It is Nexxus's idea (2026-12-03): the editor only
+with VPF Import off, so the two ways of bringing in an edit player
+don't meet.
+
+At each year start with no edit player in your club, the PAL release
+asks CheckActionPlayerData (module 68) whether to go on to event 52,
+"We currently don't have any edited players in the club... Create a
+player?", whose Yes opens the editor. With VPF Import on, the module
+goes on only after a Virtua Pro Football player has been loaded; with
+it off, never. So the PAL editor could only be reached through the
+import. The switch changes one word of the module (`SAVEPRG.REL
+0x4590c`, `sw $v1` to `sw $zero`: branch 1 becomes 0), so with VPF
+Import off the year start goes on to the offer as the Japanese one
+does. With it on, nothing changes. The details are in
+[`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation), the setting
+in [`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-game-settings-block-7).
+
+When the offer comes is the game's own rule: your club has no edit
+player, and you are in the top division or past the first two seasons.
+On the Japanese release the switch does nothing and says so, as its
+year start makes the offer without the module.
+
+Not yet tested in PCSX2 ([`TESTING.md`](../TESTING.md#newer-switches)).
+Open: whether the PAL editor makes a whole player with no Virtua Pro
+Football record behind it, and whether its screens show their English
+text throughout.
+
 ## Test tools
 
 `skip-tutorial` and `launcher` are the group `test-tools`, in no
@@ -2235,25 +2269,7 @@ tier's Information menu did
 
 ## Planned
 
-Possible, for LMASTER full and max (Nexxus's idea, 2026-11-01), not
-started:
-
-- **The Japanese in-game player editor.** The Japanese release lets
-  you make an edit player in the game; the PAL release has no editor
-  and imports one from Virtua Pro Football instead
-  ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#confirmed-from-the-game-code)).
-  The PAL release still holds an editor: `PLAYEREDIT_MODULE` in
-  `YRSTPRG.REL` (sequencer module 63), with its tables
-  (`EDIT_PLAYER.TBB`) and English text (message category 2000: Player
-  Edit, Param Edit, Face Edit, Style Edit), which the PAL game uses for
-  the Virtua Pro Football import
-  ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#edit_playertbb)). Nexxus's idea
-  (2026-12-03): open the editor in the game, but only when the game
-  settings' VPF Import is off, so the two ways of bringing in an edit
-  player don't meet. Left: how the Japanese release starts the editor
-  and from which menu, how the PAL release reaches module 63 (events,
-  and `Pwk.CheckPlayerEdit`), and where the VPF Import setting is
-  kept.
+Possible, for LMASTER full and max, not started:
 
 - **Club eras, what is left** (Nexxus's idea, 2026-11-19). The managers
   ([Club eras](#club-eras)), the suppliers and kits ([Kit eras](#kit-eras),

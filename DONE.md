@@ -499,6 +499,16 @@ You can build the mod in three editions from named switches
       draft and the third tier's Japanese text ship unchecked until
       someone reports a mistake (Nexxus's choice)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
+- [x] `--mod player-editor` (group `players`, full and max): with VPF
+      Import off, the year start offers to make an edit player in the
+      game's own editor, as in the Japanese release. The PAL release
+      kept the editor but its CheckActionPlayerData module always
+      skipped the offer with VPF Import off; one word changes that
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor),
+      [`GAME_FLOW.md`](DOC/GAME_FLOW.md#the-edit-player-invitation)).
+      The game settings' bytes are mapped too: VPF Import took Foul
+      Replay's
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-game-settings-block-7))
 
 ## The end point
 

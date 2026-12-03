@@ -131,6 +131,7 @@ own with the switches it needs):
 | `season-status` | the same ladder, so the Japanese build has the same season-ticket bug |
 | `salesman-items` | the boost jump table (PAL `0x5313c8`, Japanese `0x52d138`) holds the Japanese addresses of the same cases (`0x210d18` and `0x210e08` for PAL's `0x2104e0` and `0x2105d0`), which trade places as on PAL; the headphones' new code calls `pwkGUtl_AddExp` at its Japanese address, and its branch reaches the same epilogue (`0x210fec`) |
 | `vpf-positions` | nothing to do: the release has no Virtua Pro Football import ([below](#confirmed-from-the-game-code)) |
+| `player-editor` | nothing to do: the year start offers the player editor without PAL's CheckActionPlayerData module ([`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation)) |
 | `real-names` | the real names in half-width katakana in the Japanese text (slot 0): `SRC/realnames_ja_draft.csv`'s 690 names, Claude's and unchecked (Nexxus's choice, 2026-12-03); the 379 names the disc already has right stay, and the three-letter forms are ASCII. Until 2026-12-03 it wrote the English names in ASCII, as described next. In every list `realnames.py` writes in PAL but the three the Japanese `MES.PAC` lacks (100003, 100009 and 100011); the nations' copy, category 7, is numbered from 6000 there (PAL 5000). The mentions of a competition in other messages are left in katakana. The three-letter forms lose their accents. `MES.PAC` and `STATIONMES0.PAC` grow by 5 and 4 sectors and move to the end of the disc; the built disc's `MES.PAC` is byte for byte what `realnames.py apply` writes (**empirical**, 2026-11-12). Not run in the game |
 | `third-tier` | all 93 places plan; the rules text is written in Japanese (2026-11-21) and in need of a checker ([below](#the-third-tier-on-the-japanese-disc)) |
 | `realism` | ported (2026-11-21). The pack's names are PCSX2 hashes of the textures, and the Japanese disc's textures mostly hash the same: `texmap.py match` finds a disc texture for 1,605 of the pack's 1,613 PNGs (PAL 1,612), and `texmap.py apply` on `DAT_JP` writes 13 files with 1,019 textures (PAL 30 files, 1,068; the ACROBATA pack included since 2026-11-22, ten ending-scene textures): the crests and match pictures in the five `0SYSTEM` packs, the three `WP_FACILITIES` and four `SC_SIXNATIONS_0n_00` CSP packs. The release has only language slot 0 of the Six Nations packs and one title pack, so the other 15 CSP files of PAL's list do not exist, and its `SPONSOR_TEXTURE_M` and `ADT_TEXCMN` do not hold the Adboards picture (no disc texture for it); 3 crests of the pack (Serie A, Serie C, UEFA Western Europe 2) and the 2 `Icons` have no Japanese counterpart either. Needs `--dat DAT_JP` (`patch_disc.py` refuses a `DAT` that differs from the disc). The 13 files read back from a built disc equal the ones `apply` writes; not yet seen in the game |
@@ -296,7 +297,9 @@ instead (Nexxus's report, 2026-11-01). The Japanese `SAVEPRG.REL`
 still holds the import's conversion code (`0x3db60`,
 [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#who-reads-it)), so
 `--mod vpf-styles` and `vpf-positions` change nothing a Japanese player
-sees.
+sees. Its year start offers the editor straight after
+`Pwk.CheckPlayerEdit`, where PAL's runs the CheckActionPlayerData
+module first ([`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation)).
 
 ## Differences in the data (empirical)
 

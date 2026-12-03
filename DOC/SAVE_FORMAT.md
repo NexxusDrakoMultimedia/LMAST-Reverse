@@ -778,6 +778,8 @@ every slot checked. The Total lines are computed by the screen.
 
 A career holds at most one edit player, a player made in Virtua Pro
 Football's Player Edit and brought in through this game's player editor.
+(The LMASTER Mod's `player-editor` lets you make one in the editor
+itself, [`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor).)
 In the squad it has the id `0x7cce` (31,950), above the database's
 player ids (0–27,949) and its staff ids.
 
@@ -821,6 +823,42 @@ first 0x74 bytes is also written to the squad player's copy at
 (`<slot>:<n>`); `edit:ability` changes the record's. Tested on a copy
 of G000: name, height, nation, skills, a style and an ability set, read
 back from both copies; not yet loaded in game.
+
+### The game settings (block 7)
+
+The Option menu's settings are kept in block 7, the options.
+`pwkOpt_GetOptionDataWork` (`0x24a578`) gives block 7 + 4, and the
+offsets below are from there. **Confirmed** from the settings table in
+`SIMPRG.REL`: one 0x3c-byte entry per setting from `0x1cf878` (its
+name, message 581:1000 and up; its values' messages; their count; a
+getter and a setter; an index), and the five menus that list them from
+`0x1cfff8`. Seventeen settings are bytes at `+0x0` to `+0x10`, which
+`SIMPRG.REL 0x87408` and `0x87440` read and write by index. Value 0 is
+the first choice (On), 1 the second (Off). `pwkOpt_Init` (`0x24a310`)
+clears them, so every one starts On.
+
+| Byte | Setting (menu) |
+|---|---|
+| `0x0` | Player name on screen (Game Settings) |
+| `0x1` | Commentary sound (Game Settings) |
+| `0x2` | Sound (Sound Settings) |
+| `0x3`, `0x4` | Score, Time (View Settings) |
+| `0x5` | Game Speed (in no menu) |
+| `0x6`–`0x8` | Player List, Team information, Radar (View Settings) |
+| `0x9`–`0xd` | After Goal Scene, After Foul Scene, After Offside Scene, Substitution Change, Goal Replay (Scene Settings) |
+| `0xe` | VPF Import (Game Settings), and Foul Replay, whose entry is in no menu |
+| `0xf`, `0x10` | Offside Replay, Near Goal Replay (Scene Settings) |
+
+The other settings have getters of their own: Camera view at `+0x1c`
+and Camera type at `+0x20` (both in no menu), Audio (stereo or mono)
+`+0x24`, Cheer Type `+0x28`, the five volumes as s16 from `+0x2c`,
+Commentary Language `+0x36`, Currency `+0x38` and Length/unit `+0x3c`.
+The bytes after the seventeen, `+0x11` to `+0x18`, are the tutorial
+help flags ([`RAM_CAREER.md`](RAM_CAREER.md)).
+
+So the PAL release took Foul Replay out of the Scene Settings and gave
+its byte to VPF Import. CheckActionPlayerData reads it at the year
+start ([`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation)).
 
 ## Editing
 
@@ -1128,6 +1166,9 @@ own files name their slot wasn't checked.
 
 ## Still unknown
 
+- Whether anything still reads option byte `0xe` as Foul Replay, so
+  that VPF Import Off would also stop foul replays in a match
+  ([The game settings](#the-game-settings-block-7)).
 - Table 1 of the statistics, and the rest of PlPinfo (the flags at
   `0x20c`, dissatisfaction). The rest of the blocks: the accessors that
   call `get(i)` are the way in.

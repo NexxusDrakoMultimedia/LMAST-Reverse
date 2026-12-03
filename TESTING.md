@@ -588,6 +588,20 @@ discs are `LMAST-test-3b.iso` (offset 3) and `LMAST-test-0.iso` (no offset), bui
 never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
+- [ ] The player editor (`--mod player-editor`; the test disc is
+      `LMAST-test-editor.iso`, built with `python SRC/patch_disc.py patch
+      "<the PAL image>" LMAST-test-editor.iso --mod player-editor`). The
+      offer comes at a year start, with VPF Import Off and no edit player
+      in your club, and only in the top division or from 2008-09 on (the
+      game's own rule). A career saved late in a season is the quickest
+      way in: load it, set VPF Import to Off (Option, Settings, Game
+      Settings), play to the year start and see whether the assistant
+      asks "Create a player?". Answer Yes and make a player through the
+      editor's screens (Player Edit, Param Edit, Face Edit, Style Edit).
+      Look for missing or Japanese text, and see that the player joins
+      the youth team with the name and look you chose. Then, with VPF
+      Import On, see that the year start is as on the retail disc
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] The modern font and the title banner on a full or max disc
       (`python SRC/patch_disc.py patch "<the PAL image>" out.iso --mod
       lmaster-max --font "RobotoCondensed[wght].ttf" --version 0.5.0

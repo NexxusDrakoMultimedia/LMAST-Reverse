@@ -44,22 +44,14 @@ assumes they are being done.
    records can be judged in a match first
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
-2. **The LMASTER Mod: the Japanese in-game player editor in the PAL
-   release**, a possible feature for full and max, open only when the
-   game settings' VPF Import is off (Nexxus's idea, 2026-12-03). PAL
-   still holds the editor (`PLAYEREDIT_MODULE`, with English text);
-   find how the Japanese release opens it and how PAL could. Research
-   in the game code, so nothing waits on it
-   ([the task](#the-lmaster-mod),
-   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
-3. **Parameters: how the Sponsor screen picks from the eligible
+2. **Parameters: how the Sponsor screen picks from the eligible
    sponsors** (`SIMPRG.REL 0x169b88`): the offers already follow your
    club status through each sponsor's conditions; left is how many
    candidates are drawn and how, before deciding whether the offers
    should follow the LMASTER tiers instead
    ([the task](#parameters),
    [`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered)).
-4. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+3. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
    2026-12-03): each club era gives the sponsors new operation ratings,
    so different companies boom or slump from era to era and negotiate
    accordingly, with each description's last sentence swapped to match
@@ -406,10 +398,6 @@ aside, and every switch works on the Japanese release.
       the mod should add new content
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
-- [ ] **understand** Possible, for full and max: the Japanese in-game
-      player editor in the PAL release; first find its code and whether
-      PAL still holds it
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned))
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

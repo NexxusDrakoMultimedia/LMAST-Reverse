@@ -163,7 +163,7 @@ three editions:
 | Edition | What it is |
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
-| `lmaster-full` | lite, plus `leagues`, `names`, `stadiums`, `graphics`, `eras` and `saves` |
+| `lmaster-full` | lite, plus `leagues`, `names`, `stadiums`, `graphics`, `eras`, `players` and `saves` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
 Each group holds the switches of one feature:
@@ -182,6 +182,7 @@ Each group holds the switches of one feature:
 | `stadiums` | full | every club at a ground of its real size, with sponsor boards |
 | `graphics` | full | LMAST Realism's crests and match pictures, and the game's main text in Roboto Condensed |
 | `eras` | full | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
+| `players` | full | with VPF Import off in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, and computer clubs fresh all season |

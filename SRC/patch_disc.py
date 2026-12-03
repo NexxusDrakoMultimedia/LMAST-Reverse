@@ -78,7 +78,8 @@ overlays with gamever.py (so the PAL files in ISO/ must be there) and
 checked as on PAL, and a jump table's case addresses take the Japanese
 addresses of the same code. A few switches do nothing there, and say so
 in a note: sponsor-negotiation (the release negotiates already),
-vpf-positions (it has no Virtua Pro Football import), drill-names (the
+vpf-positions (it has no Virtua Pro Football import), player-editor
+(it offers its editor already), drill-names (the
 names are already in place), and retail-text and modern-font (they
 are made for PAL's text and fonts). mod-saves renames BISLPM-66316-G/C, and fanbase scales the
 Japanese merchandise table, which holds half the PAL bases. See
@@ -90,7 +91,7 @@ and --mod takes names of any level, comma-separated (or repeated).
 Editions: --mod lmaster-lite (or lmaster) is the LMASTER Mod's fixes,
 the groups training-fixes, injury-fixes, restorations, club-fixes,
 match-fixes, text-fixes and title-screen; --mod lmaster-full adds the groups
-leagues, names, stadiums, graphics, eras and saves, and --mod lmaster-max
+leagues, names, stadiums, graphics, eras, players and saves, and --mod lmaster-max
 adds the difficulty groups harder-economy and balance to full. Full and
 max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
@@ -107,7 +108,8 @@ transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
-graphics (realism, modern-font), eras (club-eras, club-kits), and test-tools
+graphics (realism, modern-font), eras (club-eras, club-kits), players
+(player-editor), and test-tools
 (skip-tutorial, launcher), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
@@ -343,7 +345,11 @@ the first of the three positions, leaving the others 0 (GK) instead of
 13 (none). The main-position picker (DLL/SAVEPRG.REL 0x3ddc8) gets its
 9-case jump table replaced by the same cells worked out in a few words,
 and the words saved write 13 to the second and third positions of the
-edit work and the PlPinfo.
+edit work and the PlPinfo. player-editor (LMASTER full and max; whole
+disc image only) lets the year start offer the game's own player editor
+when the game settings' VPF Import is off, as the Japanese release does:
+CheckActionPlayerData (DLL/SAVEPRG.REL 0x4590c) ends with branch 0, not
+1, so event 19 runs; see DOC/GAME_FLOW.md.
 
 season-status (whole disc image only) restores the season-ticket status
 factor: pwkUnkei_GetExpectSeat scales demand by club status in bands of
@@ -2504,6 +2510,36 @@ def plan_vpf_positions(f, img):
               "%s 0x%x (main-position picker, positions 2 and 3 none)"
               % (SAVE_FILE, VPF_POSITIONS_AT))]
     return word_jobs(f, img, "vpf-positions", words)
+
+
+# --- the in-game player editor (DOC/GAME_FLOW.md#the-edit-player-invitation) ---
+# At the year start, with no edit player in the club, the script runs
+# CheckActionPlayerData (module 68) and, on its branch 0, event 19, whose
+# event 52 offers to make a player in the editor (PLAYEREDIT_MODULE,
+# YRSTPRG.REL). The Japanese release runs event 19 without the module.
+# The module's constructor (SAVEPRG.REL 0x458b0) reads the game settings'
+# VPF Import (option byte 0xe; 1 is Off) and, when it is off, ends at once
+# with branch 1, so the offer never came. Storing 0 there instead makes
+# the year start with VPF Import off work as the Japanese one does; with
+# it on, nothing changes (the module still loads a Virtua Pro Football
+# player first).
+PLAYER_EDITOR_AT = 0x4590c
+PLAYER_EDITOR_OLD = (0xae030190,)                     # sw $v1, 0x190($s0)  branch 1
+PLAYER_EDITOR_NEW = (0xae000190,)                     # sw $zero, 0x190($s0) branch 0
+
+
+def plan_player_editor(f, img):
+    """Jobs for --mod player-editor."""
+    if img.port is not None:
+        # Its year-start script runs event 19 directly, and its SAVEPRG.REL
+        # has no CheckActionPlayerData module.
+        return [], ["note: player-editor: the Japanese release offers its player editor "
+                    "already (DOC/GAME_FLOW.md#the-edit-player-invitation)"]
+    words = [(SAVE_FILE, PLAYER_EDITOR_AT, struct.pack("<I", *PLAYER_EDITOR_OLD),
+              struct.pack("<I", *PLAYER_EDITOR_NEW),
+              "%s 0x%x (CheckActionPlayerData: VPF Import off goes on to the editor)"
+              % (SAVE_FILE, PLAYER_EDITOR_AT))]
+    return word_jobs(f, img, "player-editor", words)
 
 
 # --- the press tendency's team cap (DOC/PBDATA_FORMAT.md#the-tendencies) -------
@@ -6690,6 +6726,9 @@ SWITCHES = (
     ("vpf-positions", plan_vpf_positions, [SAVE_FILE],
      "Virtua Pro Football import: an edit player no longer comes in able to "
      "keep goal (two empty positions were stored as GK)"),
+    ("player-editor", plan_player_editor, [SAVE_FILE],
+     "Player editor: with VPF Import off, the year start offers to make an edit "
+     "player in the game's own editor, as in the Japanese release"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),
@@ -6905,6 +6944,7 @@ GROUPS = (       # (name, title, switches)
     ("stadiums", "Stadiums", ("special-stadium", "real-grounds", "sponsor-boards")),
     ("graphics", "Graphics", ("realism", "modern-font")),
     ("eras", "Club eras", ("club-eras", "club-kits")),
+    ("players", "Edit players", ("player-editor",)),
     ("title-screen", "Title screen", ("title-banner",)),
     ("saves", "Separate saves", ("mod-saves",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
@@ -6920,7 +6960,8 @@ GROUPS = (       # (name, title, switches)
 # mixes with the retail game's.
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
-FULL_GROUPS = LITE_GROUPS + ("leagues", "names", "stadiums", "graphics", "eras", "saves")
+FULL_GROUPS = LITE_GROUPS + ("leagues", "names", "stadiums", "graphics", "eras", "players",
+                             "saves")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),

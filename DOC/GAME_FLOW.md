@@ -148,7 +148,7 @@ In order (the manual's "Season in"):
 | Offset | Step |
 |---|---|
 | `0x00a8` | `Pwk.YearStartFirstHalf`, `Event.YearStart`, cutscene 4, event 0 |
-| `0x01a0` | `Pwk.CheckPlayerEdit`: if there are edited players, CheckActionPlayerData (68) and event 19 |
+| `0x01a0` | `Pwk.CheckPlayerEdit`: when your club has no edit player, CheckActionPlayerData (68) and event 19, the offer to make one ([below](#the-edit-player-invitation)) |
 | `0x0318` | event 16, then the Sponsor contract screen (55). Its results 1 and 2 open UniformEdit for the first or second kit, then return to it |
 | `0x0640` | `Pwk.CheckTV`: when TV contracts are possible, event 17 and Broadcast (62) |
 | `0x0750` | event 15, StaffContract (32), `Pwk.YearStartDischarge` |
@@ -159,6 +159,48 @@ In order (the manual's "Season in"):
 
 The manual's order (sponsor, TV, manager/coach, scouts, players, numbers,
 captain, administrative plan) is the same.
+
+### The edit-player invitation
+
+The year start offers to make an edit player when your club has none.
+`Pwk.CheckPlayerEdit` (`PwkCallbackCommand_CheckPlayerEdit`,
+`0x1114e8`) returns 1, skip, when the club already has one (the edit
+work's id from `pwkTeam_GetEditWork` is not −1). With none, it returns
+0, go on, when you are in your league's top division
+(`pwkLg_GetMyDiv` 0) or the year is 2008 (`0x7d8`) or later; in a lower
+division in the first two seasons (2006-07 and 2007-08) it returns 1,
+unless the word at `0x34d488` (the developers' "PlayerEditFlag", 0 on
+the retail disc) is set. **Confirmed**.
+
+On the PAL release the script then runs CheckActionPlayerData (module
+68, `SAVEPRG.REL`, setup `0x45880`). Its constructor (`0x458b0`) reads
+the game settings' VPF Import, option byte `0xe`
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-game-settings-block-7)): when it
+is Off (1), the module ends at once with branch 1. When it is On, its
+update (`0x459b8`) opens a window task (`0x42190`, 0x230 bytes) and,
+when the task ends, gives branch 0 only if the task holds a result
+(`+0x218` non-zero and `+0x22c` zero), else branch 1. Branch 0 runs
+event 19; branch 1 skips it. All **confirmed**. The window is very
+likely the Virtua Pro Football load (message 2000:3149 asks "Would you
+like to load a Virtua Pro Football player?"), but that isn't traced.
+
+Two events have timing 19 (**empirical**, `EVSDATABIN_EVENT.BIN`):
+344, once only, "You can now add promising youngsters to the youth
+team", and 52, "We currently don't have any edited players in the
+club. The players created will be playing for the youth team. Create a
+player?". Event 52's Yes is scene type 11, which queues PlayerEdit
+(module 63, `PLAYEREDIT_MODULE` in `YRSTPRG.REL`; the case at
+`SIMPRG.REL 0x12a808`,
+[`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#scene-types)).
+
+The Japanese release has no module 68: its year start runs event 19
+right after `Pwk.CheckPlayerEdit` (`DAT_JP/SEQ/ROOTYEARSTARTSEQ.SQB`
+`0x01d0`), and its `SAVEPRG.REL` has no CheckActionPlayerData. So the
+PAL release kept the Japanese editor, but reaches it only after a
+Virtua Pro Football player has been loaded, and never with VPF Import
+off. The LMASTER Mod's `player-editor` makes module 68 give branch 0
+when VPF Import is off, as the Japanese year start does
+([`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor)).
 
 ### Month start, month end, year end
 
@@ -281,12 +323,18 @@ either.
   assumed, not traced.
 - Why the pair of clubs picked from the counter didn't reach the demo
   match (Birmingham v Birmingham, above).
+- What CheckActionPlayerData's window task does (`SAVEPRG.REL
+  0x42190`; the Virtua Pro Football load is likely), and which of
+  events 52 and 344 runs when both are due.
 
 ## Checking the claims
 
 ```bash
 python SRC/sqb.py dis DAT/SEQ/ROOTMAINSEQ.SQB
 python SRC/sqb.py dis DAT/SEQ/ROOTYEARSTARTSEQ.SQB
+python SRC/sqb.py dis DAT_JP/SEQ/ROOTYEARSTARTSEQ.SQB                       # the Japanese year start: no module 68
+python SRC/sles_disasm.py ISO/SLES_541.51 dis PwkCallbackCommand_CheckPlayerEdit
+python SRC/snr2.py dis ISO/DLL/SAVEPRG.REL 0x458b0 160 --sles ISO/SLES_541.51  # CheckActionPlayerData
 python SRC/sqb.py dis DAT/SEQ/ROOTMAINMENUSEQ.SQB
 python SRC/sqb.py dis DAT/SEQ/ROOTCLUBEDITSEQ.SQB
 python SRC/sqb.py dis DAT/SEQ/ROOTMATCHSEQ.SQB
