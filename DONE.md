@@ -503,7 +503,11 @@ You can build the mod in three editions from named switches
       Import off, the year start offers to make an edit player in the
       game's own editor, as in the Japanese release. The PAL release
       kept the editor but its CheckActionPlayerData module always
-      skipped the offer with VPF Import off; one word changes that
+      skipped the offer with VPF Import off; one word changes that. In
+      the editor, No to "load a Virtua Pro Football player?" ended it;
+      the Japanese target, the build from scratch, is written back
+      (`YRSTPRG.REL 0x27f0`), and the question says what No does in all
+      five languages
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor),
       [`GAME_FLOW.md`](DOC/GAME_FLOW.md#the-edit-player-invitation)).
       The game settings' bytes are mapped too: VPF Import took Foul

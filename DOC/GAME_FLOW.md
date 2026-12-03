@@ -202,6 +202,19 @@ off. The LMASTER Mod's `player-editor` makes module 68 give branch 0
 when VPF Import is off, as the Japanese year start does
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor)).
 
+Inside the editor, `PLAYEREDIT_MODULE::CPlayerEditModule` runs 23
+states (its word `+0x190`, dispatched at `YRSTPRG.REL 0x3524` through
+the table at `0x313c0`). State 2 (`0x26e0`) asks "Would you like to load
+a Virtua Pro Football player?" (2000:3149, message 149 + 3000 through
+`0xb8c0`) in a `WP::CYesNo_Task`, and state 3 (`0x2778`) reads the
+answer: Yes is state 4, the load. On No the Japanese release goes to
+state 9, the build from scratch (its `0x2798`); the PAL release closes
+the message (`0xb938`) and goes to state 22, which ends the editor.
+**Confirmed** from both builds: PAL's states 4 to 22 are the Japanese
+ones word for word, so only No's target was changed. The PAL manual
+(p.34) still describes the full editor. The LMASTER Mod's
+`player-editor` writes 9 for 22 (`0x27f0`).
+
 ### Month start, month end, year end
 
 - `RootMonthStartSeq`: cutscene 4 (not at the season start), events 2

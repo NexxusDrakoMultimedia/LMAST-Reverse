@@ -351,7 +351,11 @@ edit work and the PlPinfo. player-editor (LMASTER full and max; whole
 disc image only) lets the year start offer the game's own player editor
 when the game settings' VPF Import is off, as the Japanese release does:
 CheckActionPlayerData (DLL/SAVEPRG.REL 0x4590c) ends with branch 0, not
-1, so event 19 runs; see DOC/GAME_FLOW.md.
+1, so event 19 runs. In the editor, No to "load a Virtua Pro Football
+player?" goes on to the build from scratch (DLL/YRSTPRG.REL 0x27f0:
+state 9, not 22, the end), and the question (MES.PAC 2000:3149) says
+so in all five languages. MES.PAC goes as a whole file, so it needs
+--copies; see DOC/GAME_FLOW.md.
 
 season-status (whole disc image only) restores the season-ticket status
 factor: pwkUnkei_GetExpectSeat scales demand by club status in bands of
@@ -2528,10 +2532,90 @@ def plan_vpf_positions(f, img):
 PLAYER_EDITOR_AT = 0x4590c
 PLAYER_EDITOR_OLD = (0xae030190,)                     # sw $v1, 0x190($s0)  branch 1
 PLAYER_EDITOR_NEW = (0xae000190,)                     # sw $zero, 0x190($s0) branch 0
+# The editor's first question, "load a Virtua Pro Football player?"
+# (state 2, 2000:3149), is answered in state 3 (YRSTPRG.REL 0x2778): Yes
+# goes to state 4, the load. On No the PAL release closes the message
+# (0xb938) and ends the editor (state 22); the Japanese one goes to state
+# 9, the build from scratch (its 0x2798), and PAL's states 4 to 22 are the
+# Japanese ones word for word. Writing 9 for 22 restores the build; the
+# relocated jal before it is left alone, so No still closes the message.
+PLAYER_EDITOR_NO_FILE = DISC + "DLL/YRSTPRG.REL"
+PLAYER_EDITOR_NO_AT = 0x27f0
+PLAYER_EDITOR_NO_OLD = 0x24020016                     # addiu $v0, $zero, 22  end
+PLAYER_EDITOR_NO_NEW = 0x24020009                     # addiu $v0, $zero, 9   build
 
 
-def plan_player_editor(f, img):
-    """Jobs for --mod player-editor."""
+# The question itself (2000:3149) then says what No does (Nexxus's idea,
+# 2026-12-03), in the five European languages: the old text, the new. The
+# words for No are the Yes/No box's own (Non, Nein, No). Category 2000 has
+# no PRELOAD copy, and the text grows, so MES.PAC goes as a whole file
+# (file_player_editor) that target_player_editor edits, as the other text
+# switches do; the window wraps a long line by itself (3151 is one).
+PLAYER_EDITOR_TEXT_ID = 3149
+PLAYER_EDITOR_TEXT = {
+    1: ("Would you like to load a Virtua Pro Football player? ",
+        "Would you like to load a Virtua Pro Football player? "
+        "Choose No to create a new player of your own."),
+    2: ("Voulez-vous charger un footballeur Virtua Pro ?",
+        "Voulez-vous charger un footballeur Virtua Pro ? "
+        "Choisissez Non pour créer votre propre joueur."),
+    3: ("Wollen Sie einen Virtua Pro Fussballspieler laden?",
+        "Wollen Sie einen Virtua Pro Fussballspieler laden? "
+        "Wählen Sie Nein, um einen eigenen Spieler zu erstellen."),
+    4: ("Caricare un giocatore di Virtua Pro Football?",
+        "Caricare un giocatore di Virtua Pro Football? "
+        "Scegli No per creare un giocatore tutto tuo."),
+    5: ("¿Quieres cargar un jugador del Virtua Pro Football?",
+        "¿Quieres cargar un jugador del Virtua Pro Football? "
+        "Elige No para crear tu propio jugador."),
+}
+
+
+def fix_player_editor_text(data):
+    """MES.PAC bytes with the editor's first question saying what No does.
+    Each language must hold the retail text or the new (a MES.PAC done
+    before)."""
+    import mbb
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    errors = []
+    for lang, (old, new) in PLAYER_EDITOR_TEXT.items():
+        text = pack.text(2000, lang, PLAYER_EDITOR_TEXT_ID)
+        if text == new:
+            continue
+        if text != old:
+            errors.append("2000:%d language %d is not the retail text"
+                          % (PLAYER_EDITOR_TEXT_ID, lang))
+            continue
+        pack.set(2000, lang, PLAYER_EDITOR_TEXT_ID, 0, new)
+    out, _, _, build_errors = pack.build()
+    if errors or build_errors:
+        raise ValueError("player-editor: " + "; ".join(errors + build_errors))
+    if pack.moved:
+        raise ValueError("player-editor: a message file outgrows its slot in %s" % MES_FILE)
+    return out
+
+
+def target_player_editor(file, data):
+    """A MES.PAC target with the editor's first question reworded."""
+    return fix_player_editor_text(data) if norm(file) == norm(MES_FILE) else data
+
+
+def file_player_editor(f, img, dat):
+    """[(target, data)] for --mod player-editor: MES.PAC as the disc has it,
+    for target_player_editor to reword the question in (PAL only)."""
+    if img.port is not None:
+        return []
+    return [(MES_FILE, read_file(f, img, MES_FILE)[1])]
+
+
+def plan_player_editor(f, img, adopted=()):
+    """Jobs for --mod player-editor: the two words of code. The question's
+    text goes in the whole MES.PAC (file_player_editor)."""
     if img.port is not None:
         # Its year-start script runs event 19 directly, and its SAVEPRG.REL
         # has no CheckActionPlayerData module.
@@ -2540,7 +2624,11 @@ def plan_player_editor(f, img):
     words = [(SAVE_FILE, PLAYER_EDITOR_AT, struct.pack("<I", *PLAYER_EDITOR_OLD),
               struct.pack("<I", *PLAYER_EDITOR_NEW),
               "%s 0x%x (CheckActionPlayerData: VPF Import off goes on to the editor)"
-              % (SAVE_FILE, PLAYER_EDITOR_AT))]
+              % (SAVE_FILE, PLAYER_EDITOR_AT)),
+             (PLAYER_EDITOR_NO_FILE, PLAYER_EDITOR_NO_AT,
+              struct.pack("<I", PLAYER_EDITOR_NO_OLD), struct.pack("<I", PLAYER_EDITOR_NO_NEW),
+              "%s 0x%x (Player Edit: No to the VPF load builds a player)"
+              % (PLAYER_EDITOR_NO_FILE, PLAYER_EDITOR_NO_AT))]
     return word_jobs(f, img, "player-editor", words)
 
 
@@ -6743,9 +6831,10 @@ SWITCHES = (
     ("vpf-positions", plan_vpf_positions, [SAVE_FILE],
      "Virtua Pro Football import: an edit player no longer comes in able to "
      "keep goal (two empty positions were stored as GK)"),
-    ("player-editor", plan_player_editor, [SAVE_FILE],
+    ("player-editor", plan_player_editor, [SAVE_FILE, PLAYER_EDITOR_NO_FILE, MES_FILE],
      "Player editor: with VPF Import off, the year start offers to make an edit "
-     "player in the game's own editor, as in the Japanese release"),
+     "player in the game's own editor, and No to loading a VPF player builds one "
+     "from scratch, as in the Japanese release; needs --copies"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),
@@ -6895,6 +6984,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                                 STATIONMES + sum(CHARISMA_COPIES.values(), [])),
                 "third-tier": (target_tier_text, [MES_FILE], []),
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
+                "player-editor": (target_player_editor, [MES_FILE], []),
                 "special-stadium": (target_special_stadium, [COMMON_FILE, STADIUM_DATA_FILE],
                                     [STATION_FILE] + STADIUM_DATA_PACKS),
                 "real-grounds": (target_real_grounds,
@@ -6905,7 +6995,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "club-kits": (target_random_sponsors, [UNIFORM_FILE], UNIFORM_PACKS)}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text",)
+PAL_ONLY_HOOKS = ("retail-text", "player-editor")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
@@ -6919,8 +7009,8 @@ HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits"
 SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
-                "title-banner": file_title_banner}
-SWITCH_COPIES = ("third-tier", "real-names", "realism")
+                "title-banner": file_title_banner, "player-editor": file_player_editor}
+SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor")
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
                   "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
