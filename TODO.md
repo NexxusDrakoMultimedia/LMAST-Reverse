@@ -38,22 +38,18 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The end point: the stale-claim linter's missing half.** `doclint.py`
-   flags a "Still unknown" item that `DONE.md` already answers, so the
-   open lists stay true without a reread by hand (the task is under
-   [the end point](#the-end-point))
-2. **The LMASTER Mod: two small questions** behind switches that already
+1. **The LMASTER Mod: two small questions** behind switches that already
    ship: where the Information screen's Competitions tab takes its list
    from ([`UID_LIMITS.md`](DOC/UID_LIMITS.md#still-unknown)), and
    whether stadium 117 should get the moving boards
    ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
-3. **The LMASTER Mod: the candidates from the manager's fields**: the
+2. **The LMASTER Mod: the candidates from the manager's fields**: the
    match reading the selection policy, the strength ratio above 1.19
    getting column 0, and the training plan's rows out of step with the
    policy names. The first follows its check in
    [`TESTING.md`](TESTING.md#parameters)
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-4. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+3. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -493,10 +489,6 @@ and the Japanese release is extracted and read by the same tools through
 has no effect on the game, on both releases, and the editors work on the
 Japanese release as on PAL.
 
-- [ ] **understand** The stale-claim linter's missing half: a "Still unknown"
-      item that `DONE.md` already answers (`doclint.py` checks links,
-      commands, disassembly claims and style; whether an item is answered
-      needs a reader, or a rule for what "answered" looks like)
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
       once. It cuts across the one-script-per-tool rule, so do it only if

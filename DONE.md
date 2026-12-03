@@ -459,6 +459,15 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       read header
       ([`GAME_DIR.md`](DOC/GAME_DIR.md#the-cut-in-packs-cib0-and-bmt1-blocks),
       [`LBI_FORMAT.md`](DOC/LBI_FORMAT.md#where-the-format-is-used))
+- [x] Answered "Still unknown" items stay a reader's check, not a lint
+      (2026-12-03, Nexxus's choice). A rule was tried over all 297 items
+      of the `DOC/` lists: flag an item whose addresses the same doc's
+      confirmed table, a line marked **confirmed**, or another doc
+      confirms. It found 4, 8 and 5 items, none of them answered: the
+      items ask what a known address does, or share a number used for
+      something else. So `doclint.py` keeps to links, commands,
+      disassembly claims and style, and a person removes an answered
+      item
 
 ## Tests in PCSX2
 
