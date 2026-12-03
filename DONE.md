@@ -451,6 +451,15 @@ You can build the mod in three editions from named switches
       rows in the code segment). Built and read back on both releases
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] The pass receiver pick and side 1's through balls (2026-12-04):
+      the ball carrier offers only his own side's players, in a frame
+      per slot, so a slot keeps its direction and the clubs swap slots
+      at half-time. The front and killer passes' kick loops negated the
+      defenders' line but not the target for side 1, so the club in slot
+      1 took no through ball; `--mod through-balls` (lite) fixes the four
+      loops in place. Built and read back on both releases
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [x] The short `EDIT_EMBLEM` layer tables 93, 101 and 105 (2026-12-03):
       record 4 lost its key and holds a stray byte, so the crest editor
       found nothing for keys 4-11 of samples 20, 22 and 23, layer 1.

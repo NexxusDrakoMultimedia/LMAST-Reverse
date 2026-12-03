@@ -457,14 +457,9 @@ are menu and data problems; the match bugs come after them.
       read the scorers' values for each candidate from a state paused
       as the pass is chosen
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
-- [ ] **write** Bug: side 1's front and killer passes never choose a
-      ball in behind the defence, because the kick loops negate the
-      defenders' line but not the kick's target y (`GAMEPRG.REL
-      0xdfc44`, `0xdd250`, `0xdd588`, `0xdd890`). Design a LMASTER fix
-      (a second `neg.s` does not fit in place, so it likely needs a
-      code cave), then
-      test that side 1's through balls change
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
+- [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
+      fixes the kick loops in place; watch both clubs' through balls in
+      both halves ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
       Find the move order that sends the ball carrier back. The

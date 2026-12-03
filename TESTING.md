@@ -180,6 +180,15 @@ match AI behaves.
       stronger club still plays sensibly; it now gets the last column
       of slider steps instead of the weakest clubs' first
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
+- [ ] Side 1's through balls, `--mod through-balls`
+      (`LMAST-test-through-balls.iso`, this switch only): watch a whole
+      match and count, for each club in each half, the passes played
+      into the space behind the defence for a runner. On the retail
+      disc each club should have one half with almost none (the half it
+      holds slot 1; the clubs swap slots at half-time). On the test disc
+      both clubs should play them in both halves. Note the clubs, the
+      score and roughly how many per half
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match

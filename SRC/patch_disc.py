@@ -101,7 +101,8 @@ camp-clubs, drill-names, salesman-items, training-plan), injury-fixes (injury-va
 injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
-strong-tactics, vpf-styles, vpf-positions), text-fixes (retail-text), title-screen (title-banner),
+strong-tactics, through-balls, vpf-styles, vpf-positions), text-fixes (retail-text),
+title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
@@ -170,6 +171,13 @@ much stronger than its opponent (strength ratio above 1.19) the last
 column of plTeam_SetStyleTeamParam's tactics steps, where it got the
 much weaker clubs' first (one instruction, SLES_541.51 0x22ef8c). See
 DOC/PBDATA_FORMAT.md#the-developers-staff-editors.
+
+through-balls (whole disc image only) lets side 1 play balls in behind
+the defence. The front and killer passes' kick loops (DLL/GAMEPRG.REL
+0xdfc3c, 0xdd248, 0xdd580, 0xdd888) negated the defenders' line for
+side 1 but not the kick's target, so side 1 (one club in each half)
+took no through ball; each loop's five words compare y < line for side
+1 instead. See DOC/LMASTER_MOD.md#status.
 
 computer-subs (whole disc image only) makes a computer side take off
 its tired players and a lightly injured one first. Its ranking
@@ -2848,6 +2856,41 @@ def plan_strong_tactics(f, img):
     return word_jobs(f, img, "strong-tactics", [
         sles_word_run(STYLE_COLUMN, STYLE_COLUMN_OLD, new,
                       "plTeam_SetStyleTeamParam: column 4 above a strength ratio of 1.19")])
+
+
+# --- side 1's through balls (DOC/LMASTER_MOD.md#status) --------------------------
+
+# IntentionFrontPass (GAMEPRG.REL 0xdfc3c) and IntentionKillerPass (0xdd248,
+# 0xdd580, 0xdd888) take a candidate kick only if its target y (kick +8,
+# world coordinates) lies beyond the defenders' line (match +0x10410, also
+# world). For side 1, which attacks -y, they negate the line but not the
+# target, though their own checks (0xdf268) negate both: a side 1 passer
+# only takes a kick aimed back at his own goal, so in practice none, and
+# keeps the default kick. -line < -y is y < line, so each loop's five words
+# (beqz side; lwc1 line; neg.s; c.olt.s line, y; nop) become lwc1 line;
+# beql side, $zero (side 0 runs the retail compare in its delay slot and
+# skips the next); c.olt.s line, y; c.olt.s y, line; nop. Both paths keep
+# the retail one instruction between the compare and its bc1tl.
+THROUGH_LOOPS = (0xDFC3C, 0xDD248, 0xDD580, 0xDD888)
+THROUGH_RUNS = (    # (offset, the side's register, the line's lwc1)
+    (0xDFC3C, 5, 0xC5000000),       # FrontPass: side in $a1, line at ($t0)
+    (0xDD248, 21, 0xC4E00000),      # KillerPass: side in $s5, line at ($a3)
+    (0xDD580, 21, 0xC4C00000),      # KillerPass: line at ($a2)
+    (0xDD888, 21, 0xC4C00000),      # KillerPass: line at ($a2)
+)
+C_OLT_LINE_Y, C_OLT_Y_LINE, NEG_LINE = 0x46020034, 0x46001034, 0x46000007
+
+
+def plan_through_balls(f, img):
+    """Jobs for --mod through-balls."""
+    jobs = []
+    for off, side, load in THROUGH_RUNS:
+        old = (0x10000002 | side << 21, load, NEG_LINE, C_OLT_LINE_Y, 0)    # beqz side, +2
+        new = (load, 0x50000002 | side << 21, C_OLT_LINE_Y, C_OLT_Y_LINE, 0)  # beql side, $zero, +2
+        jobs.append((GAME_FILE, off, words(*old), words(*new),
+                     "%s 0x%x (%s: side 1's through ball measured in its own direction)"
+                     % (GAME_FILE, off, "front pass" if off == 0xDFC3C else "killer pass")))
+    return word_jobs(f, img, "through-balls", jobs)
 
 
 # --- the coach's training plan (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
@@ -7035,6 +7078,9 @@ SWITCHES = (
      "substitutions (they read the selection policy)"),
     ("strong-tactics", plan_strong_tactics, [SLES_FILE],
      "Match: a much stronger club gets the strong clubs' tactics, not the weakest clubs'"),
+    ("through-balls", plan_through_balls, [GAME_FILE],
+     "Match: the side in slot 1 (one club in each half) plays balls in behind the "
+     "defence, as the other side does"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
      "counting as its weights intend, and a lightly injured player first"),
@@ -7275,7 +7321,7 @@ GROUPS = (       # (name, title, switches)
       "rested-clubs", "crest-layers")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
-      "vpf-styles", "vpf-positions")),
+      "through-balls", "vpf-styles", "vpf-positions")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",
