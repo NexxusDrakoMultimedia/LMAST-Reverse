@@ -273,6 +273,8 @@ def checks():
                           if os.path.isdir(os.path.join(ROOT, "DAT_JP")) else []))],
         ("emblem", ["emblem.py", "info", "DAT/EMBLEM"], ["DAT/EMBLEM"]),
         ("emblem_roundtrip", ["emblem.py", "roundtrip", "DAT/EMBLEM"], ["DAT/EMBLEM"]),
+        ("callnames", ["callnames.py", "info", "DAT"], ["DAT/PARAM/PBDATA_EU.PAC", "DAT/GAME"]),
+        ("callnames_list", ["callnames.py", "list", "DAT"], ["DAT/PARAM/PBDATA_EU.PAC", "DAT/GAME"]),
         # The real names against the disc's name lists (PAL text only).
         ("realnames", ["realnames.py", "info", "DAT/MESSAGE/MES.PAC"], ["DAT/MESSAGE/MES.PAC"]),
         ("news", ["news.py", "info", "DAT/NEWS"], ["DAT/NEWS"]),
@@ -398,7 +400,8 @@ def _jp(arg):
 # modern font and the title banner are PAL switches (European fonts and
 # title pictures).
 JP_SKIP = {"plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
-           "p2state_selftest"}
+           "p2state_selftest",
+           "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
 
 
 def jp_checks(pal):

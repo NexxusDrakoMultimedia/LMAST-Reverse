@@ -221,7 +221,7 @@ used as the "no clip" filler. Examples:
 | `*SCORE*` | 101 × 1, 22 × 1 | score lines (`ENG_BA_SCR_*`, `ENG_BA_MTH_*`) |
 | `EU_WC_TAIKAI`, `WCOT_LEAGUE_EU` | 164 × 3, 101 × 3 | competition names (`ENG_BA_LEG_*`); `WCOT_LEAGUE_EU` is one of the older tables below |
 | `OUENKA_*_A/_B` | various | 応援歌 (supporters' chants). A/B are adjacent clip pairs |
-| `WCEP_NAME_F/_S` | 22821 × 1 | IDs up to 46484, so they index the 65,501-name Japanese `BCFNAME` |
+| `WCEP_NAME_F/_S` | 22821 × 1 | the edited player's call names, one row per name of the editor's list (IDs up to 46484, so they index the 65,501-name Japanese `BCFNAME`); PAL keeps the tables but doesn't read them ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)) |
 
 The prefixes decode as WCPL = player, WCT/WCTM = team and WCOT = other.
 MAE/ATO (前/後) = before/after. `_EV`/`_EX` and `_F`/`_S` are paired

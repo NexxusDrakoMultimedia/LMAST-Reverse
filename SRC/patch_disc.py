@@ -2570,6 +2570,34 @@ PLAYER_EDITOR_TEXT = {
         "Elige No para crear tu propio jugador."),
 }
 
+# The call names (DOC/EMBLEM_DIR.md#the-call-names; Nexxus's choice,
+# 2026-12-03): PAL's commentary plays clip 1 for any edited player, and the
+# list it offers is "dummy". callnames.py rebuilds the list from the names
+# PAL's commentary does speak, and GAMEPRG.REL plays them again. The rows
+# past the list say "-" (they were "dummy" and nothing reaches them), which
+# keeps each language's message file in its slot. Each table must hold the
+# retail bytes (CRC-32 below) or the new.
+CALLNAMES_CODE_FILE = DISC + "DLL/GAMEPRG.REL"
+CALLNAMES_YRST_FILE = DISC + "DLL/YRSTPRG.REL"
+CALLNAMES_SOUND_FILE = "GAME/SOUNDDAT.PAC"
+CALLNAMES_PB_FILE = "PARAM/PBDATA_EU.PAC"
+CALLNAMES_WCP_FILE = "GAME/EU_WCP_NAME_F.TBL"
+CALLNAMES_RETAIL_CRC = {"initials": 0x933cd5ec, "grid": 0x0774b779, "wcep": 0xdf2b610c}
+CALLNAMES_LAST = 32542                    # the Japanese list's last message
+_callnames = {}
+
+
+def callnames_build(f, img):
+    """callnames.build for the image's own player database (cached)."""
+    import callnames
+    key = id(img)
+    if key not in _callnames:
+        _callnames.clear()
+        pb = read_file(f, img, CALLNAMES_PB_FILE)[1]
+        wcp = read_file(f, img, CALLNAMES_WCP_FILE)[1]
+        _callnames[key] = callnames.build(pb, wcp)
+    return _callnames[key]
+
 
 def fix_player_editor_text(data):
     """MES.PAC bytes with the editor's first question saying what No does.
@@ -2592,6 +2620,17 @@ def fix_player_editor_text(data):
                           % (PLAYER_EDITOR_TEXT_ID, lang))
             continue
         pack.set(2000, lang, PLAYER_EDITOR_TEXT_ID, 0, new)
+    # The call names and their labels (callnames.py), then "-" for the rows
+    # past the list.
+    import callnames
+    built = next(iter(_callnames.values()), None)
+    if built is None:
+        raise ValueError("player-editor: the call names weren't built (file_player_editor)")
+    callnames.set_texts(pack, built)
+    for lang in callnames.EU_LANGS:
+        for rid in range(callnames.NAME_FIRST + len(built["entries"]), CALLNAMES_LAST + 1):
+            if pack.text(2000, lang, rid) != "-":
+                pack.set(2000, lang, rid, 0, "-")
     out, _, _, build_errors = pack.build()
     if errors or build_errors:
         raise ValueError("player-editor: " + "; ".join(errors + build_errors))
@@ -2610,12 +2649,44 @@ def file_player_editor(f, img, dat):
     for target_player_editor to reword the question in (PAL only)."""
     if img.port is not None:
         return []
+    callnames_build(f, img)            # for target_player_editor's call names
     return [(MES_FILE, read_file(f, img, MES_FILE)[1])]
 
 
+def callnames_jobs(f, img):
+    """The call names' word jobs: the code, the initials and grid, the
+    WCEP_NAME_F table. A table that holds neither the retail bytes nor the
+    new is refused (word_jobs)."""
+    import zlib
+    import callnames
+    b = callnames_build(f, img)
+
+    def retail(file, off, new, crc):
+        held = read_at(f, img, file, off, len(new))
+        return held if zlib.crc32(held) == crc else b"\xff" * len(new)
+    return [
+        (CALLNAMES_CODE_FILE, callnames.CODE_AT, b["code_old"], b["code"],
+         "%s 0x%x (an edited player's name calls read WCEP_NAME_F, as in the Japanese release)"
+         % (CALLNAMES_CODE_FILE, callnames.CODE_AT)),
+        (CALLNAMES_YRST_FILE, callnames.INITIAL_TABLE,
+         retail(CALLNAMES_YRST_FILE, callnames.INITIAL_TABLE, b["initial_bytes"],
+                CALLNAMES_RETAIL_CRC["initials"]), b["initial_bytes"],
+         "%s 0x%x (the call names' 45 initials)" % (CALLNAMES_YRST_FILE, callnames.INITIAL_TABLE)),
+        (CALLNAMES_YRST_FILE, callnames.GRID_TABLE,
+         retail(CALLNAMES_YRST_FILE, callnames.GRID_TABLE, b["grid_bytes"],
+                CALLNAMES_RETAIL_CRC["grid"]), b["grid_bytes"],
+         "%s 0x%x (the initials' grid)" % (CALLNAMES_YRST_FILE, callnames.GRID_TABLE)),
+        (CALLNAMES_SOUND_FILE, callnames.WCEP_AT,
+         retail(CALLNAMES_SOUND_FILE, callnames.WCEP_AT, b["wcep"], CALLNAMES_RETAIL_CRC["wcep"]),
+         b["wcep"], "%s 0x%x (WCEP_NAME_F: each call name's clip)"
+         % (CALLNAMES_SOUND_FILE, callnames.WCEP_AT)),
+    ]
+
+
 def plan_player_editor(f, img, adopted=()):
-    """Jobs for --mod player-editor: the two words of code. The question's
-    text goes in the whole MES.PAC (file_player_editor)."""
+    """Jobs for --mod player-editor: the two words of code, the call names'
+    code and tables. The text goes in the whole MES.PAC
+    (file_player_editor)."""
     if img.port is not None:
         # Its year-start script runs event 19 directly, and its SAVEPRG.REL
         # has no CheckActionPlayerData module.
@@ -2629,7 +2700,7 @@ def plan_player_editor(f, img, adopted=()):
               struct.pack("<I", PLAYER_EDITOR_NO_OLD), struct.pack("<I", PLAYER_EDITOR_NO_NEW),
               "%s 0x%x (Player Edit: No to the VPF load builds a player)"
               % (PLAYER_EDITOR_NO_FILE, PLAYER_EDITOR_NO_AT))]
-    return word_jobs(f, img, "player-editor", words)
+    return word_jobs(f, img, "player-editor", words + callnames_jobs(f, img))
 
 
 # --- the press tendency's team cap (DOC/PBDATA_FORMAT.md#the-tendencies) -------
@@ -6831,10 +6902,12 @@ SWITCHES = (
     ("vpf-positions", plan_vpf_positions, [SAVE_FILE],
      "Virtua Pro Football import: an edit player no longer comes in able to "
      "keep goal (two empty positions were stored as GK)"),
-    ("player-editor", plan_player_editor, [SAVE_FILE, PLAYER_EDITOR_NO_FILE, MES_FILE],
+    ("player-editor", plan_player_editor,
+     [SAVE_FILE, PLAYER_EDITOR_NO_FILE, MES_FILE, CALLNAMES_CODE_FILE, CALLNAMES_SOUND_FILE],
      "Player editor: with VPF Import off, the year start offers to make an edit "
      "player in the game's own editor, and No to loading a VPF player builds one "
-     "from scratch, as in the Japanese release; needs --copies"),
+     "from scratch, as in the Japanese release; the commentary calls him by a "
+     "name chosen from the 2,064 it speaks; needs --copies"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),

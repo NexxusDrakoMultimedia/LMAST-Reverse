@@ -249,6 +249,7 @@ disassemble as unrelated MIPS instructions.
 | [`stadium.py`](SRC/stadium.py) | `DAT/STADIUM`: `.PRI` draw priorities, `BUILD_STADIUM.TBB` (which model each of the 119 stadiums uses), packs per model; `setlook` builds a stadium like another and `setboards` sets its 12 advert boards, and `roundtrip` checks each row's edit | [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md) |
 | [`system.py`](SRC/system.py) | `DAT/0SYSTEM`: the 77 UI colours, `DETAILFLAG`, the 8 crest, badge and sponsor texture packs (which entry a team id picks), icons | [`0SYSTEM_DIR.md`](DOC/0SYSTEM_DIR.md) |
 | [`emblem.py`](SRC/emblem.py) | `DAT/EMBLEM`: the club editor's 96-colour palette and its 32/16-colour maps, crest masks, patterns and accessories, the sample, starting and rival crests field by field (`crests`), flag parts, and how the tables and packs line up. Writer: `set` edits the crests, presets, layer records, flag records and the player editor's tables (`EDIT_PLAYER.TBB`), `roundtrip` re-encodes them, `fixlayers` mends the three short layer tables | [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md) |
+| [`callnames.py`](SRC/callnames.py) | the player editor's call names: PAL's 2,064 spoken names as the editor's list, with its initials, grid and clip table (`info`, `list` with each name's clip and players, to check by ear). `patch_disc.py --mod player-editor` writes them | [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names) |
 | [`news.py`](SRC/news.py) | `DAT/NEWS`: the newspaper's picture packs (mastheads by league, article pictures, ads) and `NEWSMONTHFLAG` (which months print the best-player rankings) | [`NEWS_DIR.md`](DOC/NEWS_DIR.md) |
 | [`acrobata.py`](SRC/acrobata.py) | `DAT/ACROBATA`: the 875 Acroarts event scenes (`ABDA`/`ABRS`, `POF0` pointers, the Ninja and texture resources inside), and the executable's index copy and scene-id table; `textures` lists the 2,046 texture resources, `replace` puts a same-size texture back into its scene and `roundtrip` does it for all 2,137 | [`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md) |
 | [`humanid.py`](SRC/humanid.py) | `BG/HUMANID.BIN`, the human database: for each human id, the search function and the person (object) shown on a warm, mild or cold day; the executable's object table | [`BG_DIR.md`](DOC/BG_DIR.md#humanidbin) |
@@ -488,6 +489,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `system.py`, `schedule.py` | `pac.py`, `tbb.py` |
 | `stadium.py` | `pac.py`, `tbb.py`, `initteam.py` and `ninja.py` |
 | `emblem.py`, `news.py` | `pac.py`, `tbb.py`, `svr.py` |
+| `callnames.py` | `pbdata.py`, `sounddat.py` |
 | `mbb.py` | `pac.py` for `MES.PAC`; `sles_disasm.py`, `snr2.py`, `gamever.py` for `vars` |
 | `realnames.py` | `mbb.py` for `MES.PAC` |
 | `sqb.py` | `pac.py`, `packdata.py` for `COMBINATION2.CSB`, `pbdata.py` for field and ability names |

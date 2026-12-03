@@ -340,6 +340,16 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
+- [ ] **write** The player editor's other missing text: in PAL's
+      category 2000 the editor still has labels and prompts that are
+      missing or "dummy" (about 64 in English and 229 in each other
+      language outside the call names, for example 5 "Appearance
+      Edit", 6 "Item Selection", 2002, 2003, 2013-2015, the initial
+      prompts 3130-3154), and 1092 is missing in French and German.
+      Translate them from the Japanese into `--mod player-editor`'s
+      text, and check whether the comments block 6000-6066 (67
+      Japanese, 64 per European language) is shifted by one
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] **write** The LMAST community in the legends (Nexxus's idea,
       2026-12-03): for 1.0.0, Discord-community easter eggs, starting
       with the player editor's *Captain Tsubasa* legends (rows 78–99,

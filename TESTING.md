@@ -591,18 +591,21 @@ never with `--skip-tutorial`, which skips the opening playoffs
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor.iso`, built with `python SRC/patch_disc.py patch
       "<the PAL image>" LMAST-test-editor.iso --mod player-editor,retail-text
-      --copies --dat DAT`). Partly seen (Nexxus's report, 2026-12-03): with
-      VPF Import Off the offer comes at the year start and Yes opens Player
-      Edit. Left: the build from scratch. Play from a memory-card save, not
-      a save state: a state taken in or near the editor holds the old code,
-      and the rebuilt disc has a new CRC. At the editor's first question,
-      see that it now ends "Choose No to create a new player of your own.",
-      answer No, and make a player through the screens (appearance, items,
-      name, nationality, suitability areas). Look for missing or Japanese
-      text, and see that the player joins the youth team with the name and
-      look you chose. Name one after a legend, for example "beckenbauer"
-      (a German defender), and see whether the build takes the legend's
-      template. Then see that Yes still loads a VPF player
+      --copies --dat DAT`). Seen (Nexxus's report, 2026-12-03): with VPF
+      Import Off the offer comes at the year start, Yes opens Player Edit,
+      and No builds a player through every screen. Left: the call names.
+      Play from a memory-card save, not a save state: a state taken in or
+      near the editor holds the old code and glitches the player. At the
+      commentary-name step, see that the initials read "Ab-Amb",
+      "Amb-Az", "Ba-Bat" and so on to "Z" in ten groups, and that each
+      opens a list of surnames ("Abbiati", "Abeijon", ...; the last is
+      "Zwarthoed"). Pick one, finish the player, put him in a match and
+      listen for the commentator saying that name. Then see that Yes
+      still loads a VPF player. The list's names come from the players
+      who share each clip, not from listening: `names/callnames-listening/`
+      (made by the session that built the disc; git-ignored) holds 252
+      clips and `listening.csv`, the names to check by ear. Write what
+      you hear in its last column where it differs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] The modern font and the title banner on a full or max disc
       (`python SRC/patch_disc.py patch "<the PAL image>" out.iso --mod

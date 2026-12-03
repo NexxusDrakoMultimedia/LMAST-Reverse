@@ -510,6 +510,11 @@ You can build the mod in three editions from named switches
       five languages
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor),
       [`GAME_FLOW.md`](DOC/GAME_FLOW.md#the-edit-player-invitation)).
+      PAL also cut the call names from its commentary (an edited player
+      was always called with the "no name" clip); `callnames.py` makes
+      the editor's list from the 2,064 names PAL's commentary speaks,
+      and the commentary code reads them as in the Japanese release
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names)).
       The game settings' bytes are mapped too: VPF Import took Foul
       Replay's
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-game-settings-block-7))

@@ -386,6 +386,58 @@ releases. Every cell is an unsigned byte (`lbu` at `0x1aef8`,
 `0x1cb54`). Nothing here has been checked in the game. `emblem.py set`
 edits the tables ([below](#editing)).
 
+### The call names
+
+One step of the editor asks which name the commentator should call
+your player by. You pick an initial on a grid, then a name from that
+initial's list; the choice is the player's half-word `+0x1c8`.
+
+| What | Where | Holds |
+|---|---|---|
+| The names | MES.PAC 2000:10000 on | the Japanese release has 22,539 readings in katakana, 10000–32538, then 4 more no initial reaches (32539–32542: "Mister Climax", "Football Climax", "the man from *Football Climax*", "Climax"). PAL has "dummy" for every one |
+| The initials | `YRSTPRG.REL 0x328b0` | 45 × {u32 count, u16 start, u16 0}: initial *i*'s names are 10000 + start onward. The same on both releases (ア 1,415 names from 0, イ 545 from 1,415, ... ン 3 from 22,536) |
+| The grid | `YRSTPRG.REL 0x32a18` | 10 rows × 5 s32 initial numbers, −1 an empty cell (the kana rows: 5, 5, 5, 5, 5, 5, 5, 3, 5, 2) |
+| The labels | 2000:1094–1103, 1104–1148 | the 10 groups (ア～オ ... ワ～ン) and the 45 initials. PAL has Latin letters for 1094–1098 and 1104–1129 only |
+| The clips | `SOUNDDAT.PAC` table 13 and 14 (`WCEP_NAME_F/_S`, [`GAME_DIR.md`](GAME_DIR.md)) | 22,821 rows: row *k* is call name 10000 + *k*'s two name calls, as Japanese clip numbers; the PAL pack keeps both tables unchanged |
+
+The list (`0x6108`, built from the initials row at `0x118f8` and the
+grid at `0x118cc`) shows message 10000 + start + row (`0x6910`).
+**Confirmed** from the code.
+
+In a match the commentary fills each player's name calls
+(`GAMEPRG.REL 0x1b89a0` on PAL). For an edited player
+(`plPinfo_IsEdit`) the Japanese release (`0x1b7f2c`) looks up row
+`+0x1c8` of `WCEP_NAME_F` and of `WCEP_NAME_S` (group B tables 2 and
+3, through `0xa638` and `0x1bbe10`) and stores the two clips. PAL
+(`0x1b89dc`) only checks that the row is in range (`0x1bc980`) and
+stores clip 1 twice. Clip 1 is `WC0000`, a quarter-second sound that
+every PAL player without a spoken name also gets. So in PAL the name
+you pick is saved and never heard. **Confirmed** from the code on both
+releases.
+
+PAL's commentary does speak 2,238 names: the `ENG_BA_WCP_*_EV` clips
+(the `_EX` version is always the next clip) that `EU_WCP_NAME_F/_S`
+give 5,116 of the 27,950 players (row *p* + 1 for player *p*; every
+other row holds `WC0000`). The clip numbers are the same in all five
+languages' archives. `--mod player-editor` turns them into the list
+(`callnames.py`, Nexxus's choice, 2026-12-03):
+
+- each clip is named by the word its players share in
+  `PBDATA_EU.PAC`, or a lone player's last word, and kept once per
+  word: 2,064 names in alphabetical order. For 38 the players
+  disagree (often a first name, "Sergio", "Jean"), and the word is the
+  most common one;
+- the 45 initials become letters, the biggest split in two or three
+  ("Ab-Amb", "Amb-Az"), on the retail grid, with group labels such as
+  "Ab-Bou";
+- `WCEP_NAME_F` row *k* gets name *k*'s `_EV` clip (0 past the list),
+  and the code at `0x1b89dc` reads it as the Japanese release does,
+  with `_EX` = `_EV` + 1 and a 0 kept for both.
+
+The names are worked out from the database, not from listening.
+`python SRC/callnames.py list DAT` writes each name with its clip and
+players, to check by ear.
+
 ## Editing
 
 `emblem.py set` edits `EDIT_EMBLEM.TBB`, `EDIT_FLAG.TBB` and
@@ -497,6 +549,11 @@ seen in the game.
   default first item of each body part is shown as worn.
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
+- The call names: what each PAL name clip actually says (the list's
+  names come from the players who use the clip), what `WC0000` sounds
+  like, how a player reaches the four "Climax" names on the Japanese
+  release, and whether the editor's grid draws labels longer than one
+  letter ([The call names](#the-call-names)).
 
 ## Checking the claims
 
@@ -505,6 +562,9 @@ python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1a960 26 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1acd0 70 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c5d0 60 --sles ISO/SLES_541.51
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 2000 --lang 1
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x11878 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1b89cc 20 --sles ISO/SLES_541.51
+python SRC/callnames.py info DAT
 ```
 
 ```bash

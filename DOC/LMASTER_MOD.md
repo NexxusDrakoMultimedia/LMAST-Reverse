@@ -284,7 +284,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Tactics of a much stronger club | bug? (a missing case), in both releases (Japanese `0x22f46c`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): `plTeam_SetStyleTeamParam` picks a column of slider steps (`0x534438`) from the strength ratio; above 1.19 it gives column 0, the same as up to 0.79, and column 4 (the opposite steps) is never used | one instruction at `0x22ef8c`: `movn $v1, $zero, $v0` (`0002180b`) becomes `addu $v1, $v1, $v0` (`00621821`), so the column is 3 + (ratio > 1.19). `$v0` is overwritten by the next instruction. `--mod strong-tactics` (lite) | built and read back on both releases (2026-12-03). Not yet seen in the game ([`TESTING.md`](../TESTING.md#parameters)) |
 | Goalkeeping aptitude of imported VPF players | bug (unset fields left at 0), in PAL (the Japanese release has no import) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record), found by Ohayoghurt: the import stores only the first of a player's three positions (`SAVEPRG.REL 0x3ebc4`, `0x3ebd0`); the other two stay 0, the goalkeeper's cell, instead of 13 (none), and each gives the goalkeeper cell one more level, so every imported outfield player has goalkeeping level 2 | `--mod vpf-positions`: the main-position picker the import runs just before (`0x3ddc8`, its only caller `0x3ebb4`) loses its 9-case jump table (`0x547c0`): the same cells are worked out in a few words (3*i*/2 for an even index *i*, 3(*i* − 1)/2 + 1 for an odd one, plus 1 when the player leans right), and the words saved write 13 to positions 2 and 3 of the edit work (`+0x24`, `+0x28`) and the `PlPinfo` (`+0x1b8`, `+0x1bc`), through the caller's `$s1` and `$s5`. 19 words at `0x3de48`; the two relocated words of the table's address (`0x3de58`, `0x3de60`) stay as they are. Players imported before the fix keep the extra level in the save | restored, tested in PCSX2 (Nexxus's report, 2026-11-01): on `LMAST-test-vpfpos.iso` (this switch alone) G.Binns, a forward, came in with only his forward cell lit and the goalkeeper box dark. The old and new picker were also run in a small MIPS simulator for all 9 indices and both leanings: the same cell every time, and all four positions set to 13 |
 | Coach's training plan by policy | broken data (rows out of step with the names), in both releases (Japanese `SIMPRG.REL 0x224d70`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): the plan has 6 rows (`SIMPRG.REL 0x228cc0`) for 8 training policies; man-marking (3) gets the physical row, physical (4) the formation row, and formation, condition and match practice (5–7) the match row | 8 rows in the code segment (`0xec300`): retail's six as they were, and two new ones for man-marking and condition (no free bytes follow the retail table). The clamp `slti`/`movz` at `SIMPRG.REL 0xf0850` becomes `lui`/`addiu $t8` to the new table, and the four row reads (`0xf085c`, `0xf08b0`, `0xf08fc`, `0xf0944`) add `$t8` instead of `$sp`. `--mod training-plan` (lite). Only the player's own club uses the plan (computer clubs train without it) | built and read back on both releases (2026-12-03; Japanese `0xef5a0`). The new rows' practices are a first proposal. Not yet seen in the game ([`TESTING.md`](../TESTING.md#parameters)) |
-| The in-game player editor | cut from PAL's year start (the Japanese release offers it) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation): with VPF Import off, CheckActionPlayerData (`SAVEPRG.REL`) always skips event 52, the offer to make a player | `--mod player-editor` (full and max): branch 0 instead of 1 (`0x4590c`, one word), so the offer comes as in the Japanese release, and No to the VPF load builds a player (`YRSTPRG.REL 0x27f0`) ([below](#the-player-editor)) | the offer tested in PCSX2 (Nexxus's report, 2026-12-03); the build from scratch built, not yet tested |
+| The in-game player editor | cut from PAL's year start (the Japanese release offers it) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation): with VPF Import off, CheckActionPlayerData (`SAVEPRG.REL`) always skips event 52, the offer to make a player | `--mod player-editor` (full and max): branch 0 instead of 1 (`0x4590c`, one word), so the offer comes as in the Japanese release, and No to the VPF load builds a player (`YRSTPRG.REL 0x27f0`) ([below](#the-player-editor)) | the offer and the build from scratch tested in PCSX2 (Nexxus's report, 2026-12-03); the spoken call names built, not yet tested |
 
 ## Improvements
 
@@ -2245,10 +2245,30 @@ idea, 2026-12-03). Yes still loads a VPF player. The text grows, so
 `MES.PAC` goes as a whole file and the switch needs `--copies`, as
 `real-names` does; it also changes the disc's PCSX2 CRC.
 
-The No fix and the new text are built (2026-12-03) and not yet tested
-in PCSX2 ([`TESTING.md`](../TESTING.md#newer-switches)). Open: whether
-the build from scratch makes a whole player in the PAL release, and
-whether its screens show their English text throughout.
+Tested in PCSX2 (Nexxus's report, 2026-12-03): the reworded question
+shows, No builds a player through every screen (appearance, items,
+name, nationality, position and areas), and he joins the youth team. A
+save state taken before the rebuild glitches the player; a
+memory-card save is fine.
+
+Two screens still showed "dummy": the call name (the name the
+commentator uses) and the label over the menu. The call names were cut
+from PAL's commentary as well as from its text: whatever you pick, an
+edited player is called with clip 1, the sound every PAL player
+without a spoken name gets
+([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)). So the switch
+rebuilds the list from the 2,064 names PAL's commentary does speak
+(`callnames.py`, Nexxus's choice over romanising the Japanese list,
+2026-12-03): the names in all five languages, the 45 initials as
+letters ("Ab-Amb" ... "Z") on the retail grid, the clip table
+`WCEP_NAME_F` in `SOUNDDAT.PAC`, and the commentary code
+(`GAMEPRG.REL 0x1b89dc`) put back the Japanese way. The 20,479 rows
+past the list say "-" instead of "dummy", which keeps each message
+file in its slot. Built 2026-12-03, not yet tested
+([`TESTING.md`](../TESTING.md#newer-switches)). Open: whether the
+commentator says the chosen name in a match, whether every name fits
+its clip (the names come from the database, not from listening), and
+the other untranslated editor labels.
 
 ## Test tools
 
