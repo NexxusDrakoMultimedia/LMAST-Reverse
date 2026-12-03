@@ -2009,7 +2009,9 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
 `skip-tutorial`, `launcher` and `tier-menu` are the group `test-tools`,
 in no edition. The first two help build test discs and are no part of
 the mod; `tier-menu` is a feature on trial, which joins an edition only
-once it is seen working (Nexxus's choice, 2026-12-03).
+once it is seen working (Nexxus's choice, 2026-12-03): once fully
+tested, it is to be merged into `third-tier` (Nexxus's plan,
+2026-12-03).
 
 - **`--mod skip-tutorial`** (also `--skip-tutorial`; whole disc image
   only) skips a new career's opening playoffs, the tutorial, but runs
@@ -2083,7 +2085,22 @@ once it is seen working (Nexxus's choice, 2026-12-03).
   its rows (N/A before any game) and its Match description the tier's
   own badge (Dritte Deutsche Liga), and French League Division 3 opens
   the other nations' six league items. Still to see: a table with
-  games played, and a play-off's pages. (A rewrite of the
+  games played, and a play-off's pages. The Records page then showed
+  N/A: it copies one of two records, your nation's first or second
+  division's (seven rows of a club and a value, block 5 `+0x31954`,
+  [`RAM_SEASON.md`](RAM_SEASON.md)), and a tier is neither. So the
+  switch also gives each tier a made-up record from its own clubs
+  (Nexxus's request, 2026-12-03), on the scale of a real third tier's
+  season as the retail records are on the second divisions': the end
+  of the page's setup (`SIMPRG.REL 0x66600`, five words, one run so the
+  Japanese build places it whole, `0x65c84`) jumps to a 20-word routine
+  in the code segment (`0xec100`, which grows to `0xc300` bytes) that
+  copies the tier's record (table at `0xec160`, 6 × `0x38` bytes) over
+  the page's copy for competitions 50–55. The record is fixed: the
+  game's record updates (`0x254568`, `0x254630`) write only the two
+  saved records. Built on both releases (the page's record is `+0xac4` on
+  PAL, `+0xac0` on the Japanese build, read from the setup's own
+  `addiu`); not yet seen in the game. (A rewrite of the
   competition lookup `0x4718` tried first is taken out: the states showed
   the opening play-offs, UIDs 142–147, aren't loaded in the season, so
   the lookup already finds the tier.) Part of the third tier extras in

@@ -428,23 +428,36 @@ aside, and every switch works on the Japanese release.
       still to see in `TESTING.md`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). The tier's
       players have no match statistics (Nexxus's report, a Gillingham
-      player's page). Your club's statistics row comes from
-      `PLRESOURCESIM` entry 8, which lists UIDs 0–163 only, so a tier
-      match (UIDs 165–176) counts as kind 5, not counted
-      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-8-statistics-row-per-schedule-uid));
-      12 of its 16 records for the VS UIDs 148–163, already kind 5, could
-      list the tier UIDs instead, same size; that is page 3 of the player
-      screen, Season and Career Stats, shown for your players only. Page
-      1's league block (competition, games, appraisal points, goals,
+      player's page). Page 3 of the player screen (Season and Career
+      Stats, your players only) would leave tier matches out, since
+      `PLRESOURCESIM` entry 8 lists UIDs 0–163 only
+      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-8-statistics-row-per-schedule-uid)),
+      but your club never plays a tier match (the game is over first,
+      Nexxus's note), so it needs no change. Page 1's league block (competition, games, appraisal points, goals,
       assists, cards), shown for every player and empty for a tier club's
       (Nexxus's screenshots), is `WP::CDetailManager::ConvertPlayer_CompeRecord`
       (SLES `0x284f90`): it takes the team's league UID from `PlTeamData
       +0x41f4` (or the UID the caller passes) and the figures from
       `jmScheEuro_GetPlayerRecord` (`0x2e71f0`, through the schedule's
-      entrants), showing nothing when that fails; which of the two fails
-      for a tier club isn't traced (still empty on
-      `LMAST-test-tiermenu4.iso`, Nexxus's screenshot of a Gillingham
-      player)
+      entrants), showing nothing when that fails. The league UID is what
+      fails (Nexxus's save state on `LMAST-test-tiermenu4.iso`, 2026-12-03):
+      every tier club's main league (club record `+0x9c`, which
+      `pwkOteam_GetTeamData` copies to `+0x41f4`) is −1, Offenbach (117)
+      and Siegen (121) as much as the added clubs 442–459, while Chelsea's
+      reads 0. The club ranking sets it (`SIMPRG.REL 0x150d84` resets clubs
+      1–440 to −1; the loop at `0x150de0` walks the module's league list at
+      `+0x3c`, count `+0x40`, into a 6 nations × 2 divisions table at
+      `+0x2c`, and `0x150ae0` gives each entrant its league through
+      `0x151f10`), and a third division has no place in it. Fix: either
+      a third division in that list and table, or a step after it that
+      gives each tier club its tier league's UID (a code-segment routine
+      over the loaded tier schedules' entrants). Also seen: the tier's
+      Match description has no rules text (the second division's has
+      structure, regulations, promotion and relegation). Its Records,
+      N/A before, now get a made-up record from the tier's clubs
+      (`tier-menu`, built, its check in `TESTING.md`). Once the whole
+      set is tested, `tier-menu` is merged into `third-tier` (Nexxus's
+      plan)
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

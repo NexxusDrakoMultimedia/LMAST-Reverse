@@ -125,6 +125,7 @@ ADDRESSES = (
     ("patch_disc", "FATIGUE_CLAMP", "exe", 0x1c),
     ("patch_disc", "TIER_MENU", "SIMPRG.REL", 0x48),
     ("patch_disc", "WALK_B", "SIMPRG.REL", 0x40),
+    ("patch_disc", "RECORDS_SETUP", "SIMPRG.REL", 0x6c),
 )
 
 

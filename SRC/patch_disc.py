@@ -173,11 +173,13 @@ all season; the clamp's top becomes 500. fresh-clubs (balance) turns it
 on with 100, as auto-rest level 1. See
 DOC/TRAINING_FORMAT.md#computer-clubs-fatigue.
 
-tier-menu (a test, in no edition) lists each nation's third tier last
-in the Information screen's Competitions menu, a fixed table at
-DLL/SIMPRG.REL 0x213a40, and drops the cup qualifying entry to make
-room in every nation. It turns on third-tier. See
-DOC/SCHEDULE_FORMAT.md#competitions.
+tier-menu (a test, in no edition; to be merged into third-tier once
+tested) lists each nation's third tier in the Information screen's
+Competitions menu, a fixed table at DLL/SIMPRG.REL 0x213a40, in the cup
+qualifying entry's slot, with a league's pages, and gives each tier a
+made-up Records page from its own clubs (a routine and table in the code
+segment). It turns on third-tier. See DOC/SCHEDULE_FORMAT.md#competitions
+and DOC/LMASTER_MOD.md#test-tools.
 
 national-cups moves the World National Cup (UIDs 114-122) and the Euro
 National Cup (98-102) one turn earlier (schedule.shift_pack), so the World
@@ -2783,6 +2785,66 @@ TIER_SLOTS = ((24, 21), (34, 31))   # the tier's slot -> the second division's
 MENU_ITEMS = 0x212F00               # 161 x 16 bytes: u32, u32 code, u8 count, u8 kind, u16 label, ...
 TIER_ITEMS = ((38, "0203090009000000", "0703000000000000"),   # code 24, as 21's
               (44, "0203090009000000", "0603000000000000"))   # code 34, as 31's
+# The Records page (SIMPRG.REL 0x665a8, its setup) copies a division's
+# record with pwkRec_GetCompeRecord (0x253ec8): 7 rows of {u32 club, u8
+# value}, the division from plMisc_Compe2PlDiv, 0 or 1, so a tier
+# (competitions 50-55, division -1) gets none and shows N/A. The setup's
+# epilogue (0x66600-0x66610) jumps to a routine in the code segment, which
+# finishes the epilogue and, for competitions 50-55, copies the tier's
+# made-up record (Nexxus's request, 2026-12-03) over the page's copy
+# (+0xac4). The rows: 0 most clean sheets in a row, 1 most wins in a row,
+# 2 most goals in a season, 3 fewest conceded, 4 most defeats in a row,
+# 5 fewest goals, 6 most conceded (pwkRec_UpdateCompeRecordGameEnd
+# 0x254568 and YearEnd 0x254630; the streaks from 0x254380). The values
+# are on the scale of a real third tier's season, as the seeded records
+# (0x5529e8) are on the second divisions'; the clubs are each tier's own.
+RECORDS_SETUP = 0x665A8           # the Records page's setup
+RECORDS_SETUP_END = RECORDS_SETUP + 0x58
+RECORDS_SETUP_OLD = (0x7BB00020, 0x7BB10010, 0xDFBF0000, 0x03E00008, 0x27BD0030)
+TIER_RECORDS = 0xE0000 + 0xC100     # CAVE + 0xc100: the routine, then the table
+TIER_RECORD_ROWS = {                # competition: 7 x (club, value)
+    50: ((444, 9), (442, 11), (443, 98), (443, 24), (442, 10), (444, 30), (442, 92)),
+    51: ((445, 8), (447, 10), (445, 74), (447, 21), (446, 11), (446, 22), (446, 78)),
+    52: ((448, 9), (448, 12), (448, 81), (450, 23), (449, 9), (449, 24), (450, 72)),
+    53: ((452, 10), (451, 9), (451, 68), (452, 17), (453, 12), (453, 19), (453, 70)),
+    54: ((456, 9), (454, 11), (454, 79), (455, 19), (455, 10), (456, 23), (456, 74)),
+    55: ((458, 8), (457, 10), (457, 88), (459, 22), (459, 9), (458, 26), (459, 81)),
+}
+
+
+def tier_records_table():
+    """The six tiers' records, 0x38 bytes each, competitions 50-55."""
+    return b"".join(struct.pack("<IB3x", club, value)
+                    for compe in range(50, 56) for club, value in TIER_RECORD_ROWS[compe])
+
+
+def tier_records_words():
+    """The routine at TIER_RECORDS, then where its table starts. Entered by
+    j from the Records page's setup with $a0 the page's record, $a1 the
+    competition, $ra and $s0 restored; it restores $s1 and $sp itself."""
+    S1 = 17
+    table = TIER_RECORDS + 0x60
+    code = [lq(S1, 0x10, SP), addiu(SP, SP, 0x30),
+            addiu(A1, A1, -50), sltiu(AT, A1, 6),
+            beqz(AT, 13), addiu(T0, ZERO, 0x38),
+            mult3(T0, A1, T0),
+            lui(T1, (table + 0x8000) >> 16), addiu(T1, T1, table & 0xFFFF),
+            addu(T1, T1, T0), move(T2, A0), addiu(T3, ZERO, 14),
+            lw(T4, 0, T1), addiu(T3, T3, -1), sw(T4, 0, T2), addiu(T1, T1, 4),
+            bnez(T3, -5), addiu(T2, T2, 4),
+            jr(RA), NOP]
+    assert 4 * len(code) <= table - TIER_RECORDS
+    return code, table
+
+
+def _records_words(record):
+    """The Records page's setup epilogue, old and new: one run, so the
+    Japanese build places it whole (a lone jr $ra matches anywhere).
+    `record` is the page's record offset in this build (PAL 0xac4,
+    Japanese 0xac0), from the setup's own addiu."""
+    S0, S1 = 16, 17
+    new = (addiu(A0, S1, record), move(A1, S0), ld(RA, 0, SP), j(TIER_RECORDS), lq(S0, 0x20, SP))
+    return words(*RECORDS_SETUP_OLD), words(*new)
 
 
 def _branch(at, to, rs=0, rt=0, op=0x04):
@@ -2832,6 +2894,23 @@ def plan_tier_menu(f, img):
               "%s 0x%x (Information menu: the tier's slot lists the league's items)"
               % (NEGO_FILE, MENU_ITEMS + 16 * i + 8))
              for i, old, new in TIER_ITEMS]
+    # the page's record: the setup's addiu $a0, $s1, record before the call
+    at = RECORDS_SETUP_END - 0x10
+    if img.port is not None:
+        img.port.expect(f, NEGO_FILE, RECORDS_SETUP_END, words(*RECORDS_SETUP_OLD))
+        there, base = img.port.map(NEGO_FILE, RECORDS_SETUP_END, 20)
+        word, = struct.unpack("<I", read_raw(f, img, there, base - 0x10, 4))
+    else:
+        word, = struct.unpack("<I", read_at(f, img, NEGO_FILE, at, 4))
+    if word >> 16 != 0x2624:
+        raise ValueError("tier-menu: %s 0x%x isn't the Records page's addiu $a0, $s1"
+                         % (NEGO_FILE, at))
+    jobs.append((NEGO_FILE, RECORDS_SETUP_END) + _records_words(word & 0xFFFF)
+                + ("%s 0x%x (Records page: the tiers' records)" % (NEGO_FILE, RECORDS_SETUP_END),))
+    code, table = tier_records_words()
+    jobs += list(code_segment_words(f, img)) + _region_jobs(
+        f, img, [(TIER_RECORDS, words(*code), "the tiers' records routine"),
+                 (table, tier_records_table(), "the tiers' records")])
     return word_jobs(f, img, "tier-menu", jobs)
 
 
@@ -4037,12 +4116,14 @@ def words(*ws):
 # overlay with plain j/jal. The file keeps its size.
 # CAVE_SIZE grew from 0x400 to 0x1400 for club-eras' tables, to 0x4200 for kit-eras' and to
 # 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
+# to 0xc300 for tier-menu's records of the third tiers,
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
 # executable alike, and EE RAM below the executable is free to 0x100000).
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC100
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC300
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
+assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= CAVE + CAVE_SIZE
 PHDR2 = 0x54
 PAL_SEGMENT_END = 0x46A2DC      # the first segment's file end; the cave's file offset follows it by 0x74
 PWORK_GETTER = 0x21D6E0         # plPwork_GetPwork: lui $v1, hi; jr $ra; lw $v0, lo($v1)
@@ -6406,9 +6487,9 @@ SWITCHES = (
      "Japanese release; needs --font <file>)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
-    ("tier-menu", plan_tier_menu, [NEGO_FILE],
-     "Information menu: each nation's third tier listed last, cup qualifying left out "
-     "(a test, in no edition yet; turns on third-tier)"),
+    ("tier-menu", plan_tier_menu, [NEGO_FILE, SLES_FILE],
+     "Information menu: each nation's third tier with a league's pages and made-up "
+     "records, cup qualifying left out (a test, in no edition yet; turns on third-tier)"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "

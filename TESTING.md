@@ -304,15 +304,20 @@ edition plays through a season.
 
 ### The third tier
 
-- [ ] `--mod tier-menu`, what is left (a test switch; it joins an edition
-      only once the third tier extras are done). Seen working (Nexxus's
+- [ ] `--mod tier-menu`, what is left (a test switch; once fully tested
+      it is merged into `third-tier`). Seen working (Nexxus's
       screenshots, 2026-12-03, `LMAST-test-tiermenu4.iso`): each tier is
       the fifth entry and opens a league's pages, with its own badge
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). Still to check,
-      on the same disc later in the season: the tier's League Table, Top
-      Goal Scorers and Ratings with games played, and a nation's
-      play-off entry (England's, Italy's or the Netherlands'), which should
-      show its play-off pages
+      on `LMAST-test-tiermenu5.iso` (`--mod tier-menu,skip-tutorial
+      --skip-nation Germany`; boot it or load a memory card save, not a
+      save state from an earlier disc): each tier's Records page lists
+      seven records held by its own clubs (the 3rd German League's by
+      Essen, Oberhausen and Trier, for example), not N/A, and the second
+      divisions' Records are as before; later in the season, the tier's
+      League Table, Top Goal Scorers and Ratings with games played, and
+      a nation's play-off entry (England's, Italy's or the
+      Netherlands'), which should show its play-off pages
       ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions))
 - [ ] The third tier's lower cups on `LMAST-test-max-germany.iso` (its
       transfer windows, season's end, saving and loading are tested,
