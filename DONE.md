@@ -670,3 +670,7 @@ Confirmed in the game; each result is recorded in the doc linked.
       came off with a tired one around the 80th minute, so the auto game
       plan runs the same routine
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions))
+- [x] The player editor's legends (Nexxus's report, 2026-12-03): a
+      player built in the editor and named after a *Captain Tsubasa*
+      legend, and one named Beckenbauer, became the legend
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))

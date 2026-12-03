@@ -382,11 +382,15 @@ strings misspell real players ("juurgen kohler", "mathias sammer",
 "kenpes" twice and "mario kenpes"). `--mod retail-text` corrects the
 misspellings and strips the spaces
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#retail-text-fixes)). **Confirmed** from
-the code; not tried in the game. `python SRC/emblem.py info DAT/EMBLEM`
+the code. Tested in PCSX2 on a `--mod player-editor,retail-text` disc
+(Nexxus's report, 2026-12-03): a player built in the editor and named
+after a *Captain Tsubasa* legend, and one named Beckenbauer, both
+became the legend. `python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
 are in order and that the cumulative rows (14, 28) never fall, on both
 releases. Every cell is an unsigned byte (`lbu` at `0x1aef8`,
-`0x1cb54`). Nothing here has been checked in the game. `emblem.py set`
+`0x1cb54`). Apart from the legends, no table has been checked in the
+game. `emblem.py set`
 edits the tables ([below](#editing)).
 
 ### The call names
