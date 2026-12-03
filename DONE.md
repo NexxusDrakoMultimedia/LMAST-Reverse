@@ -50,6 +50,11 @@ You can edit players, staff, clubs, kits, crests and stadium looks.
 - [x] Which copy of a file the game reads; `TACTICSPITCH.PAC` is loaded
       but never read, so the tactics pitch uses the `CSE/` originals
       ([`PRELOAD_DIR.md`](DOC/PRELOAD_DIR.md))
+- [x] What the player editor's choices pick in `EDIT_PLAYER.TBB`: the
+      319 items worn on eight body parts (table 19) and the 28 item
+      sets (20, 21), the 100 legends a player named after one turns
+      into (26), and your club's rank (25)
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
 
 ## Parameters
 

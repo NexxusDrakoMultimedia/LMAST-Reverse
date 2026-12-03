@@ -50,12 +50,6 @@ assumes they are being done.
    in the game code, so nothing waits on it
    ([the task](#the-lmaster-mod),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
-3. **Data: which player-editor choices pick the rows** of
-   `EDIT_PLAYER.TBB` tables 19–21, 25 and 26, and tables 29–31: a trace
-   in the game code, so nothing waits on it, and it finishes the
-   `EMBLEM/` folder's reading
-   ([the task](#data),
-   [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb)).
 
 ## The goals, and what each still needs
 
@@ -128,9 +122,10 @@ range and is editable in a tab, or is shown to have no effect.
       tables' open side fields and descriptor bytes 14–15
       ([`PLAYER_DIR.md`](DOC/PLAYER_DIR.md#still-unknown),
       [`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#still-unknown))
-- [ ] **read** `EMBLEM/`: which player-editor choices pick the rows of
-      `EDIT_PLAYER.TBB` tables 19–21, 25 and 26, and tables 29–31
-      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
+- [ ] **read** `EMBLEM/`: tables 29–31 of `EDIT_PLAYER.TBB` (the
+      aptitude blend and the hexagon graph), and the field layouts of
+      tables 19, 21 and 26
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#still-unknown))
 - [ ] **write** The `STADIUM/` tables besides `BUILD_STADIUM`'s looks
       and boards (`CONV_INFO_BUILD`, the crowd sets), if a mod needs them
       ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#editing))

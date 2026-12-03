@@ -299,27 +299,76 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 | 16 | 11 × 2 | `0x1b8b8` | {min, max} of the 11 tendencies (all 0–1) |
 | 17 | 16 × 1 | `0x1b940` | the 16 skills (all 0) |
 | 18 | 22 × 1 | `0x1b9b8` | the 22 play styles, for the 5 style slots (all 0) |
-| 19 | 319 × 144 | `0x1c078` | the effects of the editor's choices: the row is one of up to 8 choices the task keeps at `+0x38`; its bytes override the fields in table 13's order (byte 1 tone, 5 star, 6 `explodetype`, 7 moti_type, 9 the growth types …) and further fields, `0xff` leaving a field as it is (`0x1cef0`) |
-| 20, 21 | 28 × 16, 28 × 116 | `0x1c5d0` | the same kind of overrides for another set of 28 choices |
+| 19 | 319 × 144 | `0x1c078` | the 319 items a player can wear ([below](#the-items)): byte 0 the body part (0–7), then overrides of the fields in table 13's order (byte 1 tone, 5 star, 6 `explodetype`, 7 moti_type, 9 the growth types …) and further fields, `0xff` leaving a field as it is (`0x1cef0`). Applied for each of the 8 worn items, the rows at `+0x38` |
+| 20, 21 | 28 × 16, 28 × 116 | `0x1c5d0` | 28 item sets and their bonus: a table 20 row is 8 s16 item rows, one per body part, −1 for any; the first row whose 8 entries all match the worn items applies the same row of table 21 as overrides |
 | 22 | 13 × 11 | `0x1cb18` | added to the 11 tendencies by the player's position (13 positions), clamped to 0–4 |
 | 23 | 13 × 16 | `0x1cb88` (`0x1cda0`) | the 16 skills by position |
 | 24 | 22 × 16 | none | its accessor (`0x1d320`) has no caller |
-| 25 | 32 × 1 | `0x1cc08` | a factor (byte ÷ 100, 94–100, 11 rows at 94) that scales abilities 0–32 (`0x1d780`); the row is the task's `+0x64` |
-| 26 | 100 × 151 | `0x1ade0`, `0x1ae38`, `0x1ba58` | 100 player templates: byte 0 a nation and byte 6 a position, checked against the player's (`0x1ade0`, `0x1ae38`); the row is the task's `+0x60`, and `0x1a9c8` stores the result at `+0x58` |
+| 25 | 32 × 1 | `0x1cc08` | a factor (byte ÷ 100, 94–100, 11 rows at 94) that scales abilities 0–32 (`0x1d780`); the row is `+0x64`, your club's rank (0–31, higher is better), so a player made at a low-ranked club comes out up to 6% weaker |
+| 26 | 100 × 151 | `0x1ade0`, `0x1ae38`, `0x1ba58` | 100 legends' templates, picked by the player's name ([below](#the-legends)): byte 0 a nation and byte 6 a position, which must match the player's (`0x1ade0`, `0x1ae38`); the row is `+0x60`, and `0x1a9c8` stores the result at `+0x58` |
 | 27 | 1 × 2 | `0x1ae98` | the spread of the base abilities: each gets rand(5) − 2 |
 | 28 | 3 × 16 | `0x1cd08` | the three growth types (physical, skill, mental, `+0x4a`–`+0x4c`), 0–15, drawn from cumulative weights like table 14 |
 | 29 | 8 × 10 | `0x1cde8` | used by the position aptitude blend (`+4` 100–160 and `+6` 3–6 in steps); not traced further |
 | 30, 31 | 13 × 16, 13 × 19 | `WP::CPlayerEditWindowHexagonGraphTask` (`0x13a98`, `0x13ce8`) | data for the editor's hexagon graph, one row per position; not traced further |
 
 So the editor makes a player from his nation and position (tables 0–11,
-14, 22, 23), personality and growth ranges (12, 13, 15–18, 28), and the
-choices made in the editor (19–21, 25, 26), with ±2 randomness (27).
-Whether this runs for a player brought in from Virtua Pro Football
-(whose import fills the same edit work,
-[`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md))
-or only for one made in the editor isn't traced. Which screen choices fill the
-task's `+0x38`, `+0x60` and `+0x64`, and so which rows of 19–21, 25 and
-26 a player gets, isn't traced. `python SRC/emblem.py info DAT/EMBLEM`
+14, 22, 23), personality and growth ranges (12, 13, 15–18, 28), the
+items he wears (19–21), his name (26) and your club's rank (25), with ±2
+randomness (27). Whether this runs for a player brought in from Virtua
+Pro Football (whose import fills the same edit work,
+[`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md)) or only for one made in the
+editor isn't traced.
+
+The edit work is the object at the global pointer `YRSTPRG.REL
+0x24790`; its setup (`0x1a7c0`) and setters (`0x1a8c0`–`0x1a9c0`) fill
+the three fields (all **confirmed**):
+
+| Field | Set by | What picks it |
+|---|---|---|
+| `+0x38`, 8 words | `0x1a978`(work, slot, row), from the Param Edit window (`0xfd18`) | the item worn on each body part, A (Head) to H (Leg LOW) (messages 2000:1085–1092, 2004–2011). Answer *n* of slot *i*'s list stores row `0x325c8`[*i*] + *n* − 1; the setter only takes a row inside the slot's block (bounds at `0x33cc8`). The setup starts each slot on its block's first row |
+| `+0x60` | `0x1acd0`, at the start of the build (`0x1ac80`) | the player's name ([below](#the-legends)); −1 when it matches no legend |
+| `+0x64` | the setup `0x1a8c0`, called at `0x2c60` with `pwkOteam_GetRank(1)` | your club's rank (club 1 is always yours) |
+
+### The items
+
+Table 19's 319 rows are items, named by messages 2000:4000 + row and
+described by 5000 + row (row 203 has no name in English). They come in
+eight blocks, one per body part, and byte 0 of each row is its part
+(**confirmed** by the bounds at `0x33cc8` and the offsets at `0x325c8`;
+the counts of byte 0 match every block):
+
+| Slot | Body part | Rows | Items | First item |
+|---|---|---|---|---|
+| A | head | 0–45 | 46 | Hairband |
+| B | face | 46–85 | 40 | Goggles |
+| C | chest | 86–131 | 46 | Vest |
+| D | arms | 132–159 | 28 | Gold watch |
+| E | hands | 160–201 | 42 | Gold ring |
+| F | waist | 202–245 | 44 | Jeans |
+| G | upper leg | 246–270 | 25 | Football bandage |
+| H | lower leg | 271–318 | 48 | Jet boots |
+
+The items run from the plain (a vest, jeans) to the joke (a chef's hat,
+night-vision goggles, a rocket launcher). Each sets some of the
+player's personality and growth fields. A full set, such as the gold
+hat, face mask, armour, bracelet, ring, belt and bandage, is one of the
+28 sets of table 20, and adds that set's bonus from table 21.
+
+### The legends
+
+`0x1acd0` takes the player's name (19 bytes, `0x1d580`), turns it into
+the form the list uses (lower case; on the Japanese release
+half-width kana become full-width, `plMisc_HanZenKana`) and compares it
+with 300 strings, messages 2000:9000–9299 of the editor's text. A match
+with string *i* sets `+0x60` to *i* mod 100, the row of table 26. The
+three hundreds are three ways to type one legend: the surname
+("beckenbauer", 9009), the full name ("franz beckenbauer", 9109), and
+the surname again (9209, perhaps a variant in other languages). The
+template then applies only if its nation and position (bytes 0 and 6)
+match the player's (`0x1ade0`, `0x1ae38`); the player is then built
+from table 26 (`0x1ba58`) instead of tables 0–23. The list begins with
+Zoff, Banks, Maier, Yashin, Vogts and Nilton Santos. **Confirmed** from
+the code; not tried in the game. `python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
 are in order and that the cumulative rows (14, 28) never fall, on both
 releases. Every cell is an unsigned byte (`lbu` at `0x1aef8`,
@@ -429,15 +478,23 @@ seen in the game.
   becomes a layer key.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
-- `EDIT_PLAYER.TBB`: which editor choices pick the rows of tables 19–21,
-  25 and 26 (task `+0x38`, `+0x60`, `+0x64`), the rest of table 19's
-  144 bytes, and tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)).
-  Whether the tables apply to a player brought in from Virtua Pro
-  Football, or only to one made in the editor, isn't traced either.
+- `EDIT_PLAYER.TBB`: the rest of table 19's 144 bytes and table 21's
+  116, which fields of the legends' templates (table 26) are which, and
+  tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)). Whether the
+  tables apply to a player brought in from Virtua Pro Football, or only
+  to one made in the editor, isn't traced either, nor whether the
+  default first item of each body part is shown as worn.
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
 
 ## Checking the claims
+
+```bash
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1a960 26 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1acd0 70 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c5d0 60 --sles ISO/SLES_541.51
+python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 2000 --lang 1
+```
 
 ```bash
 python SRC/emblem.py info      DAT/EMBLEM     # every table's shape, the cross-references, the three short layer tables (!!)
