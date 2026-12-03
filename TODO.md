@@ -371,8 +371,9 @@ aside, and every switch works on the Japanese release.
       with the player editor's *Captain Tsubasa* legends (rows 78–99,
       nation 0xff, so any nation matches), whose names and templates
       could become community members', which also takes the Tsubasa
-      names off the disc. Needs each member's consent and a name of at
-      most 19 characters, lower case, in all five languages
+      names off the disc. Nexxus picks the members (Nexxus's choice,
+      2026-12-04). Needs each member's consent and a name of at most 19
+      characters, lower case, in all five languages
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
 - [ ] **write** Sponsors' operation by era (Nexxus's idea, 2026-12-03):
       a part of the eras that rewrites each sponsor record's operation
