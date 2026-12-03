@@ -44,29 +44,29 @@ assumes they are being done.
    records can be judged in a match first
    ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
-2. **The LMASTER Mod: computer clubs' kits changing by season**, data
-   only through `UNIFORM_LIST.TBB`: pick which shirt, shorts and socks
-   designs can swap while each club keeps its own colours. The choice
-   of designs is Nexxus's
-   ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_listtbb)).
-3. **The LMASTER Mod: the Japanese in-game player editor in the PAL
+2. **The LMASTER Mod: the Japanese in-game player editor in the PAL
    release**, a possible feature for full and max: first find its code
    in the Japanese executable and whether PAL still holds it. Research
    in the game code, so nothing waits on it
    ([the task](#the-lmaster-mod),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
-4. **The starting season: what adds a year to the age shown** for
+3. **The starting season: what adds a year to the age shown** for
    players and staff on a `--skip-tutorial` career. A trace in the game
    code, nothing waits on it, and it settles whether the skip needs a
    fix before testers use it again
    ([the task](#the-starting-season),
    [`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md#still-unknown)).
-5. **Data: which player-editor choices pick the rows** of
+4. **Data: which player-editor choices pick the rows** of
    `EDIT_PLAYER.TBB` tables 19–21, 25 and 26, and tables 29–31: a trace
    in the game code, so nothing waits on it, and it finishes the
    `EMBLEM/` folder's reading
    ([the task](#data),
    [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb)).
+5. **Parameters: injuries**: how many game days an injury value lasts,
+   the injury chance, and what makes the match report a heavy injury. A
+   trace in the game code, so nothing waits on it
+   ([the task](#parameters),
+   [`INJURIES.md`](DOC/INJURIES.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -407,14 +407,6 @@ investigated yet unless it says so: each needs the cause found in the
 game code, then a switch or a decision to set it aside. The first few
 are menu and data problems; the match bugs come after them.
 
-- [ ] **understand** Idea (Nexxus, 2026-11-10): computer clubs' kits
-      changing from season to season, as the sponsors do. The unlicensed
-      clubs' kits come from `UNIFORM_LIST.TBB`'s designs and colours; a
-      patch could vary the shirt, shorts or socks design by season. Left:
-      see which of the 209 shirt, 61 shorts and 18 socks designs suit
-      another design's colours, and keep each club's own colours so it
-      stays recognisable
-      ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md))
 - [ ] **understand** Bug: on a switch of play from wing to wing, the
       player chosen to receive the ball is sometimes from the wrong side
       of the pitch. Find the receiver pick (the call-up of the selected

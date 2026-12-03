@@ -383,6 +383,12 @@ You can build the mod in three editions from named switches
       Built and read back byte for byte; its check in the game is in
       `TESTING.md`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
+- [x] The idea of computer clubs' kits changing from season to season
+      (Nexxus, 2026-11-10) is what the kit eras of `--mod club-kits` do:
+      a new kit from the club's supplier each club era, a third of the
+      clubs each season, with the home colours kept. Closed as covered
+      (Nexxus's choice)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras))
 - [x] `--mod club-kits` on the Japanese release (2026-11-21): the
       sponsors' code, the logo gate, the kit eras, the kit standard, the
       sponsor tiers and the club-creation presets, which were PAL only.
