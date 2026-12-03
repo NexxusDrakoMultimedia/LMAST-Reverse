@@ -2570,6 +2570,37 @@ PLAYER_EDITOR_TEXT = {
         "Elige No para crear tu propio jugador."),
 }
 
+# The editor's English labels and prompts PAL left as "dummy" or out
+# (DOC/LMASTER_MOD.md#the-player-editor), translated from the Japanese:
+# {id: (retail text or None when missing, new text)}. 2014, the count and
+# 2015 make one line ("あと3回", three more times). 3164 is the commentary
+# name's confirmation (PAL's English had an appearance line). 3094-3148 are
+# the help lines of the call-name groups and initials (label id + 2000),
+# which PAL filled with the letters of its old grid.
+PLAYER_EDITOR_LABELS = {
+    5: ("dummy", "Appearance Edit"),
+    6: ("dummy", "Item Selection"),
+    1093: ("dummy", "OK"),
+    2002: ("dummy", "Equipped Items"),
+    2003: ("dummy", "Item Description"),
+    2013: ("dummy", "Preferred Areas"),
+    2014: ("dummy", "Up to"),
+    2015: ("dummy", "more"),
+    3000: (None, "Edit your player's basic information."),
+    3154: (None, "Choose the name the commentator calls your player in matches."),
+    3164: ("This is what your player now looks like.",
+           "This is your player's commentary name. OK to proceed?"),
+    4203: (None, "Fishnet tights"),
+    5203: (None, "Women's fishnet tights. On a man they just look odd, "
+                 "but perhaps they awaken some special power."),
+}
+for _i, _old in enumerate(["a,b,c,d,e", "f,g,h,i,j", "k,l,m,n,o", "p,q,r,s,t",
+                           "u,v,w,x,y,z"] + [None] * 5):
+    PLAYER_EDITOR_LABELS[3094 + _i] = (_old, "Choose a group of initials.")
+for _i in range(45):
+    PLAYER_EDITOR_LABELS[3104 + _i] = (chr(ord("a") + _i) if _i < 26 else None,
+                                       "Choose an initial.")
+
 # The call names (DOC/EMBLEM_DIR.md#the-call-names; Nexxus's choice,
 # 2026-12-03): PAL's commentary plays clip 1 for any edited player, and the
 # list it offers is "dummy". callnames.py rebuilds the list from the names
@@ -2620,6 +2651,19 @@ def fix_player_editor_text(data):
                           % (PLAYER_EDITOR_TEXT_ID, lang))
             continue
         pack.set(2000, lang, PLAYER_EDITOR_TEXT_ID, 0, new)
+    for rid, (old, new) in PLAYER_EDITOR_LABELS.items():
+        try:
+            text = pack.text(2000, 1, rid)
+        except ValueError:
+            text = None
+        if text == new:
+            continue
+        if text != old:
+            errors.append("2000:%d English is not the retail text" % rid)
+        elif text is None:
+            pack.add(2000, 1, rid, new)
+        else:
+            pack.set(2000, 1, rid, 0, new)
     # The call names and their labels (callnames.py), then "-" for the rows
     # past the list.
     import callnames
@@ -2664,6 +2708,10 @@ def callnames_jobs(f, img):
     def retail(file, off, new, crc):
         held = read_at(f, img, file, off, len(new))
         return held if zlib.crc32(held) == crc else b"\xff" * len(new)
+    group_table, first = b"", 104
+    for count in callnames.ROW_SHAPE:
+        group_table += struct.pack("<ii", count, first)
+        first += count
     return [
         (CALLNAMES_CODE_FILE, callnames.CODE_AT, b["code_old"], b["code"],
          "%s 0x%x (an edited player's name calls read WCEP_NAME_F, as in the Japanese release)"
@@ -2680,7 +2728,14 @@ def callnames_jobs(f, img):
          retail(CALLNAMES_SOUND_FILE, callnames.WCEP_AT, b["wcep"], CALLNAMES_RETAIL_CRC["wcep"]),
          b["wcep"], "%s 0x%x (WCEP_NAME_F: each call name's clip)"
          % (CALLNAMES_SOUND_FILE, callnames.WCEP_AT)),
-    ]
+    ] + [(CALLNAMES_YRST_FILE, off, struct.pack("<I", old), b"\0\0\0\0",
+          "%s 0x%x (the 10-group call-name menu in every language)" % (CALLNAMES_YRST_FILE, off))
+         for off, old in callnames.MENU_BRANCHES] + [
+        # The Japanese menu's initials per group, which the grid follows:
+        # held as it is, refused if it isn't the retail shape.
+        (CALLNAMES_YRST_FILE, callnames.GROUP_TABLE, group_table, group_table,
+         "%s 0x%x (the groups' initials, the retail kana shape)"
+         % (CALLNAMES_YRST_FILE, callnames.GROUP_TABLE))]
 
 
 def plan_player_editor(f, img, adopted=()):
@@ -6248,15 +6303,23 @@ STATIONMES = ["PRELOAD/STATIONMES%d.PAC" % n for n in TT_LANGS]
 # 0x1acd0 lower-cases the name typed and strcmps it with 2000:9000-9299, so
 # a misspelt name can only be matched by typing the slip. The same strings
 # in all five European languages (category 2000 has no PRELOAD copy).
-# (id, retail, fixed), the real players only: the Captain Tsubasa rows
-# (78-99) are left as they are, their stray spaces included (Nexxus's
-# choice, 2026-12-03: they may make way for the LMAST community).
+# (id, retail, fixed). The real players' misspellings are corrected; the
+# Captain Tsubasa rows (78-99) keep their names (Nexxus's choice,
+# 2026-12-03: they may make way for the LMAST community) but lose their
+# stray spaces, which nothing trims (Nexxus's choice, 2026-12-03).
 LEGEND_FIXES = (
     (9113, "juurgen kohler", "jurgen kohler"),
     (9117, "mathias sammer", "matthias sammer"),
     (9064, "kenpes", "kempes"), (9164, "mario kenpes", "mario kempes"),
     (9264, "kenpes", "kempes"),
-)
+) + tuple((rid, old, old.strip()) for rid, old in (
+    (9089, " bruce arper"), (9095, "patrick everet "), (9097, "johnny mason "),
+    (9197, "johnny mason "), (9278, "oliver hutton "), (9279, "benji price "),
+    (9280, "ed warner "), (9281, "alan crocker "), (9283, "ralph peterson "),
+    (9284, "julian ross "), (9285, "clifford yuma "), (9286, "bob denver "),
+    (9287, "philip callaghan "), (9289, "bruce harper "), (9290, "danny mallow "),
+    (9291, "tom becker "), (9292, "james derrick "), (9293, "jason derrick "),
+    (9295, "patrick everett "), (9297, "johnny mason "), (9298, "mark lenders ")))
 
 
 def retail_text_edits():

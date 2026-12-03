@@ -58,6 +58,14 @@ EU_LANGS = (1, 2, 3, 4, 5)
 # cell, a number past 44 reads as 0).
 INITIAL_TABLE = 0x328b0
 GRID_TABLE = 0x32a18
+# The group menu: YRSTPRG.REL 0x11310 shows 10 groups (labels from 1094)
+# for Localize_GetLanguage 0, Japanese, and 5 for any other; 0x11718 takes
+# each group's initials from 0x32838 ({count, first label - 1000}, the
+# kana shape, 10 rows) for Japanese and from 0x32888 (PAL's 5 rows) for
+# the others. Dropping the two language branches gives every language
+# the Japanese menu, which matches ROW_SHAPE; the delay slots still run.
+GROUP_TABLE = 0x32838
+MENU_BRANCHES = ((0x11334, 0x1440000b), (0x1173c, 0x14400011))   # bnez $v0 -> nop
 GRID_ROWS, GRID_COLS = 10, 5
 ROW_SHAPE = (5, 5, 5, 5, 5, 5, 5, 3, 5, 2)    # initials a row, as on the retail grid
 

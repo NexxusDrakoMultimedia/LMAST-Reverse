@@ -723,7 +723,7 @@ rules, is separate ([The text](#the-text)).
 | Spanish intro to the division (487:1100) | "Hay 216 equipos" | 26 |
 | Team 435's name (categories 3, 4 and 100003, ids 2435 and 3435) | "AL-Hyde" | "Al-Hyde" (Nexxus's report), in all five languages |
 | The youth academy's second comment on a candidate (700:8657-8663) | "He seems to have almost no potential" and so on: the Japanese rates star quality, so it can contradict the summary line ("a superb player with great potential"); 8659 says charisma in English and Spanish, is untranslated in French and Italian, and repeats 8657 in German | the same seven lines rate charisma ("almost no charisma" up to "superb charisma") in all five languages ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed); Nexxus's report, 2026-11-10) |
-| The player editor's legend names (2000:9064, 9113, 9117, 9164, 9264) | "juurgen kohler", "mathias sammer", "kenpes", "mario kenpes": the editor matches the typed name exactly, so these legends answer only to the misspelling | "jurgen kohler", "matthias sammer", "kempes", "mario kempes" in all five languages ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-legends)). The *Captain Tsubasa* rows (78–99) are left as they are, since they may make way for the LMAST community (Nexxus's choice, 2026-12-03) |
+| The player editor's legend names (2000:9064, 9113, 9117, 9164, 9264) | "juurgen kohler", "mathias sammer", "kenpes", "mario kenpes": the editor matches the typed name exactly, so these legends answer only to the misspelling | "jurgen kohler", "matthias sammer", "kempes", "mario kempes" in all five languages ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-legends)). The *Captain Tsubasa* rows (78–99) keep their names, since they may make way for the LMAST community (Nexxus's choice, 2026-12-03), but lose the leading or trailing space of 21 strings ("benji price ", " bruce arper"), which had to be typed too (Nexxus's choice, 2026-12-03) |
 
 The point-2 fixes follow the Italian texts, which name each nation's
 own league and place. Category 487 has no `PRELOAD` copy, so its files
@@ -2264,11 +2264,27 @@ letters ("Ab-Amb" ... "Z") on the retail grid, the clip table
 `WCEP_NAME_F` in `SOUNDDAT.PAC`, and the commentary code
 (`GAMEPRG.REL 0x1b89dc`) put back the Japanese way. The 20,479 rows
 past the list say "-" instead of "dummy", which keeps each message
-file in its slot. Built 2026-12-03, not yet tested
+file in its slot.
+
+The first look at the rebuilt list (Nexxus's report, 2026-12-03) showed
+the groups, but only five of them: the editor gives the Japanese
+language 10 groups and every other language 5 (`YRSTPRG.REL 0x11310`),
+with each group's initials from a 5-row European table
+(`0x11718`), so the names from "Mel" on could not be reached
+([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names)). The switch drops
+both language branches, so every language gets the Japanese
+10-group menu, which the grid follows. The strong-area window still
+said "dummy" too: the switch now gives the editor's English the 68
+labels and prompts PAL left as "dummy" or out, translated from the
+Japanese (`PLAYER_EDITOR_LABELS`: "Preferred Areas", "Up to 3 more",
+"Appearance Edit", the call-name help lines, and the commentary
+name's confirmation, whose PAL line spoke of looks). The French,
+German, Italian and Spanish editor is still "dummy" throughout.
+Built 2026-12-03, not yet tested
 ([`TESTING.md`](../TESTING.md#newer-switches)). Open: whether the
 commentator says the chosen name in a match, whether every name fits
-its clip (the names come from the database, not from listening), and
-the other untranslated editor labels.
+its clip, the other languages' editor text, and whether the comments
+block 6000–6066 is a message out of step.
 
 ## Test tools
 

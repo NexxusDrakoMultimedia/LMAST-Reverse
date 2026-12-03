@@ -375,9 +375,12 @@ any nation. Positions match by group, through `plMisc_Apos2Pos`
 (SLES `0x5319b0`, `0x5319a0`): GK; DF (LSB, RSB, CB); MF (LWB to OM);
 FW (LWG, RWG, FW). The list begins with
 Zoff, Banks, Maier, Yashin, Vogts and Nilton Santos. Rows 78–99 are
-*Captain Tsubasa* characters. Five strings misspell real players
-("juurgen kohler", "mathias sammer", "kenpes" twice and "mario
-kenpes"); `--mod retail-text` corrects them
+*Captain Tsubasa* characters, under their English dub names ("oliver
+atton", "benji price", "mark lenders"), and 21 of their strings have a
+leading or trailing space ("benji price ", " bruce arper"). Five
+strings misspell real players ("juurgen kohler", "mathias sammer",
+"kenpes" twice and "mario kenpes"). `--mod retail-text` corrects the
+misspellings and strips the spaces
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#retail-text-fixes)). **Confirmed** from
 the code; not tried in the game. `python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
@@ -403,6 +406,17 @@ initial's list; the choice is the player's half-word `+0x1c8`.
 The list (`0x6108`, built from the initials row at `0x118f8` and the
 grid at `0x118cc`) shows message 10000 + start + row (`0x6910`).
 **Confirmed** from the code.
+
+The groups' menu depends on the language (`Localize_GetLanguage`, 0
+for Japanese). `0x11310` shows 10 groups, labels from 1094, for
+Japanese and 5 for any other language (`0x11344`, `0x1136c`). `0x11718`
+then lists the chosen group's initials from `0x32838` for Japanese (10
+rows of {count, first label − 1000}, the kana shape: 5, 5, 5, 5, 5, 5,
+5, 3, 5, 2 from 1104) and from `0x32888` for the others (PAL's 5 rows:
+5, 5, 5, 5, 6, its a–e to u–z). The initial picked still comes from
+the 10-row grid. So on PAL only the first five groups can be reached
+in any language. **Confirmed** from the code; seen in PCSX2 with the
+rebuilt list (Nexxus's report, 2026-12-03).
 
 In a match the commentary fills each player's name calls
 (`GAMEPRG.REL 0x1b89a0` on PAL). For an edited player
@@ -437,7 +451,8 @@ languages' archives. `--mod player-editor` turns them into the list
   word, and every particle surname heard is said whole;
 - the 45 initials become letters, the biggest split in two or three
   ("Ab-Amb", "Amb-Az"), on the retail grid, with group labels such as
-  "Ab-Bou";
+  "Ab-By", and the group menu drops its two language branches
+  (`0x11334`, `0x1173c`), so every language gets the 10 groups;
 - `WCEP_NAME_F` row *k* gets name *k*'s `_EV` clip (0 past the list),
   and the code at `0x1b89dc` reads it as the Japanese release does,
   with `_EX` = `_EV` + 1 and a 0 kept for both.

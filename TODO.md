@@ -340,16 +340,22 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
-- [ ] **write** The player editor's other missing text: in PAL's
-      category 2000 the editor still has labels and prompts that are
-      missing or "dummy" (about 64 in English and 229 in each other
-      language outside the call names, for example 5 "Appearance
-      Edit", 6 "Item Selection", 2002, 2003, 2013-2015, the initial
-      prompts 3130-3154), and 1092 is missing in French and German.
-      Translate them from the Japanese into `--mod player-editor`'s
-      text, and check whether the comments block 6000-6066 (67
-      Japanese, 64 per European language) is shifted by one
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+- [ ] **write** The player editor's text in French, German, Italian
+      and Spanish: in PAL's category 2000 the whole editor is "dummy"
+      or missing in those languages (about 229 messages each outside
+      the call names: the labels 5-6, 1000-1153 and 2002-2015, the
+      prompts from 3000, the item 203); English has them since
+      `--mod player-editor`'s `PLAYER_EDITOR_LABELS`. Translate them
+      from the Japanese, and check whether the comments block
+      6000-6066 (67 Japanese, 64 per European language; English 6020
+      is "dummy" and 6021 holds the Japanese 6020's sense) is shifted
+      by one ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+- [ ] **understand** Legends for imported players (Nexxus's idea,
+      2026-12-03): whether a Virtua Pro Football player loaded in the
+      editor goes through the legend check (`YRSTPRG.REL 0x1acd0`,
+      called once, at `0x3010` in the build from scratch), and if not,
+      let an imported player whose name matches become that legend
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
 - [ ] **write** The LMAST community in the legends (Nexxus's idea,
       2026-12-03): for 1.0.0, Discord-community easter eggs, starting
       with the player editor's *Captain Tsubasa* legends (rows 78–99,

@@ -593,11 +593,16 @@ never with `--skip-tutorial`, which skips the opening playoffs
       "<the PAL image>" LMAST-test-editor.iso --mod player-editor,retail-text
       --copies --dat DAT`). Seen (Nexxus's report, 2026-12-03): with VPF
       Import Off the offer comes at the year start, Yes opens Player Edit,
-      and No builds a player through every screen. Left: the call names.
+      and No builds a player through every screen; the first rebuilt
+      list showed only five groups, and the strong-area window said
+      "dummy". Left: the call names and the English labels.
       Play from a memory-card save, not a save state: a state taken in or
-      near the editor holds the old code and glitches the player. At the
-      commentary-name step, see that the initials read "Ab-Amb",
-      "Amb-Az", "Ba-Bel" and so on to "Z" in ten groups, and that each
+      near the editor holds the old code and glitches the player. See
+      that no English screen of the editor says "dummy" (the strong-area
+      window reads "Preferred Areas" and "Up to 3 more"). At the
+      commentary-name step, see that all ten groups are offered, "Ab-By"
+      to "Y-Z", that their initials read "Ab-Amb", "Amb-Az", "Ba-Bel"
+      and so on to "Z", and that each
       opens a list of surnames ("Abbiati", "Abeijon", ...; the last is
       "Zwarthoed"). Pick one, finish the player, put him in a match and
       listen for the commentator saying that name. Then see that Yes
