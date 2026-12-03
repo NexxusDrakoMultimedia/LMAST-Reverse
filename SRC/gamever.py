@@ -127,6 +127,10 @@ ADDRESSES = (
     ("patch_disc", "WALK_B", "SIMPRG.REL", 0x40),
     ("patch_disc", "RECORDS_SETUP", "SIMPRG.REL", 0x6c),
     ("patch_disc", "RANK_STORE", "SIMPRG.REL", 0x38),
+    ("patch_disc", "MATCH_POLICY_TACTICS", "GAMEPRG.REL", 0x4),
+    ("patch_disc", "MATCH_POLICY_SUBS", "GAMEPRG.REL", 0x4),
+    ("patch_disc", "STYLE_COLUMN", "exe", 0xc),
+    ("patch_disc", "TRAIN_PLAN", "SIMPRG.REL", 0x104),
 )
 
 

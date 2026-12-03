@@ -403,6 +403,23 @@ You can build the mod in three editions from named switches
       working in the game ([below](#tests-in-pcsx2))
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] The three candidates from the manager's fields (2026-12-03), all
+      in lite: `--mod match-policy` makes the match's tactics changes and
+      the computer's substitutions read the manager's match policy, not
+      the selection policy; `--mod strong-tactics` gives a club much
+      stronger than its opponent the last column of slider steps, not
+      the weakest clubs' first; and `--mod training-plan` gives the
+      coach's plan a row for each of the 8 training policies (two new
+      rows in the code segment). Built and read back on both releases
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] The short `EDIT_EMBLEM` layer tables 93, 101 and 105 (2026-12-03):
+      record 4 lost its key and holds a stray byte, so the crest editor
+      found nothing for keys 4-11 of samples 20, 22 and 23, layer 1.
+      `emblem.py fixlayers` mends them in a file of the same size, and
+      `--mod crest-layers` (lite) puts that on a disc of either release
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-layer-tables-12143),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [x] Computer clubs' fatigue (2026-12-03), for Nexxus's report that
       the computer's squads tire badly in the second half of the season:
       a computer player's fatigue is rolled afresh from the turn of the

@@ -115,7 +115,12 @@ the other records show in the game as the editor says they will.
       editor's preview and in a match
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#kit-style))
 - [ ] *Short.* The crest editor: whether the three short `EDIT_EMBLEM`
-      layer tables lose visible parts
+      layer tables lose visible parts, and whether `--mod crest-layers`
+      (`LMAST-test-crest.iso`) brings them back. In the club editor's
+      crest screen pick the samples that use tables 93, 101 and 105
+      (samples 20, 22 and 23 in the game's count from 0) and step
+      through the second layer's choices on the retail disc and on the
+      test disc
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-layer-tables-12143))
 - [ ] *Short.* The Crests tab's other tables (only the starting crest
       is tested): one edit each to a preset's position, a layer record
@@ -145,11 +150,25 @@ the other records show in the game as the editor says they will.
 What these prove: what the match reads from its parameters, and how the
 match AI behaves.
 
-- [ ] The match policy: give a computer club's manager selection policy
-      0 and then 7 (match policy unchanged), play a match against it
-      while behind or ahead late, and see whether its tactics and
-      substitutions change; that tells whether the match reads the
-      selection byte by mistake
+- [ ] The match policy, `--mod match-policy` (`LMAST-test-manager.iso`,
+      which also has `strong-tactics`): give a computer club's manager
+      match policy 0 ("act boldly") and then 7 ("rarely change") in the
+      editor, play a match against it while behind or ahead late, and
+      see whether its tactics changes and substitutions follow (policy
+      0 should change more and take more players off)
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
+- [ ] The coach's training plan, `--mod training-plan` (same disc):
+      give your club's coach training policy 3 (man-marking) and then
+      6 (condition) in the editor, open the Training screen and let the
+      coach make the plan; man-marking should show covering, pressing,
+      speed and stamina, condition stamina and conditioning (on
+      retail both showed other policies' rows)
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
+- [ ] Tactics of a much stronger club, `--mod strong-tactics` (same
+      disc): play a match with a club much weaker than its opponent
+      (strength ratio above 1.19 for the opponent) and see whether the
+      stronger club still plays sensibly; it now gets the last column
+      of slider steps instead of the weakest clubs' first
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
@@ -768,7 +787,7 @@ These were `**test**` tasks in `TODO.md` until 2026-11-21 (Nexxus's request: che
       Stadiums tab and the other tabs not yet seen in the game, in
       [`TESTING.md`](TESTING.md#data)
 
-- [ ] **test** The match policy check and the dribble styles, in
+- [ ] **test** The match policy, training plan and strong tactics checks and the dribble styles, in
       [`TESTING.md`](TESTING.md#parameters)
 
 - [ ] **test** A raw line break in a message, in

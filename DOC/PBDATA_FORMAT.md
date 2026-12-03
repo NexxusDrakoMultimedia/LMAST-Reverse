@@ -470,7 +470,13 @@ yet both read `+0x4888`.
 *Match.* Nothing reads `+0x31` (`PlMinfo +0x35`, `PlTeamData +0x4889`)
 except the detail screen and the save code (`SAVEPRG.REL`). The match
 reads the selection byte where this one's names would fit (above), so
-it may be a slip in `GAMEPRG.REL`; not tested.
+it may be a slip in `GAMEPRG.REL`; not tested. `--mod match-policy`
+(LMASTER lite, group `match-fixes`) moves both reads to `+0x4889`:
+`lbu $s2, 0x4888($v0)` at `GAMEPRG.REL 0xd970c` (`90524888` →
+`90524889`) and `lbu $v1, 0x4888($sp)` at `0xf3cb0` (`93a34888` →
+`93a34889`), Japanese `0xd8f44` and `0xf34e8`. Built and read back on
+both releases; not yet seen in the game
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 *Training and rest.* The Training screen's coach plan
 (`SIMPRG.REL 0xf06a8`, in `WP::CTrainingTask`; called from
@@ -497,6 +503,19 @@ puts 27 (rest) in the last, and 3 puts 26 in the one before and 27 in
 the last. No other reader of `+0x32` or `+0x33` was found, so the
 policies don't change how a computer club trains.
 
+`--mod training-plan` (LMASTER lite, group `training-fixes`) gives each
+policy its own row. Retail's six rows stay as they are, as rows 0, 1, 2,
+4, 5 and 7, and two new ones take 3 and 6: man-marking (covering,
+pressing, speed, stamina, teamwork, practice match, covering) and
+condition (stamina, speed, stamina, teamwork, practice match,
+conditioning, conditioning). The 8 rows go to the code segment
+(`0xec300`; no free bytes follow the retail table), and the clamp at
+`SIMPRG.REL 0xf0850` becomes `lui`/`addiu $t8` to that table, which the
+four row reads (`0xf085c`, `0xf08b0`, `0xf08fc`, `0xf0944`) add instead
+of `$sp`. `$t8` is unused in the function, which calls nothing.
+Japanese `0xef5a0`–`0xef6a0`. Built and read back on both releases; not
+yet seen in the game.
+
 **The tactical values (confirmed).** `plTeam_SetStyleTeamParam`
 (`0x22ed28`) sets the 7 tactics sliders of each formation
 (`PlTeamData +0x4260 + 0x70 ×` formation, `tactics` ×7, 0–6) to the
@@ -520,10 +539,18 @@ column 4 is never used.
 
 It runs with `plTeam_RegSel` at the same places (season start,
 `pwkTeam_UpdateEquip`, each computer club, and before a match for the
-side that isn't mine). Which end of a slider means more attacking isn't
-traced, so whether the clubs much stronger than their opponent are
-meant to get column 4 is open. `pbdata.py` allows 1–5; the sliders take
-0–6.
+side that isn't mine). Every row of the table runs one way from
+column 0 to column 4, and column 3 is already a step towards column 4,
+so the clubs much stronger than their opponent look meant to get column
+4; the step back to column 0 is the instruction `movn $v1, $zero, $v0`
+at `0x22ef8c`. Which end of a slider means more attacking is only
+inferred: the match adds +2 to sliders 0, 1, 4 and 5 when behind late
+([above](#the-developers-staff-editors)), which points to the high end.
+`--mod strong-tactics` (LMASTER lite, group `match-fixes`) makes that
+instruction `addu $v1, $v1, $v0` (`0002180b` → `00621821`), so the
+column is 3 + (ratio above 1.19); Japanese `0x22f474`. Built and read
+back on both releases; not yet seen in the game. `pbdata.py` allows
+1–5; the sliders take 0–6.
 
 **The policies (confirmed).** The 25 policies are the cells of a 5 × 5
 grid with two axes: counter to possession, and individual to
@@ -2165,7 +2192,8 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   tables at `0xf3cb0` decide how many substitutions the computer
   makes). An in-game test could tell: change a computer club's
   manager's selection or match policy and watch its tactics and
-  substitutions ([The four policies](#the-developers-staff-editors)).
+  substitutions ([The four policies](#the-developers-staff-editors));
+  `--mod match-policy` makes the change.
 - The computer's substitutions
   ([above](#the-computers-substitutions)): how often the routine runs,
   which game plan settings modes 0 and 1 at `PlTeamData +0x4988` are,
@@ -2174,9 +2202,9 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   `+0x1174`, how a heavily injured player (bit 2, so never picked here)
   is replaced, what match state 6 is, and whether a light injury
   changes anything in the match.
-- Which end of a tactics slider (0–6) means more attacking, and so
-  whether `plTeam_SetStyleTeamParam` giving a strength ratio above 1.19
-  column 0 (the same as up to 0.79) instead of column 4 is intended.
+- Which end of a tactics slider (0–6) means more attacking (inferred,
+  not traced), and whether a club much stronger than its opponent plays
+  sensibly with column 4 (`--mod strong-tactics`) rather than column 0.
 - Whether anything reads manager ability 6 (youth players) or the
   scouts' nation abilities 26–31; no reader was found
   ([Manager, coach and scout bars](#manager-coach-and-scout-bars)), and

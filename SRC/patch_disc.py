@@ -96,11 +96,11 @@ max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
 both in -V.
 Groups: training-fixes (camp-types, camp-cities, camp-santiago,
-camp-clubs, drill-names, salesman-items), injury-fixes (injury-value,
+camp-clubs, drill-names, salesman-items, training-plan), injury-fixes (injury-value,
 injury-row), club-fixes (season-status, pr-cycle,
-overseas-pop, cup-last16, moving-boards, rested-clubs), match-fixes
-(rival-manager, press-tendency, computer-subs, vpf-styles,
-vpf-positions), text-fixes (retail-text), title-screen (title-banner),
+overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers), match-fixes
+(rival-manager, press-tendency, computer-subs, match-policy,
+strong-tactics, vpf-styles, vpf-positions), text-fixes (retail-text), title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
@@ -157,6 +157,17 @@ a career match leaves at 2 (cap at level 1), so levels 2-4 acted as 1;
 in each of the two readers of DLL/GAMEPRG.REL the instruction that
 turns a 2 into the cap 1 becomes a nop (0x9a474, 0x9a52c). See
 DOC/PBDATA_FORMAT.md#the-tendencies.
+
+match-policy (whole disc image only) makes the match read the manager's
+match policy (PlTeamData +0x4889) where it read the selection policy
+(+0x4888): the tactics by period and score and the number of players the
+computer takes off (DLL/GAMEPRG.REL 0xd970c, 0xf3cb0), whose groups are
+the match policy's ("act boldly" and the two "use subs a lot" make the
+most changes, "rarely change" the fewest). strong-tactics gives a club
+much stronger than its opponent (strength ratio above 1.19) the last
+column of plTeam_SetStyleTeamParam's tactics steps, where it got the
+much weaker clubs' first (one instruction, SLES_541.51 0x22ef8c). See
+DOC/PBDATA_FORMAT.md#the-developers-staff-editors.
 
 computer-subs (whole disc image only) makes a computer side take off
 its tired players and a lightly injured one first. Its ranking
@@ -278,6 +289,13 @@ the level before it (BUILD_STADIUM rows 96-101, bytes 42-69), so the
 moving board bought at an earlier ground still shows. See
 DOC/LMASTER_MOD.md#stadiums.
 
+crest-layers (LMASTER lite, full and max) mends the three short layer
+tables of EMBLEM/EDIT_EMBLEM.TBB (93, 101, 105: samples 20, 22 and 23,
+layer 1), whose record 4 lost its key and holds a stray byte, so the
+crest editor found nothing for keys 4-11 there (emblem.py
+fixlayers). The file keeps its size; no preset crest uses those keys.
+See DOC/EMBLEM_DIR.md#the-layer-tables-12143.
+
 club-kits (LMASTER full and max; with kit eras, the kit standard and the
 sponsor tiers it is one switch, the parts below the sponsors' code) gives the
 computer clubs' kits a
@@ -367,6 +385,14 @@ unused boost to abilities 59-63, and event 188 clears it 8 turns later
 strength boost the headphones had, and the headphones abilities 26-32 in
 code written over the crosses boost (SLES 0x5313c8, 0x2105d0). See
 DOC/EVSDATABIN_FORMAT.md#the-salesmans-items.
+
+training-plan (whole disc image only) gives the coach's training plan a
+row for each of the 8 training policies: retail has 6 rows and clamps
+the policy to 5, so man-marking, physical, formation, condition and match
+practice got the rows of the names after them. The 8 rows (two of them
+new, man-marking and condition) go to the code segment, and the plan
+(SIMPRG.REL 0xf0848-0xf0948) reads them there. See
+DOC/PBDATA_FORMAT.md#the-developers-staff-editors.
 
 overseas-bases (whole disc image only) doubles the 13 overseas bases'
 costs in PLRESOURCESIM.PAC entry 1 (and its PRELOAD/SIMLOCALMEM0-6.PAC
@@ -2499,6 +2525,109 @@ def plan_press_tendency(f, img):
                       for off, old in PRESS_READERS])
 
 
+# --- the manager's match policy (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
+
+# The match changes a side's tactics by period and score (GAMEPRG.REL
+# 0xd96e8: three mode tables, for policies 0-1, 2-4 and 5-7) and picks how
+# many players the computer takes off (0xf3c18: three tables, for policies
+# 0/2/5, 1/3/6 and 4/7). Both read the manager's selection policy
+# (PlTeamData +0x4888), but their groups are the match policy's (+0x4889,
+# which nothing else reads): 0-1 "act boldly" and "change tactics a lot"
+# change tactics earliest and most and 5-7 least ("rarely change" is 7),
+# and 0/2/5, "act boldly" and the two "use subs a lot", make the most
+# substitutions (their modes sum to 152, 1/3/6 to 125, 4/7 to 78). One
+# offset in each load. Neither word is a relocation site.
+MATCH_POLICY_TACTICS = 0xD970C      # lbu $s2, 0x4888($v0), the match's team data
+MATCH_POLICY_SUBS = 0xF3CB0         # lbu $v1, 0x4888($sp), its copy on the stack
+MATCH_POLICY_WORDS = ((MATCH_POLICY_TACTICS, 0x90524888, "tactics by period and score"),
+                      (MATCH_POLICY_SUBS, 0x93A34888, "how many the computer takes off"))
+
+
+def plan_match_policy(f, img):
+    """Jobs for --mod match-policy."""
+    return word_jobs(f, img, "match-policy",
+                     [(GAME_FILE, off, words(old), words(old + 1),
+                       "%s 0x%x (%s: the match policy, +0x4889)" % (GAME_FILE, off, why))
+                      for off, old, why in MATCH_POLICY_WORDS])
+
+
+# --- a much stronger club's tactics (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
+
+# plTeam_SetStyleTeamParam (SLES 0x22ed28) adds a step from 0x534438 to the
+# manager's 7 tactics sliders, its column by the strength ratio (own +5 at
+# home over the opponent's): up to 0.79 column 0, 0.89 column 1, 1.09
+# column 2, 1.19 column 3, and above 1.19 column 0 again, so the clubs
+# much stronger than their opponent play as the much weaker ones do and
+# column 4 is never used. Every slider's steps run one way from column 0
+# to 4 (attacking +2 to -2, possession -1 to +1, ...), and the high end of
+# a slider is the bold one (the match adds +2 to attacking, possession and
+# both pressing sliders for a side behind late, GAMEPRG.REL 0xd96e8), so a
+# weak side plays direct and deep and a strong one patient with a high
+# line. The last step's movn $v1, $zero, $v0 (0 when above 1.19, else 3)
+# becomes addu $v1, $v1, $v0 (4 when above 1.19).
+STYLE_COLUMN = 0x22EF84             # slt $v0, $zero, $v0; move $v1, $fp; movn $v1, $zero, $v0
+STYLE_COLUMN_OLD = (0x0002102A, 0x03C0182D, 0x0002180B)
+
+
+def plan_strong_tactics(f, img):
+    """Jobs for --mod strong-tactics."""
+    new = STYLE_COLUMN_OLD[:2] + (0x00621821,)          # addu $v1, $v1, $v0
+    return word_jobs(f, img, "strong-tactics", [
+        sles_word_run(STYLE_COLUMN, STYLE_COLUMN_OLD, new,
+                      "plTeam_SetStyleTeamParam: column 4 above a strength ratio of 1.19")])
+
+
+# --- the coach's training plan (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
+
+# The Training screen's coach plan (SIMPRG.REL 0xf06a8, WP::CTrainingTask)
+# copies 6 rows of 7 PlPracNo from 0x228cc0 to its stack and reads the row
+# of the manager's training policy (+0x488a), clamped to 5 (slti/movz at
+# 0xf0850), so policies 3-7 get the rows of the names after them: man-
+# marking the physical row, physical the formation row, and formation,
+# condition and match practice the match row. No free bytes follow the
+# table, so the 8 rows go to the code segment: the clamp's two words load
+# its address into $t8 (unused in the function, which calls nothing), and
+# the four row reads (addu ..., $sp) add $t8 instead. Rows 0-2 and the
+# physical, formation and match rows are retail's; man-marking and
+# condition are new.
+TRAIN_TABLE = 0xE0000 + 0xC300      # CAVE + 0xc300, after the tiers' records
+TRAIN_ROWS = (
+    (9, 10, 21, 22, 25, 23, 24),    # 0 centre attack (retail row 0)
+    (8, 11, 20, 22, 25, 23, 24),    # 1 side attack (retail row 1)
+    (17, 17, 18, 19, 24, 23, 18),   # 2 line defence (retail row 2)
+    (18, 17, 20, 22, 24, 23, 18),   # 3 man-marking (new): covering, pressing, speed, stamina
+    (20, 21, 22, 20, 21, 22, 23),   # 4 physical (retail row 3)
+    (0, 0, 17, 19, 23, 24, 0),      # 5 formation (retail row 4; 0 = the formation's system)
+    (22, 20, 22, 24, 23, 26, 26),   # 6 condition (new): stamina, speed, conditioning last
+    (23, 24, 23, 23, 25, 25, 24),   # 7 match practice (retail row 5)
+)
+# (SIMPRG offset, old words, new words): the row's base, then the three
+# later reads of it; each run is long enough to be unique.
+TRAIN_HI, TRAIN_LO = (TRAIN_TABLE + 0x8000) >> 16, TRAIN_TABLE & 0xFFFF
+TRAIN_PLAN = 0xF0848                # the first run; the last ends at 0xf094c (gamever checks the span)
+TRAIN_RUNS = (
+    (0xF0848, (0x9069488A, 0x906B488B, 0x29220006, 0x0082480A, 0x01251018, 0x005D2821),
+     (0x9069488A, 0x906B488B, 0x3C180000 | TRAIN_HI, 0x27180000 | TRAIN_LO,
+      0x01251018, 0x00582821)),           # lui/addiu $t8, the table; addu $a1, $v0, $t8
+    (0xF08A8, (0x240A0070, 0x24080001, 0x009D1021, 0x2446000C),
+     (0x240A0070, 0x24080001, 0x00981021, 0x2446000C)),    # addu $v0, $a0, $t8
+    (0xF08F8, (0x01221818, 0x007D1021, 0x8C430014),
+     (0x01221818, 0x00781021, 0x8C430014)),                # addu $v0, $v1, $t8
+    (0xF0940, (0x01221818, 0x007D1021, 0x8C430018),
+     (0x01221818, 0x00781021, 0x8C430018)),                # addu $v0, $v1, $t8
+)
+
+
+def plan_training_plan(f, img):
+    """Jobs for --mod training-plan: the 8 rows in the code segment, and the plan reading them."""
+    jobs = [(NEGO_FILE, off, words(*old), words(*new),
+             "%s 0x%x (coach's training plan: the row from the 8 in the code segment)"
+             % (NEGO_FILE, off)) for off, old, new in TRAIN_RUNS]
+    table = words(*(p for row in TRAIN_ROWS for p in row))
+    return word_jobs(f, img, "training-plan", list(code_segment_words(f, img)) + jobs + _region_jobs(
+        f, img, [(TRAIN_TABLE, table, "the coach's training plan, 8 rows")]))
+
+
 # --- the computer's substitutions (DOC/PBDATA_FORMAT.md#the-computers-substitutions)
 
 # GAMEPRG.REL 0xf4018 picks who a computer side takes off: it scores each
@@ -3201,6 +3330,28 @@ def plan_moving_boards(f, img, adopted=()):
 def target_moving_boards(file, data, old):
     import stadium
     return target_build_stadium(stadium.moving_boards, file, data, old)
+
+
+# crest-layers: the three short layer tables of EDIT_EMBLEM.TBB mended
+# (LMASTER lite; DOC/EMBLEM_DIR.md#the-layer-tables-12143).
+EMBLEM_TBB_FILE = "EMBLEM/EDIT_EMBLEM.TBB"
+
+
+def plan_crest_layers(f, img, adopted=()):
+    """Jobs for --mod crest-layers: tables 93, 101 and 105 of EDIT_EMBLEM.TBB."""
+    import emblem
+    return file_jobs(f, img, EMBLEM_TBB_FILE, emblem.fix_short_layers, [], None,
+                     "crest-layers: the crest editor's short layer tables mended", adopted,
+                     "has whole layer tables")
+
+
+def target_crest_layers(file, data):
+    """An EDIT_EMBLEM.TBB target (the editor's Crests tab) with the
+    crest-layers fix applied to its own bytes."""
+    import emblem
+    if norm(file) != norm(EMBLEM_TBB_FILE):
+        return data
+    return emblem.fix_short_layers(data) or data
 
 
 # random-sponsors: the computer clubs' kits get a main sponsor and a kit
@@ -4185,13 +4336,15 @@ def words(*ws):
 # CAVE_SIZE grew from 0x400 to 0x1400 for club-eras' tables, to 0x4200 for kit-eras' and to
 # 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
 # to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
+# to 0xc400 for the coach's training plan's 8 rows (training-plan),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
 # executable alike, and EE RAM below the executable is free to 0x100000).
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC300
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC400
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
-assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= CAVE + CAVE_SIZE
+assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
+assert TRAIN_TABLE == CAVE + 0xC300 and TRAIN_TABLE + 8 * 7 * 4 <= CAVE + CAVE_SIZE
 PHDR2 = 0x54
 PAL_SEGMENT_END = 0x46A2DC      # the first segment's file end; the cave's file offset follows it by 0x74
 PWORK_GETTER = 0x21D6E0         # plPwork_GetPwork: lui $v1, hi; jr $ra; lw $v0, lo($v1)
@@ -6477,6 +6630,11 @@ SWITCHES = (
     ("press-tendency", plan_press_tendency, [GAME_FILE],
      "Pressing: every level of a player's press tendency counts in matches "
      "(levels 2-4 all acted as 1)"),
+    ("match-policy", plan_match_policy, [GAME_FILE],
+     "Match: the manager's match policy decides the tactics changes and the computer's "
+     "substitutions (they read the selection policy)"),
+    ("strong-tactics", plan_strong_tactics, [SLES_FILE],
+     "Match: a much stronger club gets the strong clubs' tactics, not the weakest clubs'"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
      "counting as its weights intend, and a lightly injured player first"),
@@ -6548,6 +6706,9 @@ SWITCHES = (
     ("salesman-items", plan_salesman_items, [NEGO_FILE, SLES_FILE, EVENT_FILE] + EVENT_PACKS,
      "Salesman: the special coach teaches the attack patterns, the spikes and headphones "
      "do what they say"),
+    ("training-plan", plan_training_plan, [NEGO_FILE, SLES_FILE],
+     "Training: the coach's plan has a row for each training policy (man-marking, physical, "
+     "formation, condition and match practice got the next name's row)"),
     ("overseas-bases", plan_overseas_bases, [SIM_FILE] + LIST_PACKS,
      "Balance: overseas bases, their investment and upkeep cost twice as much"),
     ("transfer-fees", plan_transfer_fees_all, [SLES_FILE],
@@ -6593,6 +6754,9 @@ SWITCHES = (
     ("moving-boards", plan_moving_boards, [BUILD_STADIUM_FILE],
      "Club: the moving advert board bought at an earlier ground shows at the last ground "
      "too (its boards are the plain ones, as at the level before, not the LCD set)"),
+    ("crest-layers", plan_crest_layers, [EMBLEM_TBB_FILE],
+     "Crest editor: layer keys 4-11 of three crest samples' second layer are found again "
+     "(a byte slip in their tables hid them)"),
     ("club-kits", plan_club_kits, [SLES_FILE, UNIFORM_FILE, CEDIT_FILE] + UNIFORM_PACKS,
      "Clubs: every club's kit shows a main sponsor and a kit supplier, drawn again every "
      "season (a club's sponsor from its tier's slice of the 199 main sponsors sorted by fee, so "
@@ -6637,6 +6801,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "camp-types": (target_camp_types, [CAMP_LIST_FILE], []),
                 "camp-cities": (target_camp_cities, [CAMP_LIST_FILE, CAMP_EXPLANE_FILE], []),
                 "camp-santiago": (target_camp_santiago, [CAMP_EXPLANE_FILE], []),
+                "crest-layers": (target_crest_layers, [EMBLEM_TBB_FILE], []),
                 "drill-names": (target_drill_names, [MES_FILE], DRILL_PACKS),
                 "injury-lines": (target_injury_lines, [MES_FILE],
                                  sum(INJURY_TEXT_PACKS.values(), [])),
@@ -6692,13 +6857,14 @@ SWITCH_ALIASES.update({"fee-tiers": "transfer-fees", "tier3-eras": "club-eras"})
 GROUPS = (       # (name, title, switches)
     ("training-fixes", "Training fixes",
      ("camp-types", "camp-cities", "camp-santiago", "camp-clubs", "drill-names",
-      "salesman-items")),
+      "salesman-items", "training-plan")),
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",
      ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards",
-      "rested-clubs")),
+      "rested-clubs", "crest-layers")),
     ("match-fixes", "Match and import fixes",
-     ("rival-manager", "press-tendency", "computer-subs", "vpf-styles", "vpf-positions")),
+     ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
+      "vpf-styles", "vpf-positions")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

@@ -220,6 +220,17 @@ like `0x9500`, and record 11 is never reached. A lookup for keys 4–11 in
 sample 20, 22 or 23, layer 1, therefore finds nothing. Whether that shows
 in the crest editor hasn't been checked.
 
+What went wrong is clear from the bytes (**empirical**): record 4 is 11
+bytes because it lost its key `04 00` *and* holds a stray `00` after its
+accessory. In table 93 it reads `a0 00 00 00 2d 00 00 00 69 64 00`,
+where record 3 reads `03 00 9d 00 00 2d 00 00 00 6c 64 00`; with the key
+put back and the stray byte taken out it is `04 00 a0 00 00 2d 00 00 00
+69 64 00`, a record like its neighbours (accessory `0xa0`, `ty` 45,
+scale `0x69`/`0x64`), and records 5–11 land on their own lines with keys
+5–11. Adding the key alone would make record 4 13 bytes. No preset crest
+uses these records: the crests' layer keys are all 0 or 1. The Japanese
+file is byte for byte the same.
+
 ## `EDIT_FLAG.TBB`
 
 | Table | Records | Getter | Contents |
@@ -398,13 +409,24 @@ didn't fit the new base; the logged commands rebuilt both saved files
 byte for byte, and a second session read the edits back from the mod
 folder.
 
+`emblem.py fixlayers` writes `EDIT_EMBLEM.TBB` with the three short
+layer tables mended (record 4 as above), 144 bytes and 12 records each.
+The old padding byte had room for it, so the file keeps its size (183
+bytes change). It refuses a table that holds neither layout and writes
+nothing when all three are mended already. `patch_disc.py --mod
+crest-layers` (LMASTER lite, group `club-fixes`) puts it on a disc, on
+either release, and mends a Crests-tab target the same way. Not yet
+seen in the game.
+
 ## Still unknown
 
 - What a `Trs`'s `rev` values 1–3 do (a flag's four `rev` variants look
   the same in the flag editor, Nexxus's report), what
   `chunk`, `texture_id` and `aLayer` hold, and which code reads `mask_num`
   (its match with the mask groups is empirical).
-- Whether the three short layer tables lose visible parts in the editor.
+- Whether the three short layer tables lose visible parts in the
+  editor, and so what `crest-layers` brings back: which editor choice
+  becomes a layer key.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
 - `EDIT_PLAYER.TBB`: which editor choices pick the rows of tables 19–21,
@@ -422,5 +444,6 @@ python SRC/emblem.py info      DAT/EMBLEM     # every table's shape, the cross-r
 python SRC/emblem.py colors    DAT/EMBLEM     # the 96 colours with their 32- and 16-colour ids
 python SRC/emblem.py crests    DAT/EMBLEM 8   # the starting crests, field by field
 python SRC/emblem.py roundtrip DAT/EMBLEM     # decode and re-encode all three TBB files
+python SRC/emblem.py fixlayers DAT/EMBLEM/EDIT_EMBLEM.TBB EDIT_EMBLEM.TBB   # the short tables mended
 python SRC/sles_disasm.py ISO/SLES_541.51 syms CColor   # the EDIT::CColor getters
 ```

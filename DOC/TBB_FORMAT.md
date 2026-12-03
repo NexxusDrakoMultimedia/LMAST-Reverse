@@ -134,7 +134,9 @@ reaches record 11. The reader is
 and it walks the rows 12 bytes at a time, so **confirmed**: records 4–10
 come out misaligned, with wrong keys, and lookups for them find nothing.
 These are the layer tables of samples 20, 22 and 23 (see
-[`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-layer-tables-12143)). `tbb.py info`
+[`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-layer-tables-12143), which also
+shows the slip is a lost key plus a stray byte, and the
+`crest-layers` switch that mends it). `tbb.py info`
 keeps reporting all three as `!!` because the data really doesn't fit the
 line size.
 

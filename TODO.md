@@ -38,13 +38,7 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the candidates from the manager's fields**: the
-   match reading the selection policy, the strength ratio above 1.19
-   getting column 0, and the training plan's rows out of step with the
-   policy names. The first follows its check in
-   [`TESTING.md`](TESTING.md#parameters)
-   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-2. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
+1. **The LMASTER Mod: the real names in Japanese**, waiting for a reader of
    Japanese: a draft of 690 names is made (`SRC/realnames_ja_draft.csv`), and
    the third tier's rules text is written and waits for a checker too
    ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names),
@@ -404,17 +398,9 @@ aside, and every switch works on the Japanese release.
       and the Apache 2.0 licence text, which `patch_disc.py` already
       looks in), and its changelog should list both
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
-- [ ] **understand** Candidate: the short `EDIT_EMBLEM` tables 93/101/105
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] **understand** Candidate: let the unused combination records load,
       and fix the pattern repeat check; decide first whether the extra
       records play sensibly
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-- [ ] **understand** Candidates from the manager's fields: the match
-      reading the selection policy instead of the match policy (after
-      its test in [`TESTING.md`](TESTING.md#parameters)),
-      the strength ratio above 1.19 getting column 0, and the training
-      plan's rows out of step with the policy names
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] **understand** Possible, for full and max: the Japanese in-game
       player editor in the PAL release; first find its code and whether

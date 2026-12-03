@@ -38,6 +38,12 @@ prints the size of the empty DUMMY.DAT.
 `set` edits EDIT_EMBLEM.TBB, EDIT_FLAG.TBB or EDIT_PLAYER.TBB field by
 field into a new file of the same size; `roundtrip` re-encodes every
 record of all three.
+`fixlayers` writes EDIT_EMBLEM.TBB with the three short layer tables
+(93, 101, 105: samples 20, 22 and 23, layer 1) mended: record 4 lost its
+key `04 00` and has a stray `00` after its accessory, so the game read
+records 4-10 a byte late and never reached record 11. Each table becomes
+144 bytes (12 whole records), which the old padding byte had room for,
+so the file keeps its size (patch_disc.py --mod crest-layers).
 
 Usage:
     python emblem.py info      <DAT/EMBLEM>
@@ -45,6 +51,7 @@ Usage:
     python emblem.py crests    <DAT/EMBLEM> [7|8|9]
     python emblem.py set       <in.TBB> <out.TBB> <target>=<value> ...
     python emblem.py roundtrip <DAT/EMBLEM | file.TBB> ...
+    python emblem.py fixlayers <in EDIT_EMBLEM.TBB> <out.TBB>
 
 `set` targets in EDIT_EMBLEM.TBB:
     crest:<table>:<row>:<field>[.<n>]    table 7 samples, 8 starting, 9 rival;
@@ -1138,6 +1145,55 @@ def cmd_crests(d, tables):
                     or "none"))
 
 
+# The three short layer tables: record 4 is 11 bytes, its key missing and
+# a 00 too many after the accessory (in t93: a0 00 00 00 2d ..., where the
+# neighbours read 03 00 9d 00 00 2d ...). Mending it puts every record
+# after it back on its 12-byte line.
+SHORT_LAYERS = (93, 101, 105)
+SHORT_SIZE = 11 * LAYER_RECORD + LAYER_RECORD - 1       # 143
+
+
+def fix_short_layers(data):
+    """EDIT_EMBLEM.TBB `data` with the short layer tables mended, or None if
+    all three already are. ValueError if a table holds neither layout."""
+    end, tables = tbb.parse(data)
+    changed = False
+    for i in SHORT_LAYERS:
+        t = tables[i]
+        if t.size == 12 * LAYER_RECORD:
+            new = t.data
+        elif t.size == SHORT_SIZE and t.data[4 * LAYER_RECORD + 2] == 0:
+            at = 4 * LAYER_RECORD
+            new = t.data[:at] + b"\x04\x00" + t.data[at:at + 2] + t.data[at + 3:]
+            changed = True
+        else:
+            raise ValueError("EDIT_EMBLEM.TBB t%d: %d bytes, neither the short table "
+                             "nor a mended one" % (i, t.size))
+        keys = [struct.unpack_from("<H", new, r * LAYER_RECORD)[0] for r in range(12)]
+        if keys != list(range(12)):
+            raise ValueError("EDIT_EMBLEM.TBB t%d: keys %s after mending, not 0-11" % (i, keys))
+        t.data, t.size = new, len(new)
+    if not changed:
+        return None
+    out = tbb.build(tables, 0 if end == 0 else None, tbb.trailer(data, tables))
+    if len(out) != len(data):
+        raise ValueError("EDIT_EMBLEM.TBB: mending the layer tables changed the file's size")
+    return out
+
+
+def cmd_fixlayers(src, dst):
+    with open(src, "rb") as f:
+        data = f.read()
+    new = fix_short_layers(data)
+    if new is None:
+        print("%s: the layer tables are already whole; nothing written" % src)
+        return
+    with open(dst, "wb") as f:
+        f.write(new)
+    print("%s: tables %s mended (12 records each), %d bytes changed" % (
+        dst, ", ".join(map(str, SHORT_LAYERS)), sum(a != b for a, b in zip(data, new))))
+
+
 def main(argv):
     args = argv[2:]
     cmd = argv[1] if len(argv) > 1 else ""
@@ -1151,6 +1207,8 @@ def main(argv):
         cmd_set(args[0], args[1], args[2:])
     elif cmd == "roundtrip" and args:
         cmd_roundtrip(args)
+    elif cmd == "fixlayers" and len(args) == 2:
+        cmd_fixlayers(args[0], args[1])
     else:
         print(__doc__)
         return 1
