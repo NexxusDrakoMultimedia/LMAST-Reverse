@@ -451,9 +451,10 @@ are menu and data problems; the match bugs come after them.
       player chosen to receive the ball is sometimes from the wrong side
       of the pitch. Find the receiver pick (the call-up of the selected
       player on a long pass) and what it measures from. The 2026-12-04
-      state (slot 2) holds the passer in `PlayPass` and the pass's
-      target point; next, find the players' positions in memory to see
-      who stood at that point, then the pass intentions' scores
+      state (slot 2) is a long ball from the centre to the right wing,
+      to Union's player at index 5; next, read the pass intentions'
+      scores (the `DecisionFactorPass_*` scorers) for each candidate
+      receiver, from a state paused as the pass is chosen
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
