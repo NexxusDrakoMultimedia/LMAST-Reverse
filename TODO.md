@@ -455,8 +455,11 @@ are menu and data problems; the match bugs come after them.
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#still-unknown))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
-      Find the move order that sends the ball carrier back. A state is
-      in (2026-12-04 slot 3, a little late: the carrier was fouled).
+      Find the move order that sends the ball carrier back. The
+      2026-12-04 state (slot 3) came after the run: the other side had
+      the ball and the carrier's decision was gone, so a state saved
+      while he runs back is needed; each player's play can now be read
+      from one.
       Nexxus now sees combinations run where players used to turn back
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: the ball sticks at a player's feet or in no

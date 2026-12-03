@@ -201,7 +201,10 @@ match AI behaves.
       on 2026-12-04, kept in PCSX2's `sstates/kept` folder: a
       combination (read: [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)),
       a wrong receiver and a backwards run (both saved a little late),
-      and the ball rolling out of touch. A stuck ball is still wanted
+      and the ball rolling out of touch. The backwards run's state came
+      after the ball was lost, so its cause was gone: pause the moment
+      the carrier turns back, while he still has the ball. A stuck ball
+      is still wanted
 
 ## Text
 

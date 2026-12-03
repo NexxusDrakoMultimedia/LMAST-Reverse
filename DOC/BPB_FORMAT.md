@@ -845,6 +845,23 @@ and from the team object's `+0x1788`, and read as
   state 1 the first is side 0's team, in state 2 side 1's. Static
   copies at `0x59ad04` and `0x59c404` matched in the first match and
   were 0 in the second. A participant word carries the side in bit 16.
+- **What each player is doing** (**empirical**, state 3, checked on all
+  22 players). Each player has one object of every play class, built
+  with its slot id (`0xf7a80`, `0x104830`, `0x92560`–`0x9267c`), its
+  vtable word at `+0x44`. The `fb::PlayerAI` objects sit `0x4240` apart,
+  Union Berlin's 11 first. The word 0x14 bytes after a PlayerAI's
+  vtable word points at the play it runs: in state 3 two keepers in
+  `PlayGoalKeep`, 16 players in `PlayRunToPoint`, one in
+  `PlayBallCarrierMark`, one in `PlayMarkAssist`, one in
+  `PlayRunOnPath`, and team 120's player 9 in `PlayPass`. The words at
+  0x24 and 0x34 after it point at roles for some players
+  (`RoleMarker`, `RoleMarkAssist`, `RoleSupporter`, `RoleDribbleCover`,
+  `RoleFreeRunner`, 8 bytes in). State 3 was saved after the backwards
+  run: Union Berlin's last ball holder was its player 9, deep in the
+  attacking half on the right wing (zone 14, x 320.8), and team 120 had
+  the ball. Both teams' `RoleBallCarrier` (static, `0x5979a0` and
+  `0x5990a0`) share one `IntentionSet_WithBall` and held no carrier
+  (−1 at `+0x30`), so the run's decision was no longer in memory.
 - Nexxus's report: since the LMASTER build, combinations run much more
   often, and where players used to turn and run backwards they now
   often run a combination instead. Whether a switch causes it is not
