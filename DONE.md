@@ -27,6 +27,11 @@ You can change how a new game begins, and the game plays on from there.
 - [x] The club and schedule limits the third tier needed
       ([`CLUB_LIMITS.md`](DOC/CLUB_LIMITS.md),
       [`UID_LIMITS.md`](DOC/UID_LIMITS.md))
+- [x] What adds a year to the ages: the year start (`YRSTPRG.REL`), for
+      your players, staff, youth team, every computer squad and the
+      incoming transfers. A normal career gets it after the playoffs too,
+      so `--skip-tutorial` needs no fix
+      ([`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md#the-year-start-adds-a-year))
 
 ## Data
 

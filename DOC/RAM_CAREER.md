@@ -1123,9 +1123,11 @@ Notes on single readings (empirical, not agreed):
 - When a coach is promoted to manager, the manager-change screen writes
   job 5 into a coach slot (one reading). Test jobs 3 and 4 explicitly
   rather than "any job above 0".
-- The yearly contract-years decrement was not found in
-  pwkTeam_YearEndCheck or pwkTeam_AddCoachesAge. `DOC/GAME_FLOW.md`
-  event 15 (StaffContract) is the likely path.
+- The staff's yearly contract-years decrement is in the year start, not
+  the year end: `pwkTeam_AddManagerAge`, `AddCoachesAge` and
+  `AddYManagerAge` take one off `+0x9e` and `AddScoutsAge` off `+0x62`
+  as they add a year to the age (`YRSTPRG.REL 0x16fe4`;
+  [`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#the-year-start-adds-a-year)).
 - Wrapper pwkSche_GetCale goes through get(6), which takes another path
   when byte Pwork+0x19 is nonzero (never in retail), so that edge case
   does not arise.

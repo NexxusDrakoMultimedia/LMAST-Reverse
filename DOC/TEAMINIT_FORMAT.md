@@ -306,27 +306,48 @@ matches the code above (`0x25dc50`, and the style map at `0x5531e0`).
   the skip runs the playoffs' year end and starts a season later, and a
   season later the rival's Terry was 32 for the table's 31. So the age
   shown is the table's plus one per season played, and a
-  `--skip-tutorial` career starts one season on (*empirical*, from these
-  tests; the code that adds the year hasn't been traced).
+  `--skip-tutorial` career starts one season on. The code is the year
+  start ([below](#the-year-start-adds-a-year)), which a normal career
+  also runs after its playoffs, so the skip needs no fix.
 - Salaries show in pounds as the table's value ÷ 6, the pound rate in
   [`SAVE_FORMAT.md`](SAVE_FORMAT.md): Hodgson 900,000 showed £150,000
   and Reily 540,000 £90,000. Dale's 450,000 showed £80,000: the game
   rounds it up to 480,000 ([salary limits](#salary-limits)).
 
+## The year start adds a year
+
+**Confirmed** (`YRSTPRG.REL`). Every year start runs
+`Pwk.YearStartFirstHalf` (the first step of `RootYearStartSeq`, see
+[`GAME_FLOW.md`](GAME_FLOW.md#year-start-rootyearstartseq)), which calls
+`ZinziYearStart::calcYearStartFirstHalf` (`0x16da0`). Its first call,
+`0x16fa8`, makes everyone a year older:
+
+| Address | Who | What changes |
+|---|---|---|
+| `YRSTPRG.REL 0x16f60` | your 24 players (`pwkTeam_GetMyTeamData`), then your youth team (`pwkTeam_GetYteamData`) | `PlPinfo +0x8` (age) and `+0x21c` each + 1 |
+| `0x26c808`, `0x26c850`, `0x26c8d0`, `0x26c918` | your manager, coaches, youth manager, scouts (`pwkTeam_Add*Age`) | age + 1 (`PlMinfo +0x26`, scouts `+0x1c`), contract − 1 (`+0x9e`, scouts `+0x62`) |
+| `YRSTPRG.REL 0x17048` | every computer club, 3–441 and then 2 (`pwkOteam_GetPointer`) | for each of 25 squad entries (6 bytes from `+4`): age (`+2`) + 1, contract (`+4`) − 1 |
+| `0x25a030` | the pending incoming transfers (`pwkTeam_AddPinfoTransferAge`) | age + 1 |
+
+A new career starts in the 2005–06 playoffs and reaches its first year
+start at 2006–07, so every age shown from then on is the table's plus
+one, with or without `--skip-tutorial`; the skip only starts the career
+after that year start.
+
 ## Still unknown
 
 - Whether the candidate lists' "List criteria" counts down from the
   entry's last byte.
-- What adds a year to a player's or staff member's shown age on a
-  `--skip-tutorial` career (the age shown is the table's plus one per
-  season played, **empirical**, from the tests above). The code that
-  does it hasn't been traced.
+- What `PlPinfo +0x21c`, which the year start raises with the age, is
+  (years at the club, perhaps).
 - Which contract condition the money of price kind 3 is (`PlPinfo
   +0x220`, `+0x224`).
 
 ## Checking the claims
 
 ```bash
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x16f60 90 --sles ISO/SLES_541.51
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkTeam_AddCoachesAge
 python SRC/teaminit.py info DAT/PARAM
 python SRC/teaminit.py show DAT/PARAM/TEAM_INIT_DATA.TBB 1 6 7 8
 python SRC/teaminit.py limits ISO                              # the salary limits

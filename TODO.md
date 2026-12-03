@@ -50,13 +50,7 @@ assumes they are being done.
    in the game code, so nothing waits on it
    ([the task](#the-lmaster-mod),
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#planned)).
-3. **The starting season: what adds a year to the age shown** for
-   players and staff on a `--skip-tutorial` career. A trace in the game
-   code, nothing waits on it, and it settles whether the skip needs a
-   fix before testers use it again
-   ([the task](#the-starting-season),
-   [`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md#still-unknown)).
-4. **Data: which player-editor choices pick the rows** of
+3. **Data: which player-editor choices pick the rows** of
    `EDIT_PLAYER.TBB` tables 19–21, 25 and 26, and tables 29–31: a trace
    in the game code, so nothing waits on it, and it finishes the
    `EMBLEM/` folder's reading
@@ -102,10 +96,6 @@ through a season or more in the game.
       unloads a finished schedule
       ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#still-unknown),
       [`PARAM_DIR.md`](DOC/PARAM_DIR.md#still-unknown))
-- [ ] **understand** What adds a year to the age shown for players and
-      staff on a `--skip-tutorial` career
-      ([`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md#still-unknown); the
-      squads' side is a check in [`TESTING.md`](TESTING.md))
 
 ## Data
 
