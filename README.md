@@ -590,6 +590,8 @@ saves.
 | [`RAM_SEASON.md`](DOC/RAM_SEASON.md) | runtime memory of the season: the calendar, competitions and tables, national teams, career records, and the event, mail and news flags |
 | [`PS2MC_FORMAT.md`](DOC/PS2MC_FORMAT.md) | PCSX2's memory card image files: pages and their ECC, the superblock, the FAT, directory entries, and how `ps2mc.py` writes a card |
 | [`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md) | Virtua Pro Football's edit players (`pmplayer.bin`): file layout, CRC, each record field and what the career import makes of it, and its play-style bug |
+| [`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md) | the game's player editor (Player Edit): how the year start offers it on each release, its screens, the two drivers that build the player, the legends' name check and their 151-byte template |
+| [`LEGEND_LIST.md`](DOC/LEGEND_LIST.md) | the player editor's 100 legends, row by row: the names that pick each in English and Japanese, nation, positions, foot, height and weight |
 | [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md) | the save editor's design on top of `save.py`: its pages, the steps it was built in, the decisions made, and what is tested in the game |
 
 ### Mods and patches

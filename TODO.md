@@ -373,7 +373,17 @@ aside, and every switch works on the Japanese release.
       editor goes through the legend check (`YRSTPRG.REL 0x1acd0`,
       called once, at `0x3010` in the build from scratch), and if not,
       let an imported player whose name matches become that legend
-      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
+      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
+- [ ] **understand** How the player editor's items work (Nexxus's
+      idea, 2026-12-05): what the rest of each item's 144 bytes in
+      `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and
+      the personality overrides from byte 1 are known), what the 116
+      bytes of an item set's bonus (table 21) hold, whether the first
+      item of each body part counts as worn, and so what wearing an
+      item does to a new player; the code is `YRSTPRG.REL 0x1c078`
+      and `0x1c5d0`
+      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#still-unknown),
+      [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
 - [ ] **write** The LMAST community in the legends (Nexxus's idea,
       2026-12-03): for 1.0.0, Discord-community easter eggs, starting
       with the player editor's *Captain Tsubasa* legends (rows 78–99,
@@ -382,7 +392,7 @@ aside, and every switch works on the Japanese release.
       names off the disc. Nexxus picks the members (Nexxus's choice,
       2026-12-04). Needs each member's consent and a name of at most 19
       characters, lower case, in all five languages
-      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
+      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
 - [ ] **write** Sponsors' operation by era (Nexxus's idea, 2026-12-03):
       a part of the eras that rewrites each sponsor record's operation
       (`+0x38`, 0–6) at each club era, so the companies that boom and

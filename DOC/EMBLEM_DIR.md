@@ -272,6 +272,9 @@ launcher, where it hangs ([`SQB_FORMAT.md`](SQB_FORMAT.md)). It is the
 player editor that brings a Virtua Pro Football edit player into a
 career
 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)).
+How the editor is reached, its screens and the way it builds a player
+are in [`PLAYER_EDITOR.md`](PLAYER_EDITOR.md); this section holds the
+tables.
 
 **How the tables are read (confirmed, `YRSTPRG.REL`, 2026-10-30).** Each
 table has its own accessor (`0x1d128`–`0x1d418`, tables 9–31, through the
@@ -305,7 +308,7 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 | 23 | 13 × 16 | `0x1cb88` (`0x1cda0`) | the 16 skills by position |
 | 24 | 22 × 16 | none | its accessor (`0x1d320`) has no caller |
 | 25 | 32 × 1 | `0x1cc08` | a factor (byte ÷ 100, 94–100, 11 rows at 94) that scales abilities 0–32 (`0x1d780`); the row is `+0x64`, your club's rank (0–31, higher is better), so a player made at a low-ranked club comes out up to 6% weaker |
-| 26 | 100 × 151 | `0x1ade0`, `0x1ae38`, `0x1ba58` | 100 legends' templates, picked by the player's name ([below](#the-legends)): byte 0 a nation and byte 6 a position, which must match the player's (`0x1ade0`, `0x1ae38`); the row is `+0x60`, and `0x1a9c8` stores the result at `+0x58` |
+| 26 | 100 × 151 | `0x1ade0`, `0x1ae38`, `0x1ba58` | 100 legends' templates, picked by the player's name and copied into him byte by byte ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-template-table-26)): byte 0 a nation and byte 6 a position, which must match the player's (`0x1ade0`, `0x1ae38`); the row is `+0x60`, and `0x1a9c8` stores the result at `+0x58` |
 | 27 | 1 × 2 | `0x1ae98` | the spread of the base abilities: each gets rand(5) − 2 |
 | 28 | 3 × 16 | `0x1cd08` | the three growth types (physical, skill, mental, `+0x4a`–`+0x4c`), 0–15, drawn from cumulative weights like table 14 |
 | 29 | 8 × 10 | `0x1cde8` | used by the position aptitude blend (`+4` 100–160 and `+6` 3–6 in steps); not traced further |
@@ -326,7 +329,7 @@ the three fields (all **confirmed**):
 | Field | Set by | What picks it |
 |---|---|---|
 | `+0x38`, 8 words | `0x1a978`(work, slot, row), from the Param Edit window (`0xfd18`) | the item worn on each body part, A (Head) to H (Leg LOW) (messages 2000:1085–1092, 2004–2011). Answer *n* of slot *i*'s list stores row `0x325c8`[*i*] + *n* − 1; the setter only takes a row inside the slot's block (bounds at `0x33cc8`). The setup starts each slot on its block's first row |
-| `+0x60` | `0x1acd0`, at the start of the build (`0x1ac80`) | the player's name ([below](#the-legends)); −1 when it matches no legend |
+| `+0x60` | `0x1acd0`, at the start of the build (`0x1ac80`) | the player's name ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-legends)); −1 when it matches no legend |
 | `+0x64` | the setup `0x1a8c0`, called at `0x2c60` with `pwkOteam_GetRank(1)` | your club's rank (club 1 is always yours) |
 
 ### The items
@@ -356,36 +359,13 @@ hat, face mask, armour, bracelet, ring, belt and bandage, is one of the
 
 ### The legends
 
-`0x1acd0` takes the player's name (19 bytes, `0x1d580`), turns it into
-the form the list uses (lower case; on the Japanese release
-half-width kana become full-width, `plMisc_HanZenKana`) and compares it
-with 300 strings, messages 2000:9000–9299 of the editor's text. A match
-with string *i* sets `+0x60` to *i* mod 100, the row of table 26. The
-three hundreds are three ways to type one legend: the surname
-("beckenbauer", 9009), the full name ("franz beckenbauer", 9109), and
-the surname again (9209, perhaps a variant in other languages). The
-comparison is a plain `strcmp` of the first 19 characters, lower-cased,
-against each string in turn; the first match wins and nothing is
-trimmed, so a stray space in a string must be typed too. The five
-European languages share the same strings. The
-template then applies only if its nation and position (bytes 0 and 6)
-match the player's (`0x1ade0`, `0x1ae38`); the player is then built
-from table 26 (`0x1ba58`) instead of tables 0–23. Nation 0xff matches
-any nation. Positions match by group, through `plMisc_Apos2Pos`
-(SLES `0x5319b0`, `0x5319a0`): GK; DF (LSB, RSB, CB); MF (LWB to OM);
-FW (LWG, RWG, FW). The list begins with
-Zoff, Banks, Maier, Yashin, Vogts and Nilton Santos. Rows 78–99 are
-*Captain Tsubasa* characters, under their English dub names ("oliver
-atton", "benji price", "mark lenders"), and 21 of their strings have a
-leading or trailing space ("benji price ", " bruce arper"). Five
-strings misspell real players ("juurgen kohler", "mathias sammer",
-"kenpes" twice and "mario kenpes"). `--mod retail-text` corrects the
-misspellings and strips the spaces
-([`LMASTER_MOD.md`](LMASTER_MOD.md#retail-text-fixes)). **Confirmed** from
-the code. Tested in PCSX2 on a `--mod player-editor,retail-text` disc
-(Nexxus's report, 2026-12-03): a player built in the editor and named
-after a *Captain Tsubasa* legend, and one named Beckenbauer, both
-became the legend. `python SRC/emblem.py info DAT/EMBLEM`
+Table 26 holds the templates of 100 legends, picked by the player's
+name, nation and position. How the name is matched and what each of
+a template's 151 bytes sets are in
+[`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-legends), and every legend's
+names in English and Japanese in [`LEGEND_LIST.md`](LEGEND_LIST.md).
+
+`python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
 are in order and that the cumulative rows (14, 28) never fall, on both
 releases. Every cell is an unsigned byte (`lbu` at `0x1aef8`,
@@ -581,8 +561,7 @@ seen in the game.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
 - `EDIT_PLAYER.TBB`: the rest of table 19's 144 bytes and table 21's
-  116, which fields of the legends' templates (table 26) are which, and
-  tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)). Whether the
+  116, and tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)). Whether the
   tables apply to a player brought in from Virtua Pro Football, or only
   to one made in the editor, isn't traced either, nor whether the
   default first item of each body part is shown as worn.

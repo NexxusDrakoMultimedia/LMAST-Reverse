@@ -728,7 +728,7 @@ rules, is separate ([The text](#the-text)).
 | Spanish intro to the division (487:1100) | "Hay 216 equipos" | 26 |
 | Team 435's name (categories 3, 4 and 100003, ids 2435 and 3435) | "AL-Hyde" | "Al-Hyde" (Nexxus's report), in all five languages |
 | The youth academy's second comment on a candidate (700:8657-8663) | "He seems to have almost no potential" and so on: the Japanese rates star quality, so it can contradict the summary line ("a superb player with great potential"); 8659 says charisma in English and Spanish, is untranslated in French and Italian, and repeats 8657 in German | the same seven lines rate charisma ("almost no charisma" up to "superb charisma") in all five languages ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed); Nexxus's report, 2026-11-10) |
-| The player editor's legend names (2000:9064, 9113, 9117, 9164, 9264) | "juurgen kohler", "mathias sammer", "kenpes", "mario kenpes": the editor matches the typed name exactly, so these legends answer only to the misspelling | "jurgen kohler", "matthias sammer", "kempes", "mario kempes" in all five languages ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-legends)). The *Captain Tsubasa* rows (78–99) keep their names, since they may make way for the LMAST community (Nexxus's choice, 2026-12-03), but lose the leading or trailing space of 21 strings ("benji price ", " bruce arper"), which had to be typed too (Nexxus's choice, 2026-12-03) |
+| The player editor's legend names (2000:9064, 9113, 9117, 9164, 9264) | "juurgen kohler", "mathias sammer", "kenpes", "mario kenpes": the editor matches the typed name exactly, so these legends answer only to the misspelling | "jurgen kohler", "matthias sammer", "kempes", "mario kempes" in all five languages ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-legends)). The *Captain Tsubasa* rows (78–99) keep their names, since they may make way for the LMAST community (Nexxus's choice, 2026-12-03), but lose the leading or trailing space of 21 strings ("benji price ", " bruce arper"), which had to be typed too (Nexxus's choice, 2026-12-03) |
 
 The point-2 fixes follow the Italian texts, which name each nation's
 own league and place. Category 487 has no `PRELOAD` copy, so its files
@@ -2266,7 +2266,8 @@ asks CheckActionPlayerData (module 68) whether to go on to event 52,
 player?", whose Yes opens the editor. With VPF Import on, the module
 goes on only after a Virtua Pro Football player has been loaded; with
 it off, never. So the PAL editor could only be reached through the
-import. The switch changes one word of the module (`SAVEPRG.REL
+import. How the editor builds a player, and its legends, are in
+[`PLAYER_EDITOR.md`](PLAYER_EDITOR.md). The switch changes one word of the module (`SAVEPRG.REL
 0x4590c`, `sw $v1` to `sw $zero`: branch 1 becomes 0), so with VPF
 Import off the year start goes on to the offer as the Japanese one
 does, and turns the branch that sends VPF Import on to the load into a

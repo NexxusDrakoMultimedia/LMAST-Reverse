@@ -723,7 +723,7 @@ Confirmed in the game; each result is recorded in the doc linked.
 - [x] The player editor's legends (Nexxus's report, 2026-12-03): a
       player built in the editor and named after a *Captain Tsubasa*
       legend, and one named Beckenbauer, became the legend
-      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
+      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [x] LMASTER Mod 0.7.0 max over a German season (Nexxus's report,
       2026-12-05): the coach's training plan for the condition policy, a
       much stronger club's tactics, `press-tendency` by eye, the widescreen patch on a

@@ -6549,7 +6549,7 @@ CHARISMA_COPIES = {lang: ["PRELOAD/TACTICSLARGE%d.PAC" % lang, "PRELOAD/TACTICSM
                    for lang in TT_LANGS}
 NAME_LISTS = ((3, 2000), (4, 3000), (100003, 2000))
 STATIONMES = ["PRELOAD/STATIONMES%d.PAC" % n for n in TT_LANGS]
-# The player editor's legends (DOC/EMBLEM_DIR.md#the-legends): YRSTPRG.REL
+# The player editor's legends (DOC/PLAYER_EDITOR.md#the-legends): YRSTPRG.REL
 # 0x1acd0 lower-cases the name typed and strcmps it with 2000:9000-9299, so
 # a misspelt name can only be matched by typing the slip. The same strings
 # in all five European languages (category 2000 has no PRELOAD copy).
