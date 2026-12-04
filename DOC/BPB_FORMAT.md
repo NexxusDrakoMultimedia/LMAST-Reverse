@@ -930,10 +930,12 @@ and from the team object's `+0x1788`, and read as
     (**confirmed**, `0xd2b80` splits it so). In each record
     (**empirical**, state 2): `+4` the index, `+8` the facing in
     radians, `+0x10` and `+0x14` the position (x across the pitch, y
-    along it), `+0x20` and `+0x24` the facing's sine and cosine. The
+    along it), `+0x20` and `+0x24` the facing as (−sin, cos)
+    ([`RAM_MATCH.md`](RAM_MATCH.md#facing)). The
     goalkeepers stand at y −410 and +476, so y runs goal to goal. The
     table's header holds 9 at `+0xc` and `+0x10`, the passer's index:
-    most likely the ball holder and the last holder.
+    both copy the ball's last toucher (five states of 2026-12-04 and
+    2026-12-05, [`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch)).
   - The record's `+0xc` to `+0x10` is where the ball was struck:
     (12.34, 62.93, 0), 9 units from the passer at (3.05, 61.56). The
     passer's object (the play's owner at `+8`, `0x1ca0250`) holds the
@@ -989,7 +991,9 @@ and from the team object's `+0x1788`, and read as
 - Nexxus's report: since the LMASTER build, combinations run much more
   often, and where players used to turn and run backwards they now
   often run a combination instead. Whether a switch causes it is not
-  checked.
+  checked. Nexxus's states of 2026-12-05 (a backwards run and two
+  throw-ins out of play) are read in
+  [`MATCH_AI.md`](MATCH_AI.md#tested-in-pcsx2).
 
 ## Still unknown
 

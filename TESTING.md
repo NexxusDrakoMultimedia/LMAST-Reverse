@@ -233,8 +233,13 @@ match AI behaves.
       a wrong receiver and a backwards run (both saved a little late),
       and the ball rolling out of touch. The backwards run's state came
       after the ball was lost, so its cause was gone: pause the moment
-      the carrier turns back, while he still has the ball. A stuck ball
-      is still wanted
+      the carrier turns back, while he still has the ball. Three more
+      came on 2026-12-05 (a backwards run and two throw-ins out of play,
+      read: [`MATCH_AI.md`](DOC/MATCH_AI.md#tested-in-pcsx2)). Still
+      wanted: a stuck ball; two or three states 0.5 to 1 s apart while
+      a carrier runs back toward his own goal; and a throw-in saved the
+      moment the receiver has the ball, before his first touch, plus one
+      a few frames later
 
 ## Text
 

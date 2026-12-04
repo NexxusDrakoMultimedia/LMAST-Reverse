@@ -74,6 +74,9 @@ guide and the index of all the runtime-memory docs are in
   per-player records, the goal, injury and card logs, the final result
   and per-player records the match leaves in the schedule object, and
   the season and career statistics rows.
+- [The ball and the pitch](#the-ball-and-the-pitch): the ball object,
+  its predicted path, its state, last toucher and claimant, the pitch's
+  bounds and zones, and the facing convention of the player table.
 
 ## Match core state
 
@@ -636,6 +639,81 @@ The result decision (0 home, 1 away, 2 draw) and the match-day gate
 ```bash
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plRec_GameResult2Win
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x210918 6
+```
+
+## The ball and the pitch
+
+This part of memory holds the ball while the 3D match runs: where it is,
+where it will be over the next frames, who touched it last and who has
+been sent to collect it. It also gives the pitch's bounds and the facing
+convention of the player table. The match AI that reads it is in
+`DOC/MATCH_AI.md`. Addresses are `GAMEPRG.REL` image offsets. The
+offsets were read in the code; the values were read from Nexxus's save
+states of 2026-12-04 and 2026-12-05 (five states, one LMASTER max
+career, overlay base 0xc75000 in all five).
+
+### Table
+
+| Address | Size | Type | Region | Name | Meaning and values | How known |
+|---|---|---|---|---|---|---|
+| task + 0x5c, task = the `match::BallTask` | 4 | u32 pointer | heap | Ball object (B) | Find the task by its vtable word 0x258aa0 + base (vtable 0x258a98 + 8) at task + 0x54: it occurs exactly once in each state. The task's command methods (0x14cf20 and others) load B from task + 0x5c and call the ball functions 0x21cf0 and 0x224a8. B was 0x1c25700 in all five states. | confirmed (the destructor at 0x14cea0-0x14cec4 stores the vtable word); the address is empirical |
+| B + 0x40*k, k = 0..299 | 0x40 each | 300 records | heap | Predicted path | The ball's next 300 positions. Record + 0 is (x, y, height, 1.0), + 0x10 the velocity per update, + 0x20 and + 0x30 unknown. The search loop at 0x25db8 walks them; `fb::Ball::BinSearchGetValueOp_PosZ` 0x2197f8 reads + 8 and `_VelZInv` 0x219820 reads + 0x18. Record 0 is always the current position plus the current velocity, so it is the next position. | confirmed (layout); empirical (record 0) |
+| B + 0x4b00 | 0x40 | record | heap | Current position and velocity | The same layout as a predicted record. 0x23148 (each update) and 0x21b08 (reset) copy record 0 into it. The height is never below 1.1 (clamp at 0x2250c), and a ball at rest reads 1.10. | confirmed |
+| B + 0x4b98 | 4 | u32 | heap | Ball state | 0 or 1 from a kind byte (0x22e3c, 0x22fb0), 2 when a player is sent to collect it (claim 0x22a50), 3 after a release (0x22b20) and when a set piece is armed (0x22790, which also ORs 2 and 4 into + 0x4b90). In the states: 2 while a carrier was collecting it, 1 while it rolled free, 3 with flags 4 while a thrower held it. The full meaning of each value is not settled. | confirmed (writers); empirical (meanings) |
+| B + 0x4b9c | 4 | u32 player word, side << 16 \| index | heap | Last toucher | Written by the release 0x22b20, the set-piece arm 0x22790 and four others. The player table's header + 0xc and + 0x10 both equal it in all five states. | confirmed (writers); empirical (the header copies) |
+| B + 0x4ba0, B + 0x4ba4 | 4 + 4 | float, u32 player word or -1 | heap | Claim time and claimant | The claim 0x22a50 sets the claimant and its time; it fails when a valid claimant already has a lower time (an exact tie goes to the fractional part of the ball's x, 0x22a90-0x22adc). The release sets the claimant to -1. The claimant is the player sent to collect the ball, not one who has it: in one state he was 11.4 units from a rolling ball. | confirmed |
+| B + 0x5140 to + 0x517c | | floats | heap | Pitch rectangle | (+-328.66, +-527.81) in all five states. | empirical |
+
+### The pitch
+
+- **On the pitch** (0xa6798, point and margin): 1 only when |x| <=
+  328.66 + margin (0x43a4547b) and |y| <= 527.81 + margin (0x4403f3d7).
+  **Confirmed.**
+- **Zones** (**confirmed**): in the goal 0xa6d58, |x| <= 36.6 and the
+  height up to 24.4, behind the line by up to 18; the goal area 0xa6cd0,
+  |x| <= 91.6 and 55 deep; the penalty area 0xa6bf0, |x| <= 201.6 and
+  165 deep; the wing 0xa6c78, 164.33 < |x| < 328.66; a side's own 20 m
+  0xa6b48.
+- **Units.** Most likely 0.1 m (**inferred**): the goal (7.32 m), the
+  crossbar (2.44 m), the goal area (18.32 by 5.5 m) and the penalty area
+  (40.32 by 16.5 m) all match, which makes the pitch 105.6 by 65.7 m.
+- **One frame for both sides.** The player table, the bearing at a
+  player's + 0x48 and the ball share world coordinates; a side's own
+  frame (0xa5b40) negates x and y for side 1. **Empirical**, all five
+  states.
+
+### Facing
+
+A player's facing at + 8 of his player-table record is an angle a,
+where a = 0 points to +y and a positive angle turns toward -x: 0xa56b8
+builds (-sin a, cos a, 0, 0) (**confirmed**). The record's + 0x20 and +
+0x24 hold that vector, and + 0x48 is the bearing to predicted record 0
+(**empirical**, all 110 player records of the five states, to within
+0.001).
+
+### Still unknown
+
+- The time of one update (1/60 s or 1/30 s), so speeds are given per
+  update.
+- Predicted record + 0x20 and + 0x30 (spin or orientation?), and B +
+  0x4b60 and + 0x4b80, which lie on the ball's line of motion behind it
+  (written by 0x226b8, from the release and from 0x25784; perhaps where
+  it was last struck).
+- The meaning of each ball state value.
+
+### Checking the claims
+
+The pitch bounds and the facing vector:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xa6798 24 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xa56b8 20 --sles ISO/SLES_541.51
+```
+
+The claim and the release:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x22a50 80 --sles ISO/SLES_541.51
 ```
 
 ## Tested in PCSX2

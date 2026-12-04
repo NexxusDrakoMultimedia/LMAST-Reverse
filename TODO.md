@@ -480,22 +480,32 @@ are menu and data problems; the match bugs come after them.
       both halves ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
-      Find the move order that sends the ball carrier back. The
-      2026-12-04 state (slot 3) came after the run: the other side had
-      the ball and the carrier's decision was gone, so a state saved
-      while he runs back is needed; each player's play can now be read
-      from one.
-      Nexxus now sees combinations run where players used to turn back
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
+      The 2026-12-05 state caught the decision right after a run: a
+      180° pass cone and a vision radius of 100 hide the forwards, and
+      every forward dribble scores 0 while a marker stands goal-side.
+      Dribble direction 0 escapes the backward rule and is the likely
+      run, but what it steers toward is not traced. Next: two or three
+      states 0.5 to 1 s apart while a carrier runs back, then trace
+      direction 0. Nexxus now sees combinations run where players used
+      to turn back
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#how-a-dribble-is-scored),
+      [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: the ball sticks at a player's feet or in no
       man's land and the player stands still for a while, in quick play
       sometimes for a whole half. Find what holds the ball carrier's
       decision
       ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
-- [ ] **understand** Bug: a throw-in sometimes goes straight to the
-      player in front and to the side, who dribbles it out of play at
-      once. Find the throw target pick and the receiver's first move
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#still-unknown))
+- [ ] **write** Bug: a throw-in's receiver dribbles it out of play at
+      once. The dribble's pitch test (`0xe3f00`) sees the run leave the
+      pitch but never lowers its score; a switch that rejects such a
+      run is the cleanest fix, moving the three throw-in slots infield
+      a data-only one. Build one, then test it on a disc
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
+      and the receiver's late change of direction; a state the moment
+      the receiver has the ball, before his first touch, and one a few
+      frames later, would show one fresh decision
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 
 ## The end point
 

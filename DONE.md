@@ -559,6 +559,15 @@ You can build the mod in three editions from named switches
       conversion overflows
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#wide-money),
       [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
+- [x] Why a throw-in goes out of play (2026-12-05): three team-mates
+      take fixed spots near the line, the receiver is drawn at random
+      and the throw aims at his feet with no lead. He then picks the
+      dribble the opponents leave open, toward the touchline, and the
+      game sees the run leave the pitch without scoring it down. Read
+      from two of Nexxus's save states, with the ball object and the
+      pitch's bounds now mapped
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#the-throw-in),
+      [`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
 
 ## The end point
 

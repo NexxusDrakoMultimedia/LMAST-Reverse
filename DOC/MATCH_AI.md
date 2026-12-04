@@ -1,0 +1,242 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Nexxus Drako Multimedia -->
+
+# The match AI: the ball carrier's choice and the throw-in
+
+How a computer-controlled player with the ball decides what to do
+next, and how a throw-in picks its receiver. Both run in `GAMEPRG.REL`,
+the match overlay, with no data file of their own: the weights come
+from parameter tables in memory whose source is not found yet. No tool
+edits this yet; the switches that would are listed as candidates under
+[Editing](#editing). Two match bugs Nexxus reported trace to it: players
+who turn and run back toward their own goal with the ball, and a
+throw-in that the receiver dribbles straight out of play.
+
+The ball, the pitch's bounds and the player table that this code reads
+are in [`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch). How the
+receiver of an ordinary pass is picked is in
+[`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2), next to the
+combinations that also take over a carrier.
+
+All addresses are `GAMEPRG.REL` image offsets (PAL). Directions are in
+the side's own frame, where a side always attacks +y; side 1's are
+turned by π (`0xa5c60`).
+
+## The ball carrier's choice
+
+Every update, the carrier's role `RoleBallCarrier::Think`
+(`0x11aed8`) rebuilds its pool of intentions (`IntentionSet_WithBall`,
+counters reset by `0x116240` at `0x11af48`) and scores each one. It
+skips all of this while bit 1 of PlayerAI `+0x20` is clear (`0x11af20`).
+**Confirmed.**
+
+1. **Keep the current intention.** Phase A rebuilds the slot at
+   PlayerAI `+0x1b60` (`0xf19d0`). If it is still valid and nothing is
+   queued at `+0x1b80`, the carrier carries on (`0x11b184` to
+   `0x11c1dc`).
+2. **Otherwise decide afresh.** It sets bit 0 of role `+4` (`0x11b16c`)
+   and scores the nine dribble directions (`0x11b2c8`, "RWTB", run with
+   the ball) and the passes and crosses (`0x11b4a0` on).
+3. **Pick the best.** `0x1163c0` keeps only a score strictly above the
+   best so far.
+
+### Which team-mates a carrier can pass to
+
+`0x116d60` offers a team-mate when he is inside the carrier's view cone
+or nearer than the vision radius (**confirmed**):
+
+| What | Value | Where |
+|---|---|---|
+| View cone of the killer and feed passes | π (180°) | `0x11b5a4` |
+| View cone of the front, side-change, square, one-two and back passes | π (180°) | `0x11b7f4` |
+| View cone of the crosses | 3π/2 (270°) | `0x11b664` |
+| Vision radius | 100 below vision 70, 200 for 70 to 89, 10,000 from 90 | `0x9a728` |
+
+The radius function was meant to ramp, but its integer division by 40
+flattens it to three steps. A carrier who faces his own goal with low
+vision therefore sees none of his forwards: no pass to them is even
+scored.
+
+### How a dribble is scored
+
+The nine directions are 0 to 8. Directions 1 to 8 point (d − 1) × 45°
+from straight ahead (`0xa5930`); 4, 5 and 6 point back. Direction 0 is
+special (below). **Confirmed:**
+
+- score = a + b × (sum of list A) + c × (sum of list B) (`0xda6f0`,
+  `0xda778`), with the weights from `0xda518`. For a dribble in
+  situation 0 they are (0, 0.30, 0.20). "Controllability" (`0xcb170`,
+  VU0 code that queries the opponents through `0x3f5e0`) is one of the
+  terms, and in every state read it was either 0 or 1.
+- `0xe4320` then adds a dribble-tendency bonus (parameters `0x52d` to
+  `0x531`), subtracts a carry penalty (`0x55a` to `0x55e`) and subtracts
+  0.5 when `0xdab78` is true.
+- **The backward rule** (`0xe3fc0` to `0xe4010`): directions 4 to 6 get
+  score 0, unless bit 17 of `+0x190` is set or the team's situation
+  (`0xda508`) is 2 or 3. It tests the raw direction byte, so direction 0
+  is never zeroed.
+- **Direction 0** skips the pitch test: its validity path (`0xe3a48` to
+  `0xe3a80`) sets bit 16 and returns valid. What direction 0 steers
+  toward is not traced.
+- **The pitch test** (`0xe3f00`) asks whether the look-ahead point is on
+  the pitch (`0xa6798`, margin 0). When it is not, it only sets bit 16
+  of `+0x190`, which forces validity to true (`0xe3f2c` to `0xe3f4c`)
+  and skips the sprint and its inward bonus (`0xe40f8` to `0xe4108`).
+  Nothing lowers the score of a run that ends off the pitch.
+- `PlayRWTB::Update` (`0xf9088`) carries out the choice at gait `0x18`
+  through `0x113040`.
+
+## The throw-in
+
+**Confirmed**, with the table values read from the overlay:
+
+1. **Placement.** `0xb80b8` (calling `0xbfb30` at `0xb820c`) places up
+   to three team-mates around the throw spot. Slot k stands at x =
+   328.66 − u.x × d (on the left touchline, negated), y = spot + u.y × d,
+   with (u, d) from the table at `0x274498` and `0x2744b0`:
+
+   | Slot | u | d | Ends up |
+   |---|---|---|---|
+   | 0 | (0.174, 0.985) | 110 | 19.1 in from the line, 108.3 ahead |
+   | 1 | (0.940, 0.342) | 80 | 75.2 in, 27.4 ahead |
+   | 2 | (0.342, −0.940) | 100 | 34.2 in, 94.0 behind |
+
+   The goalkeeper and the thrower are left out (`0xbfbd0` to
+   `0xbfbf0`). Each slot takes the nearest player still free (sort at
+   `0xbfdd8`), and a slot whose point is off the pitch is skipped
+   (`0xa6798` at `0xbfd04`). While they wait, the slot players make
+   short random moves (`fb::PlayFKMove`, `0x106828`) and face the ball.
+2. **Receiver.** `fb::RoleTIThrower` picks in `0x12b828`. A long throw
+   is chosen only when the thrower's own-frame y is above 362.8 and he
+   has skill `0x76`. Otherwise every team-mate under 200 units away is
+   a candidate, weighted by his time (`rec + 0x260`, the smaller of the
+   catch-up time and the time to the boundary), and one is drawn at
+   random (`0x97910`). The draw has no direction, opponent or touchline
+   test. The pick goes to `PlayTIThrow +0xd0`.
+3. **The throw.** `PlayTIThrow` builds its request with `0x6c7c8`, which
+   sets `+0x1c` = 1 (`0x6c8c4`), so `0x58f00` skips the lead
+   (`0x593b0`) and aims at the receiver's current position
+   (`0x595f8`). The ball goes to his feet wherever his random moves have
+   taken him.
+4. **The receiver's first touch** is an ordinary carrier's choice
+   ([above](#how-a-dribble-is-scored)): he faces the thrower, so the
+   touchline is often ahead of him.
+
+## Confirmed from the game code
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `0x11aed8` | `RoleBallCarrier::Think` | the carrier's per-update decision: keep, or rescore the pool |
+| `0x116d60` | – | the team-mate visibility test: view cone or vision radius |
+| `0x11b5a4`, `0x11b7f4` | – | `lui 0x4049`, `ori 0x0fdc`: a view cone of π for the passes |
+| `0x11b664` | – | `lui 0x4096`: 3π/2 for the crosses |
+| `0x9a728` | – | vision radius: `slti` 0x46 and 0x5a pick 100, 200 or 10,000 |
+| `0xda6f0`, `0xda778`, `0xda518` | – | an intention's score and its weights |
+| `0xe3ff0` | – | the backward rule reads the raw direction byte `+0x190` (dirs 4 to 6 only) |
+| `0xe3f00` | – | the pitch test of a dribble's look-ahead; off the pitch only sets bit 16 |
+| `0xa6798` | – | on the pitch: \|x\| ≤ 328.66 + margin and \|y\| ≤ 527.81 + margin |
+| `0xb80b8`, `0xbfb30` | – | throw-in placement of three team-mates from the table at `0x274498` |
+| `0x12b828` | `fb::RoleTIThrower` | the throw-in receiver draw |
+| `0x6c8c4`, `0x58f00` | – | the throw aims at the receiver's position with no lead |
+
+## Editing
+
+No switch exists yet. The candidates, each to be tested in the game
+before it joins an edition:
+
+| Bug | Candidate | Notes |
+|---|---|---|
+| Throw-in out of play | Reject a dribble whose look-ahead leaves the pitch: when `0xa6798` at `0xe3f00` returns 0, return 0 from validity (`0xe38f8`) or zero the score | the cleanest; key it on the call's result, not on bit 16, which other cases also set |
+| Throw-in out of play | A negative margin (−30 to −50) on the pitch tests at `0xe3d08`/`0xe3d1c` and `0xf94cc`/`0xf94dc` | `$f20` and `$f21` are reused as 0.0 later (`0xe3d74`, `0xf951c`), so the margin needs its own register or constant |
+| Throw-in out of play | Move the three slots further infield (the floats at `0x274498`) | data only, low risk, a lite candidate; more room before the line, the choice itself unchanged |
+| Throw-in out of play | Lead the throw on the `PlayTIThrow` path only (the call at `0x1080fc`) | `0x6c7c8` is also called from `0x55190`, `0x55318` and `0x6c718`, so not at `0x6c8c4` |
+| Throw-in out of play | Weight the receiver draw against players near the line (around `0x12bb60`) | – |
+| Running back | Apply the backward rule to direction 0 too, or give direction 0 the pitch test | needs direction 0's steering traced first |
+| Running back | Widen the pass cones to 3π/2 (`0x4096cbe5` at `0x11b5a4` and `0x11b7f4`) | every carrier on both sides; the passes still face the front-pass validity `0xdf158` |
+| Running back | Raise the vision radius's floor of 100, or finish its ramp (`0x9a728`) | the carrier's adjusted vision (`0x9bdb8`) is not traced |
+
+## Tested in PCSX2
+
+Nexxus's report, 2026-12-05: three save states on an LMASTER max disc
+(0.7.0), Union Berlin's career. State 1 shows a carrier who had been
+running back toward his own goal; states 2 and 3 are two throw-ins in a
+row that went out the same way. They were read with the player table,
+the ball object and the PlayerAI objects
+([`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch)), and each value
+below was checked by a second reader (**empirical**).
+
+- **State 1, the backwards run (clock 41:18).** Union's player 6 (side
+  1) had the ball claimed at (30.2, −75.8). His previous pose, kept at
+  `+0x50` of the block at PlayerAI `+4`, shows his last step: 1.5 units
+  straight at his own goal, the fastest of anyone that frame. The state
+  caught a fresh decision: the pool's counters show a full rescore, so
+  the intention that drove the run had just ended. The new choice was a
+  square dribble (direction 3, score 0.137), ahead of a square pass
+  (0.097) and a back pass (0.060).
+  - His vision is 63, so his radius is 100 and his cone 180°: none of
+    the four forwards (124° to 180° off, 155 to 363 units away) was
+    offered a pass.
+  - Two of team 109's players stood goal-side of him, and
+    Controllability was 0 for every forward direction.
+  - Directions 4 to 6 scored 0 (the backward rule), but direction 0 is
+    exempt, and an older state (2026-12-04, state 3) had a leftover
+    pool whose best dribble was direction 0. So direction 0 is the
+    strongest candidate for the run itself (**inferred**).
+- **States 2 and 3, the throw-in (63:14 and 63:47).** State 3's throw
+  restarts where state 2's ball went out. In both, and in the
+  2026-12-04 state 4 before its throw, the receiver was the slot 1
+  player, facing the thrower. In state 4 the draw's chances were about
+  47% (slot 1), 43% (slot 0) and 10% (slot 2).
+  - After the catch the ball is free and already rolling (0.93 to 0.98
+    a frame) along the receiver's facing toward the near touchline,
+    out after 27 (state 2) and 49 (state 3) frames of the ball's own
+    prediction. So the receiver's first touch, not a carry, puts it out.
+  - State 2 (Union, side 0): the touchline direction scored 0.246, with
+    Controllability 1 for it and 0 for every direction up-field or
+    inward. State 3 (team 95, side 1): Controllability again gave the
+    touchline direction its +0.2. Both push toward world −x, the near
+    line, on opposite sides, so this is not a mirrored frame.
+  - Bit 16 was set on every candidate: the game saw that the run leaves
+    the pitch and did not mind.
+- In the 2026-12-04 state 4, the thrower holds the ball overhead 6.7
+  units outside the line (x −335.4).
+
+## Still unknown
+
+- Which intention drove the backwards run: direction-0 dribble, Keep
+  or ADribble. What direction 0 steers toward (`+0x1c0`, the play's
+  `+0x14`, `0x113010`), and whether side 1 gets an extra π on it.
+- What Controllability (`0xcb170`) computes, and why direction 0 reads 0
+  where direction 3 reads 1 in the same state.
+- What `0xdab78` tests and what sets bit 17; the fallback when nothing
+  scores above 0; what else sets role `+4` bit 0.
+- The carrier's adjusted vision (`0x9bdb8`, `0x9bf40`, `0x9c080`,
+  `0x9c1b8`).
+- Where the parameter and weight tables (`[base + 0x249194]`,
+  `base + 0x2a0288`) come from, and so whether the weights could change
+  as data.
+- The caller and meaning of `PlayRWTB`'s slot 9 (`0xf92d0`), and
+  whether it made state 3's receiver switch from direction 7 to 1.
+- How state 3's directions 4 to 6 scored 0 with bit 17 set.
+- Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
+  look-ahead length in units.
+
+## Checking the claims
+
+The view cones, the vision radius, the backward rule and the pitch
+test:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x11b5a0 3 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x11b7f0 3 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x9a728 24 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xe3fe8 12 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xe3ef0 24 --sles ISO/SLES_541.51
+```
+
+The throw-in placement and receiver draw:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xbfb30 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x12b828 60 --sles ISO/SLES_541.51
+```
