@@ -330,8 +330,9 @@ edition plays through a season.
       retail shows for the same, so the two can be compared.
       `slow-reputation`'s year-end and final-place halves: a save from
       just before a season's end and one from just after (Nexxus's
-      season result, "418 instead of mid-300s", doesn't say which figure
-      it is)
+      club rose only to 418th in the world ranking over a season, where
+      Nexxus would expect the mid-300s; whether that ranking follows the
+      club status isn't traced)
 - [ ] *Short.* `--mod league-balance` seen further than the first 16
       games: a season of an English second-division club's home and away
       runs on the Schedule screen, and another rebuilt league (a 22-club
