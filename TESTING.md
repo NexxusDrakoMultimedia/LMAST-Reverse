@@ -374,9 +374,12 @@ edition plays through a season.
       tangle of crossed lines: Nexxus's 0.7.0 report, 2026-12-05, with
       screenshots of six cups and the save,
       [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
-      Build a disc after 2026-12-05 with `python SRC/patch_disc.py patch
-      "<the PAL image>" LMAST-test-cups.iso --mod lmaster-max --copies
-      --dat DAT --test-build` and play a German career to April. Check:
+      The disc is `LMAST-test-cups.iso` (built 2026-12-05 with `python
+      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-cups.iso
+      --mod lmaster-max --copies --dat DAT --test-build`; PCSX2 CRC
+      `100A87ED`; its cups read back with no crossed ties). Start a new
+      German career (a 0.7.0 save keeps its old draw until the next
+      December) and play from December week 1 to April. Check:
       each nation's lower cup bracket draws as a tree with no crossed
       lines (in your German cup of 9 the one first-round tie is the pair
       just right of the far-left club, which waits for its winner); the
