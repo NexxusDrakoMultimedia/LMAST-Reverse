@@ -778,7 +778,9 @@ disc layout draws cleanly, and Nexxus's screenshots of a build that
 used the seeds as slots, 2026-12-05, drew every lower cup with its
 leaves in slot order and the lines of ties between distant slots
 crossing), so a tie between slots that aren't neighbours can't be
-drawn. `knockout` checks every size in both layouts, a tie that joins
+drawn. With the slots left to right the six lower cups draw as trees
+(Nexxus's screenshots, 2026-12-05,
+[`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)). `knockout` checks every size in both layouts, a tie that joins
 slots that aren't neighbours included, and `... 9 seeded` prints one.
 
 **The round names** come from `PeriodName.tbb`
@@ -823,9 +825,8 @@ nation's lower cup by its tier's clubs
   of a team-entry header.
 - In `PeriodName.tbb`: which messages the name ids pick, the regulation
   flag that chooses row A or B, and what the caller passes as the round
-  index; and the `make_list` source functions and tables 1–8.
-- Whether the bracket screen draws a seeded cup's slots cleanly in the
-  game (the layout is rebuilt for it, 2026-12-05, but not seen). (The `savectrl` values are the save pools' types,
+  index; and the `make_list` source functions and tables 1–8. (The
+  `savectrl` values are the save pools' types,
   [`UID_LIMITS.md`](UID_LIMITS.md#the-save-pools).)
 - Which code greys an Information-menu entry, and when the game unloads
   a finished schedule. The names of message category 100011 (`European

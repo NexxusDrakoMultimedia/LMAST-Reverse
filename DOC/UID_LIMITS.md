@@ -281,7 +281,14 @@ build used the seeds as slots: seed 0 at the far left met the winner
 of the far right tie, and ties such as 1–6, 2–5 and 3–4 nested, so
 their lines crossed into one tangle. `schedule.py knockout` now counts
 such ties (6 of the 8 in the old 9-club cup, 13 of 14 in the 15-club
-one), and the rebuilt cups have none. Not seen in the game yet.
+one), and the rebuilt cups have none. **Tested in PCSX2** (Nexxus's report, with screenshots, 2026-12-05,
+`LMAST-test-cups.iso`, a new German career after the first round on
+Dec w1): all six lower cups draw as trees with no crossed lines, and
+each first round played the ties it was built with: the German and Dutch
+cups of 9 one each, the French of 11 three, the Italian and Spanish of
+13 five, and England's of 15 seven. The joins next to a bye sit off
+centre, since the screen spaces the clubs evenly; Nexxus found the look
+"a bit wonky". The finals and the round names are still to see.
 
 **The first season's end failed once, and is fixed** (Nexxus's report,
 with screenshots and the save, 2026-10-27). The tiers' year rows had
@@ -318,8 +325,8 @@ both versions move one club each way.
 
 - When a schedule's pool slots are freed, and the true peak of each
   pool over a season.
-- Whether the rebuilt lower cups draw cleanly on the bracket screen, and
-  their round names on the end of tournament screen.
+- The rebuilt lower cups' round names on the end of tournament screen,
+  and whether they play to their finals as before.
 
 ## Checking the claims
 

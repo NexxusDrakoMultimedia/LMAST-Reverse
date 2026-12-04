@@ -384,12 +384,12 @@ edition plays through a season.
       --mod lmaster-max --copies --dat DAT --test-build`; PCSX2 CRC
       `100A87ED`; its cups read back with no crossed ties). Start a new
       German career (a 0.7.0 save keeps its old draw until the next
-      December) and play from December week 1 to April. Check:
-      each nation's lower cup bracket draws as a tree with no crossed
-      lines (in your German cup of 9 the one first-round tie is the pair
-      just right of the far-left club, which waits for its winner); the
-      cups still play to their finals; and the round names on the end of
-      tournament screen
+      December) and play from December week 1 to April. Seen (Nexxus's
+      screenshots, 2026-12-05): after the first round all six cups draw
+      as trees with no crossed lines and the right number of first-round
+      ties. Still to check: the cups play to their finals, the
+      brackets still draw cleanly as the rounds fill in, and the round
+      names on the end of tournament screen
       ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#building-a-knockout))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
