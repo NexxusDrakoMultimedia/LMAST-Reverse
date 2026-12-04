@@ -467,6 +467,15 @@ You can build the mod in three editions from named switches
       each start and tallies them per club. Checked against the four
       save states of Nexxus's report
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations))
+- [x] The attack pattern repeat check and the unused combination
+      records (2026-12-04): the check never caught a repeat (it was
+      passed *p* + 60 against records 16*p* + 44); `--mod
+      pattern-repeats` (lite) compares patterns and ends the draw when
+      a club runs out. Of the 475 records that never load, 49 are
+      distinct and safe; `--mod pattern-variants` and `--mod
+      basic-combinations` (candidates, in no edition) load them. Built
+      and read back on both releases, and run in an emulator of the
+      built code ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [x] The short `EDIT_EMBLEM` layer tables 93, 101 and 105 (2026-12-03):
       record 4 lost its key and holds a stray byte, so the crest editor
       found nothing for keys 4-11 of samples 20, 22 and 23, layer 1.

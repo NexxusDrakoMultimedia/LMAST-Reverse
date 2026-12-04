@@ -419,18 +419,24 @@ style. The setting's constructor (`0x14aaf0`) writes −1 to all 33.
 
 - **Slots 8–10** (the same in all three sets): up to three of the
   club's attack patterns, each pattern *p* (1–30) giving record
-  `0x24a5e8`[*p* − 1] = 60 + 16 × (*p* − 1). For a team whose
-  `PlGiTask::GetOperator` (SLES `0x211d38`, byte `+0x8a` + side of the
-  match task) is 0, three picks at random from the five pattern slots
-  at `PlTeamData +0x489f` (the slots training's combination A–E
-  practices read, [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md)), skipping
-  empty ones. The repeat check (`0x14c718`, `0x14c268`) looks for
-  *p* + 60 among the stored records, which are 60 + 16 × (*p* − 1), so
-  it only catches pattern 1: a club can get the same pattern twice or
-  three times. Otherwise the first three non-zero entries
-  found through the five bytes at `+0x498c` (each indexes 3-byte
-  entries at `+0x498f`, whose first byte is the pattern); what fills
-  those bytes isn't traced.
+  `0x24a5e8`[*p* − 1] = 60 + 16 × (*p* − 1). A computer club
+  (`PlGiTask::GetOperator`, SLES `0x211d38`, byte `+0x8a` + club of the
+  match task, is 0; **confirmed**: `GAMEPRG.REL 0x73268` returns
+  `GetOperator(club) != 0` and `0xba960` runs the computer's
+  substitutions only when it is 0) draws its three at random from the
+  five pattern slots at `PlTeamData +0x489f` (the slots training's
+  combination A–E practices read,
+  [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md)), skipping empty ones.
+  The repeat check (`0x14c718`, `0x14c268`) looks for *p* + 60 among
+  set 2's records, but a stored pattern record is 60 + 16 × (*p* − 1),
+  so it never catches a repeat: the only value both can take is 76,
+  pattern 2's record, which rejects pattern 16 once pattern 2 is held.
+  A club can get the same pattern twice or three times, and a club
+  whose five slots were all empty would never end the loop (no club
+  has that in the retail data). Your club, which a person controls,
+  takes the first three non-zero entries found through the five bytes
+  at `+0x498c` (each indexes 3-byte entries at `+0x498f`, whose first
+  byte is the pattern); what fills those bytes isn't traced.
 
 So the game can only load 65 of the 540 records: the 35 numbers in the
 tables (record 12 twice) and 60, 76, …, 524, the first of each
@@ -439,6 +445,30 @@ pattern's 16. The other 15 of each 16 run the same script (identical
 and nothing loads them: `0xc2340`, the only caller of the `.CBB` reader,
 takes its numbers only from these sets. Records 0–2, 5, 10, 11, 13, 17,
 18, 20, 21, 24–27, 34, 35, 42–45, 48, 50, 51 and 57 aren't in any table.
+
+Of those 475, only 49 differ from what loads (**empirical**, the
+workflow of 2026-12-04 over `COMBINATION2.CBB` and `.CSB`):
+
+- In each pattern, variants 2–15 are byte-identical `.CBB` copies of
+  variant 1, with variant 0's script, except record 382 (pattern 21,
+  variant 2), whose script runs past its end. So variant 1 (record
+  60 + 16 × (*p* − 1) + 1, "the alternative") is the one distinct
+  record per pattern. 29 of the 30 alternatives have no distance
+  limits, 17 start from other zones (block C's mask), and ten have a
+  fourth participant the script never orders (77, 109, 173, 205, 301,
+  381, 477, 493, 509, 525).
+- Patterns 17–19's alternatives (317, 333, 349) name 3 participants,
+  but the shared script orders the third as participant 3, which
+  `0xc3758` fills with player 0 and `Combi1` rejects: unsafe.
+- Of the 25 basic records in no table, 0, 1 and 18 have block A kind 1,
+  which never triggers. The other 22 have kind 0, no slot of type 0 or
+  6, and scripts that decode.
+
+`--mod pattern-variants` and `--mod basic-combinations` let the 27 safe
+alternatives and the 22 basic records load, and `--mod pattern-repeats`
+fixes the repeat check
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are under
+test).
 
 **Which one runs.** No combination belongs to a ball holder. When the
 controller is in its select state (`+0x6c4` = 2), `0xc1438` tests all
@@ -846,7 +876,7 @@ and from the team object's `+0x1788`, and read as
   380 both times), the rival set 0.
 - **The repeat check's bug, seen in a match.** Team 120's three
   pattern slots all hold record 412 (pattern 23, `CA04`): the check that
-  should stop a pattern being drawn twice only catches pattern 1.
+  should stop a pattern being drawn twice never catches one.
 - **The team pointers.** The match engine G holds two team pointers at
   `G + 0xa7f8` and `G + 0xa820` (**empirical**), in club order, not by
   side: the first is the home club's team in all four states (side 0
@@ -984,9 +1014,13 @@ and from the team object's `+0x1788`, and read as
   Whether anything reads it is open.
 - Whether anything reads A's two values, block B and C's four u32
   through a pointer the search missed (no reader found).
-- What fills `PlTeamData +0x498c`/`+0x498f` (the attack patterns of a
-  team whose `GetOperator` is set), what `GetOperator` stands for, and
-  what `+0x15e0` and `0xc6288` do when a candidate is tried.
+- What fills `PlTeamData +0x498c`/`+0x498f` (the attack patterns of
+  your club in a match), and what `+0x15e0` and `0xc6288` do when a
+  candidate is tried.
+- Whether the 27 alternatives and 22 basic records that
+  `pattern-variants` and `basic-combinations` load play sensibly
+  (untested; [`TESTING.md`](../TESTING.md#parameters)), and what the
+  combination controller does after a script error.
 - Slot type 6's position (`0xc3270`).
 - What builds the [zone network](#the-zone-network) and when, which
   players it takes (one team's 11 and one of the other's in the state

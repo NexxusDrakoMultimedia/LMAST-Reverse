@@ -189,6 +189,34 @@ match AI behaves.
       both clubs should play them in both halves. Note the clubs, the
       score and roughly how many per half
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [ ] The combinations the retail game never loads,
+      `--mod pattern-variants,basic-combinations`
+      (`LMAST-test-combinations.iso`, these two only), with PCSX2's PINE
+      on and no EE overclock. Start the match from a memory-card save
+      or a state taken in the club menus, never from a state taken in
+      a match (the records are chosen at match setup). Match setup
+      must never hang.
+      1. At kick-off and again after half-time, run
+         `python SRC/combiwatch.py show pine`. The computer club's three
+         pattern records should be three different patterns, some odd
+         (an alternative, "variant 1"); patterns 17–19 only as 316, 332
+         and 348; never 382. Each club's basic records may include
+         ones marked "in no set". Your own club's patterns should all
+         be even, as on the retail disc. If none of this holds, the
+         patch didn't take: stop.
+      2. For the whole match run `python SRC/combiwatch.py watch pine`.
+         When an odd pattern record or a basic record marked "in no
+         set" starts, look at the screen at that clock time: do the
+         players run to sensible attacking spots (nobody running back,
+         out of play or in circles), does the pass or cross go to a
+         runner, and does play carry on normally within about 10
+         seconds? For 77, 109, 173, 205, 301, 381, 477, 493, 509 and
+         525, watch the fourth player `watch` lists: does he stand idle?
+      3. Note for each such record how often it started, whether it
+         looked right, and the clock times. The low basic records are
+         rare, so a few matches' tallies help
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match

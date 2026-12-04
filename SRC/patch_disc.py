@@ -101,7 +101,8 @@ camp-clubs, drill-names, salesman-items, training-plan), injury-fixes (injury-va
 injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
-strong-tactics, through-balls, vpf-styles, vpf-positions), text-fixes (retail-text),
+strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions),
+text-fixes (retail-text),
 title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
@@ -111,7 +112,8 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
 (player-editor), and test-tools
-(skip-tutorial, launcher), which is in no edition.
+(skip-tutorial, launcher) and combination-candidates (pattern-variants,
+basic-combinations), which are in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -178,6 +180,20 @@ the defence. The front and killer passes' kick loops (DLL/GAMEPRG.REL
 side 1 but not the kick's target, so side 1 (one club in each half)
 took no through ball; each loop's five words compare y < line for side
 1 instead. See DOC/LMASTER_MOD.md#status.
+
+pattern-repeats (whole disc image only) stops a computer club drawing
+one attack pattern two or three times. The draw's repeat check
+(DLL/GAMEPRG.REL 0x14c268) compared p + 60 with the stored records
+16p + 44, so it never caught a repeat; it now compares patterns, and the
+draw loop counts its draws so a club with fewer than three patterns
+can't hang match setup. pattern-variants (a candidate, with
+pattern-repeats' words) stores each drawn pattern as its base record or
+its alternative 16p + 45, which retail never loads, by a bit of the draw
+already made (0x14c728-0x14c77c), and names an alternative as its
+pattern (0x14ccd8). basic-combinations (a candidate) adds the 22 basic
+records in no set to the sets of their range: the three tables
+(0x28c7f0, 0x28c820, 0x28c850) become byte tables of 18, 20 and 20, and
+the shuffles take that many. See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
 
 computer-subs (whole disc image only) makes a computer side take off
 its tired players and a lightly injured one first. Its ranking
@@ -2891,6 +2907,170 @@ def plan_through_balls(f, img):
                      "%s 0x%x (%s: side 1's through ball measured in its own direction)"
                      % (GAME_FILE, off, "front pass" if off == 0xDFC3C else "killer pass")))
     return word_jobs(f, img, "through-balls", jobs)
+
+
+# --- the combination records (DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)
+
+# 0x14c3f0 fills a team style's 33 combination slots (sets 0-2 at style +0x78,
+# +0xa4, +0xd0, 11 words each). Slots 8-10 are attack patterns: for a computer
+# club (GetOperator 0) a loop draws a pattern p from five bytes, asks 0x14c268
+# whether set 2 holds it, and stores record 0x24a5e8[p - 1] = 16p + 44 in all
+# three sets until it has three. The check was passed p + 60, which never equals
+# a stored 16p + 44 (only 76, pattern 2's record, is a false hit for p 16), so a
+# club could hold one pattern two or three times, and five empty bytes would
+# never end the loop.
+#
+# pattern-repeats rewrites 0x14c268 (its only caller is 0x14c718) to compare
+# patterns, (record - 44) >> 4, over set 2, and to report p > 30 as held. The
+# loop passes p itself (0x14c71c, with move a0, s6 moved there from 0x14c70c)
+# and counts in s1 1 per draw and 64 per stored pattern, stopping at 192: three
+# stored, or the draws ran out (a club with fewer than three patterns).
+PATTERN_CHECK = 0x14C268
+PATTERN_LOOP = (0x14C70C, 0x14C71C, 0x14C724, 0x14C728, 0x14C72C, 0x14C730, 0x14C780)
+PATTERN_CHECK_OLD = (0x2402002C, 0x24840078, 0x00A22818, 0x0000182D, 0x00A42821, 0,
+                     0x8CA20000, 0x14460003, 0x24630001, 0x03E00008, 0x24020001,
+                     0x2862000B, 0x1440FFF9, 0x24A50004, 0x03E00008, 0x0000102D)
+PATTERN_CHECK_NEW = (
+    0x2CC2001F,     # sltiu v0, a2, 31: p <= 30?
+    0x1040000B,     # beqz v0, held (0x14c29c)
+    0x248500D0,     #  addiu a1, a0, 0xd0: set 2's first slot
+    0x248900FC,     # addiu t1, a0, 0xfc: past its 11th
+    0x8CA20000,     # loop: lw v0, (a1)
+    0x2442FFD4,     # addiu v0, v0, -44
+    0x00021103,     # sra v0, v0, 4: the pattern (-1 and basic records give 0 or less)
+    0x10460005,     # beq v0, a2, held
+    0x24A50004,     #  addiu a1, a1, 4
+    0x14A9FFFA,     # bne a1, t1, loop
+    0,              #  nop
+    0x03E00008,     # jr ra
+    0x0000102D,     #  move v0, zero: a new pattern
+    0x03E00008,     # held: jr ra
+    0x24020001,     #  addiu v0, zero, 1
+    0)
+REPEAT_WORDS = (    # (offset, old, new) in the computer club's loop
+    (0x14C70C, 0x02C0202D, 0x26310001),     # beqz's delay: move a0, s6 -> addiu s1, s1, 1
+    (0x14C71C, 0x24C6003C, 0x02C0202D),     # jal's delay: addiu a2, a2, 60 -> move a0, s6
+    (0x14C724, 0x2A220003, 0x2A2200C0),     # slti v0, s1, 3 -> 192
+    (0x14C72C, 0x26310001, 0x2631003F),     # a store adds 63 more
+    (0x14C780, 0x2A220003, 0x2A2200C0),     # slti v0, s1, 3 -> 192
+)
+
+# pattern-variants (a candidate) stores each drawn pattern's base record or
+# its alternative, 16p + 45, which retail never loads: variants 2-15 are
+# byte-identical copies of variant 1 in COMBINATION2.CBB (and 382's script is
+# broken), so 0 and 1 reach every distinct record. The choice is bit 0 of v1,
+# which fcEuroRand_Get0toI (0x14c6f8) leaves as the generator's new state >> 16
+# and nothing writes before 0x14c728: no new draw. Patterns 17-19 keep the base
+# (their alternatives name a third participant the script orders as the
+# fourth). The three stores' repeated loads of 0x24a5e8 fold into one computed
+# record. 0x14ccd8, which names a running pattern (from 0xafe0), maps records
+# 60-539 to (record - 44) >> 4 instead of searching 0x24a5e8, so an
+# alternative gets its pattern's name. Your own club's branch (GetOperator
+# set, 0x14c5bc) is unchanged.
+VARIANT_PICK = (0x14C728, 0x92020000, 0x30680001)     # lbu v0, (s0) -> andi t0, v1, 1
+VARIANT_STORE_OLD = (      # 0x14c730-0x14c77c: the record loaded and stored per set
+    0x2442FFFF, 0x00021080, 0x00551021, 0x8C430000, 0xAE430000, 0x26520004, 0x92020000,
+    0x2442FFFF, 0x00021080, 0x00551021, 0x8C430000, 0xAE630000, 0x26730004, 0x92020000,
+    0x2442FFFF, 0x00021080, 0x00551021, 0x8C430000, 0xAE830000, 0x26940004)
+VARIANT_STORE_NEW = (
+    0x24C2FFEF,     # addiu v0, a2, -17
+    0x2C420003,     # sltiu v0, v0, 3: p 17-19?
+    0x0002400B,     # movn t0, zero, v0: then the base record
+    0x00061100,     # sll v0, a2, 4
+    0x2442002C,     # addiu v0, v0, 44: 16p + 44
+    0x00481821,     # addu v1, v0, t0
+    0xAE430000,     # sw v1, (s2): set 0
+    0xAE630000,     # sw v1, (s3): set 1
+    0xAE830000,     # sw v1, (s4): set 2
+    0x26520004, 0x26730004, 0x26940004) + (0,) * 8
+PATTERN_NAME = (0x14CCDC, 0x14CCE4)
+NAME_OLD = (0x10400005,)                # beqz v0, the search
+NAME_NEW = (0x1440000F,)                # bnez v0, return 0: below 60
+NAME_TAIL_OLD = (0x03E00008, 0x0000102D, 0x03E00008, 0x24620001, 0x0000182D)
+NAME_TAIL_NEW = (
+    0x2C82021C,     # sltiu v0, a0, 540
+    0x1040000C,     # beqz v0, return 0 (0x14cd1c)
+    0x2482FFD4,     #  addiu v0, a0, -44
+    0x03E00008,     # jr ra
+    0x00021103)     #  sra v0, v0, 4: the pattern
+
+# basic-combinations (a candidate) adds the 22 basic records that are in no
+# set and can start (all but 0, 1 and 18, whose block A kind 1 never
+# triggers) to the set of their number range. The three tables become byte
+# tables in their own 0x30 bytes, the copy loops read bytes (lbu, the sll
+# gone), and the shuffles take 18, 20 and 20 indices: 0x14c2a8 writes them at
+# the caller's sp, inside its 0xb0 frame, and never reads its a1. The loops
+# still take 8 of each.
+BASIC_COUNTS = (0x14C468, 0x14C4F4, 0x14C564)
+BASIC_LOADS = (0x14C4A8, 0x14C51C, 0x14C58C)
+BASIC_TABLES = (0x28C7F0, 0x28C820, 0x28C850)
+BASIC_SETS = (
+    (3, 4, 6, 7, 8, 9, 12, 12, 14, 15, 16, 19),
+    (22, 23, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39),
+    (40, 41, 46, 47, 49, 52, 53, 54, 55, 56, 58, 59),
+)
+BASIC_ADDED = ((2, 5, 10, 11, 13, 17), (20, 21, 24, 25, 26, 27, 34, 35),
+               (42, 43, 44, 45, 48, 50, 51, 57))
+BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
+                   (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
+                   (0x00031880, 0x00661821, 0x8C620000))
+
+
+def plan_pattern_repeats_jobs():
+    """The word jobs of --mod pattern-repeats, for its plan and pattern-variants'."""
+    jobs = [(GAME_FILE, PATTERN_CHECK, words(*PATTERN_CHECK_OLD), words(*PATTERN_CHECK_NEW),
+             "%s 0x%x (the repeat check compares patterns)" % (GAME_FILE, PATTERN_CHECK))]
+    for off, old, new in REPEAT_WORDS:
+        jobs.append((GAME_FILE, off, words(old), words(new),
+                     "%s 0x%x (the pattern draw: p passed, draws counted)" % (GAME_FILE, off)))
+    return jobs
+
+
+def plan_pattern_repeats(f, img):
+    """Jobs for --mod pattern-repeats."""
+    return word_jobs(f, img, "pattern-repeats", plan_pattern_repeats_jobs())
+
+
+def plan_pattern_variants(f, img):
+    """Jobs for --mod pattern-variants (it needs pattern-repeats' words, so it
+    writes them too: the same bytes when both are chosen)."""
+    off, old, new = VARIANT_PICK
+    jobs = plan_pattern_repeats_jobs() + [
+        (GAME_FILE, off, words(old), words(new),
+         "%s 0x%x (the variant bit from the draw)" % (GAME_FILE, off)),
+        (GAME_FILE, 0x14C730, words(*VARIANT_STORE_OLD), words(*VARIANT_STORE_NEW),
+         "%s 0x14c730 (base or alternative record, stored once per set)" % GAME_FILE),
+        (GAME_FILE, PATTERN_NAME[0], words(*NAME_OLD), words(*NAME_NEW),
+         "%s 0x%x (a pattern's name: below 60)" % (GAME_FILE, PATTERN_NAME[0])),
+        (GAME_FILE, PATTERN_NAME[1], words(*NAME_TAIL_OLD), words(*NAME_TAIL_NEW),
+         "%s 0x%x (a pattern's name for any of its records)" % (GAME_FILE, PATTERN_NAME[1])),
+    ]
+    return word_jobs(f, img, "pattern-variants", jobs)
+
+
+def basic_table(entries):
+    """A basic set as the byte table basic-combinations writes: 0x30 bytes."""
+    data = bytes(entries)
+    if len(data) > 0x30:
+        raise ValueError("a basic set holds at most 48 records")
+    return data + bytes(0x30 - len(data))
+
+
+def plan_basic_combinations(f, img):
+    """Jobs for --mod basic-combinations."""
+    jobs = []
+    for k in range(3):
+        n = len(BASIC_SETS[k]) + len(BASIC_ADDED[k])
+        jobs.append((GAME_FILE, BASIC_COUNTS[k], words(0x2406000C), words(0x24060000 | n),
+                     "%s 0x%x (set %d shuffles %d records)" % (GAME_FILE, BASIC_COUNTS[k], k, n)))
+        sll, addu, lw = BASIC_LOADS_OLD[k]
+        jobs.append((GAME_FILE, BASIC_LOADS[k], words(sll, addu, lw),
+                     words(0, addu, 0x90000000 | (lw & 0x03FFFFFF)),
+                     "%s 0x%x (set %d's copy reads bytes)" % (GAME_FILE, BASIC_LOADS[k], k)))
+        jobs.append((GAME_FILE, BASIC_TABLES[k], words(*BASIC_SETS[k]),
+                     basic_table(BASIC_SETS[k] + BASIC_ADDED[k]),
+                     "%s 0x%x (set %d's records)" % (GAME_FILE, BASIC_TABLES[k], k)))
+    return word_jobs(f, img, "basic-combinations", jobs)
 
 
 # --- the coach's training plan (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
@@ -7081,6 +7261,14 @@ SWITCHES = (
     ("through-balls", plan_through_balls, [GAME_FILE],
      "Match: the side in slot 1 (one club in each half) plays balls in behind the "
      "defence, as the other side does"),
+    ("pattern-repeats", plan_pattern_repeats, [GAME_FILE],
+     "Match: a computer club no longer holds the same attack pattern twice, and a "
+     "club with too few patterns can't hang match setup"),
+    ("pattern-variants", plan_pattern_variants, [GAME_FILE],
+     "Match (under test): a computer club plays each attack pattern as the base move "
+     "or its alternative, which the retail game never loads"),
+    ("basic-combinations", plan_basic_combinations, [GAME_FILE],
+     "Match (under test): the 22 basic combinations no team draws join their sets"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
      "counting as its weights intend, and a lightly injured player first"),
@@ -7321,7 +7509,9 @@ GROUPS = (       # (name, title, switches)
       "rested-clubs", "crest-layers")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
-      "through-balls", "vpf-styles", "vpf-positions")),
+      "through-balls", "pattern-repeats", "vpf-styles", "vpf-positions")),
+    ("combination-candidates", "Combination candidates (under test)",
+     ("pattern-variants", "basic-combinations")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

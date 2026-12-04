@@ -38,21 +38,14 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the 475 combination records that never load**:
-   a fix that could go in lite, with the addresses already traced.
-   `combiwatch.py watch pine` now logs every combination a team starts,
-   so what is left is a test disc that loads the extra records, then a
-   match watched with it to judge whether they play sensibly
-   ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
-   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status)).
-2. **Parameters: how the Sponsor screen picks from the eligible
+1. **Parameters: how the Sponsor screen picks from the eligible
    sponsors** (`SIMPRG.REL 0x169b88`): the offers already follow your
    club status through each sponsor's conditions; left is how many
    candidates are drawn and how, before deciding whether the offers
    should follow the LMASTER tiers instead
    ([the task](#parameters),
    [`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered)).
-3. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+2. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
    2026-12-03): each club era gives the sponsors new operation ratings,
    so different companies boom or slump from era to era and negotiate
    accordingly, with each description's last sentence swapped to match
@@ -442,10 +435,15 @@ aside, and every switch works on the Japanese release.
       and the Apache 2.0 licence text, which `patch_disc.py` already
       looks in), and its changelog should list both
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
-- [ ] **understand** Candidate: let the unused combination records load,
-      and fix the pattern repeat check; decide first whether the extra
-      records play sensibly (`combiwatch.py watch` logs which ones run)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
+      (group `combination-candidates`, in no edition) let the 49
+      distinct unused combination records load. Once the test shows
+      whether they play sensibly, Nexxus decides which edition they
+      join (they change the match balance, so full by the lite rule)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
+- [ ] **test** The combination candidates on `LMAST-test-combinations.iso`:
+      `combiwatch.py watch pine` through a match, judging each new
+      record as it starts ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Candidate, waiting on Nexxus's decision: the 32
       dialogue categories cut before both releases (derby interviews, a
       facilities tour, notices). Restoring them needs new triggers in
