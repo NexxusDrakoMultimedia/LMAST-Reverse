@@ -77,7 +77,9 @@ set_knockout): each half of a bracket splits in two again, a half of odd
 size (it holds a bye) goes to the outer side, and a tie is played as soon
 as both sides are known, one or two legs. The seeded layout
 (knockout_bracket_seeded, `seeded`) is the usual draw instead: byes in
-the first round only, for the top slots, and each round played together;
+the first round only, for the top seeds, and each round played together,
+with the slots left to right across the bracket as the bracket screen
+draws them (knockout_seed_slots gives each seed's slot);
 patch_disc.py --mod third-tier builds the lower cups with it. A winner's
 link (table 3) names the pairing and side it goes to, which is what the
 game follows (entryWinTeamTournament 0x2dcc80); the pairing names it as
@@ -511,18 +513,39 @@ def knockout_bracket(n):
 KNOCKOUT_LAYOUTS = ("disc", "seeded")    # knockout_bracket's, or knockout_bracket_seeded's
 
 
-def knockout_bracket_seeded(n):
-    """The bracket for entrant slots 0..n-1 with byes in the first round
-    only, as a tree like knockout_bracket's. The slots are seeds (slot 0
-    the first) in the usual draw of a bracket of the next power of two
-    (1 v 16, 8 v 9, 4 v 13, ...); a seed past n is a bye, so the top
-    seeds go straight to the second round and the lowest play the first."""
+def _seed_order(n):
+    """Seeds 0..n-1 left to right in the usual draw of a bracket of the
+    next power of two (1 v 16, 8 v 9, 4 v 13, ...), byes left out."""
     if not 2 <= n <= KNOCKOUT_MAX:
         raise ValueError("a knockout has 2-%d clubs" % KNOCKOUT_MAX)
     order = [0]
     while len(order) < n:
         size = 2 * len(order)
         order = [x for s in order for x in (s, size - 1 - s)]
+    return order
+
+
+def knockout_seed_slots(n):
+    """[slot of seed 0, slot of seed 1, ...] in knockout_bracket_seeded's
+    bracket: the slots run left to right across the bracket, as the
+    bracket screen draws them, so seed 0 is slot 0 and seed 1 the first
+    slot of the lower half."""
+    left_to_right = [s for s in _seed_order(n) if s < n]
+    slots = [0] * n
+    for slot, seed in enumerate(left_to_right):
+        slots[seed] = slot
+    return slots
+
+
+def knockout_bracket_seeded(n):
+    """The bracket for entrant slots 0..n-1 with byes in the first round
+    only, as a tree like knockout_bracket's: the usual draw of a bracket
+    of the next power of two (1 v 16, 8 v 9, 4 v 13, ...), where a seed
+    past n is a bye, so the top seeds go straight to the second round and
+    the lowest play the first. The slots run left to right across the
+    bracket (every tie joins neighbouring slots, as the bracket screen
+    needs to draw it), so seed s is in slot knockout_seed_slots(n)[s]."""
+    slot_of = knockout_seed_slots(n)
 
     def node(seeds):
         if len(seeds) == 1:
@@ -532,7 +555,10 @@ def knockout_bracket_seeded(n):
         if isinstance(right, int) and right >= n:   # a bye
             return left
         return (left, right)
-    return node(order)
+
+    def to_slots(t):
+        return slot_of[t] if isinstance(t, int) else tuple(to_slots(s) for s in t)
+    return to_slots(node(_seed_order(n)))
 
 
 def knockout_tables(n, legs=1, final_legs=None, labels="final", single=False, layout="disc"):
@@ -1276,6 +1302,21 @@ def cmd_league(root, n=None, legs=2):
         print("balance  !! entries %s changed, expected %s" % (changed, sorted(done)))
 
 
+def knockout_crossings(pairs, n):
+    """How many ties of a knockout's pairings don't join two neighbouring
+    runs of slots (side a's last slot + 1 = side b's first). The bracket
+    screen draws the slots left to right, so such a tie's lines cross
+    the others."""
+    span, bad = {}, 0
+    for p, sides in enumerate(pairs):
+        runs = [(s, s) if s < n else span.get(s - n, (None, None)) for s in sides]
+        (lo_a, hi_a), (lo_b, hi_b) = sorted(runs, key=lambda r: (r[0] is None, r))
+        if None in (lo_a, lo_b) or hi_a + 1 != lo_b:
+            bad += 1
+        span[p] = (lo_a, hi_b)
+    return bad
+
+
 def cmd_knockout(root, n=None, legs=1, layout="disc"):
     """Rebuild every knockout on the disc from its shape and compare it
     byte for byte, and check the generated bracket of each layout for
@@ -1327,6 +1368,10 @@ def cmd_knockout(root, n=None, legs=1, layout="disc"):
                 c.next, c.games, c.header, c.tails = [], [], bytes(COMPE_HEADER), [b"", b"", b""]
                 days = set_knockout(c, n, legs_, layout=layout_)
                 probs = knockout_stats(c)
+                crossed = knockout_crossings(c.pairs, n)
+                if crossed:
+                    probs.append("%d ties join slots that aren't neighbours (the bracket "
+                                 "screen draws slots left to right)" % crossed)
                 if layout_ == "seeded" and days != (n - 1).bit_length() * legs_:
                     probs.append("%d days, not one round per %s" % (
                         days, "two days" if legs_ == 2 else "day"))

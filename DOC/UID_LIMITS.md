@@ -156,7 +156,13 @@ go to the top seeds in the first round only, and each round is played
 on one day (Nexxus's choice, 2026-10-27, after the disc layout's byes
 spread over several rounds looked odd on the bracket screen). In your
 nation's version the German cup of 9 opens with one tie, and the French
-one of 13 with five.
+one of 13 with five. Each club's team-entry record names the slot of
+its seed in the bracket (`schedule.knockout_seed_slots`), so the slots
+run left to right across it and every tie joins neighbouring slots, as
+the bracket screen draws them (since 2026-12-05; the first build used
+the seeds as slots, see below). The shuffle (`RandamSort`, `0x20a9e0`)
+swaps the clubs of the shuffled records, whatever their slots, so the
+cup's own clubs still mix among the top seeds.
 `REGULATION.TBB` and `CLUBRESULT.TBB` get its club count (the round
 names depend on it). Every lower cup starts on Dec w1 midweek (turn 40,
 Nexxus's choice), the main cup's first round, whose clubs (the
@@ -264,8 +270,18 @@ On `LMAST-test-full-germany.iso` (Nexxus's report, with screenshots,
 (your nation's version) and the French Club Cup with 11, the sizes the
 switch builds, so both cups took their tiers' clubs. The disc layout's
 byes, spread over three rounds, looked odd
-there, and the lower cups now use the seeded layout
-(`LMAST-test-max-germany.iso`, not yet seen in game).
+there, and the lower cups now use the seeded layout.
+
+**The seeded cups drew wrongly, and are rebuilt** (Nexxus's report,
+with screenshots of six lower cups and the save, LMASTER Mod 0.7.0 max,
+2026-12-05: "broken"). The cups played to their finals with the planned
+first rounds (your German cup of 9 one tie, then four, two and the
+final), but the bracket screen draws the slots left to right, and that
+build used the seeds as slots: seed 0 at the far left met the winner
+of the far right tie, and ties such as 1–6, 2–5 and 3–4 nested, so
+their lines crossed into one tangle. `schedule.py knockout` now counts
+such ties (6 of the 8 in the old 9-club cup, 13 of 14 in the 15-club
+one), and the rebuilt cups have none. Not seen in the game yet.
 
 **The first season's end failed once, and is fixed** (Nexxus's report,
 with screenshots and the save, 2026-10-27). The tiers' year rows had
@@ -302,6 +318,8 @@ both versions move one club each way.
 
 - When a schedule's pool slots are freed, and the true peak of each
   pool over a season.
+- Whether the rebuilt lower cups draw cleanly on the bracket screen, and
+  their round names on the end of tournament screen.
 
 ## Checking the claims
 

@@ -6026,6 +6026,15 @@ def file_tier_uids(f, img, dat):
             e.records["last_rank"][e.counts["last_rank"]:e.counts["last_rank"]] = [
                 _entry_record(n + i, i + 1, t) for i in range(add)]
             e.counts["last_rank"] += add
+            # The seeded bracket's slots run left to right across it, as the
+            # bracket screen draws them, so each seed (the cup's own clubs,
+            # then the tier's, in record order) moves to its slot there.
+            # RandamSort (0x20a9e0) swaps the clubs of shuffled records
+            # whatever their slots, so the cup's own clubs still mix.
+            slot_of = schedule.knockout_seed_slots(n + add)
+            for kind in e.KINDS:
+                e.records[kind] = [bytes([slot_of[r[0]]]) + r[1:] if r[0] < n + add else r
+                                   for r in e.records[kind]]
             e.header = bytes([uid & 0xFF]) + e.header[1:]
             entries[uid] = e.encode()
             days = schedule.set_knockout(c, n + add, layout="seeded")

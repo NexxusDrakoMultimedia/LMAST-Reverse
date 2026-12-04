@@ -205,7 +205,7 @@ national teams have all of June.
 | 0 | `year_schedule_data.tbb` | 1 | 184 × 20 bytes: one row per UID plus 20 second-year rows |
 | 1 | `open_nation.tbb` | 1 | 72 × 44 bytes: host nation of each competition |
 | 2 | `make_list.tbb` | 9 | team-list definitions |
-| 3 | `PeriodName.tbb` | 2 | round names (`initPeriodNameData` `0x209d90`). Not decoded |
+| 3 | `PeriodName.tbb` | 2 | round names (`initPeriodNameData` `0x209d90`), see [the round names](#building-a-knockout) |
 | 4 | `savectrl.tbb` | 1 | 164 × u8, one save-buffer type per UID: type 0 for 62 UIDs, 1 for 36, 2 for 66 ([`UID_LIMITS.md`](UID_LIMITS.md#the-save-pools)) |
 
 ### `year_schedule_data` row (20 bytes)
@@ -762,15 +762,39 @@ SRC/schedule.py knockout DAT/PARAM 10` prints one bracket day by day, and
 
 **The seeded layout** (`knockout_bracket_seeded`, `layout="seeded"`) is
 the builder's other bracket, the usual draw of a cup and not one the
-disc uses: the slots are seeds (slot 0 the first) placed in a bracket
-of the next power of two (1 v 16, 8 v 9, 4 v 13, ...), and a seed past
-the club count is a bye. So byes come in the first round only, for the
-top seeds, and every round is played on one game day (two with two
-legs), the first round's ties before the clubs with a bye join. A
-9-club cup plays 7–8 on day 0, then 0 against that winner, 1–6, 2–5 and
-3–4; an 11-club cup plays 5–10, 6–9 and 7–8 first. It takes the same
-⌈log₂ *n*⌉ rounds as the disc layout. `knockout` checks every size in
-both layouts, and `... 9 seeded` prints one.
+disc uses: the seeds are placed in a bracket of the next power of two
+(1 v 16, 8 v 9, 4 v 13, ...), and a seed past the club count is a bye.
+So byes come in the first round only, for the top seeds, and every
+round is played on one game day (two with two legs), the first round's
+ties before the clubs with a bye join. It takes the same ⌈log₂ *n*⌉
+rounds as the disc layout.
+
+The slots run left to right across that bracket, so every tie joins
+neighbouring slots, and `knockout_seed_slots(n)` gives each seed's slot
+(seed 0 is slot 0). A 9-club cup plays slots 1–2 on day 0 (seeds 7 and
+8), then 0 against that winner, 3–4, 5–6 and 7–8. The bracket screen
+draws a cup's slots left to right in slot order (**empirical**: the
+disc layout draws cleanly, and Nexxus's screenshots of a build that
+used the seeds as slots, 2026-12-05, drew every lower cup with its
+leaves in slot order and the lines of ties between distant slots
+crossing), so a tie between slots that aren't neighbours can't be
+drawn. `knockout` checks every size in both layouts, a tie that joins
+slots that aren't neighbours included, and `... 9 seeded` prints one.
+
+**The round names** come from `PeriodName.tbb`
+(`ScheEuro_SubCtrl::getPeriodName`, `0x209e28`, loaded by
+`initPeriodNameData`, `0x209d90`; **confirmed** from the code). Its
+table 0 has rows `{u8 clubs, u8 row A, u8 row B, 0}` for 2, 4, 8, 16,
+32 and 255 clubs (and 254); the first row at or above the cup's club
+count (`getEntryTeamMax`) picks a row of table 1, A or B by a flag of
+the regulation, and the row's bytes are name ids, one per round in
+order (table 1 starts with its row count, 13, and row length, 9). The
+one-leg rows (**empirical**, by where the ids fall): an 8-club cup reads
+`1, 10, 13`, a 16-club cup `1, 7, 10, 13` and a 32-club cup
+`1, 4, 7, 10, 13`, so 13 is the final, 10 the semi-finals and 7 the
+quarter-finals. A seeded cup of 9 to 16 clubs plays the four rounds the
+16 row has, so its names fit, if the index the caller passes is the
+round (not traced).
 
 `patch_disc.py --mod third-tier` uses the seeded layout to grow each
 nation's lower cup by its tier's clubs
@@ -797,8 +821,11 @@ nation's lower cup by its tier's clubs
   bit 9 would do (it is never set), what header bytes `0x0B`–`0x0E` of a
   competition entry mean, and whether the game reads the first two bytes
   of a team-entry header.
-- `PeriodName.tbb`, and the `make_list` source functions and tables
-  1–8. (The `savectrl` values are the save pools' types,
+- In `PeriodName.tbb`: which messages the name ids pick, the regulation
+  flag that chooses row A or B, and what the caller passes as the round
+  index; and the `make_list` source functions and tables 1–8.
+- Whether the bracket screen draws a seeded cup's slots cleanly in the
+  game (the layout is rebuilt for it, 2026-12-05, but not seen). (The `savectrl` values are the save pools' types,
   [`UID_LIMITS.md`](UID_LIMITS.md#the-save-pools).)
 - Which code greys an Information-menu entry, and when the game unloads
   a finished schedule. The names of message category 100011 (`European
