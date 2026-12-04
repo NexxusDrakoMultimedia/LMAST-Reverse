@@ -715,3 +715,13 @@ Confirmed in the game; each result is recorded in the doc linked.
       player built in the editor and named after a *Captain Tsubasa*
       legend, and one named Beckenbauer, became the legend
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-legends))
+- [x] LMASTER Mod 0.7.0 max over a German season (Nexxus's report,
+      2026-12-05): the coach's training plan for the condition policy, a
+      much stronger club's tactics, `press-tendency` by eye, the widescreen patch on a
+      modded disc, the title banner in German, the youth academy's
+      charisma comment, the third tier's Information menu, Oliver Kahn,
+      relegation by this season's table, the modern font, LMAST
+      Realism's pictures, `fresh-clubs`, the camps' cost and 12 digits
+      of money
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
+      [`WIDESCREEN.md`](DOC/WIDESCREEN.md))

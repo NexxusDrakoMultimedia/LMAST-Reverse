@@ -18,7 +18,9 @@ Patches, and boot. It's one section, which also sets PCSX2's aspect
 ratio to 16:9. [`PNACH/pcsx2/`](../PNACH/pcsx2/) holds the same 23 patch
 lines without the comments (only the title and author lines differ), for
 submitting to PCSX2's patch collection. A disc with a changed executable
-has another CRC ([`INSTALL.md`](../INSTALL.md#pcsx2-patches)).
+has another CRC ([`INSTALL.md`](../INSTALL.md#pcsx2-patches)), and the
+same patch works there under that CRC's name (**tested in PCSX2**,
+Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05: "flawlessly").
 
 The FMVs (the intro and the event movies) stay stretched to 16:9.
 PCSX2's FMV Aspect Ratio Override didn't switch them back to 4:3 in a
@@ -522,10 +524,6 @@ So the page text is drawn by `nnuPrimitive2DSetVertex`.
   covered, and nothing known draws through it into a texture.
 - Which match function places the name tags over the players. The
   patch doesn't need it (above).
-- Whether the patch works on a modded disc. A disc whose executable is
-  patched has its own PCSX2 CRC, so the pnach has to be copied under
-  that CRC's name, and that hasn't been tried
-  ([`INSTALL.md`](../INSTALL.md#pcsx2-patches)).
 
 ## Checking the claims
 

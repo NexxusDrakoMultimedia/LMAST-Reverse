@@ -167,19 +167,12 @@ match AI behaves.
       see whether its tactics changes and substitutions follow (policy
       0 should change more and take more players off)
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
-- [ ] The coach's training plan, `--mod training-plan` (same disc):
-      give your club's coach training policy 3 (man-marking) and then
-      6 (condition) in the editor, open the Training screen and let the
-      coach make the plan; man-marking should show covering, pressing,
-      speed and stamina, condition stamina and conditioning (on
-      retail both showed other policies' rows)
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
-- [ ] Tactics of a much stronger club, `--mod strong-tactics` (same
-      disc): play a match with a club much weaker than its opponent
-      (strength ratio above 1.19 for the opponent) and see whether the
-      stronger club still plays sensibly; it now gets the last column
-      of slider steps instead of the weakest clubs' first
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
+- [ ] *Short.* The coach's training plan, `--mod training-plan`, for the
+      man-marking policy: give your club's coach training policy 3
+      (man-marking), open the Training screen and let the coach make the
+      plan; it should show covering, pressing, speed and stamina (the
+      condition policy's new plan is seen, Nexxus's 0.7.0 report,
+      2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] Side 1's through balls, `--mod through-balls`
       (`LMAST-test-through-balls.iso`, this switch only): watch a whole
       match and count, for each club in each half, the passes played
@@ -257,15 +250,9 @@ What this proves: how a message's control bytes show on screen.
 What these prove: the pictures and sounds written to a disc, and the
 widescreen patch, work in the game.
 
-- [ ] *Short.* The widescreen patch on a modded disc: copy the pnach
-      under the modded executable's own CRC
-      ([`INSTALL.md`](INSTALL.md#pcsx2-patches)) and check the picture
-      is widened ([`WIDESCREEN.md`](DOC/WIDESCREEN.md#still-unknown))
 - [ ] By ear: the commentary (`BC_ENG`), the tannoy (`JYONAI_A`) and
       `MAP01` ([`AUDIO_DIR.md`](DOC/AUDIO_DIR.md#still-unknown))
 
-The modern font and the title banner, which also change what the game
-looks like, are under [the LMASTER Mod](#newer-switches).
 
 ## Playing a mod
 
@@ -332,38 +319,42 @@ edition plays through a season.
       `injury-value` and `pr-cycle`, on a `--mod lmaster-max` disc: each
       row marked "not checked in the game" in
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements) (the injury
-      lines and odds, overseas bases, a fee above £120M, `fanbase`'s
-      crowds, TV offers and big-fanbase merchandise, the camp and tour
-      costs; `transfer-fees`' fee tiers at the low end, `pr-costs`, lower merchandise income
-      and `slow-reputation` after a win are seen, but not its year-end
-      and final-place halves). The current test disc is
-      `LMAST-test-season4.iso` with its sheet
-      `names/test-sheet-season.md`
+      lines and odds, a fee above £120M, `fanbase`'s crowds, TV offers
+      and big-fanbase merchandise, the tours' cost; `transfer-fees`' fee
+      tiers at the low end, `pr-costs`, lower merchandise income and
+      `slow-reputation` after a win are seen, and the camps' cost,
+      Nexxus's 0.7.0 report, 2026-12-05). Overseas bases: setting one up
+      costs twice as much, but the investment and upkeep seemed
+      unchanged, where the code doubles all three; note one region's
+      set-up, investment step and upkeep at a level, with the figures
+      retail shows for the same, so the two can be compared.
+      `slow-reputation`'s year-end and final-place halves: a save from
+      just before a season's end and one from just after (Nexxus's
+      season result, "418 instead of mid-300s", doesn't say which figure
+      it is)
 - [ ] *Short.* `--mod league-balance` seen further than the first 16
       games: a season of an English second-division club's home and away
-      runs on the Schedule screen, and another rebuilt league (a
-      22-club one, or VS); only the first 16 games in a new England
-      career are seen
+      runs on the Schedule screen, and another rebuilt league (a 22-club
+      one, or VS); only the first 16 games in a new England career are
+      seen. A German season (Nexxus's 0.7.0 report, 2026-12-05)
+      alternated home and away, but the 2nd German League isn't a league
+      this switch rebuilds
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 
 ### Fixes and stadiums
 
 - [ ] *Short* with a save from spring (March to June). `--mod
-      rested-clubs` and `--mod fresh-clubs`: computer clubs' players stay
-      fresher late in the season. Build `python SRC/patch_disc.py patch
-      "<your disc>.iso" LMAST-test-fatigue.iso --mod rested-clubs` (and
-      a second disc with `--mod fresh-clubs`), load a spring career
-      save, and open a few computer clubs' players' details (from the
-      Information screens or a match preview). On the retail disc many
-      show a fatigue line ("fatigued", or "Seriously fatigued" at 700 and
-      up); with `rested-clubs` none should show "Seriously fatigued",
-      and with `fresh-clubs` none should show any fatigue line. Say
-      whether those clubs feel stronger in spring matches too
+      rested-clubs` (lite): computer clubs' players stay fresher late in
+      the season. Build `python SRC/patch_disc.py patch "<your
+      disc>.iso" LMAST-test-fatigue.iso --mod rested-clubs`, load a
+      spring career save, and open a few computer clubs' players'
+      details (from the Information screens or a match preview). On the
+      retail disc many show a fatigue line ("fatigued", or "Seriously
+      fatigued" at 700 and up); with `rested-clubs` none should show
+      "Seriously fatigued" (`fresh-clubs`, max, is seen: Nexxus's 0.7.0
+      report, 2026-12-05)
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-- [ ] *Short.* `--mod press-tendency` by eye: a club of high-press
-      players closes down harder than without it (the patch is checked
-      in memory) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] `--mod salesman-items` in a career from season 8, where the
       special training coach visits: hire him, check that his "worked
       wonders" follow-up comes and the "has waned" message 8 turns
@@ -377,33 +368,20 @@ edition plays through a season.
 
 ### The third tier
 
-- [ ] The third tier in the Information menu, what is left (merged
-      from `tier-menu` into `third-tier`, so in LMASTER full and max).
-      Seen working (Nexxus's screenshots, 2026-12-03): each tier is the
-      fifth entry and opens a league's pages, with its own badge,
-      made-up Records and its players' league block
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier-in-the-information-menu)).
-      Still to check, over a whole season on `LMAST-test-max-tiers.iso`
-      (`--mod lmaster-max --copies --dat DAT --test-build`; Nexxus's
-      plan): the tier's new Match description (structure, regulations,
-      the winner up to the second division by name, its last club
-      down); the tier's League Table, Top Goal Scorers and Ratings with
-      games played; a nation's play-off entry (England's, Italy's or the
-      Netherlands'), which should show its play-off pages
-      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#competitions)); at
-      the season's end, the All Clubs Ranking and club ranks as before
-- [ ] The third tier's lower cups on `LMAST-test-max-germany.iso` (its
-      transfer windows, season's end, saving and loading are tested,
-      [`CLUB_LIMITS.md`](DOC/CLUB_LIMITS.md#--mod-third-tier-the-lists-phase-2b)):
-      the German Club Cup's seeded bracket (one first-round tie on Dec
-      w1 midweek, the other 7 clubs from the second round) played to
-      its final, another nation's lower cup the same way, and the round
-      names on the end of tournament screen
-      ([`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3))
-- [ ] Relegation on a `--mod third-tier` disc decided by this season's
-      rank alone: at a season's end, the warning before it and the drop
-      both follow the final table, not last season's
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] The third tier's lower cups, rebuilt so the bracket screen can
+      draw them (on 0.7.0 they played to their finals but drew as a
+      tangle of crossed lines: Nexxus's 0.7.0 report, 2026-12-05, with
+      screenshots of six cups and the save,
+      [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
+      Build a disc after 2026-12-05 with `python SRC/patch_disc.py patch
+      "<the PAL image>" LMAST-test-cups.iso --mod lmaster-max --copies
+      --dat DAT --test-build` and play a German career to April. Check:
+      each nation's lower cup bracket draws as a tree with no crossed
+      lines (in your German cup of 9 the one first-round tie is the pair
+      just right of the far-left club, which waits for its winner); the
+      cups still play to their finals; and the round names on the end of
+      tournament screen
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#building-a-knockout))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
       2nd German League's rules screen and its season-start news
@@ -662,22 +640,6 @@ never with `--skip-tutorial`, which skips the opening playoffs
       name the commentator says differently is worth reporting
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
-- [ ] The modern font and the title banner on a full or max disc
-      (`python SRC/patch_disc.py patch "<the PAL image>" out.iso --mod
-      lmaster-max --font "RobotoCondensed[wght].ttf" --version 0.5.0
-      --copies --dat DAT`): look through the screens for text that is
-      cut off, overlaps or sits badly, mainly the longest club, player and
-      stadium names in the lists and tables, the news pages, the match
-      screens (scoreboard, substitutions, results), the Text-heavy
-      messages, and the pad buttons and euro sign; switch the language to
-      French, German, Spanish or Italian once and see that the title
-      banner is there too (Nexxus saw the font on the pre-match and
-      Select Hometown screens and the banner on a lite disc, 2026-11-13;
-      the first disc's font had stray pixels beside letters, reported
-      2026-11-14; fixed in `fontmod.py` the same day, and Nexxus saw them
-      gone on the rebuilt disc, so a disc built now has the fix)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#title-banner))
 - [ ] Computer clubs' sponsors, suppliers and the unlicensed kits
       (the sponsors part of `--mod club-kits`, the disc is `LMAST-test-sponsors4.iso`,
       built 2026-11-10; PCSX2 treats it as a new game, with its own
@@ -807,33 +769,6 @@ never with `--skip-tutorial`, which skips the opening playoffs
       what it does
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
-- [ ] The youth academy's second comment on a candidate, rewritten as
-      charisma by `--mod retail-text` (the disc is `LMAST-test-charisma.iso`,
-      built 2026-11-10): open a youth candidate's page and check that
-      the line under the summary reads "almost no charisma" up to
-      "superb charisma", with no cut-off or stray spaces, and say which
-      screen it was (the switch patches both preloaded copies, so
-      this also shows which copy the game reads); try another language
-      if you can
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
-- [ ] *Short.* Oliver Kahn's name with `--mod real-names` (the disc is
-      `LMAST-test-kahn.iso`, built 2026-12-03 with real-names alone):
-      start a new career, open Bayern's squad from club info and
-      Germany's squad, and check that the keeper reads "Oliver Kahn",
-      whole, where the retail game shows "Cahwan"; say which screens
-      you looked at
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-names))
-- [ ] *Short.* 12 digits of money with `--mod wide-money` (the disc is
-      `LMAST-test-wide-money.iso`, built 2026-12-04 as LMASTER max with
-      `--test-build`; the memory card `LMAST-test-wide-money.ps2` in
-      PCSX2's memcards folder holds Nexxus's Union Berlin career with
-      the money set to £123,456,789,012). Put the card in slot 1, load
-      the career and check: the header shows `123,456,789,012` with no
-      grey zeros left, nothing overlaps the date or runs off its box;
-      the Finances screens show the same amount whole; and the club
-      plays on through a turn. Say how it looks, with a screenshot if
-      you can
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#wide-money))
 
 ## The end point
 
@@ -887,10 +822,8 @@ These were `**test**` tasks in `TODO.md` until 2026-11-21 (Nexxus's request: che
 - [ ] **test** A raw line break in a message, in
       [`TESTING.md`](TESTING.md#text)
 
-- [ ] **test** The widescreen patch on a modded disc, the font and the
-      sound checks, in
-      [`TESTING.md`](TESTING.md#graphics-and-sound) and
-      [`TESTING.md`](TESTING.md#newer-switches)
+- [ ] **test** The sound checks, in
+      [`TESTING.md`](TESTING.md#graphics-and-sound)
 
 - [ ] **test** The save editor's pages, the Regulations tab's save and
       the separate-save folders, in
