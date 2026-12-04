@@ -525,14 +525,36 @@ def _seed_order(n):
     return order
 
 
+def _seeded_tree(n):
+    """knockout_bracket_seeded's bracket as a tree of seeds: the usual
+    draw of a bracket of the next power of two, a seed past n a bye, and
+    at every tie the side that has played more rounds on the right. The
+    bracket screen draws a tie one row above the tie on its right
+    (**empirical**, Nexxus's screenshots, 2026-12-05), so with the taller
+    side on the right each round has a row of its own."""
+    def node(seeds):
+        if len(seeds) == 1:
+            return seeds[0], 0
+        half = len(seeds) // 2
+        (left, lh), (right, rh) = node(seeds[:half]), node(seeds[half:])
+        if isinstance(right, int) and right >= n:   # a bye
+            return left, lh
+        if lh > rh:
+            (left, lh), (right, rh) = (right, rh), (left, lh)
+        return (left, right), 1 + rh
+    return node(_seed_order(n))[0]
+
+
+def _leaves(t):
+    return [t] if isinstance(t, int) else [x for s in t for x in _leaves(s)]
+
+
 def knockout_seed_slots(n):
     """[slot of seed 0, slot of seed 1, ...] in knockout_bracket_seeded's
     bracket: the slots run left to right across the bracket, as the
-    bracket screen draws them, so seed 0 is slot 0 and seed 1 the first
-    slot of the lower half."""
-    left_to_right = [s for s in _seed_order(n) if s < n]
+    bracket screen draws them."""
     slots = [0] * n
-    for slot, seed in enumerate(left_to_right):
+    for slot, seed in enumerate(_leaves(_seeded_tree(n))):
         slots[seed] = slot
     return slots
 
@@ -544,21 +566,31 @@ def knockout_bracket_seeded(n):
     past n is a bye, so the top seeds go straight to the second round and
     the lowest play the first. The slots run left to right across the
     bracket (every tie joins neighbouring slots, as the bracket screen
-    needs to draw it), so seed s is in slot knockout_seed_slots(n)[s]."""
+    needs to draw it), and at every tie the side that has played more
+    rounds is on the right, so each round is drawn on a row of its own
+    (but a tie of two clubs with a bye is drawn on the first round's).
+    Seed s is in slot knockout_seed_slots(n)[s]."""
     slot_of = knockout_seed_slots(n)
 
-    def node(seeds):
-        if len(seeds) == 1:
-            return seeds[0]
-        half = len(seeds) // 2
-        left, right = node(seeds[:half]), node(seeds[half:])
-        if isinstance(right, int) and right >= n:   # a bye
-            return left
-        return (left, right)
-
     def to_slots(t):
-        return slot_of[t] if isinstance(t, int) else tuple(to_slots(s) for s in t)
-    return to_slots(node(_seed_order(n)))
+        return slot_of[t] if isinstance(t, int) else tuple(to_slots(x) for x in t)
+    return to_slots(_seeded_tree(n))
+
+
+def knockout_screen_clashes(pairs, n):
+    """How many ties the bracket screen draws on the same row as the tie
+    on their left (two joins on one line, which reads as three clubs
+    meeting). The screen draws a tie one row above the side on its right,
+    a club being row 0 (**empirical**, Nexxus's screenshots, 2026-12-05);
+    pairings name a winner as slot n + pairing, sides in slot order."""
+    row, bad = {}, 0
+    for p, (a, b) in enumerate(pairs):
+        ra = 0 if a < n else row[a - n]
+        rb = 0 if b < n else row[b - n]
+        row[p] = 1 + rb
+        if row[p] == ra:
+            bad += 1
+    return bad
 
 
 def knockout_tables(n, legs=1, final_legs=None, labels="final", single=False, layout="disc"):
@@ -1372,6 +1404,9 @@ def cmd_knockout(root, n=None, legs=1, layout="disc"):
                 if crossed:
                     probs.append("%d ties join slots that aren't neighbours (the bracket "
                                  "screen draws slots left to right)" % crossed)
+                if layout_ == "seeded" and knockout_screen_clashes(c.pairs, n):
+                    probs.append("%d ties on the row of the tie on their left" %
+                                 knockout_screen_clashes(c.pairs, n))
                 if layout_ == "seeded" and days != (n - 1).bit_length() * legs_:
                     probs.append("%d days, not one round per %s" % (
                         days, "two days" if legs_ == 2 else "day"))
