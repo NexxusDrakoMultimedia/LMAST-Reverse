@@ -131,6 +131,7 @@ ADDRESSES = (
     ("patch_disc", "MATCH_POLICY_SUBS", "GAMEPRG.REL", 0x4),
     ("patch_disc", "STYLE_COLUMN", "exe", 0xc),
     ("patch_disc", "THROUGH_LOOPS", "GAMEPRG.REL", 0x14),
+    ("patch_disc", "DRIBBLE_TEST", "GAMEPRG.REL", 0x14),
     ("patch_disc", "PATTERN_CHECK", "GAMEPRG.REL", 0x40),
     ("patch_disc", "PATTERN_LOOP", "GAMEPRG.REL", 0x10),
     ("patch_disc", "PATTERN_NAME", "GAMEPRG.REL", 0x10),

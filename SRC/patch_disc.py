@@ -112,8 +112,9 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
 (player-editor), and test-tools
-(skip-tutorial, launcher) and combination-candidates (pattern-variants,
-basic-combinations), which are in no edition.
+(skip-tutorial, launcher), combination-candidates (pattern-variants,
+basic-combinations) and match-candidates (dribble-touchline), which are
+in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -194,6 +195,14 @@ pattern (0x14ccd8). basic-combinations (a candidate) adds the 22 basic
 records in no set to the sets of their range: the three tables
 (0x28c7f0, 0x28c820, 0x28c850) become byte tables of 18, 20 and 20, and
 the shuffles take that many. See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
+
+dribble-touchline (a candidate, whole disc image only) keeps a dribble
+3 m inside the lines, so a throw-in's receiver no longer pushes the ball
+straight out. The dribble's validity (DLL/GAMEPRG.REL 0xe38f8) tests its
+short look-ahead with the on-pitch test at margin 0 (0xe3d1c); it now
+tests it at -30, so a dribble whose look-ahead ends within 30 units of
+a touchline or goal line is invalid, along the line too. See
+DOC/MATCH_AI.md#editing.
 
 computer-subs (whole disc image only) makes a computer side take off
 its tired players and a lightly injured one first. Its ranking
@@ -2907,6 +2916,38 @@ def plan_through_balls(f, img):
                      "%s 0x%x (%s: side 1's through ball measured in its own direction)"
                      % (GAME_FILE, off, "front pass" if off == 0xDFC3C else "killer pass")))
     return word_jobs(f, img, "through-balls", jobs)
+
+
+# --- the dribble's touchline check (DOC/MATCH_AI.md#editing) ----------------
+
+# The dribble intention's validity (GAMEPRG.REL 0xe38f8) tests its short
+# look-ahead (the ball's next position plus the dribble direction times 37
+# to 67 units, stored by VU0 at sp+0x30, 0xe3d04) with the on-pitch test
+# 0xa6798 at margin $f20 = 0, through a copy at sp+0x10 that nothing else
+# reads. A throw-in's receiver takes his first touch toward the touchline,
+# 13 units inside it, and the ball rolls out. The test now reads sp+0x30
+# itself (0xa6798 reads only x and y) and the freed words load a margin of
+# -30, so a dribble whose look-ahead ends within 30 units of a touchline or
+# goal line is invalid, along the line too. $f20 stays 0 for 0xe3d74; the
+# jal at 0xe3d1c is kept (a relocation site, moved by port_calls), and the
+# other four words are no relocation sites. Another margin changes only the
+# lui: 0xc1a0 is -20, 0xc220 is -40.
+DRIBBLE_TEST = 0xE3D10
+DRIBBLE_TEST_OLD = (0x7BA20030, 0x27A40010, 0x4600A306, 0x0C0299E6, 0x7FA20010)
+DRIBBLE_TEST_NEW = (
+    0x3C01C1F0,     # lui $at, 0xc1f0: -30.0
+    0x27A40030,     # addiu $a0, $sp, 0x30: the look-ahead itself
+    0x44816000,     # mtc1 $at, $f12: the margin
+    0x0C0299E6,     # jal 0xa6798 (kept)
+    0)              #  nop (was sq $v0, 0x10($sp))
+
+
+def plan_dribble_touchline(f, img):
+    """Jobs for --mod dribble-touchline."""
+    return word_jobs(f, img, "dribble-touchline", [
+        (GAME_FILE, DRIBBLE_TEST, words(*DRIBBLE_TEST_OLD), words(*DRIBBLE_TEST_NEW),
+         "%s 0x%x (a dribble's look-ahead kept 30 inside the lines)"
+         % (GAME_FILE, DRIBBLE_TEST))])
 
 
 # --- the combination records (DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)
@@ -7278,6 +7319,9 @@ SWITCHES = (
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
      "Match (under test): the 22 basic combinations no team draws join their sets"),
+    ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
+     "Match (under test): a dribble stays 3 m inside the lines, so a throw-in's "
+     "receiver no longer pushes the ball straight out"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
      "counting as its weights intend, and a lightly injured player first"),
@@ -7521,6 +7565,7 @@ GROUPS = (       # (name, title, switches)
       "through-balls", "pattern-repeats", "vpf-styles", "vpf-positions")),
     ("combination-candidates", "Combination candidates (under test)",
      ("pattern-variants", "basic-combinations")),
+    ("match-candidates", "Match fixes (under test)", ("dribble-touchline",)),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

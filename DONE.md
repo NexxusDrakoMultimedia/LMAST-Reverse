@@ -568,6 +568,13 @@ You can build the mod in three editions from named switches
       pitch's bounds now mapped
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#the-throw-in),
       [`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
+- [x] `--mod dribble-touchline` (group `match-candidates`, under test,
+      2026-12-05): a dribble's short look-ahead must end 3 m inside the
+      lines, so a throw-in's receiver can't push the ball straight out.
+      Four words in the dribble's validity, checked from four angles
+      and read back on both releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
 
 ## The end point
 

@@ -75,14 +75,30 @@ special (below). **Confirmed:**
   score 0, unless bit 17 of `+0x190` is set or the team's situation
   (`0xda508`) is 2 or 3. It tests the raw direction byte, so direction 0
   is never zeroed.
-- **Direction 0** skips the pitch test: its validity path (`0xe3a48` to
-  `0xe3a80`) sets bit 16 and returns valid. What direction 0 steers
-  toward is not traced.
-- **The pitch test** (`0xe3f00`) asks whether the look-ahead point is on
-  the pitch (`0xa6798`, margin 0). When it is not, it only sets bit 16
-  of `+0x190`, which forces validity to true (`0xe3f2c` to `0xe3f4c`)
-  and skips the sprint and its inward bonus (`0xe40f8` to `0xe4108`).
-  Nothing lowers the score of a run that ends off the pitch.
+- **Direction 0 is "stop and hold the ball"**: gait `0x17`, whose
+  speed is 0 (`0xe4058` to `0xe4078`, the speed table's entry
+  `0x98420`), and no direction vector (`0xe4adc`). On the ball owner's
+  path `PlayRWTB::Update` turns him on the spot to face direction
+  `+0x14 & 0x3f` and sets no move target (mode 2, `0x95a68`). Its
+  validity path (`0xe3a48` to `0xe3a80`) makes it invalid when the
+  player already stands (gait `0x17`), otherwise valid, with no pitch
+  test.
+- **The short look-ahead** (`0xe3d1c`): the ball's next position plus
+  the dribble direction times 37 to 67 units (the gait `0x18` distance,
+  `0xe3c18` to `0xe3d04`) must be on the pitch (`0xa6798`, margin 0),
+  or the dribble is invalid. This is the only test of where the
+  dribble itself goes.
+- **The sprint look-ahead** (`0xe3f00`): `0x975d0` takes the ball's
+  next position and steps about 84 to 246 units at the sprint gait
+  `0x19`, along the player's facing turned at most π/8 toward the
+  dribble direction. When that point is off the pitch, bit 16 of
+  `+0x190` is set: the dribble stays valid but loses its sprint variant
+  (`0xe40f8` to `0xe4108` skip the sprint pass). So bit 16 means "no
+  sprint", and directions 4 to 6, the two sideways directions and
+  direction 0 get it too.
+- An invalid candidate is released and never scored (`0x116424` to
+  `0x116454`), and a running dribble whose validity fails is dropped
+  (`0x11b0fc`, `0x11b124`).
 - `PlayRWTB::Update` (`0xf9088`) carries out the choice at gait `0x18`
   through `0x113040`.
 
@@ -119,8 +135,10 @@ special (below). **Confirmed:**
    (`0x595f8`). The ball goes to his feet wherever his random moves have
    taken him.
 4. **The receiver's first touch** is an ordinary carrier's choice
-   ([above](#how-a-dribble-is-scored)): he faces the thrower, so the
-   touchline is often ahead of him.
+   ([above](#how-a-dribble-is-scored)), scored while the throw is still
+   in the air: he faces the thrower, so the touchline is often ahead of
+   him, and a touch toward it passes the short look-ahead when it ends
+   just inside the line, though the ball then rolls on and out.
 
 ## Confirmed from the game code
 
@@ -141,13 +159,42 @@ special (below). **Confirmed:**
 
 ## Editing
 
-No switch exists yet. The candidates, each to be tested in the game
-before it joins an edition:
+**`--mod dribble-touchline`** (group `match-candidates`, in no edition
+while it is tested; whole disc image only) keeps a dribble 3 m inside
+the lines. The short look-ahead test (`0xe3d10` to `0xe3d20`) now
+reads the look-ahead at `sp+0x30` itself instead of its copy at
+`sp+0x10`, which nothing else reads, and the two freed words load a
+margin of −30 into `$f12`:
+
+| Address | Retail | Now |
+|---|---|---|
+| `0xe3d10` | `lq $v0, 0x30($sp)` | `lui $at, 0xc1f0` (−30.0) |
+| `0xe3d14` | `addiu $a0, $sp, 0x10` | `addiu $a0, $sp, 0x30` |
+| `0xe3d18` | `mov.s $f12, $f20` | `mtc1 $at, $f12` |
+| `0xe3d1c` | `jal 0xa6798` | kept (a relocation site) |
+| `0xe3d20` | `sq $v0, 0x10($sp)` | `nop` |
+
+So a dribble whose look-ahead ends within 30 units of a touchline or
+goal line is invalid. That covers dribbles straight along a line while
+the ball is within 3 m of it, and straight at the goal line from 67 to
+97 units out (retail 37 to 67). `$f20` stays 0 for its later use at
+`0xe3d74`. The other margins need only the `lui` changed: `0xc1a0` is
+−20, `0xc220` is −40. Read back on both releases (the Japanese run is
+at `0xe3548`, where the `jal` is retargeted). What it does not cover:
+the ADribble intention has its own three-ray pitch test at margin 0
+(`0xe6748`), the Keep intention has none, and a ball already rolling
+toward the line is not stopped. The m2 and m3 receivers' touches end
+13 and 11 units inside the line, and the ball rolled 77 to 91 units
+after the touch, so −30 is close to the least that works and −40 is
+the next step if a test shows balls still going out. The test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
+The other candidates, each to be tested in the game before it joins an
+edition:
 
 | Bug | Candidate | Notes |
 |---|---|---|
-| Throw-in out of play | Reject a dribble whose look-ahead leaves the pitch: when `0xa6798` at `0xe3f00` returns 0, return 0 from validity (`0xe38f8`) or zero the score | the cleanest; key it on the call's result, not on bit 16, which other cases also set |
-| Throw-in out of play | A negative margin (−30 to −50) on the pitch tests at `0xe3d08`/`0xe3d1c` and `0xf94cc`/`0xf94dc` | `$f20` and `$f21` are reused as 0.0 later (`0xe3d74`, `0xf951c`), so the margin needs its own register or constant |
+| Throw-in out of play | Reject a dribble on the sprint look-ahead (`0xe3f00`) | rejected: that point follows the facing, so near a line it would drop every dribble, inward cuts too |
 | Throw-in out of play | Move the three slots further infield (the floats at `0x274498`) | data only, low risk, a lite candidate; more room before the line, the choice itself unchanged |
 | Throw-in out of play | Lead the throw on the `PlayTIThrow` path only (the call at `0x1080fc`) | `0x6c7c8` is also called from `0x55190`, `0x55318` and `0x6c718`, so not at `0x6c8c4` |
 | Throw-in out of play | Weight the receiver draw against players near the line (around `0x12bb60`) | – |
@@ -196,8 +243,18 @@ below was checked by a second reader (**empirical**).
     inward. State 3 (team 95, side 1): Controllability again gave the
     touchline direction its +0.2. Both push toward world −x, the near
     line, on opposite sides, so this is not a mirrored frame.
-  - Bit 16 was set on every candidate: the game saw that the run leaves
-    the pitch and did not mind.
+  - Bit 16 was set on every candidate: the sprint look-ahead left the
+    pitch, which only drops the sprint. The touches toward the line
+    ended 13 (state 2) and 11 (state 3) units inside it on the short
+    look-ahead, so they passed.
+- **Three more states of state 3's throw** (Nexxus's report,
+  2026-12-05, slots 3 to 5: 63:31, 63:41 and 64:02; the ball comes to
+  rest at the same point). At 63:31 the throw is in the air and the
+  receiver's dribbles are already scored from where he will take it:
+  direction 7, toward the touchline, is best at 0.097, and the
+  backward rule is off (bit 17). At 63:41 he has touched it and it
+  rolls toward the line at 1.3 a frame; at 64:02 it is 5 units from the
+  line.
 - In the 2026-12-04 state 4, the thrower holds the ball overhead 6.7
   units outside the line (x −335.4).
 
@@ -217,6 +274,13 @@ below was checked by a second reader (**empirical**).
   as data.
 - The caller and meaning of `PlayRWTB`'s slot 9 (`0xf92d0`), and
   whether it made state 3's receiver switch from direction 7 to 1.
+  Whether the touch that sent state 3's ball out came from direction 7
+  or from the direction-1 play turning from his facing.
+- What sets how far the ball rolls after a dribble touch (77 to 91
+  units in the states), and whether ADribble or Keep, which
+  `dribble-touchline` does not change, can also push a ball out.
+- What fp (validity's third argument, byte 3 of the PlayerAI slot)
+  means: with it 1 and bit 16 clear, validity returns 0.
 - How state 3's directions 4 to 6 scored 0 with bit 17 set.
 - Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
   look-ahead length in units.

@@ -505,12 +505,11 @@ are menu and data problems; the match bugs come after them.
       sometimes for a whole half. Find what holds the ball carrier's
       decision
       ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
-- [ ] **write** Bug: a throw-in's receiver dribbles it out of play at
-      once. The dribble's pitch test (`0xe3f00`) sees the run leave the
-      pitch but never lowers its score; a switch that rejects such a
-      run is the cleanest fix, moving the three throw-in slots infield
-      a data-only one. Build one, then test it on a disc
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
+      (group `match-candidates`) keeps a dribble 3 m inside the lines;
+      watch throw-ins and wing play on `LMAST-test-throwin.iso`
+      ([`TESTING.md`](TESTING.md#parameters),
+      [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
       and the receiver's late change of direction; a state the moment
       the receiver has the ball, before his first touch, and one a few

@@ -210,6 +210,27 @@ match AI behaves.
          rare, so a few matches' tallies help
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
+- [ ] Throw-ins that go out (`--mod dribble-touchline`, group
+      `match-candidates`). The disc is `LMAST-test-throwin.iso`, LMASTER
+      max with the switch (built 2026-12-05 with `python
+      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-throwin.iso
+      --mod lmaster-max,dribble-touchline --copies --dat DAT --realism
+      ../LMAST-Realism --font "<RobotoCondensed[wght].ttf>"
+      --test-build`; PCSX2 CRC `100A87ED`; its `GAMEPRG.REL` read back
+      with the new words). It saves in max's folders, so a max career carries
+      on. Save states from the old disc can't be used: a match must
+      start on this disc. Watch:
+      1. Throw-ins near your opponents' and your own halves: does the
+         receiver still push the ball straight out? Note what he does
+         instead (turns inward, stops, passes). If balls still go out,
+         save a state just after the catch and report the slot.
+      2. Wing play over a match: do wingers still run down the line and
+         to the byline, or hang back about 3 m inside it, or hesitate
+         or turn back and forth near the lines and in the corners?
+      3. In front of goal: does any carrier freeze in the last few
+         metres before the goal line?
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match
