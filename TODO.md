@@ -51,12 +51,13 @@ assumes they are being done.
    accordingly, with each description's last sentence swapped to match
    ([the task](#the-lmaster-mod),
    [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
-3. **Parameters: read save state 4, the ball rolling out of touch**
+3. **The LMASTER Mod: read save state 4, the ball rolling out of touch**
    (Nexxus's report, 2026-12-04: Union Berlin at home to team 120,
    clock 32:59, on an LMASTER max disc). The player table, the ball
    holder and each player's play can now be read from a state, so find
    who was meant to reach the ball and why nobody did, then trace the
-   cause in the code (the stuck-ball task under [Parameters](#parameters),
+   cause in the code (the stuck-ball task under
+   [The LMASTER Mod](#the-lmaster-mod),
    [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)).
 
 ## The goals, and what each still needs
