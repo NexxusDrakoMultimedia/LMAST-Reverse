@@ -379,17 +379,22 @@ edition plays through a season.
       tangle of crossed lines: Nexxus's 0.7.0 report, 2026-12-05, with
       screenshots of six cups and the save,
       [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
-      The disc is `LMAST-test-cups.iso` (built 2026-12-05 with `python
-      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-cups.iso
-      --mod lmaster-max --copies --dat DAT --test-build`; PCSX2 CRC
-      `100A87ED`; its cups read back with no crossed ties). Start a new
-      German career (a 0.7.0 save keeps its old draw until the next
-      December) and play from December week 1 to April. Seen (Nexxus's
-      screenshots, 2026-12-05): after the first round all six cups draw
-      as trees with no crossed lines and the right number of first-round
-      ties. Still to check: the cups play to their finals, the
-      brackets still draw cleanly as the rounds fill in, and the round
-      names on the end of tournament screen
+      The disc is `LMAST-test-cups2.iso` (built 2026-12-05 with `python
+      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-cups2.iso
+      --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
+      --font "RobotoCondensed[wght].ttf" --test-build`; PCSX2 CRC
+      `100A87ED`; its cups read back with no crossed ties and no tie on
+      the row of the tie on its left). Seen on the first rebuild,
+      `LMAST-test-cups.iso` (Nexxus's screenshots, 2026-12-05): after
+      the first round all six cups drew as trees with the right number
+      of first-round ties, but the 9 and 11-club cups drew a semi-final
+      level with a quarter-final. Start a new German career (a 0.7.0
+      save keeps its old draw until the next December) and play from
+      December week 1 to April. Check: every round of every lower cup
+      is on a row of its own (a quarter-final between two clubs with a
+      bye stays on the first round's row: the screen can't raise it),
+      the cups play to their finals, and the round names on the end of
+      tournament screen
       ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#building-a-knockout))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
