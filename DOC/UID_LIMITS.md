@@ -159,8 +159,10 @@ nation's version the German cup of 9 opens with one tie, and the French
 one of 13 with five. Each club's team-entry record names the slot of
 its seed in the bracket (`schedule.knockout_seed_slots`), so the slots
 run left to right across it and every tie joins neighbouring slots, as
-the bracket screen draws them (since 2026-12-05; the first build used
-the seeds as slots, see below). The shuffle (`RandamSort`, `0x20a9e0`)
+the bracket screen draws them, with the side that has played more
+rounds on the right of every tie, so that each round has a row of its
+own ([`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#building-a-knockout);
+since 2026-12-05; the first build used the seeds as slots, see below). The shuffle (`RandamSort`, `0x20a9e0`)
 swaps the clubs of the shuffled records, whatever their slots, so the
 cup's own clubs still mix among the top seeds.
 `REGULATION.TBB` and `CLUBRESULT.TBB` get its club count (the round
@@ -288,7 +290,11 @@ each first round played the ties it was built with: the German and Dutch
 cups of 9 one each, the French of 11 three, the Italian and Spanish of
 13 five, and England's of 15 seven. The joins next to a bye sit off
 centre, since the screen spaces the clubs evenly; Nexxus found the look
-"a bit wonky". The finals and the round names are still to see.
+"a bit wonky": in the French cup of 11 the semi-final was drawn level
+with a quarter-final, so three clubs seemed to meet at one join, and
+the German cup of 9 had the same. Each tie's taller side now goes on
+its right, which gives every round its own row (rebuilt the same day,
+not yet seen). The finals and the round names are still to see.
 
 **The first season's end failed once, and is fixed** (Nexxus's report,
 with screenshots and the save, 2026-10-27). The tiers' year rows had

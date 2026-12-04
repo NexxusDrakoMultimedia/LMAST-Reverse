@@ -771,8 +771,15 @@ rounds as the disc layout.
 
 The slots run left to right across that bracket, so every tie joins
 neighbouring slots, and `knockout_seed_slots(n)` gives each seed's slot
-(seed 0 is slot 0). A 9-club cup plays slots 1–2 on day 0 (seeds 7 and
-8), then 0 against that winner, 3–4, 5–6 and 7–8. The bracket screen
+(seed 0 is slot 0). At every tie the side that has played more rounds
+is on the right, because the bracket screen draws a tie one row above
+the tie on its right, a club being row 0 (**empirical**: it fits every
+join in Nexxus's screenshots of twelve brackets, 2026-12-05). So each
+round gets a row of its own, except a tie of two clubs with a bye,
+which has only clubs under it and is drawn on the first round's row. A
+9-club cup plays slots 7–8 on day 0, then 0–1, 2–3, 4–5 and 6 against
+that winner; an 11-club cup plays 3–4, 6–7 and 9–10, then 0–1, 2, 5
+and 8 against those winners. The bracket screen
 draws a cup's slots left to right in slot order (**empirical**: the
 disc layout draws cleanly, and Nexxus's screenshots of a build that
 used the seeds as slots, 2026-12-05, drew every lower cup with its
@@ -780,8 +787,13 @@ leaves in slot order and the lines of ties between distant slots
 crossing), so a tie between slots that aren't neighbours can't be
 drawn. With the slots left to right the six lower cups draw as trees
 (Nexxus's screenshots, 2026-12-05,
-[`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)). `knockout` checks every size in both layouts, a tie that joins
-slots that aren't neighbours included, and `... 9 seeded` prints one.
+[`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
+`knockout` checks every size in both layouts, a tie that joins
+slots that aren't neighbours included, and in the seeded layout a tie
+that would be drawn on the row of the tie on its left (the first
+layout with the slots left to right drew the 9 and 11-club cups'
+semi-finals level with a quarter-final, which read as three clubs
+meeting: Nexxus's report, 2026-12-05), and `... 9 seeded` prints one.
 
 **The round names** come from `PeriodName.tbb`
 (`ScheEuro_SubCtrl::getPeriodName`, `0x209e28`, loaded by
