@@ -4541,8 +4541,10 @@ def plan_dearer_ads(f, img):
 # SIMPRG.REL 0x23d978, ids 1-212 (plSponsor_GetDb 0x160dc0), with fees at
 # +0x14 and +0x18; the TV offers are 19 records of 0x1c at 0x241780 with
 # the base at +0x8 (DOC/ECONOMY.md). Each table's mark is one fee before
-# and after.
+# and after. The BIG-BANG records (201-205) are the rival's own companies
+# and stay retail (Nexxus's rule, 2026-12-05: the rival is never touched).
 INCOME_KEEP = 120000
+INCOME_SKIP = {"sponsor-fees": range(201, 206)}
 
 
 def income_cut(value):
@@ -4569,7 +4571,10 @@ def income_table(data, switch):
                          % (switch, off + mark, held, retail))
     start, end = size * first, size * (first + count)
     new = bytearray(data[start:end])
+    skip = INCOME_SKIP.get(switch, ())
     for i in range(count):
+        if first + i in skip:
+            continue
         for field in fields:
             at = size * i + field
             value = struct.unpack_from("<i", new, at)[0]
