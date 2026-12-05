@@ -389,13 +389,22 @@ aside, and every switch works on the Japanese release.
       (Nexxus's idea, 2026-12-04; made exact 2026-12-05): a low-tier
       main sponsor offered to every club, of the smallest size (6) and
       stable operation (4), its fee in line with the other sponsors of
-      that size (no amount of its own). LMAST Realism already shows
-      its logo in place of adidas on the boards. Left: a free record
-      (never the BIG-BANG records 201 to 205: the rival's own, which
-      stay as they are, Nexxus's rule), its
-      name and description in every language, its logo in the sponsor
-      packs, and how the offer lists reach it (offers are limited by
-      company size, through the quota rows of your status band)
+      that size (no amount of its own). It gets a new id of its own,
+      232, after the sponsors (1-200), the rival's BIG-BANG group
+      (201-205, never touched), the kit suppliers (206-212) and the TV
+      stations (213-231), which share the name list and the logo packs
+      (Nexxus's choice, 2026-12-05). Its logo, Nexxus Drako
+      Multimedia, moves off the adidas board LMAST Realism replaces
+      today, so adidas goes back to vanilla and the new logo shows on
+      the boards through `sponsor-boards` (Nexxus's request,
+      2026-12-05; LMAST Realism's own pack drops its adidas
+      replacement). Left: what limits the sponsor ids to 212
+      (`plSponsor_GetDb` `0x160dc0`) and every other reader of the
+      record table and the logo packs, room for a 213th record (the
+      table can't grow in place), a 233rd logo in the three sponsor
+      packs and `ADT_TEXCMN`, its name and description in every
+      language, and how the offer lists reach it (offers are limited
+      by company size, through the quota rows of your status band)
       ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which),
       [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md))
 - [ ] **write** Sponsor offers by the LMASTER tiers and eras
