@@ -506,10 +506,21 @@ are menu and data problems; the match bugs come after them.
       ball than the receiver, would show the claimant (`B + 0x4ba4`) and
       every player's distance
       ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch)).
-      The 2026-12-05 state (48:31) came after the ball stopped: no
-      claimant, and the chaser was his club's nearest
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#tested-in-pcsx2)), so the pass in
-      the air is still needed
+      Found (2026-12-05, from Nexxus's states): the duty function
+      `0xb42f0` always sends the pass's named receiver after the ball
+      and never compares him with faster team-mates, though each
+      side's players are kept sorted by reach time
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight)).
+      Whether `RoleBallCarrier` also picks a wrong-side receiver is
+      still open
+- [ ] **edit** A fix for the chase: in `0xb42f0`'s receiver path
+      (after `0xb444c`), give duty 2 to the head of the side's sorted
+      list instead when he would reach the ball clearly sooner (a
+      margin, or only once the ball is predicted to stop, so short
+      passes still go to their receiver). It needs a cave of about 20
+      words; a running combination's participant may still chase on
+      its own (`RoleCombination` checks `PlayFollowBall` at `0x1287e8`)
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
       both halves ([`TESTING.md`](TESTING.md#parameters))

@@ -75,7 +75,7 @@ guide and the index of all the runtime-memory docs are in
   and per-player records the match leaves in the schedule object, and
   the season and career statistics rows.
 - [The ball and the pitch](#the-ball-and-the-pitch): the ball object,
-  its predicted path, its state, last toucher and claimant, the pitch's
+  its predicted path, its state, the player in control and claimant, the pitch's
   bounds and zones, and the facing convention of the player table.
 
 ## Match core state
@@ -660,7 +660,7 @@ career, overlay base 0xc75000 in all five).
 | B + 0x40*k, k = 0..299 | 0x40 each | 300 records | heap | Predicted path | The ball's next 300 positions. Record + 0 is (x, y, height, 1.0), + 0x10 the velocity per update, + 0x20 and + 0x30 unknown. The search loop at 0x25db8 walks them; `fb::Ball::BinSearchGetValueOp_PosZ` 0x2197f8 reads + 8 and `_VelZInv` 0x219820 reads + 0x18. Record 0 is always the current position plus the current velocity, so it is the next position. | confirmed (layout); empirical (record 0) |
 | B + 0x4b00 | 0x40 | record | heap | Current position and velocity | The same layout as a predicted record. 0x23148 (each update) and 0x21b08 (reset) copy record 0 into it. The height is never below 1.1 (clamp at 0x2250c), and a ball at rest reads 1.10. | confirmed |
 | B + 0x4b98 | 4 | u32 | heap | Ball state | 0 or 1 from a kind byte (0x22e3c, 0x22fb0), 2 when a player is sent to collect it (claim 0x22a50), 3 after a release (0x22b20) and when a set piece is armed (0x22790, which also ORs 2 and 4 into + 0x4b90). In the states: 2 while a carrier was collecting it, 1 while it rolled free, 3 with flags 4 while a thrower held it. The full meaning of each value is not settled. | confirmed (writers); empirical (meanings) |
-| B + 0x4b9c | 4 | u32 player word, side << 16 \| index | heap | Last toucher | Written by the release 0x22b20, the set-piece arm 0x22790 and four others. The player table's header + 0xc and + 0x10 both equal it in all five states. | confirmed (writers); empirical (the header copies) |
+| B + 0x4b9c | 4 | u32 player word, side << 16 \| index | heap | Player in control | Written by the release 0x22b20, the set-piece arm 0x22790 and four others; a pass kick (kind below 0x16, 0x22d00) clears it to -1 with the claimant (0x22f20-0x22f98). In 15 states it was the dribbler or holder, and -1 while a pass was in flight. The player table's header (at [GAMEPRG base + 0x249058]) holds the holder at + 0xc, the last player to kick at + 0x10 and the pass's named receiver at + 0x14 (+ 0x18 when + 0x14 is not a player), which the duty function reads (`DOC/MATCH_AI.md`, who goes for a pass in flight). | confirmed (writers, the clear, the receiver read at 0xb4390); empirical (the meanings of + 0xc and + 0x10) |
 | B + 0x4ba0, B + 0x4ba4 | 4 + 4 | float, u32 player word or -1 | heap | Claim time and claimant | The claim 0x22a50 sets the claimant and its time; it fails when a valid claimant already has a lower time (an exact tie goes to the fractional part of the ball's x, 0x22a90-0x22adc). The release sets the claimant to -1. The claimant is the player sent to collect the ball, not one who has it: in one state he was 11.4 units from a rolling ball. | confirmed |
 | B + 0x5140 to + 0x517c | | floats | heap | Pitch rectangle | (+-328.66, +-527.81) in all five states. | empirical |
 

@@ -957,8 +957,9 @@ and from the team object's `+0x1788`, and read as
     ([`RAM_MATCH.md`](RAM_MATCH.md#facing)). The
     goalkeepers stand at y −410 and +476, so y runs goal to goal. The
     table's header holds 9 at `+0xc` and `+0x10`, the passer's index:
-    both copy the ball's last toucher (five states of 2026-12-04 and
-    2026-12-05, [`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch)).
+    the holder and the last player to kick, and `+0x14` names the
+    pass's receiver
+    ([`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch)).
   - The record's `+0xc` to `+0x10` is where the ball was struck:
     (12.34, 62.93, 0), 9 units from the passer at (3.05, 61.56). The
     passer's object (the play's owner at `+8`, `0x1ca0250`) holds the

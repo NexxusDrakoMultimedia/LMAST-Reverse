@@ -140,6 +140,52 @@ special (below). **Confirmed:**
    him, and a touch toward it passes the short look-ahead when it ends
    just inside the line, though the ball then rolls on and out.
 
+## Who goes for a pass in flight
+
+While a pass is in the air or rolling, each club gives one player the
+duty of going for the ball. On the passing club that is always the
+player the pass was meant for, however far he is from where the ball
+will stop. Nearer team-mates keep their places. This is the
+"wrong wing" chase players report: a pass that overshoots, or a ball
+that stops on the far side, is chased by its named receiver across the
+pitch while a team-mate stands next to it.
+
+**Confirmed** (`GAMEPRG.REL`):
+
+- The duty function `0xb42f0` (called from `0xaae80`) writes a duty
+  byte for each player at team `+0x16dc` + index × 4 (`0xb5afc`); the
+  roles read it through `0xb5c88`, and duty 2 is the one that goes for
+  the ball. It takes the collector from the player table's header
+  `+0x14`, the named receiver, or `+0x18` when that is not a player
+  (`0xb4390`–`0xb43c8`), and uses him when he is on this side
+  (`0xb4430`–`0xb444c`).
+- The mode at MatchManager `+0x104d4` (set at `0x44d30`, by `0x44708`
+  from the kick's kind) is 0 while someone holds the ball. In every
+  mode but 2 the receiver gets duty 2 with no test at all
+  (`0xb4e84`–`0xb4e9c`). In mode 2 his reach time is compared with the
+  opponents' first player only (`0xb4dc4`–`0xb4e6c`, `0x423c8` for the
+  other side), never with his team-mates.
+- The game does work out who would reach the ball first. Each player
+  record holds a reach time at `+0x26c` (`0x41d68`), and `0x381b0`
+  keeps each side's players sorted by it at MatchManager `+0x10474` +
+  side × `0x2c` (`0x422f0` reads it). The duty function reads that list
+  only for the other side.
+- The ball's claim (`0x22a50`) is not this choice. It is asked for only
+  by a player already in a trap motion (`fb::Player` method `0x8e910`,
+  at `0x8e984`, while his motion's contact countdown runs) and by the
+  holder at time 0 (`0x7b97c`), so a pass in flight has no claimant.
+  The pass kick (`0x22d00`, kick kinds below `0x16`) sets ball state 0
+  and clears the claimant and `B + 0x4b9c` (`0x22f20`–`0x22f98`).
+- `PlayFollowBall`'s Think (`0x103ca8`) steers the duty player to the
+  ball's interception point (`0xf7e00`, then `0x112960` or
+  `0x112690`).
+
+**Empirical** (Nexxus's states of 2026-12-05, below): the duty-2 player
+is the one chasing in every state, and header `+0x10` is the last
+player to kick the ball. No comparison of a side frame with world
+coordinates was found in this code, so the wrong-side chase follows
+from the duty rule alone.
+
 ## Confirmed from the game code
 
 | Address | Symbol | What it shows |
@@ -156,6 +202,15 @@ special (below). **Confirmed:**
 | `0xb80b8`, `0xbfb30` | – | throw-in placement of three team-mates from the table at `0x274498` |
 | `0x12b828` | `fb::RoleTIThrower` | the throw-in receiver draw |
 | `0x6c8c4`, `0x58f00` | – | the throw aims at the receiver's position with no lead |
+| `0xb42f0` (from `0xaae80`) | – | the duty function: one player of each side goes for the ball |
+| `0xb4390`–`0xb444c` | – | the collector is the header's named receiver (`+0x14`, else `+0x18`) |
+| `0xb4e84`–`0xb4e9c` | – | duty 2 to the receiver, with no test against his team-mates |
+| `0xb4dc4`–`0xb4e6c` | – | mode 2: the receiver's reach time against the opponents' first player only |
+| `0x41d68`, `0x381b0`, `0x422f0` | – | each player's reach time (`+0x26c`) and each side's list sorted by it |
+| `0x44708`, `0x44d30` | – | the mode at MatchManager `+0x104d4`, from the kick |
+| `0x163fb0`, `0x8e984`, `0x7b97c` | `match::MatchManager` slot 18 | who asks to claim the ball: a player in a trap motion, or the holder |
+| `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
+| `0x103ca8` | `PlayFollowBall` Think | steers to the ball's interception point |
 
 ## Editing
 
@@ -266,11 +321,22 @@ below was checked by a second reader (**empirical**).
   player has been sent to collect it. Team 112's player 6 is in
   `PlayRWTB` 97.3 units from it, running toward it; he is that club's
   nearest player (player 7, on the wing at x 244.3, is 109.8 away), and
-  Nexxus's player 1, in `PlayClear`, is nearer still (85.9). So at
-  this frame the chaser is not the wrong player: the wrong choice, if
-  any, came earlier, while the ball was in the air. The player table's
-  header `+0xc` is −1 and `+0x10` is 9, where the earlier states had
-  both equal to the last toucher.
+  Nexxus's player 1, in `PlayClear`, is nearer still (85.9). The
+  header names team 112's player 9 as the last kicker (`+0x10`) and
+  player 6 as the receiver (`+0x14`); player 6 has duty 2 and is also
+  his club's fastest to the ball (1.20 against player 7's 1.30), so at
+  this frame the duty and the reach times agree.
+- **Record 35's pass into space** (Nexxus's report, 2026-12-05, slots 1
+  and 2: 52:37 and 52:45, team 114 at your club, mode 1). In slot 2 your
+  player 9 has just played the pass and the ball rolls to rest at world
+  (−194, −73), with no claimant. The header names player 4 as the
+  receiver and he has duty 2, in `PlayFollowBall`, at reach time 1.98;
+  your players 6 (1.34) and 3 (1.42) are faster and head the sorted
+  list, but keep their own roles. Team 114's player 7 (0.54) has its
+  duty 2. Nexxus saw it as a problem with who was selected
+  ([`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2) for the
+  combination). A state from 2026-12-04 shows the same: its receiver,
+  player 7, has the duty while player 10 is faster.
 
 ## Still unknown
 
@@ -298,8 +364,22 @@ below was checked by a second reader (**empirical**).
 - How state 3's directions 4 to 6 scored 0 with bit 17 set.
 - Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
   look-ahead length in units.
+- What writes the header's named receiver (`+0x14`) and its fallback
+  `+0x18`; what duties 3 to 6 mean (6 looks like the goalkeeper's); the
+  steps inside the roles' shared Think helper `0x118a78` from duty 2 to
+  `PlayFollowBall`.
+- Whether the receiver choice in `RoleBallCarrier` also picks a player
+  on the wrong side for a switch of play (not re-checked).
 
 ## Checking the claims
+
+Who goes for a pass in flight:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4390 48 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4dc4 48 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x22f20 32 --sles ISO/SLES_541.51
+```
 
 The view cones, the vision radius, the backward rule and the pitch
 test:
