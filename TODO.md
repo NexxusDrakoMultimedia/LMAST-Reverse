@@ -408,9 +408,9 @@ aside, and every switch works on the Japanese release.
       skips the legend check (traced 2026-12-05: the import goes from
       step 8 straight to 15, past the build's steps 9 to 14), so let an
       imported player whose name, nation and position match become that
-      legend. Needs Nexxus's choice first: whether the legend's template
-      replaces the imported player's VPF abilities or only fills what
-      VPF does not carry
+      legend. Nexxus's choice (2026-12-06): when an imported VPF player's
+      name, nation and position match a legend's, the legend's template
+      replaces the VPF stats
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
