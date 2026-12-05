@@ -599,6 +599,7 @@ saves.
 | Doc | Covers |
 |---|---|
 | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md) | the LMASTER Mod: its editions, groups and switches, each fix and improvement with its evidence and test status, the third tier, the real names, the real grounds, and the candidates still to build |
+| [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md) | the plan, for review, of an LMASTER edition between lite and full whose careers load on the retail disc and the other way round: what that means for the save, every switch sorted by it, the proposed groups, Nexxus's choices and the checks in the game |
 | [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md) | the Sponsor screen's main sponsor negotiation, switched off in PAL by a stub check, and the `patch_disc.py --sponsor-negotiation` patch that restores it |
 | [`WIDESCREEN.md`](DOC/WIDESCREEN.md) | the PCSX2 16:9 patch (`PNACH/`): Hor+ 3D, and the UI fix that draws the HUD, menus and season-mode backdrops at 4:3 |
 
