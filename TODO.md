@@ -50,6 +50,12 @@ assumes they are being done.
    edition is built in `patch_disc.py`
    ([the task](#the-lmaster-mod),
    [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
+3. **The LMASTER Mod: stadium boards by sponsor tier** (Nexxus's
+   idea, 2026-12-05): each ground's advert boards drawn from a slice
+   of the sponsors by fee, the bigger grounds getting the better
+   sponsors, in the `stadiums` group and so in LMASTER classic
+   ([the task](#the-lmaster-mod),
+   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums)).
 
 ## The goals, and what each still needs
 

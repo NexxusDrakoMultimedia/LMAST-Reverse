@@ -127,6 +127,17 @@ description (message 950:1000 + id) and its main sponsor fee
 | 5 | 34, 30,000–135,000 | 40, "No longer in its prime. Poor performance" |
 | 6 | 31, 0–90,000 | 16, "In slump due to competition" |
 
+**The Sponsor screen's "Operation"** (**confirmed**, `SIMPRG.REL
+0xc2600`): the screen does not name the rating. It calls `0x16aa58`
+with the rating it copied (`+0x1264` of its own work) and shows
+message 950:450 plus the column it returns: 0 "Very Good", 1 "Good",
+2 "Standard", 3 "Bad", 4 "Very Bad". So the word follows the economy
+for operations 0, 2, 3 and 6, and a poor company (5) is "Bad" in every
+economy (seen in PCSX2 with `sponsor-eras`, Nexxus's report,
+2026-12-05, [`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-eras)). The
+"Capacity" line is messages 420 to 426, "Huge" to "Tiny", for sizes
+0 to 6 (Africmap Airways, size 5, shows "Very small").
+
 So a company "affected by the state of the market" (3) follows the
 economy all the way, one "swayed by the market" (2) partly; good,
 stable and poor ones ignore it; excellent ones get less generous in a
@@ -291,8 +302,9 @@ can't cost the club its last main sponsor candidate.
   check keeps no count. They may be layout text in the screen's CSE
   file, or unused. Either way the Japanese release has no limit on
   negotiations beyond one per sponsor in the code traced.
-- Where the size and operation are drawn on the Sponsor screen, and
-  what else they do beyond the acceptance factor.
+- What else the size and operation do beyond the acceptance factor
+  and the Sponsor screen's two lines; the size's line was not traced
+  in the code (the message ids match it).
 - Message 123 (success with a changed term) has no caller.
 - The "Remaining 1" line on the sponsor panel (seen in the test above) is
   probably message 60, remaining contract slots (1 for the main sponsor),

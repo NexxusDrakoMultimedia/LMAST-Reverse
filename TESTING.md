@@ -738,19 +738,15 @@ discs are `LMAST-test-3b.iso` (offset 3) and `LMAST-test-0.iso` (no offset), bui
 never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
-- [ ] Sponsor eras (`--mod sponsor-eras`, in the eras group; the test
-      disc is `LMAST-test-sponsoreras.iso`, built with
-      `--eras-offset 2`, so two thirds of the sponsors start a new
-      career in era 1). On the first Sponsor screen of a new career,
-      Africmap Airways (sponsor 170) should show its operation one step
-      worse than on the retail disc (retail "affected by the market",
-      here "poor"), and its description should end before the
-      sentence about its performance. `python SRC/sponsoreras.py
-      expect DAT <id> <season> 2` prints any sponsor's rating on this
-      disc, and `python SRC/sponsoreras.py text DAT <id>` its
-      description. Worth reporting: a rating the screen shows that
-      differs from `expect`, a description cut in the wrong place, and
-      whether a negotiation feels different over a few seasons
+- [ ] Sponsor eras over a career (`--mod sponsor-eras`, in the eras
+      group; the test disc is `LMAST-test-sponsoreras.iso`, built with
+      `--eras-offset 2`). The first Sponsor screen passed (Nexxus's
+      report, 2026-12-05). Left: over a few seasons, that sponsors'
+      Operation lines change as `python SRC/sponsoreras.py expect DAT
+      <id> <season> 2` says (the screen shows "Very Good" to "Very Bad"
+      for the rating and the economy together,
+      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)),
+      and whether negotiations feel different
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch

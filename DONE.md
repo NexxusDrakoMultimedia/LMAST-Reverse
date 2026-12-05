@@ -712,6 +712,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] Sponsor eras on the first Sponsor screen (Nexxus's report,
+      2026-12-05): Africmap Airways showed its era-1 rating ("Bad")
+      and its description without the performance sentences. The
+      screen's "Operation" turned out to be the negotiation's column,
+      not the rating
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [x] The runtime memory map's roots, the heap table, the overlay
       registry and the career work buffer, read from five career save
       states, and then the module table, the demo flag, the match object

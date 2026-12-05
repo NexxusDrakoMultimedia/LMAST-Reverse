@@ -1499,8 +1499,10 @@ negotiation and how it follows the economy
 so a sponsor that was a bargain may not stay one. **Built; the machine
 code is checked against the plan by emulation (`sponsoreras.py
 selftest DAT`: 15,392 runs, 0 wrong, on PAL and the Japanese release),
-and read back from built discs of both (2026-12-05). Not yet seen in the
-game ([`TESTING.md`](../TESTING.md#newer-switches)).**
+and read back from built discs of both (2026-12-05). Seen in PCSX2
+(below): the new rating and the shortened description on the Sponsor
+screen. Not yet seen: a negotiation over several seasons
+([`TESTING.md`](../TESTING.md#newer-switches)).**
 
 **The steps** (Nexxus's choices, 2026-12-05). Sponsor *n* is in era
 (season + *n* mod 3) div 3, the season counted from 0 (the opening
@@ -1568,11 +1570,22 @@ text DAT <id>` shows a sponsor's description before and after.
 **The test option.** `--eras-offset N` adds N seasons here too (one
 more word of code), so a new career starts in a later era.
 
-**Still unknown:** the whole switch in the game; whether the Sponsor
-screen draws the rating from the same copy every time it shows a
-company (the three reads traced say so); and whether the order of the
-scale matches what a player expects of "stable" against "swayed by the
-market" (in a boom a swayed company pays more, in a slump less).
+**Tested in PCSX2** (Nexxus's report, 2026-12-05,
+`LMAST-test-sponsoreras.iso`, a max test build with `--eras-offset 2`):
+on the first Sponsor screen of a new career (2006-2007, week 1),
+Africmap Airways (sponsor 170, era 1) showed "Operation: Bad" and
+the description "Travel agency specialising in budget tours of
+Africa.", without the retail sentences on its performance. The plan
+gives it poor (5) in place of the retail affected by the market (3).
+The screen does not name the rating: it shows the negotiation's
+column for the rating and the economy (below), and poor is column 3,
+"Bad", in every economy, so the screen agrees with the plan.
+
+**Still unknown:** a negotiation over several seasons in the game,
+and whether the order of the scale matches what a player expects of
+"stable" against "swayed by the market" (the screen shows a stable
+company as "Standard" in every economy, a swayed one as "Good" in a
+boom and "Bad" in a slump).
 
 ## The code segment
 
