@@ -32,9 +32,10 @@ File > Build disc (Ctrl+B) writes a modded disc image, an xdelta patch,
 or both, optionally with patch_disc.py's switches: a button per edition,
 a box per group that opens to its switches (patch_disc.EDITIONS, GROUPS;
 DOC/LMASTER_MOD.md#the-switch-levels), named in the command at the
-highest levels that fit (patch_disc.mod_names). Two more boxes give the
-folder of LMAST Realism's pictures (--realism) and the modern font's
-file (--font) for the switches that need them. `patch_disc.py patch ...
+highest levels that fit (patch_disc.mod_names). Three more boxes give the
+folder of LMAST Realism's pictures (--realism), the modern font's file
+(--font) and the folder of the Nexxus sponsors' logos (--logos) for the
+switches that need them. `patch_disc.py patch ...
 --copies` puts the mod folder on a copy of the original, and `vcdiff.py
 make` compares the two. For a patch on its own that image is temporary
 (<patch>.building.iso, removed after). The dialog shows the output of
@@ -6900,6 +6901,14 @@ class BuildDialog:
         found = patch_disc.font_found()
         self.font = tk.StringVar(value=settings.get("font_face")
                                  or (shown_path(found) if found else ""))
+        # The Easter egg sponsors' pictures (nexxus-sponsors): the last folder chosen,
+        # else LMASTER-Mod's logos folder beside this repository
+        # (patch_disc.NEXXUS_LOGOS_SUGGESTED), which the box lets you change.
+        import nexxussponsors
+        suggested = os.path.normpath(patch_disc.NEXXUS_LOGOS_SUGGESTED)
+        self.logos = tk.StringVar(value=settings.get("logos_folder")
+                                  or (shown_path(suggested)
+                                      if nexxussponsors.logos_found(suggested) else ""))
         # patch_disc.py's switches by name, saved as e.g. "skip_tutorial".
         self.switches = {name: tk.IntVar(value=settings.get(name.replace("-", "_"), 0))
                          for name in patch_disc.SWITCH_NAMES}
@@ -6940,12 +6949,19 @@ class BuildDialog:
         ttk.Entry(form, textvariable=self.font).grid(row=4, column=1, sticky="ew", pady=3)
         ttk.Button(form, text="Browse...", command=lambda: self.browse(self.font, "open")
                    ).grid(row=4, column=2, padx=(8, 0), pady=3)
+        # The six pictures for --mod nexxus-sponsors (Nexxus's own, in LMASTER-Mod's
+        # logos folder; not part of this project).
+        ttk.Label(form, text="Nexxus logos folder").grid(row=5, column=0, sticky="w",
+                                                         padx=(0, 8), pady=3)
+        ttk.Entry(form, textvariable=self.logos).grid(row=5, column=1, sticky="ew", pady=3)
+        ttk.Button(form, text="Browse...", command=lambda: self.browse(self.logos, "folder")
+                   ).grid(row=5, column=2, padx=(8, 0), pady=3)
         # patch_disc.py's switch levels: an edition button ticks exactly its
         # groups (the test tools stay as they are), each group's box ticks
         # its switches, and the switches show under a group when it is
         # opened. The docstring and the docs say what each changes.
         editions = ttk.Frame(form)
-        editions.grid(row=5, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        editions.grid(row=6, column=0, columnspan=3, sticky="w", pady=(6, 0))
         for name, text, _ in patch_disc.EDITIONS:
             ttk.Button(editions, text=text, command=lambda e=name: self.choose_edition(e)
                        ).pack(side="left", padx=(0, 8))
@@ -6954,7 +6970,7 @@ class BuildDialog:
         self.edition = ttk.Label(editions)
         self.edition.pack(side="left", padx=(8, 0))
         tree = ttk.Frame(form)
-        tree.grid(row=6, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        tree.grid(row=7, column=0, columnspan=3, sticky="w", pady=(6, 0))
         text = {s[0]: s[3] for s in patch_disc.SWITCHES}
         in_edition = set(sum((g for _, _, g in patch_disc.EDITIONS), ()))
         self.groups = {}        # name -> (its box's IntVar, its box, its switches' frame)
@@ -6982,7 +6998,7 @@ class BuildDialog:
                              "the image still needs room for a temporary one while it is made."
                              % REDUMP_DISC[self.mod.japanese],
                   foreground="#555", wraplength=900, justify="left"
-                  ).grid(row=7, column=0, columnspan=3, sticky="w", pady=(6, 0))
+                  ).grid(row=8, column=0, columnspan=3, sticky="w", pady=(6, 0))
         self.update_entries()
         self.switch_changed()
 
@@ -7032,7 +7048,7 @@ class BuildDialog:
             json.dump({"original": self.original.get(), "make_image": self.make_image.get(),
                        "output": self.output.get(), "make_patch": self.make_patch.get(),
                        "patch": self.patch.get(), "realism_pack": self.realism.get(),
-                       "font_face": self.font.get(),
+                       "font_face": self.font.get(), "logos_folder": self.logos.get(),
                        **{name.replace("-", "_"): var.get()
                           for name, var in self.switches.items()}},
                       f,
@@ -7157,6 +7173,11 @@ class BuildDialog:
             cmd += ["--realism", shown_path(self.realism.get())]
         if "modern-font" in self.chosen() and self.font.get():
             cmd += ["--font", shown_path(self.font.get())]
+        import nexxussponsors
+        if "nexxus-sponsors" in self.chosen() and nexxussponsors.logos_found(self.logos.get()):
+            # Only a folder with the six pictures: --logos turns the switch on and stops
+            # the build without them, where an edition leaves the switch out with a note.
+            cmd += ["--logos", shown_path(self.logos.get())]
         # The manifest (manifest.py) goes beside the patch, or the image when there is
         # no patch: the switches and options the build used, for bug reports and rebuilds.
         # patch_disc.py's output goes beside it too (`> <name>.build.log`, which build()
@@ -7169,7 +7190,7 @@ class BuildDialog:
             out.append(["vcdiff.py", "make", original, output, self.patch.get()])
         mcmd = ["manifest.py", "make", base + ".manifest.json"]
         mcmd += cmd[cmd.index("--mod"):cmd.index("--mod") + 2] if "--mod" in cmd else []
-        for flag in ("--realism", "--font"):
+        for flag in ("--realism", "--font", "--logos"):
             if flag in cmd:
                 mcmd += cmd[cmd.index(flag):cmd.index(flag) + 2]
         mcmd += ["--log", build_log]
@@ -7221,6 +7242,14 @@ class BuildDialog:
                     "does not exist, so the game keeps its own font.\n\nBuild anyway?",
                     parent=self.win):
                 return False
+        if "nexxus-sponsors" in self.chosen():
+            import nexxussponsors
+            if not nexxussponsors.logos_found(self.logos.get()):
+                if not messagebox.askyesno(
+                        "Build disc", "Nexxus sponsors is ticked, but the Nexxus logos folder is "
+                        "not set or doesn't hold the six pictures, so the switch is left out."
+                        "\n\nBuild anyway?", parent=self.win):
+                    return False
         existing = [p for p in (output, self.patch.get() if self.make_patch.get() else "")
                     if p and os.path.exists(p)]
         if existing and not messagebox.askyesno(

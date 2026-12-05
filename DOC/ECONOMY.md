@@ -510,6 +510,77 @@ The LMASTER Mod's `club-kits` (its sponsor tiers part) sorts the 199 main
 sponsors by this fee to give each club tier its own slice of them
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-tiers)).
 
+### The ids and their bounds
+
+The ids share one numbering with the other names in message category
+10000: sponsors 1–200, the rival's BIG-BANG group 201–205, the kit
+suppliers 206–212, and the TV stations 213–231, which have names but no
+records. **Confirmed** (`SIMPRG.REL`):
+
+| Address | What it bounds |
+|---|---|
+| `0x160dc0` `plSponsor_GetDb` | copies a record into the caller's buffer (which may be unaligned) and returns 0; any id outside 1–212 returns −1 (bound at `0x160dc4`, the failure return at `0x160dd0`) |
+| `0x160e98` | returns the record's address; outside 1–212 it returns 0 (`0x160ebc`) |
+| `0x160db8` | a leaf that returns 212, the sponsor count. Two callers: the offer scan (`0x169818`, ids 1 to the count, skipping any id whose `plSponsor_GetDb` fails at `0x169880`) and the eligible list's allocation (`0x169ff0`, 4 bytes per id at `0x16a00c`) |
+| the word `0x23d9b8` | 212, the size of the taken table ([below](#what-makes-a-sponsor-unavailable)): allocated once (`0x169448`, only while the pointer at `0x1da930` is still 0, `0x169440`) and cleared with it (`0x169458`) at every build. The table is indexed by the raw id with no bound |
+| the same word, at `0x16c460` | the last id of the loop in `0x16c300`, which calls `0x160e98` at `0x16c484` with no check for 0 |
+
+The word at `0x23d9b8` sits in the region of record 0 but is a count of
+its own: record 0's other bytes are competition id lists the code reads
+(`0x160078`, `0x160098`, `0x160274`, `0x160d10`), so the region is no
+spare record. Record byte `+0x4` is a byte (`lbu` at `0x169890`); bytes
+`+0x5`–`+0x7` hold other data.
+
+Most callers test what `plSponsor_GetDb` returns, but `0x168bb8` (a
+wrapper), `0x16a44c` (the three first-career ids), `0x16b22c` and
+`0x16c8b4` (which copies all 14 slot records) do not, and the
+executable reaches the records at every year end through
+`pwkSponsor_CheckPenalty` (`0x16be18`, from `EndYearEnd` `0x110c58`),
+whose `0x160e98` calls at `0x16bd5c` and `0x16bec0` read the result
+with no check. So an id that a disc can't serve, in a save, reads near
+address 0. The LMASTER Mod's `nexxus-sponsors` adds ids 233 and 234
+through the two failure returns, a count of 234, a taken table of 235
+bytes and the `0x16c300` loop pinned to 212
+([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)), which is why a
+save that signs either one needs a disc with the switch.
+
+### Sponsor discounts
+
+**Confirmed** (`pwkSponsor_GetDiscount`, `SIMPRG.REL 0x16c5e0`, called
+from the executable at `0x23319c`, `0x2333e4`, `0x2336c4`, `0x25200c`
+and `0x2522e0`): a sponsor can give a discount in one category. The
+function walks your 14 slots (`0x168b38`), skipping an empty slot and
+one whose byte `+0x11` is set, and takes each record through
+`0x160e98` (`0x16c670`). Your main sponsor (slot 0) gives its record's
+`+0x33` percent in category `+0x32`, a sub-sponsor (slots 1–12)
+`+0x35` percent in category `+0x34`; slot 13, the kit supplier, reads
+neither and repeats the slot before it. The best percent per category
+(0–`0x43`) wins, and the function returns the asked category's.
+
+The overseas bases' categories come from three tables in the
+executable, one entry per region: the set-up (u32, `0x53a678`, read by
+`pwkTown_GetOverseasBranchEstablishCapital` at `0x23319c`), an
+investment step (u16, `0x53a6b0`, `0x2333e4`) and the upkeep (u16,
+`0x53a6e0`, `GetMaintenanceExpence` at `0x2336c4`). For Oceania
+(region 12) they are 41, 54 and 67. The three apply the discount
+differently: the set-up costs (100 − *d*)% (`0x2331a4`), the upkeep
+loses upkeep ÷ 100 × *d* (`0x233708`, with *d* the bigger of the
+sponsors' and the TV contract's discount, `pwkTv_GetDiscount`), and
+the investment is a bonus, amount + amount ÷ 100 × *d* put in
+(`0x233410`), so a step costs
+100 ÷ (100 + *d*) of its price.
+
+Category *n*'s line on the Sponsor screen is message 950, id 900 + *n*
+(**empirical**): 950:910 is "discount on installation of an audio
+room", 950:941 "discount for establishing club bases in Oceania", and
+954 and 967 are Oceania's investment and upkeep lines. Among records
+1–200 a main sponsor's percent is 50 or 100 and a sub-sponsor's 30 or
+50. `nexxus-sponsors` gives its two records pairs of their own, read by
+this function unchanged: 233 category 10 (an audio room) and 234
+category 41 (a base's set-up in Oceania), each 50% as your main sponsor
+and 30% as a sub
+([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)).
+
 ### Which sponsors you are offered
 
 The Sponsor screen offers three lists: main sponsors, sub-sponsors and

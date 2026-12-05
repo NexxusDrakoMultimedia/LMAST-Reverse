@@ -51,6 +51,7 @@ level:
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
+| `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | – | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
@@ -334,7 +335,7 @@ the text it rewrites follow the tables.
 | Change | Evidence | Fix | Status |
 |---|---|---|---|
 | Better home and away runs in the league schedules | [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md#building-a-league-of-another-size): the disc has one schedule per size, and some send a club to one venue up to 7 times running (the 22-club leagues, UIDs 11, 30, 40, 48) or 9 (the 26-club English second division with your club, UID 1); the 8-club VS league (UIDs 154–155) reaches 5 | `--mod league-balance` rebuilds those seven UIDs with `schedule.balance_pack` (`set_league` at the same size): no more than 2 running, same clubs, game days and turns, and game bit `w0` 8 kept on its day. Only `PARAM/SCHEDULE_COMPETITION.PAC` changes, by 7 entries that keep their size, so its `.HED` and the `STATIONFILE` copy stay. With a league of another size (`leaguesize.py build`) it balances the build's pack, skipping the leagues the build already rebuilt. Checked with England at 22 and France at 18 plus national-cups in one patch. An improvement, so not in LMASTER lite | tested in PCSX2 (Nexxus's report): in a new England career on `LMAST-test-leagues.iso` (with the tutorial skip), the Schedule screen shows the club's league games alternating `AHAHAHAHAHAH…`, and each game's details screen agrees with it, where retail's first 16 in the English second division (UID 1, slot 24 or 25) are `HHAHAAHHAHHHHHAA` or `AAAAHHAAAAAAAHHH`. So the game takes its fixtures from the rebuilt pack. In a German career over a whole season (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05), home and away alternated every game, with the occasional two away or two at home running; but the 2nd German League isn't one of the seven UIDs this switch rebuilds, so that season doesn't test it. An English season, the 22-club leagues and VS are still to look at; they are built the same way. `python SRC/schedule.py league DAT/PARAM` shows what it rebuilds |
-| A harder economy that punishes mistakes: dearer facilities, a wider ticket price range, dearer advertising, and the like | [`ECONOMY.md`](ECONOMY.md), **confirmed**: a build charges the facility record's cost (`PLRESOURCECOMMON.PAC` entry 0) × the business cycle (75–125%) × any sponsor discount; the plan screen's limits are constants in its set-up (`SIMPRG.REL 0x3eda0`); the ad budget and ticket price set attendance through a 21 × 11 table that only covers prices 60–300 and budgets up to 30,000,000, and the budget adds up to 50 supporter popularity a month; the salary limits, £10,000–£12,000,000 ([`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#salary-limits)) | `--mod harder-economy`, six switches with the values Nexxus chose (2026-10-23). The cost side: **`facility-tiers`** (`plrcommon.facility_tiers`, data): build costs and upkeep ×2 for all equipment and adverts; grounds (sites) ×2 and ×4 (their upkeep is never charged); club houses: the starting one's upkeep ×2 (£25,000 → £50,000), the next ×2 (£15M, £150,000), the top ×4 (£60M, £600,000); stadiums: 15,000–25,000 ×2 (£15M, £45,000 a stand), 30,000–40,000 ×3 (£52.5M, £124,500), 50,000–60,000 cost ×5 and upkeep ×4 (£150M, £290,000), 110,000 cost ×3.5 and upkeep ×6 (£350M, close to the record's limit of about £358M; £600,000). The stand costs within a stadium aren't traced, so they stay. **`wider-tickets`** (code and table): both ticket screens go to 480 (£80), and the ticket demand table is respaced over 60–480 in steps of 21: up to 300 the old curve, above it crowds fall as (300 ÷ price)^1.47, so £80 draws half of £50's crowd. **`dearer-ads`** (code): the ad budget buys half as much per pound (popularity budget ÷ 1,200,000, a demand column per 6,000,000) and goes up to 60,000,000 (£10M), so the full effect costs twice as much. The income side, for the late game (chosen 2026-10-23): **`sponsor-fees`** and **`tv-fees`** (tables in `SIMPRG.REL`) keep a sponsor fee or TV offer up to £2M and halve the part above, all but the rival's BIG-BANG records 201 to 205, which stay retail (Nexxus's rule, 2026-12-05; they were cut too until then) (£45M → £23.5M, the £50M TV offer → £26M; G006's TV £31.2M → £19.1M a season); **`season-demand`** (code) halves season-ticket demand (G006 would sell about half its 36,000, £20.5M → about £10.5M). The season-ticket status bug is fixed separately, by the restoration `--mod season-status` ([Status](#status)) | tested in PCSX2 (Nexxus's report, `LMAST-test-economy.iso` with `--mod harder-economy`): the facility window showed the tiered costs, the plan screen and the other competitions' ticket screen went to £80 and the ad budget to £10M, and a home match at the new prices drew a crowd; "all seems fine". The three income switches were then tested on the same disc with all six (Nexxus's report: sponsor fees, TV offers and season-ticket sales as on the test sheet; "all fine"). Not yet played through a whole season. The scripts named after season tickets, spectators and popularity are never run ([`SQB_FORMAT.md`](SQB_FORMAT.md#which-scripts-run)); the C code above is what runs. Played through a season with every max switch (Nexxus's report, 2026-10-27, a German career on an LMASTER max build): the fanbase grows much more slowly, as the ad budget's halved popularity (`dearer-ads`) predicts, and the game feels much harder economically |
+| A harder economy that punishes mistakes: dearer facilities, a wider ticket price range, dearer advertising, and the like | [`ECONOMY.md`](ECONOMY.md), **confirmed**: a build charges the facility record's cost (`PLRESOURCECOMMON.PAC` entry 0) × the business cycle (75–125%) × any sponsor discount; the plan screen's limits are constants in its set-up (`SIMPRG.REL 0x3eda0`); the ad budget and ticket price set attendance through a 21 × 11 table that only covers prices 60–300 and budgets up to 30,000,000, and the budget adds up to 50 supporter popularity a month; the salary limits, £10,000–£12,000,000 ([`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#salary-limits)) | `--mod harder-economy`, six switches with the values Nexxus chose (2026-10-23). The cost side: **`facility-tiers`** (`plrcommon.facility_tiers`, data): build costs and upkeep ×2 for all equipment and adverts; grounds (sites) ×2 and ×4 (their upkeep is never charged); club houses: the starting one's upkeep ×2 (£25,000 → £50,000), the next ×2 (£15M, £150,000), the top ×4 (£60M, £600,000); stadiums: 15,000–25,000 ×2 (£15M, £45,000 a stand), 30,000–40,000 ×3 (£52.5M, £124,500), 50,000–60,000 cost ×5 and upkeep ×4 (£150M, £290,000), 110,000 cost ×3.5 and upkeep ×6 (£350M, close to the record's limit of about £358M; £600,000). The stand costs within a stadium aren't traced, so they stay. **`wider-tickets`** (code and table): both ticket screens go to 480 (£80), and the ticket demand table is respaced over 60–480 in steps of 21: up to 300 the old curve, above it crowds fall as (300 ÷ price)^1.47, so £80 draws half of £50's crowd. **`dearer-ads`** (code): the ad budget buys half as much per pound (popularity budget ÷ 1,200,000, a demand column per 6,000,000) and goes up to 60,000,000 (£10M), so the full effect costs twice as much. The income side, for the late game (chosen 2026-10-23): **`sponsor-fees`** and **`tv-fees`** (tables in `SIMPRG.REL`) keep a sponsor fee or TV offer up to £2M and halve the part above, all but the rival's BIG-BANG records 201 to 205, which stay retail (Nexxus's rule, 2026-12-05; they were cut too until then) (£45M → £23.5M, the £50M TV offer → £26M; G006's TV £31.2M → £19.1M a season); when [`nexxus-sponsors`](#nexxus-sponsors) is in the build, the cut covers its sponsor 233's fees too (£15.5M → £8.75M as a main sponsor; `nexxus-sponsors` writes its records already cut, as they are not in the table `sponsor-fees` cuts), and 234's fees, under £2M, stay; **`season-demand`** (code) halves season-ticket demand (G006 would sell about half its 36,000, £20.5M → about £10.5M). The season-ticket status bug is fixed separately, by the restoration `--mod season-status` ([Status](#status)) | tested in PCSX2 (Nexxus's report, `LMAST-test-economy.iso` with `--mod harder-economy`): the facility window showed the tiered costs, the plan screen and the other competitions' ticket screen went to £80 and the ad budget to £10M, and a home match at the new prices drew a crowd; "all seems fine". The three income switches were then tested on the same disc with all six (Nexxus's report: sponsor fees, TV offers and season-ticket sales as on the test sheet; "all fine"). Not yet played through a whole season. The scripts named after season tickets, spectators and popularity are never run ([`SQB_FORMAT.md`](SQB_FORMAT.md#which-scripts-run)); the C code above is what runs. Played through a season with every max switch (Nexxus's report, 2026-10-27, a German career on an LMASTER max build): the fanbase grows much more slowly, as the ad budget's halved popularity (`dearer-ads`) predicts, and the game feels much harder economically |
 | Long injuries more common | [`INJURIES.md`](INJURIES.md#the-kind-tables), **confirmed**: a heavy match injury is six months or more 0% of the time for a rested player and 39% at full fatigue, so rotation all but rules them out | `--mod injury-odds`: kinds 4–8 doubled in every row of both kind tables, to at least 2% (practice) and 5% (match) of a row, taken from kind 3 and then kind 0 so light match injuries stay as they were; a heavy match injury is then six months or longer 5% of the time rested and 78% at full fatigue ([`INJURIES.md`](INJURIES.md#more-long-injuries-injury-odds)) | built; not checked in the game |
 | A new club ranked above established ones in its first world ranking | [`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), **confirmed**: the year end's ranking places your club by its points like every other (`SIMPRG.REL 0x1522c0`); before it, your position is 0 | `--mod start-bottom`: in the first ranking only (old position 0), your club goes last, 441st or 459th with the third tier (Nexxus's request, 2026-12-05); 18 words, through the unused method at `0x157ec8` | built 2026-12-05 as `LMAST-test-ranking.iso`; simulated over 1,600 rankings on both releases; not yet seen in the game ([`TESTING.md`](../TESTING.md#economy-and-balance)) |
 | Computer clubs fresh all season | [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#computer-clubs-fatigue): the same made-up fatigue as `rested-clubs` | `--mod fresh-clubs`: the cap at 100, as auto-rest level 1, so the computer's squads are as fresh as a side that rests at the first sign of fatigue (Nexxus's choice); turns on `rested-clubs`, whose words it sets | built and read back on both releases. **Tested in PCSX2** (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): over a season the computer clubs showed very little fatigue, and felt stronger |
@@ -1565,7 +1566,9 @@ Japanese and English slots hold text (the others say "dummy" and are
 left alone), and its English is an earlier draft with endings of its
 own, which the tool also knows
 ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md)). `python SRC/sponsoreras.py
-text DAT <id>` shows a sponsor's description before and after.
+text DAT <id>` shows a sponsor's description before and after. With
+[`nexxus-sponsors`](#nexxus-sponsors) in the build, its two sponsors'
+descriptions (1233 and 1234) are cut by the same rule.
 
 **The test option.** `--eras-offset N` adds N seasons here too (one
 more word of code), so a new career starts in a later era.
@@ -1587,13 +1590,215 @@ and whether the order of the scale matches what a player expects of
 company as "Standard" in every economy, a swayed one as "Good" in a
 boom and "Bad" in a slump).
 
+## Nexxus sponsors
+
+`--mod nexxus-sponsors` (group `easter-eggs`, in LMASTER full and max;
+built 2026-12-05, discount and fees reworked 2026-12-06; Nexxus's idea,
+2026-12-04, and Nexxus's choices, 2026-12-05 and 2026-12-06;
+`SRC/nexxussponsors.py`, with `plan_nexxus_sponsors` in
+`patch_disc.py`). An Easter egg: two new main sponsors join the game's
+companies, offered by the game's own rules like any other.
+
+| Id | Name | Company size | Operation | Fee (main, sub) | Discount (main, sub) | A copy of |
+|---|---|---|---|---|---|---|
+| 233 | Nexxus Drako Multimedia | 1 (big) | 4, stable | £15,500,000, £1,650,000 (£8,750,000 and £1,650,000 with `sponsor-fees`) | installing an audio room, 50%, 30% | record 37 |
+| 234 | Nexxus Drako Gaming | 6 (the smallest) | 4, stable | £1,550,000, £150,000 | setting up a club base in Oceania, 50%, 30% | record 184 |
+
+**Status: built and read back from a built disc; not yet seen in
+PCSX2** ([`TESTING.md`](../TESTING.md#newer-switches)). The machine
+code is checked by emulation (`nexxussponsors.py selftest DAT`: the
+accessors, fees and discounts over 7,700 runs, your ground's boards
+over 316 cases, the board textures for all 256 values in all 12
+places, the test-build starter). Two reviews emulated the first
+build's code again on their own interpreter and compared every write
+with a disc built without the switch (2026-12-06); that build still
+had a discount hook, since removed. A disc built without the switch is
+byte for byte the disc built before it existed.
+
+**Which clubs see them.** The game offers companies by size through
+your status band's quota rows
+([`ECONOMY.md`](ECONOMY.md#how-many-candidates-and-which)), and the
+offers' rules stay as retail (Nexxus's choice, 2026-12-05, over a
+guaranteed offer or more candidates). The share of Sponsor-screen
+builds whose quota row has a place for each size, by band
+(**confirmed** from the rows and weights):
+
+| Band | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| 233, size 1 | – | – | – | 10% | 70% | 100% | 100% | 100% | 100% |
+| 234, size 6 | 100% | 100% | 100% | 60% | 10% | – | – | – | – |
+
+A place is not an offer: within a size the lowest ids come first, and
+233 and 234 are the last ids, so one is offered when the 20 random
+swaps move it forward or its size has fewer eligible companies than
+places (an estimate from the code, not counted: about a quarter of
+builds for a size-6 company at the end of the list).
+Computer clubs never carry them: their sponsors come from `club-kits`'
+tiers (sponsors 1–199). 233's two conditions became kind 22 (always
+passes); record 37 asked for a status of 40,000 (main) and 35,000
+(sub). 234's template is already offered at any status.
+
+**Ids.** Sponsors are 1–200, the rival's BIG-BANG group 201–205 (never
+touched), the kit suppliers 206–212 and the TV stations' names
+213–231. Id 232 would take logo entry 231, the adidas "+10" logo, so
+the new ids are 233 and 234 (Nexxus's choice, 2026-12-05). Each record
+is its template with only these changed: the id, 233's conditions, the
+fees `+0x10`, `+0x14` and `+0x18`, and the discount bytes
+`+0x32`–`+0x35`. Byte `+0x4` stays 1 (main or sub-sponsor), the
+operation `+0x38` 4, and `+0x3c` 0 (no owning club). 234's template
+gave 50% off a base's set-up in region 0 (category 29); that is
+replaced.
+
+**The fees** (Nexxus's choice, 2026-12-06: "the best in their tier,
+but only just"). Each is one step above the best of its company size
+among records 1–200 (**empirical**, read from `SIMPRG.REL` by the size
+byte `+0x8`, any operation). The record holds the fee in hundredths of
+the stored money, so £ = value × 100 ÷ 6:
+
+| Id | Size | `+0x10` and `+0x14` (main) | `+0x18` (sub) | The size's retail top |
+|---|---|---|---|---|
+| 233 | 1 | 930,000 (£15.5M) | 99,000 (£1.65M) | 900,000 (records 21 and 33) and 96,000 (record 21; the best separate sub fee, see below) |
+| 234 | 6 | 93,000 (£1.55M) | 9,000 (£150,000) | 90,000 (record 171) and 8,700 (record 174) |
+
+Records 26 and 27, also size 1, hold one fee for both kinds (840,000
+and 450,000 at `+0x18` too), so 233's sub fee is the best of the size
+only among the records with a separate sub fee. `+0x10` equals `+0x14`
+in all 200 retail records and is set the same. With `sponsor-fees` in
+the build, the records are written already cut by that switch's rule
+on its fields, `+0x14` and `+0x18`, as it cuts records 1–200 and
+206–212: 233's 930,000 becomes 525,000 (£8.75M; the size's retail top
+is cut to 510,000), its 99,000 and 234's fees, at or under 120,000, stay
+(Nexxus: covering the Nexxus sponsors "could be good", 2026-12-06).
+
+**The changes** (**confirmed** against the code; the ids' bounds are
+in [`ECONOMY.md`](ECONOMY.md#the-ids-and-their-bounds)):
+
+| Where | What |
+|---|---|
+| `SIMPRG.REL 0x160dbc` | the sponsor count leaf returns 234, so the offer scan reaches 233 and 234; 213–232 fail `plSponsor_GetDb` and are skipped |
+| `SIMPRG.REL 0x23d9b8` | the taken table's size, 212 → 235, so index 234 is in bounds |
+| `SIMPRG.REL 0x16c470` | `0x16c300`'s id loop stays 1–212 (`addiu $s3, $zero, 0xd4`), as it reads `0x160e98` with no check |
+| `SIMPRG.REL 0x160dd0`, `0x160ebc` | the two accessors' failure returns jump to `0xec500` and `0xec54c`, which serve the two records at `0xec580` and `0xec5c8` (a byte copy, for an unaligned buffer) and fail any other id as before. Ids 1–212 never reach them, so `sponsor-eras`' hook (`0x160e8c`) leaves 233 and 234 stable |
+| `SLES_541.51 0x34d3ec`–`0x34d3f4`, `0x51992c`–`0x519934` | the logo packs' index tables move to `0xec620`, `0xed4c0` and `0xee360` with 234 rows, and their counts become 234 ([`0SYSTEM_DIR.md`](0SYSTEM_DIR.md#sponsors-sponsor_texture-_m-_s)) |
+| `SLES_541.51 0x213688` | in `InitStadium`, the end of the loop that gives your ground's 12 boards your sub-sponsors' ids jumps to `0xef270` (below) |
+| `GAMEPRG.REL 0x1d31bc`–`0x1d31e0`, `0x1d31f8` | board values 233 and 234 draw `ADT_TEXCMN` entries 419 and 420; every other value as retail ([`STADIUM_DIR.md`](STADIUM_DIR.md#the-board-textures)) |
+| `MESSAGE/MES.PAC` | the names (10000 and 110000, id 233 and 234) and descriptions (950, 1233 and 1234) in all 7 language slots; the `PRELOAD` copies follow with `--copies` |
+| `0SYSTEM/SPONSOR_TEXTURE.PAC`, `_M`, `_S` | entries 232 and 233: the kit logo (128 × 64), the `_M` logo (128 × 32) and the small logo (64 × 64), in the format of entry 231 |
+| `STADIUM/ADT_TEXCMN.PAC` (and `.HED`) | entries 419 and 420, the advert boards (128 × 32, 8 bpp, in the format of entry 7) |
+
+The code and tables sit in the LMASTER code segment from `0xec500` to
+`0xef400` ([below](#the-code-segment)).
+
+**The discount** (Nexxus's choices: "30% off", 2026-12-05, then "50%
+as a main sponsor is also fine", 2026-12-06). Each record gives its
+discount through its own pairs, which `pwkSponsor_GetDiscount`
+(`SIMPRG.REL 0x16c5e0`) reads as it reads every record's
+([`ECONOMY.md`](ECONOMY.md#sponsor-discounts)), so no code changes:
+`0x16c680` keeps its retail word `16000004`. As your main sponsor
+(`+0x32` category, `+0x33` percent) each gives 50%, as a sub-sponsor
+(`+0x34`, `+0x35`) 30%, as the retail sponsors do (main 50% or 100%,
+sub 30% or 50%).
+
+| Id | Category | What it covers |
+|---|---|---|
+| 233 | 10 | installing an audio room (message 950:910, "discount on installation of an audio room") |
+| 234 | 41 | setting up a club base in Oceania (950:941, "discount for establishing club bases in Oceania"; Oceania's set-up category in the executable's table `0x53a678`) |
+
+The categories are checked against the message text: category *n*'s
+line is message 950, id 900 + *n* (**empirical**, as the two lines and
+Oceania's three categories 41, 54 and 67 read). 234 cuts only the
+set-up, not the base's investment (54) or upkeep (67). The selftest
+emulates the retail function with the new records: 233 in slot 0
+gives category 10 at 50, in a sub slot at 30; 234 gives category 41 at
+50 and 30; no other category changes, and every other sponsor's
+discount is as retail.
+
+**The boards: your ground only** (Nexxus's choice, 2026-12-05). The
+game gives your ground's 12 boards your sub-sponsors' ids
+(`InitStadium` and `0x212f38`), so 233 or 234 signed as a sub-sponsor
+shows there through the retail code. New: when your main sponsor (slot
+0) is 233 or 234, the hook at `0xef270` makes your boards the cycle of
+your first min(*n*, 11) sub-sponsors and the main sponsor; with no
+sub-sponsors all 12 show the main sponsor. Any other main sponsor
+leaves the boards as retail. `sponsor-boards` never draws 233 or 234
+(`stadium.py setboards` refuses them), so no computer club's ground
+shows them.
+
+**The logos.** Nexxus's own pictures (all rights reserved), read from
+LMASTER-Mod's `logos` folder (`nxd-` for 233, `ndg-` for 234) and never
+copied into this repository: the banner for the kit and `_M` logos,
+the square one for the small logo, and the advert board. The build
+takes them from `--logos <folder>` (which turns the switch on), else
+`../LMASTER-Mod/logos`; an edition without them leaves the switch out
+with a note, and the switch named on its own stops. They go on top of
+LMAST Realism's packs when both are built.
+
+**The descriptions** (Nexxus's request, 2026-12-05), in the retail
+descriptions' style and with no place names (Nexxus's choice,
+2026-12-05): the company, then, only in a build without
+`sponsor-eras`, the sentence the operation-4 sponsors use. European
+languages are one line, which the window wraps, no longer than the
+longest retail one; Japanese is two lines of at most 31 characters.
+In English, as built without `sponsor-eras`:
+
+```text
+233: Independent creative house for music, novels, games, streaming and design. Stable performance. No financial troubles.
+234: Gaming arm of Nexxus Drako Multimedia, for Twitch, YouTube and sim racing. Stable performance. No financial troubles.
+```
+
+With `sponsor-eras` (classic, full, max), which strips the operation
+sentence from the descriptions of 1–200, these two lose theirs as
+well (Nexxus's choice, 2026-12-06: "Drop it to match the others").
+The switch cuts them with `sponsor-eras`' own rule
+(`sponsoreras.strip`), so the two cannot drift: English ends after
+"design." and "sim racing.", Japanese keeps its first line, and
+Italian keeps its trailing space, as the stripped retail ones do.
+Language 6 (English's copy) keeps the sentence, as `sponsor-eras`
+leaves that language's 1–200 alone. In full and max both switches
+are in the build, so those editions carry the short texts.
+
+The other languages are in `nexxussponsors.py` (`DESCRIPTIONS`); the
+translations are Claude's and unchecked by a native speaker. Italian
+ends with a space, as 139 of the 200 retail Italian descriptions do.
+The texts name no place and fit the retail line lengths, with and
+without `sponsor-eras` (the selftest checks both variants).
+
+**The test build** (Nexxus's request, 2026-12-05). With `--test-build`
+only, `pwkSponsor_Initialize`'s call at `0x257338` goes to `0xef300`,
+which runs the retail start (`0x257200`) and then signs 234 into your
+slot 0 for 3 seasons (2006–07 to 2008–09) at its record's fee, and puts
+its logo on your kit (`pwkTeam_SetLogoUnif`), so a new career starts
+with Nexxus Drako Gaming.
+
+**Saves.** A career that signs either sponsor stores its id in the
+save. On a disc without the switch that id fails the accessors, and
+`pwkSponsor_CheckPenalty` reads near address 0 at every year end, so
+the switch is in full and max, whose careers save to their own
+folders, and not in lite or classic (Nexxus's rule,
+[above](#the-lmaster-seed)).
+
+**The Japanese release** is left alone (the plan writes nothing and
+gives a note): its packs already hold 233 logos, entry 232 being its
+own `sup_901`, so its ids need a design of their own
+([`TODO.md`](../TODO.md#the-lmaster-mod)).
+
+**Still unknown:** everything in the game: whether they are offered
+as the table says, how the logos look on the kit and screens, the
+boards at your ground (and on the moving boards of places 1–4, where
+they take the blank second frame), the fees on the Sponsor screen, the
+discounts on an audio room and a base's set-up, the test-build
+starter, and saving and loading a career with either signed.
+
 ## The code segment
 
-The LMASTER code segment is at `CAVE` = `0xe0000`, `0xc500` bytes
+The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf400` bytes
 (`patch_disc.CAVE`, `CAVE_SIZE`), loaded from the zero bytes after the
-executable's first segment (`0x57d58` of them, on the PAL and the
-Japanese file alike). It was at `0xf8000` until 2026-11-19: it moved
-down for room, as RAM from `0x94000` to `0x100000` is zero in every
+executable's first segment (`0x57d58` of them from the segment's start
+to `0x4c20a8`, on the PAL and the Japanese file alike). The program
+header loads `0xc500` bytes (`CAVE_LOAD`), and all `0xf400` only in a
+build with `nexxus-sponsors` on the PAL release (`cave_load`), so every
+other build's executable keeps its bytes and its PCSX2 CRC. It was at
+`0xf8000` until 2026-11-19: it moved down for room, as RAM from `0x94000` to `0x100000` is zero in every
 PCSX2 state read (2026-11-19) and the executable starts at `0x100000`.
 Every address below is `CAVE`-relative, so a test result recorded before
 the move names the old address (`0xf8` plus the offset), and the same
@@ -1620,13 +1825,21 @@ offset is meant.
 | `+0xc300` | `0xec300` | the coach's training plan (`TRAIN_TABLE`), 8 rows of 7 words (`training-plan`) |
 | `+0xc400` | `0xec400` | the sponsors' ratings code (`SPONSOR_ERA_CAVE`), 55 words (56 with `--eras-offset`; `sponsor-eras`) |
 | `+0xc4e0` | `0xec4e0` | its table (`SPONSOR_ERA_MAP`), 24 bytes: each rating's place on the scale, the place kept on the scale, the rating at each place |
+| `+0xc500` | `0xec500` | the Nexxus sponsors' accessors (`NEXXUS_DB`): `plSponsor_GetDb`'s at `+0xc500` (19 words), the pointer accessor's at `+0xc54c` (10 words) ([`nexxus-sponsors`](#nexxus-sponsors)) |
+| `+0xc580` | `0xec580` | records 233 and 234 (`NEXXUS_RECORDS`), `0x48` bytes each |
+| `+0xc620` | `0xec620` | the sponsor logo packs' index tables (`NEXXUS_TABLES`), types 5, 6 and 7, 234 rows of 16 bytes each, at `+0xc620`, `+0xd4c0` and `+0xe360` |
+| `+0xf200` | `0xef200` | unused, zero (a discount hook of `nexxus-sponsors` until 2026-12-06) |
+| `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
+| `+0xf300` | `0xef300` | the test builds' starter (`NEXXUS_STARTER`), 28 words, `--test-build` only |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
 table, to `0xc000` for the sponsor tiers' routine and tables, to
 `0xc100` for the routine that reads the live rank, to `0xc300` for the
 third tiers' records, to `0xc400` for the training plan, the first lite
-switch to load the segment, and to `0xc500` for the sponsors' ratings. A
+switch to load the segment, to `0xc500` for the sponsors' ratings, and
+to `0xf400` for the Nexxus sponsors (2026-12-05; RAM to `0x100000` is
+free, above). A
 switch that is off leaves its part zero.
 
 ## Real names
@@ -2235,7 +2448,8 @@ disc, `Intro` waits for LMASTER's own intros, and `Rival` stays out (an
 upscale made from mipmaps, largely incompatible). `Adboards`, the NDM
 board over adidas, went on the disc until 2026-12-05 and is left out
 since (Nexxus's choice), so adidas shows its retail board and the NDM
-logo gets a board of its own through `nexxus-sponsors`.
+logo gets a board of its own at your ground through
+[`nexxus-sponsors`](#nexxus-sponsors).
 
 ## Modern font
 
@@ -2676,6 +2890,8 @@ python SRC/sponsortiers.py check DAT               # the plan's own rules, both 
 python SRC/sponsortiers.py selftest DAT            # the machine code against the plan
 python SRC/sponsoreras.py info DAT                 # the sponsors' ratings by era, and the descriptions
 python SRC/sponsoreras.py selftest DAT             # the ratings code against the plan, emulated
+python SRC/nexxussponsors.py info DAT              # the Nexxus sponsors' records, words and code
+python SRC/nexxussponsors.py selftest DAT          # their code emulated, their packs and text built
 python SRC/uniform.py keepers DAT/PLAYER           # the keeper kits of kit-standards, before and after
 python SRC/clubpresets.py check ISO/DLL/CEDITPRG.REL DAT     # the club-creation presets with the standard
 python SRC/clubpresets.py selftest ISO/DLL/CEDITPRG.REL DAT  # patch, decode again, compare
@@ -2688,6 +2904,7 @@ python SRC/titlebanner.py info DAT/CSE/SC_TITLEBG1.CSP "RobotoCondensed[wght].tt
 `python SRC/regress.py list` shows every check; the ones that cover this
 doc are `manifest`, `patch_disc_switches`, `realnames`, `fontmod`, `titlebanner`,
 `sponsortiers_info`, `sponsortiers_check`, `sponsortiers_selftest`,
+`nexxussponsors_info`, `nexxussponsors_selftest`,
 `clubpresets_info`, `clubpresets_patches`, `clubpresets_check`,
 `clubpresets_selftest`, `uniform_keepers` and `p2state_selftest`
 (`jp_sponsortiers_info`, `jp_sponsortiers_check` and `jp_uniform_keepers`

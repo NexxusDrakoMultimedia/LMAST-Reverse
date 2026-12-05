@@ -36,7 +36,7 @@ its name, or "header"), e.g. MESSAGE/MES.PAC#7 or PRELOAD/SIMFILE0.PAC#Regulatio
 Usage:
     python patch_disc.py locate <image> <path> ...                        # where each file's bytes are
     python patch_disc.py copies <DAT> <target> ...                        # other places holding the same bytes
-    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--version <x.y.z>] [--test-build]
+    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--logos <folder>] [--version <x.y.z>] [--test-build]
     python patch_disc.py patch  <image> --in-place <target>=<file> ... [--copies] [--dat DAT] [--mod <switch>,...]
     python patch_disc.py verify <image> <path>=<file> ...                 # does the image hold these bytes?
     python patch_disc.py switches                                         # the editions, groups and switches
@@ -93,8 +93,8 @@ the groups training-fixes, injury-fixes, restorations, club-fixes,
 match-fixes, text-fixes and title-screen; --mod lmaster-classic adds the
 groups names, stadiums, graphics, eras and players, everything that keeps
 a career's save as the retail game has it, both ways (DOC/LMASTER_MOD.md#the-switch-levels);
---mod lmaster-full adds the groups leagues, stadium-capacity, full-fixes
-and saves to classic, and --mod lmaster-max
+--mod lmaster-full adds the groups leagues, stadium-capacity, full-fixes,
+saves and easter-eggs to classic, and --mod lmaster-max
 adds the difficulty groups harder-economy and balance to full. Lite and
 classic save where the retail game does. Full and
 max always save to their own folders: full's careers in -F, max's in -M
@@ -115,6 +115,7 @@ transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
+easter-eggs (nexxus-sponsors),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits, sponsor-eras),
 players (player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
@@ -129,8 +130,15 @@ out); --version gives the banner its version (else ../LMASTER-Mod/VERSION);
 --test-build makes it read TEST BUILD instead, for a disc that is not a release.
 modern-font is PAL only (the Japanese release skips it with a note); title-banner
 stamps the Japanese release's one title pack, on its stadium photograph.
-third-tier turns on mod-saves and needs --copies and --dat; real-names
-and realism need them too. Each switch also works as a flag of its own
+nexxus-sponsors (two Easter egg main sponsors, ids 233 and 234,
+SRC/nexxussponsors.py) draws their logos and boards from the six pictures in
+--logos <folder> (which turns the switch on, as --realism and --font do theirs),
+or LMASTER-Mod's logos folder beside this repository (an edition without them
+leaves the switch out); it is PAL only (the Japanese
+release skips it with a note), and with --test-build a new career starts
+with Nexxus Drako Gaming as its main sponsor.
+third-tier turns on mod-saves and needs --copies and --dat; real-names,
+realism and nexxus-sponsors need them too. Each switch also works as a flag of its own
 (--skip-tutorial, ...). With switches and no targets,
 `patch <image> <out_image>` is enough.
 
@@ -5146,7 +5154,7 @@ ONE_SEASON_END = (
 # A small MIPS encoder for the code the switches add, so it reads as
 # instructions. Register numbers as the EE names them.
 ZERO, AT, V0, V1, A0, A1, A2, A3, T0, T1, T2 = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
-S0, S1, S2, S5, SP, RA = 16, 17, 18, 21, 29, 31
+S0, S1, S2, S3, S5, SP, RA = 16, 17, 18, 19, 21, 29, 31
 T3, T4, T5, T6, T7, T8, T9 = 11, 12, 13, 14, 15, 24, 25
 
 
@@ -5190,6 +5198,9 @@ def divu(rs, rt): return _r(rs, rt, 0, 0x1B)
 def mfhi(rd): return _r(0, 0, rd, 0x10)
 def mflo(rd): return _r(0, 0, rd, 0x12)
 def movn(rd, rs, rt): return _r(rs, rt, rd, 0x0B)      # if $rt != 0: $rd = $rs
+def movz(rd, rs, rt): return _r(rs, rt, rd, 0x0A)      # if $rt == 0: $rd = $rs
+def xor(rd, rs, rt): return _r(rs, rt, rd, 0x26)
+def slt(rd, rs, rt): return _r(rs, rt, rd, 0x2A)
 NOP = 0
 
 
@@ -5200,7 +5211,8 @@ def words(*ws):
 # The LMASTER code segment. SLES_541.51 has one loadable segment, which
 # ends at file offset 0x46a2dc; the .DVP.overlay sections after it are
 # never loaded. A second PT_LOAD program header (the gap after the first,
-# at 0x54, is zero) loads CAVE_SIZE bytes of them at CAVE, in EE RAM below
+# at 0x54, is zero) loads cave_load bytes of them (CAVE_LOAD, or all CAVE_SIZE with
+# nexxus-sponsors) at CAVE, in EE RAM below
 # the executable that the game leaves zero, above the BIOS's EELOAD
 # (0x82000). Code there is reached from the executable and from every
 # overlay with plain j/jal. The file keeps its size.
@@ -5208,15 +5220,22 @@ def words(*ws):
 # 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
 # to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
 # to 0xc400 for the coach's training plan's 8 rows (training-plan), to 0xc500 for the sponsors'
-# ratings code (sponsor-eras),
+# ratings code (sponsor-eras), to 0xf400 for the Easter egg sponsors' records, logo tables
+# and code (nexxus-sponsors),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
-# (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
-# executable alike, and EE RAM below the executable is free to 0x100000).
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC500
+# (the file's bytes from the cave's start are zero for 0x57d58, to 0x4c20a8, on the PAL and
+# the Japanese executable alike, and EE RAM below the executable is free to 0x100000).
+# The program header loads CAVE_LOAD bytes, and all CAVE_SIZE only in a build with
+# nexxus-sponsors (cave_load, set by cmd_patch), so every other build's executable keeps
+# its bytes and its PCSX2 CRC.
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xF400
+CAVE_LOAD = 0xC500
+cave_load = CAVE_LOAD
+assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
-assert TRAIN_TABLE == CAVE + 0xC300 and TRAIN_TABLE + 8 * 7 * 4 <= CAVE + CAVE_SIZE
+assert TRAIN_TABLE == CAVE + 0xC300 and TRAIN_TABLE + 8 * 7 * 4 <= CAVE + CAVE_LOAD
 PHDR2 = 0x54
 PAL_SEGMENT_END = 0x46A2DC      # the first segment's file end; the cave's file offset follows it by 0x74
 PWORK_GETTER = 0x21D6E0         # plPwork_GetPwork: lui $v1, hi; jr $ra; lw $v0, lo($v1)
@@ -5364,8 +5383,8 @@ def save_expand_cave(build):
 
 def phdr2(build):
     """The second program header: PT_LOAD, the build's cave file offset at
-    CAVE, RWX."""
-    return struct.pack("<8I", 1, build.cave_file, CAVE, CAVE, CAVE_SIZE, CAVE_SIZE, 7, 0x10)
+    CAVE, RWX, cave_load bytes."""
+    return struct.pack("<8I", 1, build.cave_file, CAVE, CAVE, cave_load, cave_load, 7, 0x10)
 
 
 def code_segment_words(f, img):
@@ -5975,7 +5994,7 @@ def plan_club_eras(f, img, adopted=()):
 SPONSOR_ERA_CAVE, SPONSOR_ERA_MAP = CAVE + 0xC400, CAVE + 0xC4E0
 SPONSOR_ERA_HOOK = 0x160E8C
 SPONSOR_ERA_CODE = (SPONSOR_ERA_HOOK,)      # the Japanese build's is found with gamever.py
-assert SPONSOR_ERA_MAP + 0x18 <= CAVE + CAVE_SIZE
+assert SPONSOR_ERA_MAP + 0x18 <= CAVE + CAVE_LOAD
 SPONSOR_DESC_CATEGORY = 950
 
 
@@ -6065,6 +6084,304 @@ def plan_sponsor_eras(f, img, adopted=()):
         new, _ = sponsoreras.strip_file(data)
         if new is not None:
             jobs += diff_jobs(e.path, off, data, new, why)
+    return jobs, notes
+
+
+# nexxus-sponsors (LMASTER full and max, the easter-eggs group; Nexxus's idea and choices,
+# 2026-12-04/06; nexxussponsors.py, DOC/LMASTER_MOD.md#nexxus-sponsors): two main sponsors
+# after every existing id, 233 Nexxus Drako Multimedia (size 1, 50% off an audio room as
+# your main sponsor, 30% as a sub) and 234 Nexxus Drako Gaming (size 6, the same off a club
+# base's set-up in Oceania), offered as the others are. PAL release only. The discounts are
+# the records' own pairs (+0x32/+0x33, +0x34/+0x35), which pwkSponsor_GetDiscount
+# (SIMPRG.REL 0x16c5e0) reads as it does every record's, so its code is left retail.
+# Their records are in the code segment (CAVE + 0xc580), and the SIMPRG.REL accessors reach
+# them through their failure paths: plSponsor_GetDb's `jr $ra` at 0x160dd0 (its delay slot's
+# `addiu $v0, $zero, -1` still runs; $a1 the id, $a2 the caller's buffer, which may be
+# unaligned) and the pointer accessor's at 0x160ebc (`move $v0, $zero` still runs; $a0 the
+# id) jump to the code at CAVE + 0xc500, which serves ids 233 and 234 and returns as the
+# function did for any other. The count leaf 0x160db8 returns 234, so the offer scan
+# (0x169818) reaches them (213-232 fail GetDb and are skipped at 0x169880); the taken
+# table (0x169448/0x169458) is sized from the word 0x23d9b8, 235 bytes so index 234 is in
+# bounds, and 0x16c300's id loop, which calls the pointer accessor with no NULL check, keeps
+# to 1-212. CAVE + 0xf200-0xf270 is left zero (an earlier discount hook's room). The three
+# sponsor logo packs gain
+# entries 232 and 233, so the executable's index tables (0x34d3d8[5..7]) move to the code
+# segment with 234 rows (CAVE + 0xc620) and its counts (0x519918[5..7]) become 234;
+# ADT_TEXCMN gains the boards 419 and 420, which GAMEPRG.REL 0x1d31b8 gives board values
+# 233 and 234 (nexxussponsors.BOARD_WORDS). The boards show only at your own ground:
+# InitStadium's `b 0x21373c` (SLES 0x213688, the end of the loop that gives your home
+# ground's 12 boards your sub-sponsors' ids; `lw $v0, 0($s5)` in its delay slot) jumps to
+# CAVE + 0xf270, which, when your main sponsor (slot 0, sp + 0xa0) is 233 or 234, makes the
+# boards the cycle of your first min(subs, 11) sub-sponsors and the main sponsor. With
+# --test-build, pwkSponsor_Initialize's jal 0x257200 (SLES 0x257338) calls CAVE + 0xf300,
+# which runs it, then signs 234 into slot 0 for NEXXUS_STARTER_TERM seasons from 2006-07.
+# With sponsor-eras in the build, the two descriptions lose their operation sentence by
+# that switch's own rule (nexxussponsors.descriptions, through sponsoreras.strip).
+NEXXUS_DB, NEXXUS_RECORDS, NEXXUS_TABLES = CAVE + 0xC500, CAVE + 0xC580, CAVE + 0xC620
+NEXXUS_HOMEBOARD, NEXXUS_STARTER = CAVE + 0xF270, CAVE + 0xF300
+assert SPONSOR_ERA_MAP + 0x18 <= NEXXUS_DB and NEXXUS_DB + 0x80 == NEXXUS_RECORDS
+assert NEXXUS_RECORDS + 2 * 0x48 <= NEXXUS_TABLES and NEXXUS_TABLES + 3 * 234 * 0x10 <= NEXXUS_HOMEBOARD
+assert NEXXUS_STARTER + 0x100 == CAVE + CAVE_SIZE
+NEXXUS_FIRST = 233
+NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE, NEXXUS_PIN = 0x160DBC, 0x23D9B8, 0x16C470    # SIMPRG.REL
+NEXXUS_DB_FAIL, NEXXUS_PTR_FAIL = 0x160DD0, 0x160EBC
+NEXXUS_HOMEBOARD_AT, NEXXUS_HOMEBOARD_BACK = 0x213688, 0x21373C                     # SLES_541.51
+NEXXUS_STARTER_AT, NEXXUS_START_COPY = 0x257338, 0x257200
+NEXXUS_TEAM_POINTER, NEXXUS_SET_LOGO, NEXXUS_SLOTS = 0x257148, 0x26E3B0, 0x11CC4
+NEXXUS_STARTER_TERM = 3          # seasons, 2006-07 to 2008-09 (main terms run 1 to 5)
+NEXXUS_FILES = ["0SYSTEM/SPONSOR_TEXTURE.PAC", "0SYSTEM/SPONSOR_TEXTURE_M.PAC",
+                "0SYSTEM/SPONSOR_TEXTURE_S.PAC", "STADIUM/ADT_TEXCMN.PAC"]
+nexxus_logos = None              # set by main from --logos
+# Where the logos are looked for when --logos isn't given: a LMASTER-Mod clone beside this
+# repository (as --font and --realism find theirs).
+NEXXUS_LOGOS_SUGGESTED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                      "..", "LMASTER-Mod", "logos")
+test_build = False               # set by main from --test-build
+nexxus_fee_cut = False           # set by main: sponsor-fees cuts the two records' +0x14 and +0x18 too
+nexxus_strip = False             # set by main: sponsor-eras is in the build, so the two descriptions
+                                 # lose their operation sentence by its rule (Nexxus's choice, 2026-12-06)
+nexxus_packs = {}                # norm(file) -> a logo pack as the target hook left it (the tables' rows)
+nexxus_blobs = {}                # the logos made from the pictures, once per run
+
+
+def nexxus_logos_found():
+    """The logos folder for the switch: --logos, else the suggested one; None without the
+    six pictures."""
+    import nexxussponsors
+    folder = nexxus_logos or NEXXUS_LOGOS_SUGGESTED
+    return folder if nexxussponsors.logos_found(folder) else None
+
+
+def _hilo(addr):
+    hi = (addr + 0x8000) >> 16
+    return hi, addr - (hi << 16)
+
+
+def nexxus_db_words():
+    """plSponsor_GetDb's failure path (`j` at 0x160dd0, $v0 already -1): ids 233 and 234
+    copy their record a byte at a time into the buffer ($a2) and return 0; any other id
+    returns -1. Writes only $v0, $v1, $a0, $a2, $a3 and $t0, as the function's copy does."""
+    hi, lo = _hilo(NEXXUS_RECORDS)
+    return _asm(NEXXUS_DB, [
+        addiu(V1, A1, -NEXXUS_FIRST), sltiu(A3, V1, 2),
+        ("beqz", A3, "fail"), NOP,
+        lui(A0, hi),
+        ("beqz", V1, "copy"), addiu(A0, A0, lo),            # record 233
+        addiu(A0, A0, 0x48),                                # record 234
+        ("label", "copy"),
+        addiu(T0, ZERO, 0x48),
+        ("label", "loop"),
+        lbu(V1, 0, A0), addiu(T0, T0, -1), sb(V1, 0, A2), addiu(A0, A0, 1),
+        ("bnez", T0, "loop"), addiu(A2, A2, 1),
+        jr(RA), addu(V0, ZERO, ZERO),
+        ("label", "fail"),
+        jr(RA), NOP])
+
+
+def nexxus_ptr_at():
+    return NEXXUS_DB + 4 * len(nexxus_db_words())
+
+
+def nexxus_ptr_words():
+    """The pointer accessor's failure path (`j` at 0x160ebc, $v0 already 0): the record's
+    address for ids 233 and 234, 0 for any other. Writes only $v0 and $v1."""
+    hi, lo = _hilo(NEXXUS_RECORDS)
+    return _asm(nexxus_ptr_at(), [
+        addiu(V1, A0, -NEXXUS_FIRST), sltiu(V1, V1, 2),
+        ("beqz", V1, "out"), addiu(V1, A0, -NEXXUS_FIRST),
+        lui(V0, hi),
+        ("beqz", V1, "out"), addiu(V0, V0, lo),
+        addiu(V0, V0, 0x48),
+        ("label", "out"),
+        jr(RA), NOP])
+
+
+def nexxus_homeboard_words():
+    """InitStadium from the `j` at 0x213688 (its delay slot's `lw $v0, 0($s5)` has run): when
+    slot 0 (sp + 0xa0) holds 233 or 234, your ground's 12 boards ($s5 + 0x79) become the
+    cycle of the first k = min($s3, 11) sub-sponsors and the main sponsor, rewritten in
+    place (board[i] = board[i mod (k + 1)], or the main one at k); then back to 0x21373c.
+    Writes only $t0-$t9; $v0 as retail."""
+    return _asm(NEXXUS_HOMEBOARD, [
+        lw(T0, 0xA0, SP), addiu(T1, T0, -NEXXUS_FIRST), sltiu(T1, T1, 2),
+        ("beqz", T1, "out"), slti(T2, S3, 12),
+        addiu(T3, ZERO, 11), movn(T3, S3, T2),               # k = min($s3, 11): the main sponsor's place
+        addiu(T4, S5, 0x79), move(T5, ZERO), move(T6, ZERO),  # the boards, i, j = i mod (k + 1)
+        ("label", "loop"),
+        addu(T7, T4, T6), lbu(T8, 0, T7),
+        xor(T9, T6, T3), movz(T8, T0, T9),                   # j == k: the main sponsor
+        addu(T7, T4, T5), sb(T8, 0, T7),
+        addiu(T6, T6, 1), slt(T9, T3, T6), movn(T6, ZERO, T9),
+        addiu(T5, T5, 1), slti(T9, T5, 12),
+        ("bnez", T9, "loop"), NOP,
+        ("label", "out"),
+        j(NEXXUS_HOMEBOARD_BACK), lw(V0, 0, S5)])
+
+
+def nexxus_starter_words():
+    """pwkSponsor_Initialize's call at 0x257338: 0x257200 (the start records) as before, then
+    slot 0 of the club block (getPwkTeamPointer + 0x11cc4) holds 234, served 0 and length
+    NEXXUS_STARTER_TERM + 1 (the opening playoffs' two year starts leave it as a week-1
+    signing), +7 = 1 as signing leaves it, record 234's fee (+0x14), and
+    pwkTeam_SetLogoUnif(0, 234) puts its logo on your kit."""
+    hi, lo = _hilo(NEXXUS_RECORDS + 0x48 + 0x14)
+    out = _asm(NEXXUS_STARTER, [
+        addiu(SP, SP, -0x20), sd(RA, 0, SP), sq(S0, 0x10, SP),
+        jal(NEXXUS_START_COPY), NOP,
+        jal(NEXXUS_TEAM_POINTER), NOP,
+        ("beqz", V0, "done"),
+        lui(V1, NEXXUS_SLOTS >> 16),
+        addu(S0, V0, V1),
+        addiu(V0, ZERO, NEXXUS_FIRST + 1), sw(V0, NEXXUS_SLOTS & 0xFFFF, S0),
+        sb(ZERO, (NEXXUS_SLOTS & 0xFFFF) + 4, S0),
+        addiu(V0, ZERO, NEXXUS_STARTER_TERM + 1), sb(V0, (NEXXUS_SLOTS & 0xFFFF) + 5, S0),
+        sb(ZERO, (NEXXUS_SLOTS & 0xFFFF) + 6, S0),
+        addiu(V0, ZERO, 1), sb(V0, (NEXXUS_SLOTS & 0xFFFF) + 7, S0),
+        lui(T0, hi), lw(V0, lo, T0), sw(V0, (NEXXUS_SLOTS & 0xFFFF) + 0xC, S0),
+        move(A0, ZERO), jal(NEXXUS_SET_LOGO), addiu(A1, ZERO, NEXXUS_FIRST + 1),
+        ("label", "done"),
+        ld(RA, 0, SP), lq(S0, 0x10, SP), jr(RA), addiu(SP, SP, 0x20)])
+    if NEXXUS_STARTER + 4 * len(out) > CAVE + CAVE_SIZE:
+        raise ValueError("nexxus-sponsors' starter outgrows the code segment")
+    return out
+
+
+def nexxus_simprg_changes():
+    """[(SIMPRG.REL offset, old word, new word, why)]. pwkSponsor_GetDiscount (0x16c5e0) is
+    not among them: it reads the two records' discount pairs as it reads every record's."""
+    out = [(NEXXUS_COUNT_LEAF, addiu(V0, ZERO, 0xD4), addiu(V0, ZERO, 0xEA),
+            "the sponsor count is 234: the offer scan reaches 233 and 234"),
+           (NEXXUS_TAKEN_SIZE, 0xD4, 0xEB, "the taken table holds 235 ids"),
+           (NEXXUS_PIN, move(S3, V0), addiu(S3, ZERO, 0xD4), "0x16c300's id loop keeps to 1-212"),
+           (NEXXUS_DB_FAIL, jr(RA), j(NEXXUS_DB), "plSponsor_GetDb serves 233 and 234"),
+           (NEXXUS_PTR_FAIL, jr(RA), j(nexxus_ptr_at()), "the record pointer serves 233 and 234")]
+    return out
+
+
+def nexxus_simprg_problems(rel_path):
+    """Problems with nexxus_simprg_changes() in the SIMPRG.REL at `rel_path`: an old word
+    that differs, a word that is a relocation site or a delay slot."""
+    import snr2
+    m = snr2.Snr2(rel_path)
+    sites = set(m.ext_by_site()) | {site for site, _ in m.local}
+    bad = []
+    for off, old, new, why in nexxus_simprg_changes():
+        held = struct.unpack_from("<I", m.data, off)[0]
+        if held != old:
+            bad.append("%#x holds %08x, not %08x" % (off, held, old))
+        if off in sites:
+            bad.append("%#x is a relocation site" % off)
+        prev = struct.unpack_from("<I", m.data, off - 4)[0]
+        if off not in (NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE) and (
+                prev >> 26 in (1, 2, 3, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or
+                (prev >> 26 == 0 and prev & 0x3F in (8, 9))):
+            bad.append("%#x is a delay slot" % off)
+    return bad
+
+
+def nexxus_homeboard_changes():
+    """[(SLES address, old, new, why)]."""
+    return [(NEXXUS_HOMEBOARD_AT, beqz(ZERO, 0x2C), j(NEXXUS_HOMEBOARD),
+             "InitStadium: your ground's boards take your main sponsor when it is 233 or 234")]
+
+
+def nexxus_starter_changes():
+    """[(SLES address, old, new, why)]: the test builds only."""
+    return [(NEXXUS_STARTER_AT, jal(NEXXUS_START_COPY), jal(NEXXUS_STARTER),
+             "pwkSponsor_Initialize: a new career starts with 234 as the main sponsor (test build)")]
+
+
+def nexxus_code_regions(exe, rel, cut=None):
+    """[(address, bytes, what)] in the code segment, but the logo tables (from the final
+    packs) and the test builds' starter: the accessors, the records (copies of the image's
+    own SIMPRG.REL records with their own fees and discounts; `cut` sponsor-fees' rule for
+    the fees it cuts) and the boards' code."""
+    import nexxussponsors as ns
+    if (ns.CAVE, ns.DB_CODE, ns.RECORDS, ns.HOMEBOARD_CODE, ns.STARTER_CODE,
+            ns.CAVE_END, ns.TABLES[5]) != (CAVE, NEXXUS_DB, NEXXUS_RECORDS,
+                                           NEXXUS_HOMEBOARD, NEXXUS_STARTER, CAVE + CAVE_SIZE,
+                                           NEXXUS_TABLES):
+        raise ValueError("nexxussponsors.py's code segment layout differs from patch_disc.py's")
+    code = words(*nexxus_db_words(), *nexxus_ptr_words())
+    if NEXXUS_DB + len(code) > NEXXUS_RECORDS:
+        raise ValueError("nexxus-sponsors' accessors outgrow their space")
+    return [(NEXXUS_DB, code, "the accessors of records 233 and 234"),
+            (NEXXUS_RECORDS, ns.records(rel, exe, cut), "records 233 and 234"),
+            (NEXXUS_HOMEBOARD, words(*nexxus_homeboard_words()), "your ground's main-sponsor board")]
+
+
+def target_nexxus_sponsors(file, data):
+    """A MES.PAC target with the two sponsors' names and descriptions, a logo pack with
+    their logos (kept for the plan's index tables), ADT_TEXCMN with their boards."""
+    import nexxussponsors as ns
+    file = norm(file)
+    if file == norm(MES_FILE):
+        return ns.apply_text(data, nexxus_strip)[0]
+    folder = nexxus_logos_found()
+    if file in {norm(p) for p in NEXXUS_FILES} and folder is None:
+        raise ValueError("--mod nexxus-sponsors needs --logos <LMASTER-Mod's logos folder>")
+    if file == norm(ns.ADT_FILE):
+        return ns.append_boards(data, folder)
+    for p in ns.PACKS:
+        if file == norm(p):
+            if p not in nexxus_blobs:
+                nexxus_blobs.update(ns.make_logos(folder, {p: data}))
+            new = ns.append_pack(data, nexxus_blobs[p])
+            nexxus_packs[file] = new
+            return new
+    return data
+
+
+def file_nexxus_sponsors(f, img, dat):
+    """[(target, data)] for --mod nexxus-sponsors: MES.PAC and the four texture packs as the
+    disc has them, for target_nexxus_sponsors; none on the Japanese release."""
+    if img.port is not None:
+        return []
+    return [(t, read_file(f, img, t)[1]) for t in [MES_FILE] + NEXXUS_FILES]
+
+
+def plan_nexxus_sponsors(f, img, adopted=()):
+    """Jobs for --mod nexxus-sponsors: the code segment, the records, code and logo tables in
+    it, and the words of SIMPRG.REL, the executable and GAMEPRG.REL that reach them. The
+    text and the packs are whole files (file_nexxus_sponsors, target_nexxus_sponsors)."""
+    import nexxussponsors as ns
+    if img.port is not None:
+        return [], ["note: nexxus-sponsors is for the PAL release for now (the Japanese packs "
+                    "already hold 233 logos, entry 232 its own sup_901): left out"]
+    if cave_load != CAVE_SIZE:
+        # Its code and records sit past CAVE_LOAD: without the whole segment loaded, the
+        # accessors would jump into RAM the program header leaves zero.
+        raise ValueError("nexxus-sponsors needs the whole code segment loaded (cave_load "
+                         "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
+    if [norm(p) for p in ns.PACKS] + [norm(ns.ADT_FILE)] != [norm(p) for p in NEXXUS_FILES]:
+        raise ValueError("nexxussponsors.py's packs differ from patch_disc.py's NEXXUS_FILES")
+    packs = {p: nexxus_packs.get(norm(p)) for p in ns.PACKS}
+    if None in packs.values():
+        raise ValueError("nexxus-sponsors: the logo packs weren't built (its target hook didn't run)")
+    _, exe = read_file(f, img, SLES_FILE)
+    _, rel = read_file(f, img, NEGO_FILE)
+    tables, table_words = ns.table_changes(exe, packs)
+    regions = nexxus_code_regions(exe, rel, income_cut if nexxus_fee_cut else None) + tables
+    sles = table_words + nexxus_homeboard_changes()
+    if test_build:
+        regions.append((NEXXUS_STARTER, words(*nexxus_starter_words()), "the test build's starter"))
+        sles += nexxus_starter_changes()
+    changes = list(code_segment_words(f, img)) + _region_jobs(f, img, regions)
+    changes += [simprg_word(off, old, new, why) for off, old, new, why in nexxus_simprg_changes()]
+    changes += [sles_word(addr, old, new, why) for addr, old, new, why in sles]
+    changes += [(GAME_FILE, off, struct.pack("<I", old), struct.pack("<I", new),
+                 "%s 0x%x (board %s)" % (GAME_FILE, off, why)) for off, old, new, why in ns.BOARD_WORDS]
+    jobs, notes = word_jobs(f, img, "nexxus-sponsors", changes)
+    notes += ["note: nexxus-sponsors: put the names and descriptions of 233 and 234 in %s, their "
+              "logos in the three sponsor logo packs and their boards in %s" % (MES_FILE, ns.ADT_FILE)]
+    if nexxus_fee_cut:
+        notes.append("note: nexxus-sponsors: their fees cut as sponsor-fees cuts the others'")
+    if nexxus_strip:
+        notes.append("note: nexxus-sponsors: their descriptions end before their operation, "
+                     "as sponsor-eras makes the others'")
+    if test_build:
+        notes.append("note: nexxus-sponsors: test build: a new career starts with Nexxus Drako "
+                     "Gaming (234) as its main sponsor")
     return jobs, notes
 
 
@@ -6299,8 +6616,8 @@ def plan_sponsor_tiers(f, img, adopted=()):
     # the ranking holds 459 clubs (clubs 442-459 have records and are ranked like the others).
     ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
     pick = sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last, CaveBuild(f, img).pwork, ranked)
-    if SPONSOR_PICK + 4 * len(pick) > CAVE + CAVE_SIZE:
-        raise ValueError("the sponsor tiers' routine outgrows the code segment")
+    if SPONSOR_PICK + 4 * len(pick) > TIER_RECORDS:
+        raise ValueError("the sponsor tiers' routine outgrows its space before the third tier's records")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
         f, img, [(SPONSOR_PICK, words(*pick), "the sponsor tiers' routine"),
                  (SPONSOR_TIERS, table, "the sponsor tiers' tables")])
@@ -7927,6 +8244,11 @@ SWITCHES = (
      "Sponsors: each sponsor's operation rating changes every 3 seasons, a third of the "
      "sponsors each year, one step better or worse or the same; the descriptions drop their "
      "sentences on the operation (LMASTER classic, full and max)"),
+    ("nexxus-sponsors", plan_nexxus_sponsors, [NEGO_FILE, SLES_FILE, GAME_FILE],
+     "Easter egg: two new main sponsors, Nexxus Drako Multimedia (233) and Nexxus Drako "
+     "Gaming (234), with their logos, boards at your own ground and a discount (50% as your "
+     "main sponsor, 30% as a sub) on an audio room (233) or a club base's set-up in Oceania (234) "
+     "(PAL release; needs --logos <LMASTER-Mod's logos folder>, --copies and --dat)"),
     ("realism", plan_realism, REALISM_FILES,
      "Graphics: LMAST Realism's crests and match pictures in the texture packs, and a "
      "2 px transparent edge on the licensed crests; needs --realism <pack folder>, "
@@ -7981,10 +8303,13 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "club-kits": (target_random_sponsors, [UNIFORM_FILE], UNIFORM_PACKS),
                 # After real-names: it drops the descriptions' last sentences, whatever
                 # the names before them.
-                "sponsor-eras": (target_sponsor_eras, [MES_FILE], [])}
+                "sponsor-eras": (target_sponsor_eras, [MES_FILE], []),
+                # Last: its names and descriptions are new entries, and its logos go on
+                # LMAST Realism's packs (realism writes them first).
+                "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-sponsors")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
@@ -7998,8 +8323,11 @@ HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits"
 SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
-                "title-banner": file_title_banner, "player-editor": file_player_editor}
-SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor")
+                "title-banner": file_title_banner, "player-editor": file_player_editor,
+                "nexxus-sponsors": file_nexxus_sponsors}
+SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors")
+# Switches whose plan writes no bytes (their files are all whole files above).
+WHOLE_FILES_ONLY = ("realism",)
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
                                                   "tier-uids", "one-season-end", "tier-menu")}
@@ -8048,6 +8376,7 @@ GROUPS = (       # (name, title, switches)
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner",)),
     ("saves", "Separate saves", ("mod-saves",)),
+    ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
@@ -8070,7 +8399,8 @@ GROUPS = (       # (name, title, switches)
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
 CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players")
-FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves")
+FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves",
+                                "easter-eggs")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),
@@ -8329,8 +8659,11 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
         cso.cmd_extract(image, out)
         image, out, in_place = out, None, True
     img = Image(image)
-    global save_letter, board_fees
+    global save_letter, board_fees, cave_load
     save_letter = edition_letter(mods)
+    # The whole code segment only with nexxus-sponsors on the PAL release: every other
+    # build's executable keeps the size it had before the segment grew.
+    cave_load = CAVE_SIZE if "nexxus-sponsors" in mods and img.port is None else CAVE_LOAD
     if "sponsor-boards" in mods:
         with open(image, "rb") as g:
             board_fees = read_board_fees(g, img)     # the target hook has no image of its own
@@ -8472,6 +8805,10 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
                 PAL_EXE_FILE) else norm(p) for p in files} - mine)
             if img.port is not None and name in PAL_ONLY_HOOKS:
                 clash = set()             # it edits nothing on the Japanese release
+            if name in WHOLE_FILES_ONLY:
+                # Its plan writes no bytes, so another switch's whole file (nexxus-sponsors'
+                # logo packs, where LMAST Realism has no picture for them) is no clash.
+                clash -= set().union(*(v for k, v in adopted.items() if k != name))
             if clash:
                 raise SystemExit("--mod %s edits %s; don't patch it as a target too"
                                  % (name, ", ".join(sorted(clash))))
@@ -8631,6 +8968,10 @@ def main(argv):
     font_face = _opt(args, "--font", None)
     if font_face:
         values.append("modern-font")
+    global nexxus_logos
+    nexxus_logos = _opt(args, "--logos", None)
+    if nexxus_logos:
+        values.append("nexxus-sponsors")      # as --realism and --font add their switches
     global banner_version, banner_edition, banner_test
     banner_version = _opt(args, "--version", None)
     mods = parse_mods(values)
@@ -8658,6 +8999,21 @@ def main(argv):
             mods.discard("realism")   # an edition or group without the pack: no textures
             print("note: realism skipped (give --realism <the pack's folder>, or clone "
                   "LMAST-Realism beside this repository)")
+    global test_build, nexxus_fee_cut, nexxus_strip
+    test_build = banner_test
+    nexxus_fee_cut = "sponsor-fees" in mods
+    nexxus_strip = "sponsor-eras" in mods
+    if "nexxus-sponsors" in mods and not nexxus_logos_found():
+        if any(n == "nexxus-sponsors" for v in values for n in v.lower().split(",")) or nexxus_logos:
+            raise SystemExit("--mod nexxus-sponsors needs --logos <LMASTER-Mod's logos folder>"
+                             if not nexxus_logos else "--logos %s: not the six logo pictures there"
+                             % nexxus_logos)
+        mods.discard("nexxus-sponsors")   # an edition or group without the logos: left out
+        print("note: nexxus-sponsors skipped (give --logos <LMASTER-Mod's logos folder>, or "
+              "clone LMASTER-Mod beside this repository)")
+    elif "nexxus-sponsors" in mods and not nexxus_logos:
+        print("note: nexxus-sponsors: using %s (--logos picks another)"
+              % os.path.normpath(NEXXUS_LOGOS_SUGGESTED))
     dat =_opt(args, "--dat", "DAT" if os.path.isdir("DAT") else None)
     offset = _opt(args, "--eras-offset", None)
     if offset is not None:

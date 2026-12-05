@@ -180,7 +180,7 @@ can play or share.
    `--mod lmaster-full,balance`. What each group does is in
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels), and
    [`INSTALL.md`](INSTALL.md#4-building-a-patch) has a line on each.
-   Three groups need a note:
+   Five groups need a note:
    - **Separate saves** (the `saves` group) keeps the modded disc's
      careers apart from the original game's. LMASTER full and max always
      have it, and the line beside the buttons shows the letters the
@@ -210,6 +210,15 @@ can play or share.
      leaves the banner out, with a note, if it finds none. Where it
      looks, and where the version comes from, is in
      [`INSTALL.md`](INSTALL.md#4-building-a-patch).
+   - **Easter eggs** (LMASTER full and max) holds `nexxus-sponsors`,
+     two new main sponsors, Nexxus Drako Multimedia and Nexxus Drako
+     Gaming ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors)).
+     The **Nexxus logos folder** box holds the folder of their six
+     pictures, LMASTER-Mod's `logos` (a clone beside this project is
+     filled in for you; change it with Browse). The editor passes it to
+     the build only when the switch is ticked and the folder holds the
+     pictures; without them the window asks before it builds, and the
+     switch is left out.
 
    The **test tools** (the tutorial skip and the debug menu) are in no
    edition. They sit below a divider and are ticked by hand.

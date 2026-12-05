@@ -745,6 +745,35 @@ never with `--skip-tutorial`, which skips the opening playoffs
       [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)),
       and whether negotiations feel different
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
+- [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
+      `easter-eggs` group, full and max; the test disc is
+      `LMAST-test-nxd3.iso`, a max test build:
+      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-nxd3.iso
+      --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
+      --font "<RobotoCondensed[wght].ttf>" --test-build`, with
+      LMASTER-Mod's `logos` folder beside the repository). *Short* for
+      the first part: a new career starts with Nexxus Drako Gaming signed
+      as the main sponsor. See its name, description (ending before
+      the operation sentence, as the others' do on this build), fee
+      (£1,550,000 as a main sponsor; the test build signs it at that
+      fee) and
+      discount line ("50% discount for establishing club bases in
+      Oceania") on the Sponsor screen, its logo on your kit, and its
+      board at your ground in a home match (all 12 boards with no
+      sub-sponsors; with some, theirs and Nexxus Drako Gaming's in turn,
+      the moving boards included). Then see the set-up cost of a club
+      base in Oceania at half price, set against the same base with
+      another main sponsor (the base's upkeep and investment stay
+      full price). Longer: with a big club (status band 5 or more),
+      Nexxus Drako Multimedia among the main sponsor offers over a few
+      Sponsor screens at £8,750,000 times the business cycle's factor
+      (this max build has `sponsor-fees`; £15,500,000 without it),
+      signed, its logo and board as above,
+      and an audio room at half price (30% off with Nexxus Drako
+      Multimedia signed as a sub-sponsor instead; Nexxus Drako Gaming
+      as a sub gives 30% off a base's set-up in Oceania). Last, save
+      and load a career with either signed, past a year end. Credit pending
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch
       "<the PAL image>" LMAST-test-editor4.iso --mod player-editor,retail-text

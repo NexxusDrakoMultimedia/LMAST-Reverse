@@ -316,6 +316,11 @@ def checks():
         ("sponsortiers_selftest", ["sponsortiers.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_info", ["sponsoreras.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_selftest", ["sponsoreras.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        # Without --logos the selftest draws stand-in logos, so its output is the same on
+        # every machine (LMASTER-Mod's logos are not in this repository).
+        ("nexxussponsors_info", ["nexxussponsors.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        ("nexxussponsors_selftest", ["nexxussponsors.py", "selftest", "DAT"],
+         ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The PCSX2 state checker's own test (a synthetic memory image; no state file needed).
         ("p2state_selftest", ["p2state.py", "selftest"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The combination watcher's reads and watch logic, on a synthetic memory image.
@@ -406,7 +411,8 @@ def _jp(arg):
 # title pictures).
 JP_SKIP = {"plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
            "p2state_selftest",
-           "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
+           "callnames", "callnames_list",   # PAL only: the Japanese PBDATA_EU.PAC is empty
+           "nexxussponsors_info", "nexxussponsors_selftest"}   # nexxus-sponsors is a PAL switch
 
 
 def jp_checks(pal):

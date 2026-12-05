@@ -137,6 +137,36 @@ own copies instead: `STADIUM/ADT_TEXCMN.PAC` entries 7–211 are logos
 for the stadium boards has to go there; `patch_disc.py --copies`
 compares stored bytes, so it doesn't find these copies.
 
+**The executable's own indexes** (**confirmed**,
+`CFcEuro_CommonTexture::Execute` `0x105e00`). The game never reads these
+packs' headers. Each type has a table of 16-byte rows {byte offset, byte
+size, 0, 0} built into the executable, one row per entry, and a count:
+
+| Type | Pack | Table (pointer at) | Count (at) |
+|---|---|---|---|
+| 5 | `SPONSOR_TEXTURE.PAC` | `0x34a858` (`0x34d3ec`) | 232 (`0x51992c`) |
+| 6 | `SPONSOR_TEXTURE_M.PAC` | `0x34b6d8` (`0x34d3f0`) | 232 (`0x519930`) |
+| 7 | `SPONSOR_TEXTURE_S.PAC` | `0x34c558` (`0x34d3f4`) | 232 (`0x519934`) |
+
+The pointers are `0x34d3d8[type]` and the counts `0x519918[type]`. An
+index at or past the count becomes entry 0, sponsor 1's logo (`slt` at
+`0x105e88`, `movn` at `0x105e90`). The code reads offset >> 11 as the
+first sector and (size >> 11) + 1 sectors (`0x105ed8`–`0x105eec`). The
+three tables sit end to end, and type 7's ends where the pointers start,
+so a pack that gains an entry needs its table moved. Every row equals the
+pack's own header row (**empirical**, all 3 × 232 rows). The Japanese
+release has 233 entries in types 5 and 7 (entry 232 is its own
+`sup_901` / `BG_IP_ADT_901`) and 231 in type 6
+([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md)).
+
+The LMASTER Mod's `nexxus-sponsors` (PAL only) appends entries 232 and
+233 (sponsors 233 and 234) to all three packs, copies the three tables
+with 234 rows into the LMASTER code segment (`0xec620`, `0xed4c0`,
+`0xee360`), points `0x34d3ec`–`0x34d3f4` at them and sets the three
+counts to 234. Existing entries keep their offsets, as the header has
+room for the new rows; each pack grows and moves to the end of
+`DATA.ISO` ([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)).
+
 ## `COLORDATATABLE.TBB`
 
 One `TBL1` table, 308 bytes: 77 colours of 4 bytes, R, G, B, A.

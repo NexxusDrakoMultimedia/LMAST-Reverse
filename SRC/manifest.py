@@ -32,6 +32,7 @@ release again gives the same file; its writes are the same each time.
 Usage:
     python manifest.py make <out.json> [--mod <switch>,...] [--eras-offset <0-9>]
                         [--skip-nation <nation>] [--font <font.ttf>] [--realism <folder>]
+                        [--logos <folder>]
                         [--version <x.y.z>] [--test-build] [--log <patch_disc output.txt>]
                         [--no-date] [--no-writes] [--patch <file.xdelta>]
                         [--vanilla-sha1 <hex>] [--vanilla-redump <number>]
@@ -312,7 +313,7 @@ def rebuild_args(m):
     import patch_disc
     mods = patch_disc.mod_names({s["name"] for s in m["switches"]})
     out = ["--mod", ",".join(mods)] if mods else []
-    for key in ("eras-offset", "skip-nation", "font", "realism", "version"):
+    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version"):
         if key in m["options"]:
             out += ["--" + key, str(m["options"][key])]
     if m["options"].get("test-build"):
@@ -327,16 +328,18 @@ def options_from(args):
     while "--mod" in args:
         values.append(_opt(args, "--mod"))
     options = {k: _opt(args, "--" + k) for k in ("eras-offset", "skip-nation", "font", "realism",
-                                                 "version")}
+                                                 "logos", "version")}
     if options["font"]:
         values.append("modern-font")
     if options["realism"]:
         values.append("realism")
+    if options["logos"]:
+        values.append("nexxus-sponsors")
     options["test-build"] = "--test-build" in args
     if options["test-build"]:
         args.remove("--test-build")
     # Keep the path's last part only: a manifest is shared, a home folder name is not.
-    for key in ("font", "realism"):
+    for key in ("font", "realism", "logos"):
         if options[key]:
             options[key] = os.path.basename(os.path.normpath(options[key]))
     return patch_disc.parse_mods(values), options
@@ -391,7 +394,7 @@ def check_problems(path, args):
         bad.append("missing switch %s" % name)
     for name in sorted(have - mods):
         bad.append("extra switch %s" % name)
-    for key in ("eras-offset", "skip-nation", "font", "realism", "version", "test-build"):
+    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version", "test-build"):
         want = options.get(key)
         got = m["options"].get(key)
         if (want in (None, False)) != (got in (None, False)) or (want not in (None, False) and str(want) != str(got)):

@@ -643,6 +643,21 @@ You can build the mod in three editions from named switches
       size, so the bigger grounds show the bigger sponsors; board *v* is
       sponsor *v*'s logo. `stadium.py boards` prints and checks it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
+- [x] `--mod nexxus-sponsors` (the new `easter-eggs` group: full and
+      max, 2026-12-05, Nexxus's idea and choices): two new sponsors,
+      Nexxus Drako Multimedia (id 233, a big company) and Nexxus Drako
+      Gaming (id 234, a small one), with names and descriptions in
+      every language, Nexxus's logos from LMASTER-Mod's `logos` folder
+      (`--logos`), their boards at your ground when one is your main
+      sponsor, the best fees of their company sizes (only just; 233's
+      main fee is cut by `sponsor-fees` when it is in the build), and through their own
+      records 50% off as your main sponsor, 30% as a sub: an audio room
+      (233) or a club base's set-up in Oceania (234). The game's id
+      bounds, logo tables and board clamp are widened in the code
+      segment; `nexxussponsors.py selftest` checks the code by
+      emulation. `--test-build` starts a career with Nexxus Drako
+      Gaming signed. Not yet seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [x] LMASTER-Mod's release build draws `modern-font` and
       `title-banner` with its own `fonts` folder (Roboto Condensed and
       the Apache 2.0 licence text), passes `--version`, and its

@@ -165,7 +165,7 @@ four editions:
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
 | `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras` and `players`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
-| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes` and `saves` |
+| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves` and `easter-eggs` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
 Each group holds the switches of one feature:
@@ -187,6 +187,7 @@ Each group holds the switches of one feature:
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
+| `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania (PAL release; [details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, and a new club starting last in the world ranking |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
@@ -202,15 +203,18 @@ Some switches need files that are not in this repository:
   your system's fonts.
 - **The LMAST Realism pack** for `realism` (group `graphics`): a clone
   at `../LMAST-Realism`, or `--realism <folder>`.
+- **The Nexxus logos** for `nexxus-sponsors` (group `easter-eggs`):
+  the `logos` folder of a LMASTER-Mod clone beside this project, or
+  `--logos <folder>`.
 - **The banner's version** (optional): `--version <x.y.z>`, else the
   `VERSION` file of a LMASTER-Mod clone beside this project. Without
   one the banner shows only the edition. `--test-build` makes it read
   TEST BUILD instead, for a disc that is not a release.
 
-An edition or group that holds `modern-font`, the banner or `realism`
-leaves it out, with a note, when its file is missing. Naming the
-switch itself, as in `--mod modern-font`, without its font file is an
-error.
+An edition or group that holds `modern-font`, the banner, `realism`
+or `nexxus-sponsors` leaves it out, with a note, when its file is
+missing. Naming the switch itself, as in `--mod modern-font`, without
+its font file is an error.
 
 `python SRC/patch_disc.py switches` prints every edition, group and
 switch with a line on what it does, and

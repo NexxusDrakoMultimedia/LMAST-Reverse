@@ -91,7 +91,7 @@ jump table `0x298a50`) names these fields (**confirmed**):
 | `+0x0c`, `+0x0d` | – | pitch edge (from table 1) and adverts on (below) |
 | `+0x0e` | – | advert board style: 1 makes boards 43 and 52 electric (sets bit 8, `0x1cd9c8`); 2 replaces boards 43–45 and 52–54 with 46–50 and 55–59 (`0x1cda28`, lists at `0x2997a0`, `0x2997a8`). Each applies only if the boards it starts from are on |
 | `+0x0f` | – | advert board level: clears boards 95–97, then turns on board 95 at level ≥ 2 and 96 at ≥ 3 for `ho01a`/`ho01b`, 95 at ≥ 4 for `ho02a` and 95 at ≥ 5 for `ho03a` (`0x1cd8c8`, `{model, level, byte}` list at `0x299788`) |
-| `+0x10` | – | when set, the 11 advert textures at `+0x20` move up one and `+0x20` becomes 232 (`0x1cd618`), which the texture clamp at `0x1d31b8` turns into the last advert texture |
+| `+0x10` | – | when set, the 11 advert textures at `+0x20` move up one and `+0x20` becomes 232 (`0x1cd618`), which the texture clamp at `GAMEPRG.REL 0x1d31b8` turns into the last advert texture |
 | `+0x11`, `+0x12` | HOME_TEAMCOLOR, AWAY_TEAMCOLOR | – |
 | `+0x13` | – | not read by the stadium code |
 | `+0x14`, `+0x18`, `+0x1c` (u32) | HOME_SUPPORTER, AWAY_SUPPORTER, CIVILIAN_VISITOR | crowd sizes (110000 each by default) |
@@ -292,7 +292,7 @@ A table-0 row (**confirmed** where cited):
 | 1–109 | per-part switches, 0, 3, 4 or 7. The builders test byte *k* against the current variant's bit (`01 02 04 04` at `0x299828`, D1 D2 N1 N2), so a part shows only in the variants whose bit is set. Which byte switches which part is in the table below. Bytes 42–69 and 94–97 switch the 32 advert boards (`BUILD_ADVERTISE` `+6`). Bit 8 of bytes 43 and 52 turns their boards electric (`0x1cd9c8`) |
 | 110–114 | up to five `GAME/SHADOWCOLLI.PAC` entries (1–26, 0 = none), loaded by `0x169d4` → `0x212a8` into the stadium collision object (`CStadiumCollision`); each is a triangle mesh, see [`LBI_FORMAT.md`](LBI_FORMAT.md) |
 | 115 | crowd set, 0–17 (request `+0xa9`, read at `0x1d3848`). Picks the `AUD_SET` file (see [Crowds](#crowds)). In all 119 rows its model matches byte 0 |
-| 116–127 | the 12 advert textures, copied to the request at `+0x20` when the caller leaves it empty (the offset list at `0x299750`). `0x1d31b8` turns each into a texture index (value − 1, clamped to 205, plus 7) for advert slots 1–12 |
+| 116–127 | the 12 advert textures, copied to the request at `+0x20` when the caller leaves it empty (the offset list at `0x299750`). `GAMEPRG.REL 0x1d31b8` turns each into a texture index (value − 1, clamped to 205, plus 7) for advert slots 1–12 |
 | 128 | the `GAME/WALLCOLLI.PAC` entry (1–37), loaded by the same code; the walls as triangles, see [`LBI_FORMAT.md`](LBI_FORMAT.md) |
 
 Row bytes that switch parts (**confirmed** from the builders; slots as
@@ -334,7 +334,7 @@ other byte. Both commands take `<in> <out>` and never change the input.
 | Command | What it writes |
 |---|---|
 | `setlook <in> <out> <id>=<src id> ...` | stadium *id* built like stadium *src*: its row's bytes 0–115 and 128 (model, parts, crowd set, collision) copied from *src* as the file held it (`copy_rows`, which `--mod real-grounds` uses too). Bytes 116–127, the boards, stay the stadium's own |
-| `setboards <in> <out> <id> <v1> ... <v12> [<id> ...]` | the stadium's 12 advert textures, bytes 116–127. Value *v* is logo *v* − 1 of `SPONSOR_TEXTURE_M` (`0x1d31b8`), 1–205. 206 and up all draw `ADT_TEXCMN` entry 212, adidas, which the match puts first on every ground by itself ([`LMASTER_MOD.md`](LMASTER_MOD.md#stadiums)), so they are refused. Repeats within a row are allowed (every retail row has 12 different ones) |
+| `setboards <in> <out> <id> <v1> ... <v12> [<id> ...]` | the stadium's 12 advert textures, bytes 116–127. Value *v* is logo *v* − 1 of `SPONSOR_TEXTURE_M` (`GAMEPRG.REL 0x1d31b8`, [below](#the-board-textures)), 1–205. 206 and up all draw `ADT_TEXCMN` entry 212, adidas, which the match puts first on every ground by itself ([`LMASTER_MOD.md`](LMASTER_MOD.md#stadiums)), so they are refused. Repeats within a row are allowed (every retail row has 12 different ones) |
 
 `roundtrip` edits each of the 119 rows on its own (its look copied from
 the next row, then 12 new boards) and marks with `!!` any byte that
@@ -410,6 +410,38 @@ in each creator's vtable:
 | 2 | `CAdvertiseCreatorFixed` | 12 |
 | 3 | `CAdvertiseCreatorElectric` | alternative type only |
 | 4 | `CAdvertiseCreatorLCDLogo` | 2 (`agc3`, `atc3`) |
+
+### The board textures
+
+**Confirmed** (`GAMEPRG.REL 0x1d31b8`, a leaf in the match overlay, not
+in the executable). Its one caller, the 12-board loop at `0x1d1d28`,
+passes a board's value from the request (`+0x20`, read as a byte, so
+0–255). The function sets *a* = value − 1, 0 when that is below 0, and
+205 when it is 206 or more (value 233 has a case of its own that also
+gives 205). It then stores three things for the board:
+
+| Store | What |
+|---|---|
+| *a* + 7 (`0x1d31f8`) | the board's texture in `ADT_TEXCMN.PAC`: entries 7–212 are logos 0–205 |
+| *a* + `0xd5` (`0x1d3210`) | a second "moving board" frame, for places 1–4 only: entries 213–418. 170 of them are the same blank 256 × 32 picture, and 36 hold real frames (**empirical**) |
+| byte *a* of `0x24ded8` | two nibbles that pick the moving boards' animation curves |
+
+So values 206 and up all draw entry 212, adidas. Only the 18 rows the
+match asks for are loaded from `adt_texcmn.pac`, one at a time, so a
+longer pack costs no memory in a match.
+
+The LMASTER Mod's `nexxus-sponsors` (PAL only) appends entries 419 and
+420, the boards of the Easter egg sponsors 233 and 234, and rewrites 11
+words of the function (`0x1d31bc`–`0x1d31e0` and `0x1d31f8`) so that
+values 233 and 234 take entries 419 and 420, with *a* = 0 for the second
+frame (the blank entry 213) and the curve byte. Every other value draws
+what it does on the retail disc (emulated for all 256 values in all 12
+places: `nexxussponsors.py selftest DAT`). `stadium.py setboards` still
+refuses 233 and 234, so no ground's row holds them: they show only at
+your own ground, from your sponsors
+([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)). The Japanese
+release's function (`0x1d2508`) is shorter, clamps to 204 and has 417
+entries; the switch leaves it alone.
 
 ## Crowds
 
@@ -540,4 +572,5 @@ python SRC/stadium.py crowd DAT/STADIUM/AUD_SET_HO03A_3.TBB   # sections and cro
 python SRC/stadium.py roundtrip DAT/STADIUM          # the writer, row by row
 python SRC/pac.py list DAT/STADIUM/AW01A_D1.PAC
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 1caf18 48 --sles ISO/SLES_541.51   # .PRI reader
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 1d31b8 36 --sles ISO/SLES_541.51   # a board value's textures
 ```
