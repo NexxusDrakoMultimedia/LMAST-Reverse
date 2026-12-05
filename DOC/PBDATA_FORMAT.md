@@ -2089,7 +2089,8 @@ lines call them an "outstanding forwards coach" and a "very good defence
 coach", which fits the averages above. So the game gives jobs 0–2 one
 title; what tells them apart is which abilities they are good at, which
 the comment line puts into words.
-`GP::ConvertStaff` (`0x27ee68`) likewise gives 0–2 one icon.
+`GP::ConvertStaff` (`0x27ee68`) likewise gives 0–2 one icon
+([`ICON_SHEET.md`](ICON_SHEET.md#icon-types)).
 
 **Confirmed, `WP::CDetailManager::ConvertScout` (`0x287c60`).**
 `PlSinfo` is 4 bytes followed by the `PlSbase` (`plSinfo_InitDb`

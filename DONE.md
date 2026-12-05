@@ -143,6 +143,14 @@ LMAST Realism's pictures go on a disc.
 - [x] Widescreen: a PCSX2 pnach for 16:9 with the 2D kept at 4:3, 3D kit
       models, match portraits and the opening newspaper pages included
       ([`WIDESCREEN.md`](DOC/WIDESCREEN.md))
+- [x] The icon sheet and modern badges: how the game picks a badge
+      (the UV table, the icon types, the converters) is traced, and
+      `--mod modern-badges` (group `graphics`, classic and up, both
+      releases) redraws the position, staff, captain and set-piece
+      badges in Roboto Condensed, adds a striker badge and shows a
+      player's main position in detail on his detail page
+      ([`ICON_SHEET.md`](DOC/ICON_SHEET.md),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges))
 
 ## Playing a mod
 

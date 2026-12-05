@@ -38,7 +38,7 @@ into an entry.
 | `BG_xx_nn_00` | pre-rendered room backgrounds (151). Most pair with a `.zbf` depth buffer (139 do; see [`ZBF_FORMAT.md`](ZBF_FORMAT.md) and [`BG_DIR.md`](BG_DIR.md)). The name pattern `BG_%s_%02d_00.csp` is in `DLL/SIMPRG.REL` |
 | `WP_*` | full-screen menus: schedule, edit, mail, facilities, … |
 | `SC_*` | one-off scenes: title, negotiation, trophies, tournaments, … |
-| `GP_*` | shared parts: windows, cursors, icons, help pages |
+| `GP_*` | shared parts: windows, cursors, icons, help pages (`GP_ICON<n>.CSP` holds the badge sheet: [`ICON_SHEET.md`](ICON_SHEET.md)) |
 | `GM_*` | overlays drawn during a match: loading, score banners, wipes |
 
 The meanings are guessed from the file contents.

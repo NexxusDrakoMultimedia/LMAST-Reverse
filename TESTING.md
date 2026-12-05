@@ -924,6 +924,51 @@ never with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
 
+### Modern badges
+
+`modern-badges` (2026-12-06; built and read back from both releases'
+discs, not seen in the game) redraws the badges in Roboto Condensed and
+shows a player's main position in detail on his detail page
+([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
+[`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use a max test
+disc:
+
+```bash
+python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-badges2.iso --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --test-build
+```
+
+- [ ] *Short.* The player's detail page: a player who plays one side
+      shows LSB, RSB, LWB, RWB, LSM, RSM, LWG or RWG; one whose positions
+      hold both sides of his main position shows FB, WB, SM or WG; a
+      striker shows ST over a green bar; GK, CB, DM and AM show their own
+      badge. Note any player whose badge doesn't match his positions.
+- [ ] *Short.* The squad, transfer and scout lists still show GK, DF, MF
+      and FW, in the new letters, and nothing looks out of place around
+      them.
+- [ ] *Short.* The staff badges (the tactics policy screen and the staff
+      list): M, AC, PC, GC, YM and SC in the new letters, with their bars.
+      Say which job shows which badge.
+- [ ] *Short.* The captain badge (CPT) and the set-piece badges (PK, the
+      two free kicks, the two corners) where the team's set-piece takers
+      are chosen: the new letters, inside their badges, and the corner
+      badges' small triangles kept.
+- [ ] Each language (English, French, German, Italian, Spanish): the
+      labels read right and sit inside their tiles; the Italian TQ reads
+      as TQ. Say whether BU (French), PU (Italian) and AR (Spanish) read
+      as a striker to a speaker.
+- [ ] No screen that showed the grey blank badge before now shows the
+      striker badge (it would mean records 35, 45 or 59 are drawn
+      somewhere else; [`ICON_SHEET.md`](DOC/ICON_SHEET.md#still-unknown)).
+- [ ] The tactics screen in a match (it reads the `PRELOAD` copies)
+      shows the new letters.
+- [ ] *Short.* A Japanese disc: build it with `python SRC/patch_disc.py
+      patch "<the Japanese image>" out.iso --mod modern-badges --font
+      "RobotoCondensed[wght].ttf" --copies --dat DAT_JP` and look at the
+      detail page and a squad list: SB, OM and CAP in the new letters,
+      and the detailed badges as in the first check.
+- [ ] A career on `lmaster-classic` with the switch saves and loads on
+      the original disc and back (the switch stores nothing in a save).
+
 ## The end point
 
 What these prove: the runtime memory map

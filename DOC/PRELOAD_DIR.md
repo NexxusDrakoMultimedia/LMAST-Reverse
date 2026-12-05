@@ -188,6 +188,9 @@ A test disc was patched with different text in each copy:
   skip a copy because a quick look in the game shows the other one.
 - A club-name edit made only in `MES.PAC` doesn't show: the names are read
   from `STATIONMES<n>.PAC` all game.
+- The badge sheet `CSE/GP_ICON<n>.CSP` has copies in `SIMLOCALMEM<n>`
+  (entry 3) and `TACTICSMATCHLARGE<n>` (entry 5)
+  ([`ICON_SHEET.md`](ICON_SHEET.md)).
 - A message file that grows in `MES.PAC`
   ([`MBB_FORMAT.md`](MBB_FORMAT.md#writing))
   also grows in its `PRELOAD` copies: `patch_disc.py --copies` rebuilds

@@ -34,8 +34,8 @@ a box per group that opens to its switches (patch_disc.EDITIONS, GROUPS;
 DOC/LMASTER_MOD.md#the-switch-levels), named in the command at the
 highest levels that fit (patch_disc.mod_names). Three more boxes give the
 folder of LMAST Realism's pictures (--realism), the modern font's file
-(--font) and the folder of the Nexxus sponsors' logos (--logos) for the
-switches that need them. `patch_disc.py patch ...
+(--font, for modern-font and modern-badges) and the folder of the
+Nexxus sponsors' logos (--logos) for the switches that need them. `patch_disc.py patch ...
 --copies` puts the mod folder on a copy of the original, and `vcdiff.py
 make` compares the two. For a patch on its own that image is temporary
 (<patch>.building.iso, removed after). The dialog shows the output of
@@ -6943,7 +6943,7 @@ class BuildDialog:
         ttk.Entry(form, textvariable=self.realism).grid(row=3, column=1, sticky="ew", pady=3)
         ttk.Button(form, text="Browse...", command=lambda: self.browse(self.realism, "folder")
                    ).grid(row=3, column=2, padx=(8, 0), pady=3)
-        # The face for --mod modern-font (Roboto Condensed; not part of this project).
+        # The face for --mod modern-font and modern-badges (Roboto Condensed; not part of this project).
         ttk.Label(form, text="Font file (Roboto Condensed)").grid(row=4, column=0, sticky="w",
                                                                  padx=(0, 8), pady=3)
         ttk.Entry(form, textvariable=self.font).grid(row=4, column=1, sticky="ew", pady=3)
@@ -7171,7 +7171,9 @@ class BuildDialog:
             cmd += ["--mod", ",".join(mods)]
         if "realism" in self.chosen() and self.realism.get():
             cmd += ["--realism", shown_path(self.realism.get())]
-        if "modern-font" in self.chosen() and self.font.get():
+        # modern-badges draws with modern-font's face, so it passes the file too (--font
+        # also turns modern-font on, patch_disc.py).
+        if {"modern-font", "modern-badges"} & set(self.chosen()) and self.font.get():
             cmd += ["--font", shown_path(self.font.get())]
         import nexxussponsors
         if "nexxus-sponsors" in self.chosen() and nexxussponsors.logos_found(self.logos.get()):
@@ -7240,6 +7242,14 @@ class BuildDialog:
             if not messagebox.askyesno(
                     "Build disc", "Modern font is ticked, but the font file is not set or "
                     "does not exist, so the game keeps its own font.\n\nBuild anyway?",
+                    parent=self.win):
+                return False
+        if "modern-badges" in self.chosen() and not os.path.isfile(self.font.get()):
+            if not messagebox.askyesno(
+                    "Build disc", "Modern badges is ticked, but the font file is not set or "
+                    "does not exist. Unless patch_disc.py finds the face in a LMASTER-Mod "
+                    "clone or the system's fonts, the build leaves the badges out, or stops "
+                    "when Modern badges is chosen without its whole group.\n\nBuild anyway?",
                     parent=self.win):
                 return False
         if "nexxus-sponsors" in self.chosen():

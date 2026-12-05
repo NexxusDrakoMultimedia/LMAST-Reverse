@@ -252,7 +252,7 @@ def checks():
         ("font_coverage", ["font.py", "coverage", "ISO/SLES_541.51", "DAT/MESSAGE/MES.PAC"],
          ["ISO/SLES_541.51", "DAT/MESSAGE/MES.PAC"]),
         # The modern font (fontmod.py): drawn from Roboto Condensed, then
-        # read back. The face is not in the repo, so both checks are left out
+        # read back. The face is not in the repo, so these checks are left out
         # when no copy is installed.
         *[check
           for face in [next((p for p in (
@@ -271,7 +271,10 @@ def checks():
                         *([("titlebanner_jp", ["titlebanner.py", "info", "DAT_JP/CSE/SC_TITLEBG.CSP", face,
                                                "--version", "0.5.0", "--edition", "Full"],
                             ["DAT_JP/CSE/SC_TITLEBG.CSP", face])]
-                          if os.path.isdir(os.path.join(ROOT, "DAT_JP")) else []))],
+                          if os.path.isdir(os.path.join(ROOT, "DAT_JP")) else []),
+                        # The badges of the icon sheet (posbadges.py, modern-badges): all seven
+                        # packs drawn and read back; the Japanese release's run as jp_posbadges.
+                        ("posbadges", ["posbadges.py", "info", "DAT/CSE", face], ["DAT/CSE", face]))],
         ("emblem", ["emblem.py", "info", "DAT/EMBLEM"], ["DAT/EMBLEM"]),
         ("emblem_roundtrip", ["emblem.py", "roundtrip", "DAT/EMBLEM"], ["DAT/EMBLEM"]),
         ("callnames", ["callnames.py", "info", "DAT"], ["DAT/PARAM/PBDATA_EU.PAC", "DAT/GAME"]),
@@ -316,6 +319,10 @@ def checks():
         ("sponsortiers_selftest", ["sponsortiers.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_info", ["sponsoreras.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_selftest", ["sponsoreras.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        # modern-badges' detail-page routine on the EE interpreter, and the badge each
+        # player of the database gets (jp_posbadges_selftest: the Japanese build's).
+        ("posbadges_selftest", ["posbadges.py", "selftest", "ISO/SLES_541.51"],
+         ["ISO/SLES_541.51", "DAT/PARAM/PBDATA_EU.PAC", "DAT/PARAM/PBDATA_JP.PAC"]),
         # Without --logos the selftest draws stand-in logos, so its output is the same on
         # every machine (LMASTER-Mod's logos are not in this repository).
         ("nexxussponsors_info", ["nexxussponsors.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),

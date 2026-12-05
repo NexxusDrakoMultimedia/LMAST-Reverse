@@ -183,7 +183,7 @@ Each group holds the switches of one feature:
 | `names` | classic | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
 | `stadiums` | classic | every club at a ground of its real size, with sponsor boards, the bigger grounds showing the bigger sponsors |
 | `stadium-capacity` | full | the Special stadium holds 100,000, not 110,000 |
-| `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
+| `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text and the position badges in Roboto Condensed (with the player's main position in detail on his page), and up to 12 digits of money |
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
@@ -197,8 +197,9 @@ Each group holds the switches of one feature:
 Some switches need files that are not in this repository:
 
 - **The Roboto Condensed font** (`RobotoCondensed[wght].ttf`) for
-  `modern-font` (group `graphics`) and `title-banner` (group
-  `title-screen`): give it with `--font <file>`, or the patcher finds
+  `modern-font` and `modern-badges` (group `graphics`) and
+  `title-banner` (group `title-screen`): give it with `--font <file>`
+  (which also turns on `modern-font`), or the patcher finds
   it in a LMASTER-Mod clone's `fonts` folder beside this project or in
   your system's fonts.
 - **The LMAST Realism pack** for `realism` (group `graphics`): a clone

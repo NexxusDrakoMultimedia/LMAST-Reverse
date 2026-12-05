@@ -282,39 +282,12 @@ chosen folders are seen on a disc in the game.
       executable), and whether every screen shares one window style.
       Then a switch, probably in the graphics group. Nothing is traced
       yet
-- [ ] **understand** New position badges (Nexxus's idea, 2026-12-06).
-      The badges (GK, DF, CB, WG and so on, 24x18 cells with a coloured
-      bar) are on picture `gp_icn_00<n>` in `CSE/GP_ICON<n>.CSP`
-      entry 1 (256x256, 8 bpp), with byte-identical copies in
-      `PRELOAD/SIMLOCALMEM<n>.PAC` entry 3 and
-      `PRELOAD/TACTICSMATCHLARGE<n>.PAC` entry 5 (so `--copies`). The
-      sheet has 19 positions in three sets: the four broad ones, a
-      9-position set and a 13-position set (UV records at SLES
-      `0x399cc0`, group starts at `0x39a728`; the cells must not move).
-      Three options; Nexxus's choice (2026-12-06) is (a) and (c):
-      (a) redraw the letters in Roboto Condensed, the modern-font face,
-      as a same-size `svr.py replace` plus `csp.py replace`;
-      (b) use the Japanese badges, which are already on the PAL disc as
-      `GP_ICON0.CSP` entry 1 (byte-identical to every Japanese slot):
-      copy that entry into the English slot; it reads SB for FB, OM for
-      AM and CAP for CPT (not chosen: it looks much the same as now);
-      Nexxus prefers the drawing of slot 6 (`GP_ICON6.CSP`, same
-      labels, different anti-aliasing and palette) to the English
-      slot 1 (2026-12-06): a byte copy of its entry 1 into slot 1 is
-      the cheapest change, and the base for (a). If the Roboto
-      Condensed redraw looks worse than slot 6, the PAL switch uses
-      slot 6 as it is (Nexxus's choice). Only if Roboto Condensed wins
-      is the Japanese release redrawn too, keeping its own labels (SB,
-      OM, CAP); otherwise its badges stay retail (Nexxus's choice,
-      2026-12-06);
-      (c) show a player's detailed main position with the 9- or
-      13-position badges where the game shows only the broad four.
-      Still to find: which screens draw which set
-      (`Detail_DrawPositionIconCB`, SLES `0x282850`, untraced), whether
-      drawing reads the `0x399cc0` table or the CSE crops, and for (c)
-      where a detailed position comes from (a player record field or
-      the formation slot). Nothing written into a doc yet; a
-      `GP_ICON` format note belongs in the CSE doc when this starts
+- [ ] **test** Modern badges (built 2026-12-06): the position, staff,
+      captain and set-piece badges in Roboto Condensed and the detailed
+      main position on the player's detail page, on both releases. Play
+      the checks of [`TESTING.md`](TESTING.md#modern-badges)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
+      [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
 ## Playing a mod
 

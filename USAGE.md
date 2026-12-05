@@ -187,10 +187,15 @@ can play or share.
      saves get: careers in `-F`, or `-M` with any difficulty switch, and
      VS data in `-V`.
    - **Graphics** holds `modern-font` (the game's main text in Roboto
-     Condensed, for the European languages), `realism`, which puts
-     LMAST Realism's crests and match pictures on the disc, and
-     `wide-money` (up to 12 digits of euros and pounds). The **Font file** box holds the font's file,
-     filled in when the editor finds it. The **LMAST Realism pack
+     Condensed, for the European languages), `modern-badges` (the
+     position, staff, captain and set-piece badges in Roboto Condensed,
+     and a player's main position in detail on his page, both
+     releases), `realism`, which puts LMAST Realism's crests and match
+     pictures on the disc, and `wide-money` (up to 12 digits of euros
+     and pounds). The **Font file** box holds the font's file, filled in
+     when the editor finds it, and goes to the build when
+     `modern-font` or `modern-badges` is ticked (the build then turns
+     `modern-font` on too). The **LMAST Realism pack
      folder** box holds the pack's folder (a clone at `../LMAST-Realism`
      is filled in for you; change either box with Browse). If a ticked
      switch has no file, the window asks before it builds without it,
@@ -205,7 +210,8 @@ can play or share.
    - **Title screen** holds `title-banner`, a banner naming the LMASTER
      Mod, its version and its edition, which every edition has. It is
      drawn with the same font file as `modern-font`. The editor passes
-     the Font file box to the build only when `modern-font` is ticked;
+     the Font file box to the build only when `modern-font` or
+     `modern-badges` is ticked;
      with the banner alone, the build looks for the font itself and
      leaves the banner out, with a note, if it finds none. Where it
      looks, and where the version comes from, is in

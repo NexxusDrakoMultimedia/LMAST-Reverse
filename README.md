@@ -91,12 +91,12 @@ politics along, this isn't the place for you either.
   `saveedit.py` use `tkinter`, which ships with Python.
 - `pip install pillow` for everything that reads or writes a picture: the
   PNG commands (`svr`, `csp`, `zbf`, `font`), the textures in `ninja.py`'s
-  exports, `texmap.py`, `fontmod.py`, `titlebanner.py` and the
+  exports, `texmap.py`, `fontmod.py`, `titlebanner.py`, `posbadges.py` and the
   `patch_disc.py` options that use them (`--realism`, `--font`, `--logos`)
 - `pip install capstone` for disassembly (`sles_disasm.py dis` and `addr`,
   `snr2.py dis`)
-- A TrueType face (such as Roboto Condensed) for `fontmod.py` and
-  `titlebanner.py`; it is not in the repo
+- A TrueType face (such as Roboto Condensed) for `fontmod.py`,
+  `titlebanner.py` and `posbadges.py`; it is not in the repo
 - Python 3.14 or later to read a CHD made with zstd compression
   ([`chd.py`](SRC/chd.py))
 
@@ -293,6 +293,7 @@ python SRC/pbdata.py set DAT/PARAM/PBDATA_EU.PAC out/PBDATA_EU.PAC 101 age=30 ab
 | [`csp.py`](SRC/csp.py) | `.CSP`/`.CSE` 2D screen layouts (sprites, node tree, animation); `replace` writes a same-size texture back into a pack, `roundtrip` rebuilds every pack | [`CSE_FORMAT.md`](DOC/CSE_FORMAT.md) |
 | [`font.py`](SRC/font.py) | the fonts: the glyph rectangles, widths and character lists in the executable (European fonts) and the Japanese 2-byte code tables, checked against the `FONT_*.SVR` pictures; `dump` writes the glyph table as CSV, `png` draws the rectangles over a picture, `coverage` checks every message byte against font 0 | [`FONT_FORMAT.md`](DOC/FONT_FORMAT.md) |
 | [`titlebanner.py`](SRC/titlebanner.py) | the version banner on the title screen (`title-banner`): draws a navy and gold box naming the LMASTER Mod, its version and its edition in the title picture's own palette and splices it into the six `SC_TITLEBG<n>.CSP` (on the Japanese release's one `SC_TITLEBG.CSP`, onto its stadium photograph, making room in the palette); `preview` draws it on the logo, `info` checks that only the banner's rectangle changed | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#title-banner) |
+| [`posbadges.py`](SRC/posbadges.py) | the badges of the icon sheet (`modern-badges`, both releases): redraws the position, striker, staff, captain and set-piece badges of the seven `GP_ICON<n>.CSP` in a TrueType face such as Roboto Condensed, in the sheet's own palette indices, and builds the detail page's routine that shows a player's main position in detail; `info` checks that only the badge cells changed, `png` draws the retail and redrawn sheets side by side, `selftest` emulates the routine over every position triple | [`ICON_SHEET.md`](DOC/ICON_SHEET.md), [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges) |
 | [`fontmod.py`](SRC/fontmod.py) | a modern face for the game's main font (`modern-font`): draws a TrueType face such as Roboto Condensed into `FONT_20_A` and rewrites font 0's 214 glyph records to the new rectangles and widths; `info` reads the result back through `font.py`'s checks, `preview` draws old and new side by side, `render` writes the picture and the records | [`FONT_FORMAT.md`](DOC/FONT_FORMAT.md), [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font) |
 | [`zbf.py`](SRC/zbf.py) | `.zbf` depth buffers for pre-rendered rooms | [`ZBF_FORMAT.md`](DOC/ZBF_FORMAT.md) |
 | [`ninja.py`](SRC/ninja.py) | Ninja models and motions `.SNJ`/`.SNO`/`.SNM`/`.SNP`/`.SNA`, loose and inside archives; OBJ export, animated glTF export | [`NINJA_FORMAT.md`](DOC/NINJA_FORMAT.md) |
@@ -487,6 +488,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `csp.py` | `svr.py` for the textures inside CSP packs |
 | `font.py` | `svr.py` for the pictures, `sles_disasm.py` and `gamever.py` for the executable (either build); `coverage` also `mbb.py` for `MES.PAC` |
 | `titlebanner.py` | `csp.py` and `svr.py` for the title picture; Pillow and the same TrueType face as `fontmod.py`; `patch_disc.py` calls it for `title-banner` |
+| `posbadges.py` | `csp.py` and `svr.py` for the sheets, `gamever.py` and `sles_disasm.py` for the executable's tables, `nexxussponsors.py` (its EE interpreter) and `pbdata.py` for `selftest`; Pillow and the same TrueType face as `fontmod.py`; `patch_disc.py` calls it for `modern-badges` |
 | `fontmod.py` | `font.py` for the glyph table and its checks, `svr.py` to write the picture; Pillow (and a TrueType face, which is not in the repo); `patch_disc.py` calls it for `modern-font` |
 | `zbf.py` | `pac.py`, to read depth buffers straight from `BG_*.MRG` |
 | `humanid.py` | `pac.py` for the `PRELOAD` copies; `sles_disasm.py` and `gamever.py` for the object table |
@@ -532,7 +534,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `p2state.py` | `patch_disc.py`, `kiteras.py`, `cluberas.py`, `pbdata.py`, `uniform.py`, `sqb.py` |
 | `combiwatch.py` | `p2state.py` (reading a state), `ramcheck.py` (PINE) |
 | `save.py` | `sles_disasm.py` and `snr2.py` to run the game's serializers; `pbdata.py`, `initteam.py`, `tbb.py` for field layouts, names and tables; `teaminit.py` for the salary limits; `gamever.py` |
-| `patch_disc.py` | `extract_disc.py` and `rofs_decrypt.py` (finding files, rewriting directory records), `cso.py` (a CSO, ZSO or CHD input), `pac.py` (rebuilding archives), `tbb.py`, `sles_disasm.py` and `gamever.py` (the executable, the Japanese build), `sqb.py` (`--skip-tutorial`), `schedule.py` (`national-cups`, `league-balance`, `third-tier`), `regulation.py`, `clubresult.py`, `initteam.py` and `pbdata.py` (`third-tier`), `camp.py` (the camp switches), `training.py` and `mbb.py` (`drill-names`, `injury-lines`), `plrcommon.py` (`facility-tiers`), `plrsim.py` (`overseas-bases`), `stadium.py` (the stadium switches), `uniform.py` (`club-kits`' sponsors and keeper kits), `cluberas.py` (`club-eras`), `kiteras.py` (`club-kits`' kit eras and standard, and the third tier's eras), `sponsortiers.py` (`club-kits`' sponsor tiers), `sponsoreras.py` (`sponsor-eras`), `nexxussponsors.py` (`nexxus-sponsors`), `clubpresets.py` (`club-kits`' club-creation presets), `realnames.py` (`real-names`), `texmap.py` (`realism`), `fontmod.py` (`modern-font`), `titlebanner.py` (`title-banner`) |
+| `patch_disc.py` | `extract_disc.py` and `rofs_decrypt.py` (finding files, rewriting directory records), `cso.py` (a CSO, ZSO or CHD input), `pac.py` (rebuilding archives), `tbb.py`, `sles_disasm.py` and `gamever.py` (the executable, the Japanese build), `sqb.py` (`--skip-tutorial`), `schedule.py` (`national-cups`, `league-balance`, `third-tier`), `regulation.py`, `clubresult.py`, `initteam.py` and `pbdata.py` (`third-tier`), `camp.py` (the camp switches), `training.py` and `mbb.py` (`drill-names`, `injury-lines`), `plrcommon.py` (`facility-tiers`), `plrsim.py` (`overseas-bases`), `stadium.py` (the stadium switches), `uniform.py` (`club-kits`' sponsors and keeper kits), `cluberas.py` (`club-eras`), `kiteras.py` (`club-kits`' kit eras and standard, and the third tier's eras), `sponsortiers.py` (`club-kits`' sponsor tiers), `sponsoreras.py` (`sponsor-eras`), `nexxussponsors.py` (`nexxus-sponsors`), `clubpresets.py` (`club-kits`' club-creation presets), `realnames.py` (`real-names`), `texmap.py` (`realism`), `fontmod.py` (`modern-font`), `titlebanner.py` (`title-banner`), `posbadges.py` (`modern-badges`) |
 | `editor.py` | the writers it edits through: `pbdata.py` (People), `initteam.py` (Clubs, Season), `leaguesize.py` (Season), `natcal.py` (National calendar), `teaminit.py` (New club), `plrsim.py` (Free agents, Player links, Overseas bases), `initteam.py` (Nations & stadiums), `stadium.py` (Stadiums), `regulation.py` and `clubresult.py` (Regulations), `clubrank.py` (Club ranking), `training.py` (Training), `camp.py` (Camps), `tour.py` (Tours), `plrcommon.py` (Facilities), `clubevent.py` (PR events), `formset.py` (Tactics), `uniform.py` (Kits), `emblem.py` (Crests, Player editor), `mbb.py` (Text), `sqb.py` (Comments); `extract_disc.py` and `patch_disc.py` for Build disc, `sles_disasm.py` and `pac.py` for the executable and pack headers |
 | `saveedit.py` | `save.py`, `editor.py` (widgets), `ps2mc.py` (card files), `pbdata.py` and `initteam.py` for names |
 | `pmplayer.py` | `save.py` (cipher, CRC, and career saves for `check`), `pbdata.py` for field names, `gamever.py` |
@@ -667,6 +669,7 @@ saves.
 | [`SVR_FORMAT.md`](DOC/SVR_FORMAT.md) | textures and GS swizzling |
 | [`TEXMAP.md`](DOC/TEXMAP.md) | PCSX2's texture-replacement names, and mapping a texture pack onto the disc |
 | [`CSE_FORMAT.md`](DOC/CSE_FORMAT.md) | `DAT/CSE` 2D layouts |
+| [`ICON_SHEET.md`](DOC/ICON_SHEET.md) | the icon sheet `GP_ICON<n>.CSP`: the badges' cells and labels per language, the UV table, the icon types and what fills them |
 | [`FONT_FORMAT.md`](DOC/FONT_FORMAT.md) | the fonts: glyph records and character lists in the executable, the three European atlases, text layout and fit, the Japanese 2-byte fonts, and what a replacement face must keep |
 | [`ZBF_FORMAT.md`](DOC/ZBF_FORMAT.md) | pre-rendered Z buffers |
 | [`NINJA_FORMAT.md`](DOC/NINJA_FORMAT.md) | Ninja (NN) models, skeletons, motions, VU/PX Plus vertex streams |

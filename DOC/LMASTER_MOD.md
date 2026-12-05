@@ -46,7 +46,7 @@ level:
 | `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes | yes |
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
-| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
+| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
 | `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
@@ -1818,7 +1818,7 @@ offset is meant.
 | `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code) |
 | `+0x1800` | `0xe1800` | the kit table, 16,452 bytes with `tier3-eras` |
 | `+0x5850` | `0xe5850` | the standards' table, 25,592 bytes with `tier3-eras` |
-| `+0xbc80` | `0xebc80` | unused since 2026-12-01 (the sponsor tiers' first routine) |
+| `+0xbc80` | `0xebc80` | the detail page's position badge (`BADGE_CAVE`), 28 words to `+0xbcf0` ([`modern-badges`](#modern-badges)); unused from 2026-12-01 to 2026-12-06; before that, the sponsor tiers' first routine |
 | `+0xbd00` | `0xebd00` | the sponsor tiers' tables (`SPONSOR_TIERS`), 672 bytes (692 with `tier3-eras`) |
 | `+0xc000` | `0xec000` | the sponsor tiers' routine (`SPONSOR_PICK`), 53 words |
 | `+0xc100` | `0xec100` | the third tiers' Records routine (`TIER_RECORDS`), 20 words, and their records at `+0xc160`, 6 × `0x38` bytes |
@@ -2475,7 +2475,8 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   holds the switch leaves it out when there is no file and says so;
   naming `--mod modern-font` without one is an error. The editor's
   Build disc window has a **Font file** box, filled in when the face is
-  found. The
+  found; it passes the box as `--font` when modern-font or
+  modern-badges is ticked. The
   face's own file says "Licensed under the Apache License, Version 2.0"
   (version 3.008); only drawn pictures, not the file, go into a disc.
 - **PAL only** (Nexxus's choice, 2026-11-13). The Japanese release draws
@@ -2534,6 +2535,86 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   new one, and on the rebuilt disc (`LMAST-test-font2.iso`) the stray
   pixels are gone (Nexxus's report, 2026-11-14). On a whole season of
   LMASTER max (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05), the font works throughout.
+
+## Modern badges
+
+`--mod modern-badges` (group `graphics`, LMASTER classic, full and max,
+not lite: it changes the look and fixes nothing; both releases) redraws
+the badges of the icon sheet in Roboto Condensed, the face of
+modern-font, and shows a player's main position in detail on his
+detail page (Nexxus's idea and choices, 2026-12-06). The sheet, its
+cells and how the game picks a badge are in
+[`ICON_SHEET.md`](ICON_SHEET.md). It is one switch because the striker
+badge the detail page draws only exists on the redrawn sheet.
+
+```bash
+python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "RobotoCondensed[wght].ttf" --copies --dat DAT
+```
+
+- **The letters** (`posbadges.py`): the 19 position badges, the six
+  staff badges, the captain badge (CPT, CAP or KPT) and the five
+  set-piece badges, each language slot with its own letters, in Roboto
+  Condensed ExtraBold. Bars, frames, the palette and every other icon
+  stay; the one-pixel retail leftovers beside a redrawn tile are cleaned
+  (Nexxus's choice, 2026-12-06). English (slot 1) takes slot 6's
+  redrawn sheet whole, as Nexxus preferred slot 6's drawing (Nexxus's
+  choice, 2026-12-06). On the Japanese release all seven sheets are the
+  Japanese one, each redrawn with the Japanese labels (SB, OM, CAP).
+- **The striker badge**: the grey blank cell under GK gets the slot's
+  striker label over a copy of the FW cell's green bar: ST in English,
+  German and Japanese, BU in French, PU in Italian, AR in Spanish
+  (Nexxus's choice, 2026-12-06). The broad FW badge stays FW.
+- **The detail page** draws the badge as icon type 3 instead of type 1,
+  filled by a 28-word routine at `0xebc80` (`CAVE + 0xBC80`, in place
+  of `ConvertPositionType0`). From the player's three database positions
+  (`PlPinfo +0x1b4`, `+0x1b8`, `+0x1bc`, Nexxus's choice: the main
+  position, not the current role at `+4`):
+
+  | Main position | Badge | Players (PAL) | Players (Japanese) |
+  |---|---|---|---|
+  | GK | GK | 2,465 | 2,447 |
+  | LSB or RSB alone | LSB, RSB | 1,400, 1,406 | 1,444, 1,433 |
+  | LSB or RSB with the other side in the second or third | FB | 681 | 675 |
+  | CB | CB | 4,728 | 4,526 |
+  | LWB or RWB alone, both sides | LWB, RWB, WB | 795, 781, 50 | 784, 769, 50 |
+  | DM | DM | 4,399 | 4,418 |
+  | LSM or RSM alone, both sides | LSM, RSM, SM | 1,290, 1,274, 544 | 1,319, 1,305, 542 |
+  | AM | AM | 1,957 | 1,990 |
+  | LWG or RWG alone, both sides | LWG, RWG, WG | 658, 670, 483 | 669, 668, 480 |
+  | FW | the striker badge | 4,369 | 4,431 |
+  | none (13) or out of range | GK, as retail | 0 | 0 |
+
+  Only the detail page changes which badge it draws. Every other
+  screen draws the same badge as before, in the new letters (which
+  screens draw types 2 and 3 is in
+  [`ICON_SHEET.md`](ICON_SHEET.md#still-unknown)).
+- **What it writes:** the seven `CSE/GP_ICON<n>.CSP` packs (entry 1,
+  the same length) and, with `--copies`, their copies in
+  `PRELOAD/SIMLOCALMEM<n>.PAC` and `PRELOAD/TACTICSMATCHLARGE<n>.PAC`;
+  the routine in the code segment ([below](#the-code-segment)); two
+  words of the executable:
+
+  | PAL | Japanese | Retail | New |
+  |---|---|---|---|
+  | `0x28285c` | `0x28255c` | `24050001` (type 1) | `24050003` (type 3) |
+  | `0x286a04` | `0x2866e4` | `jal ConvertPositionType0` | `0c03af20` (`jal 0xebc80`) |
+
+  The routine reads `Apos2Side` and `Apos2Epos` at the build's own
+  addresses (`gamever.py`), is a leaf, writes only the badge's index and
+  changes only `v0`, `v1` and `a2`, which are free at the call.
+- **The face's file** is the one modern-font uses (`--font`, or found
+  as [Modern font](#modern-font) says); without it an edition leaves
+  the switch out and naming `--mod modern-badges` is an error. The
+  editor's Build disc window passes its Font file box when modern-font
+  or modern-badges is ticked. `--font` itself still adds modern-font,
+  so a build with `--font` and modern-badges alone also has modern-font
+  (PAL; the Japanese release skips modern-font with a note).
+- **Checked:** `posbadges.py info` over both releases' 14 packs (no
+  pixel outside the redrawn cells, the same palette and lengths),
+  `posbadges.py selftest` (the routine's words emulated over all 6,859
+  position triples, 0 differences from the table above, on both
+  releases), and the packs, copies and words read back from built
+  discs. **Not tested in PCSX2 yet** ([`TESTING.md`](../TESTING.md)).
 
 ## Wide money
 
@@ -2899,10 +2980,13 @@ python SRC/p2state.py selftest                     # the state checker for the e
 python SRC/preload.py info DAT                     # the room in the PRELOAD copies --copies fills
 python SRC/fontmod.py info ISO/SLES_541.51 DAT/0SYSTEM "RobotoCondensed[wght].ttf"
 python SRC/titlebanner.py info DAT/CSE/SC_TITLEBG1.CSP "RobotoCondensed[wght].ttf"
+python SRC/posbadges.py info DAT/CSE "RobotoCondensed[wght].ttf"
+python SRC/posbadges.py selftest ISO/SLES_541.51
 ```
 
 `python SRC/regress.py list` shows every check; the ones that cover this
 doc are `manifest`, `patch_disc_switches`, `realnames`, `fontmod`, `titlebanner`,
+`posbadges`, `posbadges_selftest`,
 `sponsortiers_info`, `sponsortiers_check`, `sponsortiers_selftest`,
 `nexxussponsors_info`, `nexxussponsors_selftest`,
 `clubpresets_info`, `clubpresets_patches`, `clubpresets_check`,

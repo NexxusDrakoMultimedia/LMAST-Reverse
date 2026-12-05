@@ -116,7 +116,7 @@ pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-ba
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
 easter-eggs (nexxus-sponsors),
-graphics (realism, modern-font, wide-money), eras (club-eras, club-kits, sponsor-eras),
+graphics (realism, modern-font, modern-badges, wide-money), eras (club-eras, club-kits, sponsor-eras),
 players (player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
 basic-combinations) and match-candidates (dribble-touchline, chase-nearest), which are
@@ -130,6 +130,9 @@ out); --version gives the banner its version (else ../LMASTER-Mod/VERSION);
 --test-build makes it read TEST BUILD instead, for a disc that is not a release.
 modern-font is PAL only (the Japanese release skips it with a note); title-banner
 stamps the Japanese release's one title pack, on its stadium photograph.
+modern-badges (the badges of the icon sheet in Roboto Condensed and the detail
+page's detailed position badge, SRC/posbadges.py) draws with the same file and
+works on both releases.
 nexxus-sponsors (two Easter egg main sponsors, ids 233 and 234,
 SRC/nexxussponsors.py) draws their logos and boards from the six pictures in
 --logos <folder> (which turns the switch on, as --realism and --font do theirs),
@@ -138,8 +141,8 @@ leaves the switch out); it is PAL only (the Japanese
 release skips it with a note), and with --test-build a new career starts
 with Nexxus Drako Gaming as its main sponsor.
 third-tier turns on mod-saves and needs --copies and --dat; real-names,
-realism and nexxus-sponsors need them too. Each switch also works as a flag of its own
-(--skip-tutorial, ...). With switches and no targets,
+realism, nexxus-sponsors and modern-badges need them too. Each switch
+also works as a flag of its own (--skip-tutorial, ...). With switches and no targets,
 `patch <image> <out_image>` is enough.
 
 --skip-tutorial (test discs; whole disc image only) skips the opening
@@ -6405,6 +6408,11 @@ kit_eras = False                                          # set by main with --m
 # from its live world ranking position once there is one (2026-12-01; it was at CAVE + 0xBC80, 27 words,
 # before it grew to 53).
 SPONSOR_TIERS, SPONSOR_PICK = CAVE + 0xBD00, CAVE + 0xC000
+# modern-badges' detail-page routine (posbadges.badge_words, 28 words) sits between the standards'
+# table (which ends at +0xBC48 today) and the sponsor tiers' tables; it has been there since
+# 2026-12-06 (the sponsor tiers' routine left the place on 2026-12-01).
+BADGE_CAVE = CAVE + 0xBC80
+assert BADGE_CAVE + 0x70 <= SPONSOR_TIERS
 sponsor_tiers = False                                     # set by main with --mod club-kits
 kit_standards = False                                     # set by main with --mod club-kits
 
@@ -6569,7 +6577,7 @@ def plan_kit_standards(f, img, adopted=()):
     import clubpresets
     plan = _kit_plan(f, img, "kit-standards")
     table = kiteras.std_table_bytes(plan)
-    if STD_TABLE + len(table) > SPONSOR_TIERS:
+    if STD_TABLE + len(table) > BADGE_CAVE:      # modern-badges' routine follows it
         raise ValueError("kit-standards' table outgrows its space in the code segment")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
         f, img, [(STD_CAVE, words(*std_words(build=CaveBuild(f, img))), "the standards' code"),
@@ -7739,6 +7747,59 @@ def plan_title_banner(f, img, adopted=()):
                 % (banner_version_text() or "(no version)", banner_edition)]
 
 
+# modern-badges (LMASTER classic, full and max, the graphics group; Nexxus's idea and choices,
+# 2026-12-06; posbadges.py, DOC/LMASTER_MOD.md#modern-badges, DOC/ICON_SHEET.md): the
+# position, staff, captain and set-piece badges of the icon sheet (CSE/GP_ICON<n>.CSP entry
+# 1, with PRELOAD copies, so --copies) redrawn in modern-font's face (--font), a striker
+# badge in the sheet's blank cell, and the player's detail page showing his database main
+# position in detail: Detail_DrawPositionIconCB draws icon type 3 instead of 1, and
+# CDetailManager::ConvertPlayer calls the routine at BADGE_CAVE instead of
+# ConvertPositionType0. Both releases (the Japanese one through gamever).
+BADGE_PACKS = ["CSE/GP_ICON%d.CSP" % n for n in range(7)]
+
+
+def file_modern_badges(f, img, dat):
+    """[(target, data)] for --mod modern-badges: the seven icon packs with their badges
+    redrawn (on the PAL release slot 1, English, takes slot 6's redrawn sheet)."""
+    import posbadges
+    path = font_found()
+    if not path:
+        raise ValueError("--mod modern-badges needs --font <%s>" % FONT_FACE_NAME)
+    jp = img.port is not None
+    packs = [read_file(f, img, t)[1] for t in BADGE_PACKS]
+    base = csp_entry(packs[posbadges.DUTCH], posbadges.TEXTURE_ENTRY)
+    return [(t, posbadges.pack_bytes(p, n, path, jp, base)) for n, (t, p) in enumerate(zip(BADGE_PACKS, packs))]
+
+
+def csp_entry(pack, n):
+    import csp
+    return csp.split_csp(pack)[0][n][0]
+
+
+def plan_modern_badges(f, img, adopted=()):
+    """Jobs for --mod modern-badges: the code segment, the detail page's routine in it, and
+    the two words of the executable that use it (the packs are whole files,
+    file_modern_badges)."""
+    import posbadges
+    if not font_found():
+        raise ValueError("--mod modern-badges needs --font <%s>" % FONT_FACE_NAME)
+    assert BADGE_CAVE == posbadges.ROUTINE
+    if img.port is None:
+        epos, side = posbadges.APOS2EPOS, posbadges.APOS2SIDE
+    else:
+        epos, side = posbadges.tables_of(img.port.copy(JP_EXE_FILE))
+    code = posbadges.badge_words(epos, side)
+    jobs = list(code_segment_words(f, img)) + _region_jobs(
+        f, img, [(BADGE_CAVE, words(*code), "the detail page's position badge routine")])
+    jobs += [sles_word(posbadges.DETAIL_TYPE, posbadges.OLD_TYPE, posbadges.NEW_TYPE,
+                       "Detail_DrawPositionIconCB: icon type 3"),
+             sles_word(posbadges.DETAIL_CALL, posbadges.OLD_CALL, posbadges.NEW_CALL,
+                       "CDetailManager::ConvertPlayer: jal 0x%x, the badge routine" % BADGE_CAVE)]
+    jobs, notes = word_jobs(f, img, "modern-badges", jobs)
+    return jobs, notes + ["note: modern-badges: the badges in %s; the detail page shows the "
+                          "main position in detail" % os.path.basename(font_found())]
+
+
 def plan_own_stadium(f, img):
     """Jobs for --mod own-stadium."""
     func = OWN_STADIUM_FUNC
@@ -8255,6 +8316,11 @@ SWITCHES = (
      "--copies and --dat"),
     ("modern-font", plan_modern_font, [SLES_FILE, FONT_FILE],
      "Graphics: the game's main text in Roboto Condensed (PAL release; needs --font <file>)"),
+    ("modern-badges", plan_modern_badges, [SLES_FILE] + BADGE_PACKS,
+     "Graphics: the position, staff, captain and set-piece badges in Roboto Condensed, a "
+     "striker badge (ST), and the player's detail page showing his database main position "
+     "in detail (LSB, RWB ...; FB, WB, SM or WG when he plays both sides; ST for a forward) "
+     "(PAL and Japanese release; needs --font <file>, --copies and --dat)"),
     ("wide-money", plan_wide_money, [SLES_FILE],
      "Graphics: money shows up to 12 digits in euros and pounds (999,999,999,999, "
      "not 9,999,999,999), with 12 grey zeros in the header"),
@@ -8324,8 +8390,9 @@ SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
-                "nexxus-sponsors": file_nexxus_sponsors}
-SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors")
+                "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges}
+SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors",
+                 "modern-badges")
 # Switches whose plan writes no bytes (their files are all whole files above).
 WHOLE_FILES_ONLY = ("realism",)
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
@@ -8370,7 +8437,7 @@ GROUPS = (       # (name, title, switches)
     ("names", "Real names", ("real-names", "own-stadium")),
     ("stadiums", "Stadiums", ("real-grounds", "sponsor-boards")),
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
-    ("graphics", "Graphics", ("realism", "modern-font", "wide-money")),
+    ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
@@ -8979,7 +9046,7 @@ def main(argv):
     if "--test-build" in args:
         args.remove("--test-build")
         banner_test, banner_edition = True, "Test Build"      # the banner reads TEST BUILD
-    for switch in ("modern-font", "title-banner"):
+    for switch in ("modern-font", "title-banner", "modern-badges"):
         named_here = any(n == switch for v in values for n in v.lower().split(","))
         if switch in mods and not font_found():
             if named_here:
