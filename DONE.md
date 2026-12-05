@@ -599,7 +599,8 @@ You can build the mod in three editions from named switches
       candidate list sets it, so the negotiation's "Bid" input can reach
       it. Fourteen words in each of the three fee functions (the kit
       suppliers' added the same day, at Nexxus's word), read back on
-      both releases; not yet seen in the game
+      both releases; seen in the game for the main sponsors and
+      sub-sponsors, not yet for the suppliers
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
 - [x] `--mod start-bottom` (max, in `balance`, 2026-12-05): a new club
       starts last in the world ranking (441st, 459th with the third
@@ -712,6 +713,10 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] Sponsor fees rounded to £20,000 (`sponsor-rounding`) for the
+      main sponsors and sub-sponsors, on `LMAST-test-alltests.iso`
+      (Nexxus's report, 2026-12-05)
+      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#tested-in-pcsx2))
 - [x] Sponsor eras on the first Sponsor screen (Nexxus's report,
       2026-12-05): Africmap Airways showed its era-1 rating ("Bad")
       and its description without the performance sentences. The

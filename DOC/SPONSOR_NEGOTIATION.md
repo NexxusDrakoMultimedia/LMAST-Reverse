@@ -289,12 +289,18 @@ currently have only one sponsor. Proceed with contract...") and no
 negotiation, as the `+0x898 < 2` test at `0xc6648` says. A negotiation
 can't cost the club its last main sponsor candidate.
 
+`sponsor-rounding` at £20,000 works on `LMAST-test-alltests.iso`
+(LMASTER max with the candidate switches, built 2026-12-05; Nexxus's
+report, 2026-12-05). That disc was built before the kit suppliers'
+rounding was added, so it covers the main sponsor and sub-sponsor
+fees; the suppliers' rounding is not yet seen in the game.
+
 ## Still unknown
 
 - Whether the "Bid" input steps from the fee it starts at or by its
-  digits, and whether the rounded fees show and sign as built
-  (`sponsor-rounding` is not yet seen in the game,
-  [`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
+  digits.
+- Whether the kit suppliers' fees show rounded in the game
+  ([`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
 - Where messages 61 and 63 show, if anywhere. Neither Sponsor screen
   passes 61 or 63 as a message id: the Japanese overlay's screen
   (SIMPRG.REL `0xc2000`–`0xcb000`) holds 61 only as screen state

@@ -435,22 +435,12 @@ results go into
 
 ### Fixes and stadiums
 
-- [ ] *Short.* `--mod sponsor-rounding` (lite): every sponsor's and
-      kit supplier's fee is a whole £20,000. For the suppliers use
-      `LMAST-test-classic2.iso` (below), built after their rounding was
-      added on 2026-12-05; the earlier disc was `LMAST-test-rounding2.iso`, LMASTER max
-      (which has the switch) with `dribble-touchline` too, so the
-      throw-in check above can use it as well (built 2026-12-05 with
-      `python SRC/patch_disc.py patch "<the PAL image>"
-      LMAST-test-rounding2.iso --mod lmaster-max,dribble-touchline
-      --copies --dat DAT --realism ../LMAST-Realism --font
-      "<RobotoCondensed[wght].ttf>" --test-build`; PCSX2 CRC
-      `100A87ED`). At the next Sponsor screen of a max career (a new
-      season's list; a list already built keeps its old fees):
-      1. Are all the main sponsor, sub-sponsor and supplier fees whole
-         £20,000s (no £2,500, £5,000, £7,500 or odd £10,000)?
-      2. Negotiate with a main sponsor: can the bid be set to any
-         £10,000 step, and does a signed contract pay the fee shown?
+- [ ] *Short.* `--mod sponsor-rounding` (lite) for the kit suppliers:
+      are their fees whole £20,000s too? Use `LMAST-test-classic2.iso`
+      (below), built after their rounding was added on 2026-12-05, at a
+      Sponsor screen whose list is new (a list already built keeps its
+      old fees). The main sponsors and sub-sponsors are seen (Nexxus's
+      report, 2026-12-05, on `LMAST-test-alltests.iso`)
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
 - [ ] *Short* with a save from spring (March to June). `--mod
       rested-clubs` (lite): computer clubs' players stay fresher late in
