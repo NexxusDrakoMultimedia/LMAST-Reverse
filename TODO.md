@@ -379,6 +379,20 @@ aside, and every switch works on the Japanese release.
       2026-12-04). Needs each member's consent and a name of at most 19
       characters, lower case, in all five languages
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
+- [ ] **write** Stadium boards by sponsor tier (Nexxus's idea,
+      2026-12-05): `sponsor-boards` draws each ground's 12 advert boards
+      from all 205 logos; draw them instead from slices of the sponsors
+      sorted by fee, as the sponsor tiers do for kits, so the bigger the
+      stadium the better its sponsors. A ground's size (from
+      `real-grounds`) would pick its slice, as it already picks how many
+      different sponsors it shows. It is a build-time change to the
+      `BUILD_STADIUM` rows, so it stays in the `stadiums` group and in
+      LMASTER classic. Left: how capacities map to slices, whether a
+      board's logo *v* is sponsor *v* (the boards use
+      `SPONSOR_TEXTURE_M` 1–205, the fees cover sponsors 1–199 and the
+      suppliers), and what the logos past 199 do in the slices
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers))
 - [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
       (Nexxus's idea, 2026-12-04), to do with the sponsor work. It
       offers with no conditions (any club status), pays 3,131,996 as a
