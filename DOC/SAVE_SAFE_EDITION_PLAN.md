@@ -80,7 +80,7 @@ then on.
 | moving-boards | both ways | disc data (`BUILD_STADIUM.TBB`) |
 | rested-clubs | both ways | computer clubs' fatigue is clamped lower (500, not 1,000), inside the retail range |
 | crest-layers | both ways | **confirmed** (2026-12-05): the save holds your crest built, with its accessories, and every screen and the match draw that; only the club editor looks the layer keys up in `EDIT_EMBLEM.TBB` ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-crest-structures)) |
-| sponsor-rounding | both ways | a fee is rounded where it is set (`SIMPRG.REL 0x1690c0`, `0x1691c8`); a saved fee is a plain value in range either way |
+| sponsor-rounding | both ways | a fee is rounded where it is set (`SIMPRG.REL 0x1690c0`, `0x1691c8`, `0x1692d4`); a saved fee is a plain value in range either way |
 | rival-manager | both ways | the rival's manager is picked at career start; any of the four is a retail manager |
 | press-tendency, computer-subs, match-policy, strong-tactics, through-balls | both ways | match code |
 | pattern-repeats | both ways | match code; it changes the draws of the saved seed `g_gameSeed`, so a career takes another course, which nothing checks |
@@ -227,7 +227,7 @@ out, as it holds only fixes that fail the rule
 
 None of the "both ways" claims for a mod save on the retail disc has
 been seen. The key one is the first. All use the folder card, the classic
-disc (`LMAST-test-classic.iso`, [`TESTING.md`](../TESTING.md#lmaster-classics-saves))
+disc (`LMAST-test-classic2.iso`, [`TESTING.md`](../TESTING.md#lmaster-classics-saves))
 and the untouched retail disc.
 
 1. **A classic save on the retail disc** (the key check). On a classic disc,

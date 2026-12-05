@@ -157,12 +157,12 @@ makes it return 1 for a sponsor not yet negotiated with on this screen, 12
 words in all (0xc5ca0 and the unused method at 0xd3748). See
 DOC/SPONSOR_NEGOTIATION.md.
 
-sponsor-rounding (whole disc image only) rounds every sponsor's fee to the
-nearest £20,000 (€30,000) where the candidate list sets it, so the
-negotiation's money input, in steps of £10,000 or €10,000, can reach it.
-Fourteen
-words in each of the two fee functions (DLL/SIMPRG.REL 0x1690c0 and
-0x1691c8): their unused negative-fee path holds the rounding. See
+sponsor-rounding (whole disc image only) rounds every sponsor's and kit
+supplier's fee to the nearest £20,000 (€30,000) where the candidate list
+sets it, so the negotiation's money input, in steps of £10,000 or
+€10,000, can reach it. Fourteen words in each of the three fee functions
+(DLL/SIMPRG.REL 0x1690c0, 0x1691c8 and the suppliers' 0x1692d4), and a
+branch: their unused negative-fee path holds the rounding. See
 DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees.
 
 rival-manager (whole disc image only) gives the rival club the manager of
@@ -1867,7 +1867,7 @@ def plan_sponsor_negotiation(f, img):
 # sponsor-rounding: a candidate's fee is the record's fee × the business
 # cycle's factor (1.25, 1.1, 1.0, 0.9, 0.75), cut to an integer by 0x176eb0
 # and stored at the candidate's +0xc in hundredths of the stored money
-# (SIMPRG.REL 0x1690a0 for a main sponsor, 0x1691a8 for the others, the
+# (SIMPRG.REL 0x1690a0 for a main sponsor, 0x1691a8 for a sub-sponsor, the
 # same code 0x108 apart; the comments below give the first). So £1,350,000 × 1.1 is £1,485,000, which the
 # Sponsor screen's money input (steps of £10,000) can't reach. Each
 # function's int-to-float start has a path for negative fees that no fee
@@ -1895,19 +1895,55 @@ SPONSOR_ROUND_NEW = (
     0x10000012,     # b       0x169138         back, to the mult
     0x00411018)     #  mult    $v0, $v0, $at
 SPONSOR_ROUND_BRANCH = (0x24030018, 0x1000FFE8)   # addiu $v1, $zero, 0x18 / b 0x1690d4
+# The kit suppliers' fee (0x1692b0) is its own code: record +0x18 x the
+# cycle factor at 0x1dace0 (the same 1.25 to 0.75) in single floats,
+# cvt.w.s and mfc1 into $v1 at 0x169348, masked to 16 bits (0x169358)
+# and stored at +0xc. The same negative path holds the rounding, but the
+# branch goes on the mfc1, not the word after: that word's delay slot
+# (0x169350, mult $s1, $s1, $v0) reads the $v0 the word sets, so the
+# mfc1 moves into the rounding and the addiu stays, as the branch's
+# delay slot. Supplier fees are 0 to 45,000 x 1.25, so a rounded fee
+# (56,400 at most) still fits the mask.
+SPONSOR_ROUND_SUP, SPONSOR_ROUND_SUP_BACK = 0x1692D4, 0x169348
+SPONSOR_ROUND_SUP_OLD = (0x04400006, 0x0080902D, 0x4482A000, 0, 0x4680A520, 0x10000008, 0,
+                         0x00021842, 0x30420001, 0x00431025, 0x4482A000, 0, 0x4680A520,
+                         0x4614A500)
+SPONSOR_ROUND_SUP_NEW = (
+    0x0080902D,     # move    $s2, $a0
+    0x4482A000,     # mtc1    $v0, $f20        the fee, never negative
+    0,              # nop
+    0x1000000A,     # b       0x16930c         on to the cycle factor
+    0x4680A520,     #  cvt.s.w $f20, $f20
+    0x44030800,     # mfc1    $v1, $f1         (from 0x169348) the fee as an integer
+    0x240104B0,     # addiu   $at, $zero, 1200 £20,000 / €30,000
+    0x24630258,     # addiu   $v1, $v1, 600    round half up
+    0x0061001B,     # divu    $v1, $at
+    0,              # nop
+    0x00001812,     # mflo    $v1
+    0,              # nop
+    0x10000012,     # b       0x169350         back, to the term
+    0x00611818)     #  mult    $v1, $v1, $at
+SPONSOR_ROUND_SUP_BRANCH = (0x44030800, 0x1000FFE7)   # mfc1 $v1, $f1 / b 0x1692e8
 
 
 def plan_sponsor_rounding(f, img):
     """Jobs for --mod sponsor-rounding."""
     jobs = []
     for kind, start, back in (("main sponsor", SPONSOR_ROUND_MAIN, SPONSOR_ROUND_BACK),
-                              ("sub-sponsor and supplier", SPONSOR_ROUND_MAIN2,
+                              ("sub-sponsor", SPONSOR_ROUND_MAIN2,
                                SPONSOR_ROUND_BACK2)):
         jobs += [
             (NEGO_FILE, start, words(*SPONSOR_ROUND_OLD), words(*SPONSOR_ROUND_NEW),
              "%s 0x%x (%s fees: the rounding)" % (NEGO_FILE, start, kind)),
             (NEGO_FILE, back, words(SPONSOR_ROUND_BRANCH[0]), words(SPONSOR_ROUND_BRANCH[1]),
              "%s 0x%x (%s fees: the branch to it)" % (NEGO_FILE, back, kind))]
+    jobs += [
+        (NEGO_FILE, SPONSOR_ROUND_SUP, words(*SPONSOR_ROUND_SUP_OLD),
+         words(*SPONSOR_ROUND_SUP_NEW),
+         "%s 0x%x (kit supplier fees: the rounding)" % (NEGO_FILE, SPONSOR_ROUND_SUP)),
+        (NEGO_FILE, SPONSOR_ROUND_SUP_BACK, words(SPONSOR_ROUND_SUP_BRANCH[0]),
+         words(SPONSOR_ROUND_SUP_BRANCH[1]),
+         "%s 0x%x (kit supplier fees: the branch to it)" % (NEGO_FILE, SPONSOR_ROUND_SUP_BACK))]
     return word_jobs(f, img, "sponsor-rounding", jobs)
 
 
@@ -7565,7 +7601,7 @@ SWITCHES = (
     ("sponsor-negotiation", plan_sponsor_negotiation, [NEGO_FILE],
      "Sponsor negotiation: negotiate with the main sponsor, as in the Japanese release"),
     ("sponsor-rounding", plan_sponsor_rounding, [NEGO_FILE],
-     "Sponsor fees: every sponsor's fee is rounded to the nearest £20,000 (€30,000), "
+     "Sponsor fees: every sponsor's and kit supplier's fee is rounded to the nearest £20,000 (€30,000), "
      "a step the negotiation's money input can reach"),
     ("rival-manager", plan_rival_manager, [SLES_FILE],
      "Rival's manager: the rival gets the manager of its own style"),

@@ -660,8 +660,8 @@ Each candidate's fee and term are set as it is added: `0x1690a0` for a
 main sponsor, `0x1691a8` for a sub-sponsor and `0x1692b0` for a kit
 supplier. The supplier's fee is also record `+0x18` × the business
 cycle factor (`0x1dace0`, the same 1.25 to 0.75), with a term drawn
-from `0x1dad08`. `sponsor-rounding` patches only the first two, so
-supplier fees are not rounded
+from `0x1dad08`, and is masked to 16 bits. `sponsor-rounding` rounds
+all three
 ([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md#rounding-the-fees)).
 
 The main sponsor candidates (`0x242568`), by your popularity at home

@@ -365,7 +365,7 @@ edition plays through a season.
 
 ### LMASTER classic's saves
 
-Build `LMAST-test-classic.iso` (`--mod lmaster-classic --test-build
+Build `LMAST-test-classic2.iso` (`--mod lmaster-classic --test-build
 --copies --dat DAT`, with the font and Realism) and keep the
 untouched retail disc to hand. Both use the same memory card. The
 results go into
@@ -435,8 +435,10 @@ results go into
 
 ### Fixes and stadiums
 
-- [ ] *Short.* `--mod sponsor-rounding` (lite): every sponsor's fee is a
-      whole £20,000. The disc is `LMAST-test-rounding2.iso`, LMASTER max
+- [ ] *Short.* `--mod sponsor-rounding` (lite): every sponsor's and
+      kit supplier's fee is a whole £20,000. For the suppliers use
+      `LMAST-test-classic2.iso` (below), built after their rounding was
+      added on 2026-12-05; the earlier disc was `LMAST-test-rounding2.iso`, LMASTER max
       (which has the switch) with `dribble-touchline` too, so the
       throw-in check above can use it as well (built 2026-12-05 with
       `python SRC/patch_disc.py patch "<the PAL image>"

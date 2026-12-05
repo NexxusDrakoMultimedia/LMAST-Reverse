@@ -194,17 +194,20 @@ supplier fees are off the £10,000 step (**empirical**, the factors
 and the table read from the overlay).
 
 `--mod sponsor-rounding` (group `club-fixes`, so in every edition)
-rounds every candidate's fee to the nearest £20,000 (€30,000), half
+rounds every candidate's fee, kit suppliers' included, to the nearest
+£20,000 (€30,000), half
 up, when the candidate list is built (Nexxus's request, 2026-12-05).
 £20,000 is a whole step in pounds, euros and yen alike (Nexxus's
 choice: £10,000 is €15,000, which the euro input can't reach). No fee
-moves more than £10,000; 726 of the 1,050 main sponsor fees and 912 of
-the others change. The two functions that set the fee, `0x1690a0`
-(main sponsor, record `+0x14`) and `0x1691a8` (sub-sponsors,
-`+0x18`), are the same code `0x108` apart. The kit suppliers' fee is
-set by a third function, `0x1692b0`, which the switch leaves alone, so
-supplier fees are not rounded
-([`ECONOMY.md`](ECONOMY.md#how-many-candidates-and-which)). Each converts
+moves more than £10,000; 726 of the 1,050 main sponsor fees, 895 of the
+1,025 sub-sponsor fees and 17 of the 25 supplier fees change
+(**empirical**, the records and factors read from the overlay). Three
+functions set the fee: `0x1690a0` (main sponsor, record `+0x14`) and
+`0x1691a8` (sub-sponsors, `+0x18`), the same code `0x108` apart, and
+`0x1692b0` (kit suppliers, `+0x18`), which is laid out differently
+(below; [`ECONOMY.md`](ECONOMY.md#how-many-candidates-and-which)).
+Until 2026-12-05 the switch left the suppliers' function alone, so
+supplier fees were not rounded (Nexxus: they should have been). Each converts
 the record's fee to a float with a path for negative values that no
 fee takes. That path goes, and its words hold the rounding, reached by
 a branch placed after the fee has been multiplied and cut to an
@@ -220,13 +223,32 @@ integer (`0x176eb0`):
 | `0x1690e4`–`0x1690f0` | `mflo $v0` / `nop` / `b 0x169138` / `mult $v0, $v0, $at` |
 | `0x169130` | `b 0x1690d4` (was `addiu $v1, $zero, 0x18`; its delay slot, the `lui` at `0x169134`, runs as before) |
 
+The kit suppliers' function multiplies in single floats, with its own
+factor table (`0x1dace0`, the same 1.25 to 0.75), takes the integer fee
+into `$v1` with `mfc1` at `0x169348`, and masks it to 16 bits
+(`andi $v1, $v1, 0xffff` at `0x169358`) before storing it. Its
+negative path (`0x1692d4`–`0x169308`) holds the rounding the same way,
+but the branch goes on the `mfc1`, not the word after: that word,
+`addiu $v0, $zero, 0x18`, is read by the `mult $s1, $s1, $v0` in its
+delay slot, so it stays as the branch's delay slot and the `mfc1`
+moves into the rounding. Supplier fees are 0 to 45,000 (× 1.25), so a
+rounded fee (56,400 at most) still fits the mask:
+
+| Address | New code |
+|---|---|
+| `0x1692d4`–`0x1692e4` | `move $s2, $a0` / `mtc1 $v0, $f20` / `nop` / `b 0x16930c` / `cvt.s.w $f20, $f20` (the old positive path) |
+| `0x1692e8` | `mfc1 $v1, $f1` (moved from `0x169348`) |
+| `0x1692ec`–`0x1692f4` | `addiu $at, $zero, 1200` / `addiu $v1, $v1, 600` / `divu $v1, $at` |
+| `0x1692f8`–`0x169308` | `nop` / `mflo $v1` / `nop` / `b 0x169350` / `mult $v1, $v1, $at` |
+| `0x169348` | `b 0x1692e8` (was `mfc1 $v1, $f1`; its delay slot, `addiu $v0, $zero, 0x18`, runs as before) |
+
 Fourteen words in each function, branches only, no relocation sites.
 The fee is stored at the candidate's `+0xc` as before, so the Sponsor
 screen shows the rounded fee, signing pays it and a negotiation starts
 from it. Candidates already in a
 saved list keep their fees until the list is next built. On the
-Japanese release the two functions are at `0x167140` and `0x167248`,
-identical.
+Japanese release the three runs are at `0x167140`, `0x167248` and
+`0x167354` (the supplier branch at `0x1673c8`), identical.
 
 ```bash
 python SRC/patch_disc.py patch disc.iso round.iso --mod sponsor-rounding
@@ -283,4 +305,6 @@ python SRC/snr2.py dis ISO_JP/DLL/SIMPRG.REL 0xc4b70 12 --sles ISO_JP/SLPM_663.1
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xca0e4 24 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1690a0 66 --sles ISO/SLES_541.51
 python SRC/snr2.py relocs ISO/DLL/SIMPRG.REL 0x1690a0 0x1692b0
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1692b0 72 --sles ISO/SLES_541.51
+python SRC/snr2.py relocs ISO/DLL/SIMPRG.REL 0x1692d0 0x169360
 ```
