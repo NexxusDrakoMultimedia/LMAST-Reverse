@@ -112,7 +112,14 @@ the save still depends on, the next time the game uses that thing it must
 work with either the old or the new behaviour, with no chance of
 corruption. A fix that may break such a save stays in full, whose careers
 go to their own folder. Lite keeps the retail save folders, so a career must
-carry on under it as on the retail disc. The title banner is lite's one
+carry on under it as on the retail disc, and since 2026-12-05 the
+other way too (Nexxus's choice): a career saved on a lite disc must
+load and play on the retail disc, so a lite switch stores no value
+outside the retail game's ranges and no flag only the mod clears.
+Three lite switches still need that checked (`salesman-items`,
+`mobile-site`, `crest-layers`), and the planned LMASTER classic
+follows the same rule
+([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#decisions)). The title banner is lite's one
 deliberate exception to "nothing graphical": it names the edition and
 version a disc was built from (Nexxus's request, 2026-11-13), and it is in
 every edition.

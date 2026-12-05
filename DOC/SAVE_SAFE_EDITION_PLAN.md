@@ -3,7 +3,8 @@
 
 # Plan: a save-safe LMASTER edition between lite and full
 
-A plan for review, nothing built. Nexxus asked for an edition that
+A plan, agreed by Nexxus on 2026-12-05 ([Decisions](#decisions));
+nothing is built yet. Nexxus asked for an edition that
 "doesn't break original saves nor stops future saves from being
 backwards compatible with original, but adds more than just bugfixes
 and cut content" (2026-12-05). It is to be a subset of LMASTER full,
@@ -42,7 +43,7 @@ What decides it, from [`SAVE_FORMAT.md`](SAVE_FORMAT.md):
 | The kits and eras | not in the save: a computer club's kit (`pwkTeam_GetUnif`, `0x26e9d8`) and manager (`plOteam_GetManagerNoOffset`, `0x216668`) are worked out at run time from the season (`pwkGen_Keika`) and the disc's tables ([`LMASTER_MOD.md`](LMASTER_MOD.md#club-eras)); your club's kit is saved, as the retail game saves it | a save carries no era, so each disc shows its own kits and managers for the same season. Whether block 2 keeps a copy of a computer club's manager is open ([Still unknown](#still-unknown)) |
 | The names | message text in `MES.PAC`, read by id; the save holds the names you type (block 1, `VarBuf` slots 0 and 1) and rebuilds your stadium's name on load (`SAVEPRG.REL 0x32f24`, [`LMASTER_MOD.md`](LMASTER_MOD.md#real-names)) | each disc shows its own names; nothing to break, unless mail or news keep finished text ([Still unknown](#still-unknown)) |
 
-So the rule this edition would follow, offered for Nexxus to approve:
+So the rule classic and lite follow ([Decisions](#decisions)):
 **no change to the save's layout or folders, no stored value outside the
 retail game's ranges, no stored flag that only the mod clears, and no
 change to the schedules or league sizes.** Changes to code and disc data
@@ -120,14 +121,11 @@ career, a value in range.
 
 ## The proposed edition
 
-**Name.** Nexxus's choice. Lite, full and max keep their names, and
-the new one should sit beside them like "Standard" would, without
-implying it is the one to pick by default (Nexxus, 2026-12-05). This
-plan uses **classic** (`lmaster-classic`, "LMASTER classic") as a
-working name: it plays and saves like the original game. Other
-options: `lmaster-plus` (lite and more), `lmaster-select` (a chosen
-part of full) or `lmaster-core`. The order would be lite, classic,
-full, max.
+**Name.** `lmaster-classic`, "LMASTER classic" (Nexxus's choice,
+2026-12-05): it plays and saves like the original game. Lite, full and
+max keep their names, and the new one sits beside them like "Standard"
+would, without implying it is the one to pick by default. The order is
+lite, classic, full, max.
 
 **Saves.** `-G` and `-C`, as retail and lite. No `mod-saves`, so no
 letter in `SAVE_LETTERS`. The title banner names the edition, so a
@@ -155,17 +153,16 @@ left out are `third-tier`, `league-balance`, `national-cups`,
 
 - `special-stadium` leaves `stadiums` for a group of its own (or one
   with the other full-only switches); `stadiums` keeps real-grounds and
-  sponsor-boards. Its classing is one way, not neither, so the other
-  choice is to keep it in classic once the [in-game check](#checks-in-the-game)
-  shows how a retail save with more than 80,000 season tickets behaves.
+  sponsor-boards. It stays out of classic (Nexxus's choice,
+  2026-12-05).
 - No switch needs cutting in two. `club-eras` and `club-kits` take the
   third tier's clubs only when `third-tier` is on, so without it they
   build as they do today. `third-tier`'s parts (the bigger save, the
   menu, the schedules) all need the bigger save, so none can go in alone.
 - `league-balance` and `national-cups` change no save data themselves;
-  they are out because of when a save is switched. If the check at a
-  season's end passes, they could join classic with an install note
-  ("change discs only between seasons"); that is Nexxus's call.
+  they are out because of when a save is switched, and stay out even if
+  a save switched between seasons would work (Nexxus's choice,
+  2026-12-05).
 
 **Moving on to full.** A classic career is a retail-layout save in `-G`, so
 it goes to full as a retail one does: `save.py convert` to the bigger
@@ -181,16 +178,25 @@ release wiring in the LMASTER-Mod repository (a fourth patch and
 manifest). Classic needs `--copies` and `--dat` like full, for real names,
 the kits and the grounds.
 
-## Choices for Nexxus
+## Decisions
 
-1. The rule above ("no change to the save's layout or folders …"):
-   adopt it as the edition's rule, as lite has its own?
-2. The name.
-3. `special-stadium`: out of classic, or in after the check.
-4. `league-balance` and `national-cups`: out, or in with "change discs
-   only between seasons" if that check passes.
-5. Whether a later switch that is safe both ways goes into classic by
-   default (and so into full and max too), or only when chosen.
+Nexxus's choices, 2026-12-05:
+
+1. The rule above ("no change to the save's layout or folders …") is
+   classic's rule.
+2. Lite follows it too: lite and classic are both save-safe both ways.
+   Lite's own rule asked only that a retail career carry on under it;
+   now a career saved on a lite disc must also load and play on the
+   retail disc. This is recorded with lite's rule in
+   [`LMASTER_MOD.md`](LMASTER_MOD.md#the-lmaster-seed) ("Which edition
+   a switch goes in"). It puts the three lite switches marked one way
+   or open above (`salesman-items`, `mobile-site`, `crest-layers`) to
+   the test: each is checked, and fixed or moved to full if it fails.
+3. The name is classic.
+4. `special-stadium` is out.
+5. `league-balance` and `national-cups` are out.
+6. A later switch that is safe both ways goes into classic by default
+   (and so into full and max too).
 
 ## Checks in the game
 
@@ -208,15 +214,9 @@ disc and the untouched retail disc.
 2. **A retail save on the classic disc.** Load a mid-season retail career
    (Nexxus's `G` saves), play to the season's end and the next year
    start, save, and load again.
-3. **A season's end.** Save one turn before the season ends on one
-   disc, play through the year end on the other, and look at the new
-   season's fixtures. This decides `league-balance` and `national-cups`
-   (on a full disc, as classic doesn't hold them).
-4. **The Special stadium.** A retail save with the Special stadium and
-   more than 80,000 season tickets, loaded on a disc with
-   `special-stadium`: what the season plan screen shows, and the crowd
-   at the next home game.
-5. **A mended crest layer.** A crest made on classic with one of the keys
+3. **A lite save on the retail disc**, the same as check 1 on a lite
+   disc, since lite now promises it too.
+4. **A mended crest layer.** A crest made on classic with one of the keys
    `crest-layers` brings back, loaded on the retail disc (once the
    layer that the key turns into is known, [`EMBLEM_DIR.md`](EMBLEM_DIR.md)).
 
@@ -238,8 +238,6 @@ Offline, a classic save is checked with `save.py info`: its folder must be
 - Whether mail, news or a player's name are saved as finished text,
   which would keep `real-names`' names on the retail disc in those
   places.
-- Whether a career saved at a season's end builds the next season's
-  fixtures from the disc it is loaded on.
 
 ## Checking the claims
 

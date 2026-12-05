@@ -348,13 +348,19 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
-- [ ] **distribute** A save-safe edition between lite and full (Nexxus's
-      request, 2026-12-05; a subset of full, working name "classic"):
-      careers load from the retail disc and back. The plan sorts every
-      switch, proposes 41 of full's 46 and lists the choices left to
-      Nexxus (name, rule, `special-stadium`, the schedule switches);
-      build it once those are made, then the checks in the game
+- [ ] **distribute** Build LMASTER classic, the save-safe edition
+      between lite and full (Nexxus's request and choices, 2026-12-05):
+      lite and 10 of full's switches, saves in `-G` and `-C`, careers
+      loading from the retail disc and back. The plan is agreed: add
+      the edition to `patch_disc.py` and split `special-stadium` out of
+      `stadiums`, then the checks in the game
       ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
+- [ ] **understand** Lite now promises that its saves load on the retail
+      disc too (Nexxus's choice, 2026-12-05). Settle the three lite
+      switches that may not: where flag 336 is saved (`salesman-items`),
+      whether a booked Renew Mobile Site runs on retail (`mobile-site`)
+      and how your crest is saved (`crest-layers`); fix or move any that
+      fails ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#still-unknown))
 
 - [ ] **write** The player editor's text in French, German, Italian
       and Spanish, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):
