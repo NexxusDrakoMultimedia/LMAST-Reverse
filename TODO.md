@@ -385,31 +385,37 @@ aside, and every switch works on the Japanese release.
       2026-12-04). Needs each member's consent and a name of at most 19
       characters, lower case, in all five languages
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
-- [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
-      (Nexxus's idea, 2026-12-04; made exact 2026-12-05): a low-tier
-      main sponsor offered to every club, of the smallest size (6) and
-      stable operation (4), its fee in line with the other sponsors of
-      that size (no amount of its own). It gets a new id of its own
-      (Nexxus's choice, 2026-12-05): 233, after the sponsors (1-200),
-      the rival's BIG-BANG group (201-205, never touched), the kit
-      suppliers (206-212) and the TV stations (213-231), which share the
-      name list (message category 10000) and the logo packs (232
+- [ ] **write** Easter egg: Nexxus Drako as two main sponsors
+      (Nexxus's idea, 2026-12-04; made exact 2026-12-05): Nexxus Drako
+      Multimedia (id 233) is a big company, size 1, and Nexxus Drako
+      Gaming (id 234) a small one, size 6, both of stable operation (4),
+      each with its fee in line with its size and a description of its
+      own. The game offers companies by size through your status band's
+      quota rows, so the big one is in the running for the big clubs
+      (bands 5-8 always, band 4 in 70% of builds) and the small one for
+      the small clubs (bands 0-2 always, band 3 in 60%), with the
+      offers' rules left as on the retail disc (Nexxus's choice,
+      2026-12-05, over a guaranteed offer or more candidates, which
+      would only add bigger companies). The new ids follow the sponsors
+      (1-200), the rival's BIG-BANG group (201-205, never touched), the
+      kit suppliers (206-212) and the TV stations (213-231), which share
+      the name list (message category 10000) and the logo packs (232
       entries, id − 1; entry 231, which id 232 would use, is the adidas
-      "+10" logo, so it stays). Its logo, Nexxus Drako
-      Multimedia, moves off the adidas board LMAST Realism replaces
-      today, so adidas goes back to vanilla and the new logo shows on
-      the boards through `sponsor-boards` (Nexxus's request,
-      2026-12-05; LMAST Realism's own pack drops its adidas
-      replacement). Traced so far: only two functions read the record
-      table, `plSponsor_GetDb` (`SIMPRG.REL 0x160dc0`, a copy) and
-      `0x160e98` (a pointer), each refusing ids above 212 with one
-      `sltiu 0xd4`, so a check for the new id there can hand out a
-      record kept elsewhere, and the table need not move. Left: the
-      record itself, a 233rd logo in the three sponsor packs, a board
-      picture in `ADT_TEXCMN` (board values 206 and up all draw adidas
-      today), every other reader of the logo packs, its name and description in every
-      language, and how the offer lists reach it (offers are limited
-      by company size, through the quota rows of your status band)
+      "+10" logo, so it stays). Their logos are in LMASTER-Mod's
+      `logos/` (`nxd-` and `ndg-`, all rights reserved); the
+      Multimedia board moves off the adidas board LMAST Realism replaces
+      today, so adidas goes back to vanilla and both boards show through
+      `sponsor-boards` (Nexxus's request, 2026-12-05; LMAST Realism's
+      own pack drops its adidas replacement). Traced (2026-12-05):
+      the record accessors (`plSponsor_GetDb` `SIMPRG.REL 0x160dc0` and
+      `0x160e98`, each refusing ids above 212), the offer list's id
+      loop (`0x160db8` returns 212), the taken table's size (the word at
+      `0x23d9b8`), the logo packs' indexes in the executable
+      (`0x34d3d8`, counts at `0x519918`), the board clamp
+      (`GAMEPRG.REL 0x1d31b8`) and the text (categories 10000, 110000
+      and 950). Left: the switch itself, its docs and a test in PCSX2;
+      a save that has signed either sponsor is not safe on a disc
+      without the switch, so it goes in full, not lite
       ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which),
       [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md))
 - [ ] **write** Sponsor offers by the LMASTER tiers and eras
