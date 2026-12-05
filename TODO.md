@@ -303,9 +303,10 @@ chosen folders are seen on a disc in the game.
       slot 1 (2026-12-06): a byte copy of its entry 1 into slot 1 is
       the cheapest change, and the base for (a). If the Roboto
       Condensed redraw looks worse than slot 6, the PAL switch uses
-      slot 6 as it is (Nexxus's choice). On the Japanese release, (a)
-      keeps that release's own labels (SB, OM, CAP) in Roboto
-      Condensed (Nexxus's choice, 2026-12-06);
+      slot 6 as it is (Nexxus's choice). Only if Roboto Condensed wins
+      is the Japanese release redrawn too, keeping its own labels (SB,
+      OM, CAP); otherwise its badges stay retail (Nexxus's choice,
+      2026-12-06);
       (c) show a player's detailed main position with the 9- or
       13-position badges where the game shows only the broad four.
       Still to find: which screens draw which set
