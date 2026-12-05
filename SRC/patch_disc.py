@@ -154,8 +154,9 @@ words in all (0xc5ca0 and the unused method at 0xd3748). See
 DOC/SPONSOR_NEGOTIATION.md.
 
 sponsor-rounding (whole disc image only) rounds every sponsor's fee to the
-nearest £10,000 (€15,000) where the candidate list sets it, so the
-negotiation's money input, in steps of £10,000, can reach it. Fourteen
+nearest £20,000 (€30,000) where the candidate list sets it, so the
+negotiation's money input, in steps of £10,000 or €10,000, can reach it.
+Fourteen
 words in each of the two fee functions (DLL/SIMPRG.REL 0x1690c0 and
 0x1691c8): their unused negative-fee path holds the rounding. See
 DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees.
@@ -1852,7 +1853,8 @@ def plan_sponsor_negotiation(f, img):
 # function's int-to-float start has a path for negative fees that no fee
 # takes (all are 0 to 2,700,000); it goes, and its words hold the rounding,
 # reached by a branch from the word after the conversion and branching back:
-# fee = (fee + 300) / 600 × 600, 600 being £10,000 (€15,000). Branches only,
+# fee = (fee + 600) / 1200 × 1200, 1200 being £20,000 (€30,000, a whole step
+# of the euro input's €10,000 as well; Nexxus's choice). Branches only,
 # no relocation sites in either run (the overlay is relocated when it loads).
 SPONSOR_ROUND_MAIN, SPONSOR_ROUND_BACK = 0x1690C0, 0x169130
 SPONSOR_ROUND_MAIN2, SPONSOR_ROUND_BACK2 = 0x1691C8, 0x169238   # the other kinds' function
@@ -1864,8 +1866,8 @@ SPONSOR_ROUND_NEW = (
     0,              # nop
     0x1000000A,     # b       0x1690f8         on to the float-to-double call
     0x46806320,     #  cvt.s.w $f12, $f12
-    0x2442012C,     # addiu   $v0, $v0, 300    (from 0x169130) round half up
-    0x24010258,     # addiu   $at, $zero, 600  £10,000 / €15,000
+    0x24420258,     # addiu   $v0, $v0, 600    (from 0x169130) round half up
+    0x240104B0,     # addiu   $at, $zero, 1200 £20,000 / €30,000
     0x0041001B,     # divu    $v0, $at
     0x24030018,     # addiu   $v1, $zero, 0x18 the word the branch took
     0x00001012,     # mflo    $v0
@@ -7353,7 +7355,7 @@ SWITCHES = (
     ("sponsor-negotiation", plan_sponsor_negotiation, [NEGO_FILE],
      "Sponsor negotiation: negotiate with the main sponsor, as in the Japanese release"),
     ("sponsor-rounding", plan_sponsor_rounding, [NEGO_FILE],
-     "Sponsor fees: every sponsor's fee is rounded to the nearest £10,000 (€15,000), "
+     "Sponsor fees: every sponsor's fee is rounded to the nearest £20,000 (€30,000), "
      "a step the negotiation's money input can reach"),
     ("rival-manager", plan_rival_manager, [SLES_FILE],
      "Rival's manager: the rival gets the manager of its own style"),

@@ -194,9 +194,12 @@ supplier fees are off the £10,000 step (**empirical**, the factors
 and the table read from the overlay).
 
 `--mod sponsor-rounding` (group `club-fixes`, so in every edition)
-rounds every candidate's fee to the nearest £10,000, half up, when the
-candidate list is built (Nexxus's request, 2026-12-05). No fee moves
-more than £5,000. The two functions that set the fee, `0x1690a0`
+rounds every candidate's fee to the nearest £20,000 (€30,000), half
+up, when the candidate list is built (Nexxus's request, 2026-12-05).
+£20,000 is a whole step in pounds, euros and yen alike (Nexxus's
+choice: £10,000 is €15,000, which the euro input can't reach). No fee
+moves more than £10,000; 726 of the 1,050 main sponsor fees and 912 of
+the others change. The two functions that set the fee, `0x1690a0`
 (main sponsor, record `+0x14`) and `0x1691a8` (sub-sponsors and
 suppliers, `+0x18`), are the same code `0x108` apart. Each converts
 the record's fee to a float with a path for negative values that no
@@ -207,8 +210,8 @@ integer (`0x176eb0`):
 | Address (main; other + `0x108`) | New code |
 |---|---|
 | `0x1690c0`–`0x1690d0` | `move $s2, $a0` / `mtc1 $v0, $f12` / `nop` / `b 0x1690f8` / `cvt.s.w $f12, $f12` (the old positive path) |
-| `0x1690d4` | `addiu $v0, $v0, 300` |
-| `0x1690d8` | `addiu $at, $zero, 600` (£10,000 in hundredths of the stored unit) |
+| `0x1690d4` | `addiu $v0, $v0, 600` |
+| `0x1690d8` | `addiu $at, $zero, 1200` (£20,000 in hundredths of the stored unit) |
 | `0x1690dc` | `divu $v0, $at` |
 | `0x1690e0` | `addiu $v1, $zero, 0x18` (the word the branch below replaced) |
 | `0x1690e4`–`0x1690f0` | `mflo $v0` / `nop` / `b 0x169138` / `mult $v0, $v0, $at` |
@@ -217,8 +220,7 @@ integer (`0x176eb0`):
 Fourteen words in each function, branches only, no relocation sites.
 The fee is stored at the candidate's `+0xc` as before, so the Sponsor
 screen shows the rounded fee, signing pays it and a negotiation starts
-from it. In euros a fee is a whole €15,000, so half of them still end
-in €5,000; in yen every fee is a whole step. Candidates already in a
+from it. Candidates already in a
 saved list keep their fees until the list is next built. On the
 Japanese release the two functions are at `0x167140` and `0x167248`,
 identical.
