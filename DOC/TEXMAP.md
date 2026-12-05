@@ -158,10 +158,13 @@ the rest make 799 disc textures to write, counting the crest copies in
    entries recompressed); the pack's header and the rest are untouched.
 
 Left out, and counted in the output: the 1,182 kit pictures (palette
-differs; see [Palettes](#palettes)), the pack's `Intro` and `Rival`
-folders (**Nexxus's scope, 2026-11-12**: LMASTER will have intros of its
-own, and `Rival` is an AI upscale made from mipmaps, largely
-incompatible; `--all-folders` puts them in), disc textures that two
+differs; see [Palettes](#palettes)), the pack's `Intro`, `Rival` and
+`Adboards` folders (**Nexxus's scope, 2026-11-12**: LMASTER will have
+intros of its own, and `Rival` is an AI upscale made from mipmaps,
+largely incompatible; **Nexxus's choice, 2026-12-05**: `Adboards`, the
+NDM board over adidas, stays off the disc, where `nexxus-sponsors`
+gives the NDM logo a board of its own and adidas keeps its own;
+`--all-folders` puts them in), disc textures that two
 different pictures of the pack claim (none at the moment: Clermont
 Foot's crest had one, a mislabelled Rapid Wien logo that Nexxus removed
 from the pack, 2026-11-07), and the files without a disc texture. A

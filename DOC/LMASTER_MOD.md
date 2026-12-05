@@ -2230,9 +2230,12 @@ pictures in CSP packs go in too (`csp.py replace`: 7 pictures, 16 packs, the
 (Nexxus's report, 2026-11-19): the `Fixes` pictures work, the NDM advert board shows, and the league
 pictures show, the CSP ones included, and they work on a whole season
 of LMASTER max (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05). Nexxus's scope
-(2026-11-12): the pack's `Fixes`, `Adboards` and `Leagues` folders are
-put on the disc, `Intro` waits for LMASTER's own intros, and `Rival` stays
-out (an upscale made from mipmaps, largely incompatible).
+(2026-11-12): the pack's `Fixes` and `Leagues` folders are put on the
+disc, `Intro` waits for LMASTER's own intros, and `Rival` stays out (an
+upscale made from mipmaps, largely incompatible). `Adboards`, the NDM
+board over adidas, went on the disc until 2026-12-05 and is left out
+since (Nexxus's choice), so adidas shows its retail board and the NDM
+logo gets a board of its own through `nexxus-sponsors`.
 
 ## Modern font
 

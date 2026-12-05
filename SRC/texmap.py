@@ -583,8 +583,11 @@ def cmd_apply(args):
 
 
 # Pack folders `apply` leaves alone unless --all-folders (Nexxus's scope, 2026-11-12):
-# Intro waits for LMASTER's own intros, Rival is an AI upscale made from mipmaps
-LEFT_OUT = ("Intro", "Rival")
+# Intro waits for LMASTER's own intros, Rival is an AI upscale made from mipmaps, and
+# Adboards (the NDM board over adidas) stays off the disc, where nexxus-sponsors gives
+# the NDM logo a board of its own and adidas keeps its retail board (Nexxus's choice,
+# 2026-12-05)
+LEFT_OUT = ("Intro", "Rival", "Adboards")
 
 
 def apply_pack(folder, dat, border, sles, emit, title, left_out=LEFT_OUT):
