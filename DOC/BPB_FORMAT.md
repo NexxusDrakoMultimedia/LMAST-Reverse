@@ -463,9 +463,28 @@ workflow of 2026-12-04 over `COMBINATION2.CBB` and `.CSB`):
 - Of the 25 basic records in no table, 0, 1 and 18 have block A kind 1,
   which never triggers. The other 22 have kind 0, no slot of type 0 or
   6, and scripts that decode.
+- Of those 22, 11 can't play as designed (**confirmed** from the
+  scripts and `GAMEPRG.REL`; the audit of 2026-12-05 compared each with
+  the 65 records the game loads):
+  - 2, 5, 10, 13 and 17 call `Combi3` presets whose entry at `0x249370`
+    is empty (13, 17, 18, 21, 26, 35, 36, 37). `Combi3` then returns −1
+    (`0xc3ed4`), a script error: 5, 10 and 17 fail at their first
+    command, 2 and 13 after a run or a pass. The game's own record 14,
+    which set 0 loads, calls empty preset 18 as its second command, so
+    it most likely never plays either.
+  - 24, 25 and 26 use preset 6, which returns −1 when participant 1's x
+    is not between area 1's point and participant 0. No record the game
+    loads uses preset 6.
+  - 27 and 34 are moves on the −x wing whose last pass goes to preset 8,
+    the outer +x wing: across the pitch, to a runner picked from the
+    centre. 35, the +x mirror of 34, was seen to fail in the game: its
+    second pass went into space about 150 units from its runner, and an
+    opponent reached it first ([Tested in PCSX2](#tested-in-pcsx2)).
+  The other 11 (11, 20, 21, 42–45, 48, 50, 51 and 57) send their runners
+  to their own wing or the centre, as the game's records do.
 
 `--mod pattern-variants` and `--mod basic-combinations` let the 27 safe
-alternatives and the 22 basic records load, and `--mod pattern-repeats`
+alternatives and those 11 basic records load, and `--mod pattern-repeats`
 fixes the repeat check
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are under
 test).
@@ -730,8 +749,12 @@ first is taken. Types 6 and 7 take every zone of their half and the one
 with the smallest y. So each type gives the least advanced gap of its
 part of the pitch.
 
-Which of wings 0 and 1, and which half, is the attackers' left isn't
-known, as for [the direction commands](#the-combination-commands).
+Wing 1 is the +x wing of the attacking team's own frame and wing 0 the
+−x wing (**empirical**: in Nexxus's 2026-12-05 states, record 35's
+participant 1, picked at the +x touchline, ran to its wing-1 area at
++269 in side 1's mirrored frame; [Tested in PCSX2](#tested-in-pcsx2)).
+Which of them is the attackers' left as they see it isn't known, as for
+[the direction commands](#the-combination-commands).
 `0x249270` would switch every search to another set of functions
 (`0xc6f28`, `0xc71f0`, ...), but it is 0 in play and no code stores to
 it.
@@ -1010,6 +1033,16 @@ and from the team object's `+0x1788`, and read as
   Nexxus watched each of the five: all looked like normal play. No
   alternative pattern started, so whether one plays sensibly is still
   open.
+  - A second match on the same disc (2026-12-05, team 114): two states,
+    52:37 and 52:45, while your club ran record 35 (participants 5, 9
+    and 4). Player 9 ran behind the line on the +x wing (world x −269,
+    so +269 in side 1's mirrored frame: Combi2's wing 1 is the
+    attacking team's +x wing, **empirical**) and took player 5's ball;
+    his pass back to preset 7's area then rolled to rest about 147
+    updates' run from player 4, picked from the centre 300 units behind
+    the line, while team 114's player 7 could reach it in about 36.
+    Nexxus called it a problem with the selection. Record 35 and the
+    records with like faults are out of `basic-combinations` since.
   - At 2:41 the computer club's controller did not hold record 11, yet
     it started record 11 at 8:55, in the same set (0). Most likely the
     club changed team style: each of its three style records draws its
@@ -1042,10 +1075,14 @@ and from the team object's `+0x1788`, and read as
 - What fills `PlTeamData +0x498c`/`+0x498f` (the attack patterns of
   your club in a match), and what `+0x15e0` and `0xc6288` do when a
   candidate is tried.
-- Whether the 27 alternatives and 22 basic records that
+- Whether the 27 alternatives and 11 basic records that
   `pattern-variants` and `basic-combinations` load play sensibly. Seen
-  so far: basic records 11, 21 and 34 played normally in one match; no
-  alternative has started yet
+  so far: basic records 11 and 21 played normally in one match; no
+  alternative has started yet. 26 of the 27 alternatives have both
+  distance limits 0 (block C), where the base patterns have values such
+  as 50 and 1055.6; the limits are copied to the candidate's `+0x44`
+  and `+0x48` (`0xc2410`), but nothing found reads them, so whether 0
+  stops an alternative from starting is open
   ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
 - Whether a team style change refills the combination controller from

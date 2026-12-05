@@ -200,10 +200,11 @@ can't hang match setup. pattern-variants (a candidate, with
 pattern-repeats' words) stores each drawn pattern as its base record or
 its alternative 16p + 45, which retail never loads, by a bit of the draw
 already made (0x14c728-0x14c77c), and names an alternative as its
-pattern (0x14ccd8). basic-combinations (a candidate) adds the 22 basic
-records in no set to the sets of their range: the three tables
-(0x28c7f0, 0x28c820, 0x28c850) become byte tables of 18, 20 and 20, and
-the shuffles take that many. See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
+pattern (0x14ccd8). basic-combinations (a candidate) adds 11 of the
+basic records in no set to the sets of their range: the three tables
+(0x28c7f0, 0x28c820, 0x28c850) become byte tables of 13, 14 and 20, and
+the shuffles take that many. The other 11 can't play as designed (an
+empty area preset, a preset that can fail, or a pass to the far wing). See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3097,13 +3098,16 @@ NAME_TAIL_NEW = (
     0x03E00008,     # jr ra
     0x00021103)     #  sra v0, v0, 4: the pattern
 
-# basic-combinations (a candidate) adds the 22 basic records that are in no
-# set and can start (all but 0, 1 and 18, whose block A kind 1 never
-# triggers) to the set of their number range. The three tables become byte
-# tables in their own 0x30 bytes, the copy loops read bytes (lbu, the sll
-# gone), and the shuffles take 18, 20 and 20 indices: 0x14c2a8 writes them at
-# the caller's sp, inside its 0xb0 frame, and never reads its a1. The loops
-# still take 8 of each.
+# basic-combinations (a candidate) adds 11 basic records that are in no set
+# to the set of their number range. Of the 22 that can start (all but 0, 1
+# and 18, whose block A kind 1 never triggers), 2, 5, 10, 13 and 17 call an
+# empty Combi3 preset (0x249370; Combi3 returns -1 at 0xc3ed4), 24-26 use
+# preset 6, which gives up when its line doesn't fit, 27 and 34 pass to the
+# far wing, and 35 sent its pass to a runner too far away (Nexxus's state,
+# 2026-12-05). The three tables become byte tables in their own 0x30 bytes,
+# the copy loops read bytes (lbu, the sll gone), and the shuffles take 13,
+# 14 and 20 indices: 0x14c2a8 writes them at the caller's sp, inside its 0xb0
+# frame, and never reads its a1. The loops still take 8 of each.
 BASIC_COUNTS = (0x14C468, 0x14C4F4, 0x14C564)
 BASIC_LOADS = (0x14C4A8, 0x14C51C, 0x14C58C)
 BASIC_TABLES = (0x28C7F0, 0x28C820, 0x28C850)
@@ -3112,8 +3116,7 @@ BASIC_SETS = (
     (22, 23, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39),
     (40, 41, 46, 47, 49, 52, 53, 54, 55, 56, 58, 59),
 )
-BASIC_ADDED = ((2, 5, 10, 11, 13, 17), (20, 21, 24, 25, 26, 27, 34, 35),
-               (42, 43, 44, 45, 48, 50, 51, 57))
+BASIC_ADDED = ((11,), (20, 21), (42, 43, 44, 45, 48, 50, 51, 57))
 BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
                    (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
                    (0x00031880, 0x00661821, 0x8C620000))
@@ -7467,7 +7470,7 @@ SWITCHES = (
      "Match (under test): a computer club plays each attack pattern as the base move "
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
-     "Match (under test): the 22 basic combinations no team draws join their sets"),
+     "Match (under test): 11 basic combinations no team draws join their sets"),
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match (under test): a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),

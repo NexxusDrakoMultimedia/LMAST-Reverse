@@ -462,8 +462,9 @@ aside, and every switch works on the Japanese release.
       looks in), and its changelog should list both
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
-      (group `combination-candidates`, in no edition) let the 49
-      distinct unused combination records load. Once the test shows
+      (group `combination-candidates`, in no edition) let 38 of the 49
+      distinct unused combination records load (27 alternatives and 11
+      basic records; the other 11 basics can't play as designed). Once the test shows
       whether they play sensibly, Nexxus decides which edition they
       join (they change the match balance, so full by the lite rule)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
