@@ -2105,7 +2105,7 @@ smaller clubs play at the retail away grounds, and the rival's ground
 is still its own.
 
 **`--mod sponsor-boards`.** Every stadium's 12 advert boards are drawn
-afresh from all 205 sponsor logos (Nexxus's request, 2026-10-30: more
+afresh from the sponsor logos 1 to 200 (Nexxus's request, 2026-10-30: more
 variety of sponsors at the grounds). A computer club's ground shows the
 boards of its `BUILD_STADIUM` row, bytes 116–127 (`InitStadium` clears
 the match's own 12 at `0x2136a8`); value *v* is logo *v* − 1 of
@@ -2134,13 +2134,15 @@ size, then id, and the window slides with the rank from the top fees
 (the biggest ground) to the bottom ones (the smallest), so grounds of
 one size get overlapping windows, not one shared slice. Values 201 to
 205 are five BIG-BANG group logos (Konzern, Computer, Mobile, Motors,
-Beer), records the sponsors' code never offers, with fees from
-£2.9 million to £25 million; they go by their fees like the rest.
+Beer), the rival's own companies, which the sponsors' code never offers
+and no retail row uses. The rival stays as it is (Nexxus's rule,
+2026-12-05), so the switch never draws them: it sorts only 1 to 200.
+(The switch drew them on 27 grounds until 2026-12-05.)
 **Empirical** (`python SRC/stadium.py boards DAT`, the same on the
-Japanese release): a 100,000 ground draws from sponsors of £7 million to
-£45 million, a 40,000 one from about £2.6 million to £4.4 million, and an
-8,000 one from £0.5 million to £1.9 million; 190 of the 205 logos appear
-(202 before the tiers, when every ground drew from all 205).
+Japanese release): a 100,000 ground draws from sponsors of £6.6 million
+to £45 million, a 40,000 one from about £3.3 million to £5.6 million, and
+an 8,000 one from £0.5 million to £1.7 million; 182 of the 200 logos
+appear.
 The adidas board every ground shows (Nexxus's LMAST Realism makes it
 Nexxus Drako Multimedia) isn't one of the 12: it is
 `ADT_TEXCMN` entry 212, which no row names (they use 1–200); the match

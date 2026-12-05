@@ -391,7 +391,8 @@ aside, and every switch works on the Japanese release.
       stable operation (4), its fee in line with the other sponsors of
       that size (no amount of its own). LMAST Realism already shows
       its logo in place of adidas on the boards. Left: a free record
-      (or one of the five unoffered BIG-BANG records, 201 to 205), its
+      (never the BIG-BANG records 201 to 205: the rival's own, which
+      stay as they are, Nexxus's rule), its
       name and description in every language, its logo in the sponsor
       packs, and how the offer lists reach it (offers are limited by
       company size, through the quota rows of your status band)

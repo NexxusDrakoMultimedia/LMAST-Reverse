@@ -62,10 +62,11 @@ adds by itself, so they are refused). `roundtrip` edits each row on its
 own and marks with !! any byte that changes outside it.
 
 `boards` prints the advert boards --mod sponsor-boards gives each ground:
-the 205 logos sorted by their sponsor's fee (SIMPRG.REL, next to DAT as
-ISO/DLL), each ground drawing from a window of them that slides from the
-biggest fees to the smallest with the ground's size. !! marks a board
-outside its window or a wrong number of sponsors.
+the 200 logos 1-200 sorted by their sponsor's fee (SIMPRG.REL, next to DAT
+as ISO/DLL), each ground drawing from a window of them that slides from
+the biggest fees to the smallest with the ground's size; 201-205, the
+rival's BIG-BANG group, are never drawn. !! marks a board outside its
+window, a BIG-BANG logo, or a wrong number of sponsors.
 
 Usage:
     python stadium.py info  <DAT/STADIUM> [<DAT/PARAM>]   # check the folder
@@ -206,7 +207,12 @@ def copy_rows(data, pairs):
 # shuffle per stadium, where the retail rows use 119 of them. Value 206 and
 # up is ADT_TEXCMN entry 212, adidas, which the match puts first on every
 # ground by itself (request +0x10, 0x1cd618); the draws leave it out.
+# Values 201-205 are the BIG-BANG group, the rival's own companies, which
+# no retail row uses: the rival stays as it is (Nexxus's rule, 2026-12-05),
+# so the draws leave them out too and use the 200 the retail rows draw on.
 SPONSOR_LOGOS = range(1, 206)
+BIG_BANG_LOGOS = range(201, 206)
+BOARD_LOGOS = range(1, 201)        # what sponsor-boards draws from
 RIVAL_STADIUM = 114                 # the rival's ground (TEAM_INIT_DATA table 7): kept as it is
 # The draws come from the LMASTER seed (lmseed.py, 0x31031996), so every build is the same;
 # the first ones used a fixed seed 0x4c4d ("LM") through Python's random module.
@@ -243,24 +249,24 @@ def ground_sizes():
 # The boards by sponsor tier (Nexxus's idea, 2026-12-05): the bigger the
 # ground, the bigger its sponsors. Board value v is sponsor v's logo (the
 # logo packs' entry is sponsor id - 1, 0x105db4; ADT_TEXCMN 7-211 are copies
-# of SPONSOR_TEXTURE_M 0-204), so the 205 logos are sorted by their record's
+# of SPONSOR_TEXTURE_M 0-204), so the 200 board logos are sorted by their record's
 # main-sponsor fee (SIMPRG.REL 0x23d978 + v * 0x48, +0x14; sponsortiers.py),
 # and each ground draws from a window of BOARD_WINDOW of them. The grounds are
 # ranked by size (then id), and a ground's window slides from the top fees
 # (the biggest ground) to the bottom ones (the smallest) with its rank, so
 # grounds of one size get overlapping, not equal, windows.
-BOARD_WINDOW = 52                   # about a quarter of the 205 logos; >= SPONSOR_BOARDS
+BOARD_WINDOW = 52                   # about a quarter of the 200 logos; >= SPONSOR_BOARDS
 
 
 def board_fees(rel):
-    """{board value 1-205: its sponsor's main-sponsor fee} from SIMPRG.REL
+    """{board value 1-200: its sponsor's main-sponsor fee} from SIMPRG.REL
     (the Japanese build's too: the table is found through gamever.at)."""
     import gamever
     import sponsortiers
     base = gamever.at(rel, sponsortiers.SPONSOR_TABLE)
     data = open(rel, "rb").read()
     out = {}
-    for v in SPONSOR_LOGOS:
+    for v in BOARD_LOGOS:
         off = base + v * sponsortiers.SPONSOR_RECORD
         if struct.unpack_from("<I", data, off)[0] != v:
             raise ValueError("%s: sponsor record at %#x holds id %d, not %d" % (
@@ -278,11 +284,11 @@ def board_windows(count, sizes=None):
     """{stadium id: (start, stop)} in board_order for stadiums 0..count-1 but
     the rival's: ranked by size (`sizes`, ground_sizes() by default; 40 when
     unknown), the biggest first, ties by id, the window's start sliding with
-    the rank from 0 to len(SPONSOR_LOGOS) - BOARD_WINDOW."""
+    the rank from 0 to len(BOARD_LOGOS) - BOARD_WINDOW."""
     sizes = ground_sizes() if sizes is None else sizes
     ids = sorted((i for i in range(count) if i != RIVAL_STADIUM),
                  key=lambda i: (-sizes.get(i, 40), i))
-    room = len(SPONSOR_LOGOS) - BOARD_WINDOW
+    room = len(BOARD_LOGOS) - BOARD_WINDOW
     last = max(len(ids) - 1, 1)
     return {i: (round(rank * room / last), round(rank * room / last) + BOARD_WINDOW)
             for rank, i in enumerate(ids)}
@@ -812,6 +818,8 @@ def cmd_boards(dat, rel=None):
         kinds = set(boards)
         used.update(kinds)
         probs = []
+        if kinds & set(BIG_BANG_LOGOS):
+            probs.append("BIG-BANG logos %s (the rival's)" % sorted(kinds & set(BIG_BANG_LOGOS)))
         if not kinds <= set(order[start:stop]):
             probs.append("boards %s outside the window" % sorted(kinds - set(order[start:stop])))
         want = sponsor_count(sizes.get(i, 40))

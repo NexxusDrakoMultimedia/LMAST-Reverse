@@ -353,7 +353,7 @@ is in the way.
 
 sponsor-boards (LMASTER classic, full and max) draws every stadium's 12
 advert boards afresh (BUILD_STADIUM.TBB), a fixed shuffle per stadium
-(the rival's ground keeps its own), from a window of 52 of the 205
+(the rival's ground keeps its own), from a window of 52 of the 200
 sponsor logos sorted by their sponsor's fee that slides with the ground's
 size, so the bigger grounds show the bigger sponsors (stadium.py boards);
 the retail grounds use 119 of the logos. The adidas board the match adds stays. moving-boards
@@ -4062,7 +4062,7 @@ def plan_special_stadium(f, img, adopted=()):
 
 
 # sponsor-boards: every stadium's 12 advert boards are drawn afresh from
-# the 205 sponsor logos, a fixed shuffle per stadium (Nexxus's request,
+# sponsor logos 1-200, a fixed shuffle per stadium (Nexxus's request,
 # 2026-10-30; DOC/LMASTER_MOD.md#stadiums), from a window of the logos
 # sorted by their sponsor's fee that slides with the ground's size, so the
 # bigger grounds show the bigger sponsors (Nexxus's idea, 2026-12-05). A
@@ -7895,7 +7895,7 @@ SWITCHES = (
      "Stadiums: every club plays at a ground of its real 2005-06 size (to 5,000), with a "
      "look to fit (the biggest bowl only for 80,000 and up), clubs of one size varied"),
     ("sponsor-boards", plan_sponsor_boards, [BUILD_STADIUM_FILE],
-     "Stadiums: every ground's advert boards drawn afresh from the 205 sponsors, so "
+     "Stadiums: every ground's advert boards drawn afresh from the 200 sponsors, so "
      "they vary, the bigger grounds showing the bigger sponsors"),
     ("moving-boards", plan_moving_boards, [BUILD_STADIUM_FILE],
      "Club: the moving advert board bought at an earlier ground shows at the last ground "

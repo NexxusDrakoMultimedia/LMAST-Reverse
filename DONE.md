@@ -637,8 +637,9 @@ You can build the mod in three editions from named switches
       seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [x] `--mod sponsor-boards` by sponsor tier (2026-12-05, Nexxus's
-      idea): each ground draws its boards from a window of 52 of the 205
-      logos sorted by their sponsor's fee, sliding with the ground's
+      idea): each ground draws its boards from a window of 52 of the
+      logos 1 to 200 (never the rival's BIG-BANG group, 201 to 205)
+      sorted by their sponsor's fee, sliding with the ground's
       size, so the bigger grounds show the bigger sponsors; board *v* is
       sponsor *v*'s logo. `stadium.py boards` prints and checks it
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
