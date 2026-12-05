@@ -498,7 +498,19 @@ are menu and data problems; the match bugs come after them.
       the centre to the right wing, to Union's player at index 5; next,
       read the scorers' values for each candidate from a state paused
       as the pass is chosen
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)).
+      A second possible cause (Ohayoghurt's report, 2026-12-05): the
+      pass overshoots its receiver, no team-mate goes for the loose ball,
+      and the intended receiver chases it even when he is no longer the
+      nearest. The ball's claim (`GAMEPRG.REL 0x22a50`) does let a later
+      claimant take over when he would reach the ball sooner (claim time
+      `B + 0x4ba0`), so the question is who asks to claim a pass in
+      flight: the claim is reached only through a virtual method,
+      `0x163fb0` (vtable word `0x258c0c`), whose callers aren't traced. A
+      state saved while such a pass is in the air, a team-mate nearer the
+      ball than the receiver, would show the claimant (`B + 0x4ba4`) and
+      every player's distance
+      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
       both halves ([`TESTING.md`](TESTING.md#parameters))
