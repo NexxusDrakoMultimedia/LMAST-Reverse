@@ -298,6 +298,10 @@ chosen folders are seen on a disc in the game.
       `GP_ICON0.CSP` entry 1 (byte-identical to every Japanese slot):
       copy that entry into the English slot; it reads SB for FB, OM for
       AM and CAP for CPT (not chosen: it looks much the same as now);
+      Nexxus prefers the drawing of slot 6 (`GP_ICON6.CSP`, same
+      labels, different anti-aliasing and palette) to the English
+      slot 1 (2026-12-06): a byte copy of its entry 1 into slot 1 is
+      the cheapest change, and the base for (a);
       (c) show a player's detailed main position with the 9- or
       13-position badges where the game shows only the broad four.
       Still to find: which screens draw which set
