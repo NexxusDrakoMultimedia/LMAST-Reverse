@@ -314,11 +314,12 @@ def cmd_selftest(dat):
     return 1 if bad else 0
 
 
-def emulate(words, base, regs, mem, calls=None):
+def emulate(words, base, regs, mem, calls=None, limit=600):
     """Run `words` placed at `base` on a small MIPS interpreter, with `regs` {number: value},
     `mem` {address: byte} (written to as it runs) and `calls` {target: function(regs)} for the
     jal targets it may call (the function sets $v0). Stops at a `jr` or a `j` outside the words
-    and returns (kind, target, regs): ("jr", $ra value) or ("jump", target)."""
+    and returns (kind, target, regs): ("jr", $ra value) or ("jump", target). More than `limit`
+    instructions is a runaway (a loop, such as sponsoreras.py's, may need a higher one)."""
     M32 = 0xFFFFFFFF
     reg = [0] * 32
     for k, v in regs.items():
@@ -335,7 +336,7 @@ def emulate(words, base, regs, mem, calls=None):
         return sum(mem.get(a + i, 0) << (8 * i) for i in range(n))
 
     pc = base
-    for _ in range(600):
+    for _ in range(limit):
         k = (pc - base) // 4
         if not 0 <= k < len(words):
             raise RuntimeError("pc %#x outside the routine" % pc)

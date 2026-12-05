@@ -184,7 +184,7 @@ Each group holds the switches of one feature:
 | `stadiums` | classic | every club at a ground of its real size, with sponsor boards |
 | `stadium-capacity` | full | the Special stadium holds 100,000, not 110,000 |
 | `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
-| `eras` | classic | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
+| `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |

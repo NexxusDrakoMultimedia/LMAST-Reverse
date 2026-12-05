@@ -143,6 +143,7 @@ ADDRESSES = (
     ("patch_disc", "SPONSOR_ROUND_BACK2", "SIMPRG.REL", 0x10),
     ("patch_disc", "SPONSOR_ROUND_SUP", "SIMPRG.REL", 0x38),
     ("patch_disc", "SPONSOR_ROUND_SUP_BACK", "SIMPRG.REL", 0x10),
+    ("patch_disc", "SPONSOR_ERA_CODE", "SIMPRG.REL", 0x10),
     ("patch_disc", "START_BOTTOM_BRANCH", "SIMPRG.REL", 0x10),
     ("patch_disc", "START_BOTTOM_BACK", "SIMPRG.REL", 0x10),
     ("patch_disc", "START_BOTTOM_OLD_RANK", "SIMPRG.REL", 0x20),

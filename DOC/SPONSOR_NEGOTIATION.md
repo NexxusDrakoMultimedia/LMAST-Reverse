@@ -135,6 +135,10 @@ with excellent operation in a boom, takes up to 1.8 times its fee; the
 worst, a tiny one that is slumping or market-bound in a slump, not a
 penny over.
 
+The LMASTER Mod's `sponsor-eras` changes the operation rating every
+three seasons, one step at a time, and drops the sentences that name it
+from the descriptions ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-eras)).
+
 Africmap Airways (record 170, the first main sponsor of a new career)
 is size 5, operation 3: it accepts up to 1.4 times its fee in a boom,
 1.3, 1.2, then 1.1 in the two worst economies. The test below fits: a

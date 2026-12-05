@@ -625,6 +625,16 @@ You can build the mod in three editions from named switches
       careers in the retail folders. `special-stadium` moved to its own
       group, `stadium-capacity`, and `real-grounds` no longer turns it
       on, so classic's Camp Nou holds the retail 110,000
+- [x] `--mod sponsor-eras` (the eras group: classic, full and max,
+      2026-12-05, Nexxus's idea and choices): every 3 seasons, a third
+      of the sponsors each season, a sponsor's operation rating moves
+      a step up or down the goodness scale or stays, from the LMASTER
+      seed, and the descriptions lose the sentences that name it in
+      every language. The return of `plSponsor_GetDb` runs 55 words
+      that rewrite the copy it made, so nothing goes into the save;
+      checked by emulation and read back on both releases, not yet
+      seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [x] LMASTER-Mod's release build draws `modern-font` and
       `title-banner` with its own `fonts` folder (Roboto Condensed and
       the Apache 2.0 licence text), passes `--version`, and its

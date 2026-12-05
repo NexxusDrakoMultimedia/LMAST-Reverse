@@ -17,6 +17,8 @@ What uses it:
                   sponsor and supplier hash the game's code runs
   club-eras       cluberas.build: the order of the clubs inside each tier
   kit-eras        kiteras.build: each club's suppliers, designs and away colours, club by club
+  sponsor-eras    sponsoreras.mults: the two odd multipliers of the step hash of the
+                  sponsors' operation ratings
 
 Usage:
     python lmseed.py selftest      # known answers of the generator and the properties

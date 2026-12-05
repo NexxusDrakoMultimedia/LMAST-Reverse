@@ -313,6 +313,8 @@ def checks():
         ("sponsortiers_info", ["sponsortiers.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsortiers_check", ["sponsortiers.py", "check", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsortiers_selftest", ["sponsortiers.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        ("sponsoreras_info", ["sponsoreras.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        ("sponsoreras_selftest", ["sponsoreras.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The PCSX2 state checker's own test (a synthetic memory image; no state file needed).
         ("p2state_selftest", ["p2state.py", "selftest"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The combination watcher's reads and watch logic, on a synthetic memory image.

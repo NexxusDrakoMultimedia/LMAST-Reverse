@@ -38,20 +38,13 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
-   2026-12-03): each club era gives the sponsors new
-   operation ratings, so different companies boom or slump from era to
-   era and negotiate accordingly, with each description's last sentence
-   swapped to match
-   ([the task](#the-lmaster-mod),
-   [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
-2. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+1. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
    request, 2026-12-05), so the switches under test (`chase-nearest`,
    `through-balls`, `dribble-touchline`) are seen in context and don't
    clash, before each joins an edition
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
+2. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
    2026-12-05): the LMASTER-Mod repository's wiring for a fourth
    edition, a patch and manifest beside lite, full and max. The
    edition is built in `patch_disc.py`
@@ -386,17 +379,6 @@ aside, and every switch works on the Japanese release.
       2026-12-04). Needs each member's consent and a name of at most 19
       characters, lower case, in all five languages
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
-- [ ] **write** Sponsors' operation by era (Nexxus's idea, 2026-12-03):
-      a part of the eras that rewrites each sponsor record's operation
-      (`+0x38`, 0–6) at each club era, so the companies that boom and
-      slump change and so does how much each accepts in a negotiation.
-      Each description (message 950:1000 + id) ends with a sentence
-      that names the operation; swap it for the new rating's. Left:
-      where the records live at run time (an overlay table, so a
-      routine or a per-era copy), how the eras would pick the ratings,
-      and the descriptions' text in every language
-      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras))
 - [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
       (Nexxus's idea, 2026-12-04), to do with the sponsor work. It
       offers with no conditions (any club status), pays 3,131,996 as a

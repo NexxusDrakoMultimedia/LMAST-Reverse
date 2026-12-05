@@ -195,10 +195,12 @@ can play or share.
      is filled in for you; change either box with Browse). If a ticked
      switch has no file, the window asks before it builds without it,
      and the switch is left out.
-   - **Club eras** holds `club-eras` (the computer clubs' managers) and
-     `club-kits` (their kits, suppliers and sponsors); with `third-tier`
-     on, both take its clubs in too. What each does is in
-     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras).
+   - **Club and sponsor eras** holds `club-eras` (the computer clubs'
+     managers), `club-kits` (their kits, suppliers and sponsors) and
+     `sponsor-eras` (the sponsors' operation ratings); with `third-tier`
+     on, the first two take its clubs in too. What each does is in
+     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras) and
+     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras).
      It has no boxes to fill in.
    - **Title screen** holds `title-banner`, a banner naming the LMASTER
      Mod, its version and its edition, which every edition has. It is

@@ -47,7 +47,7 @@ level:
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
-| `eras` (title "Club eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)) | – | yes | yes | yes |
+| `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
@@ -96,13 +96,14 @@ numbers. The uses:
 | `kit-eras` | `kit-eras` ([below](#kit-eras)) | the designs and colours of each club's six kit variants: the shirt and shorts designs from the supplier's lists, and the away colours |
 | none of its own (the `random-sponsors` stream) | `sponsor-tiers` ([below](#sponsor-tiers)) | nothing new: its pick runs on the first two multipliers of the `random-sponsors` stream, from a slice of the sponsors instead of all 199 |
 | `keeper-kits`, one stream per club | `kit-standards` ([below](#kit-standards)) | which of the colour schemes of its keeper design a converted club's keeper kits take |
+| `sponsor-eras` | `sponsor-eras` ([below](#sponsor-eras)) | the two odd multipliers of the step hash the game's code runs, so which sponsors rise and fall in each era |
 | `kit-standards`, one stream per club | `kit-standards` ([below](#kit-standards)) | the collar, the number design and the emblem pair of each of a club's six variants, each rolled on its own, and whether the away kit takes the home kit's value |
 
 `python SRC/lmseed.py selftest` checks the generator's known answers (a
 change would change every build) and that the sponsor hash still draws every
 sponsor and supplier over 20 seasons with no club keeping both.
 Changing the seed or the generator changes the sponsors, the boards, the
-managers and the kits of every Full and Max disc, so it needs a new disc, not a patch of
+managers, the kits and the sponsors' ratings of every Classic, Full and Max disc, so it needs a new disc, not a patch of
 an old one.
 
 **Which edition a switch goes in** (Nexxus's rule, 2026-11-01, made exact
@@ -1484,9 +1485,98 @@ in place of the retail 447, as the plan has it, and 0 of 33 kit bytes differ; te
 manager 1924 (L.Rogers) and 0 of 33 kit bytes differ. Nexxus passed the check. Still open: an era past
 1 for a third-tier club.
 
+## Sponsor eras
+
+`--mod sponsor-eras` (group `eras`, in LMASTER classic, full and max;
+built 2026-12-05; Nexxus's idea and choices; `sponsoreras.py`, with
+`plan_sponsor_eras` in `patch_disc.py`). A company's fortunes change
+over a career: every 3 seasons each sponsor's operation rating (the
+"very bad" to "very good" the Sponsor screen shows) moves one step up,
+one step down or stays, a third of the sponsors each season, as the
+club eras do. The rating sets how far over its fee a sponsor goes in a
+negotiation and how it follows the economy
+([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)),
+so a sponsor that was a bargain may not stay one. **Built; the machine
+code is checked against the plan by emulation (`sponsoreras.py
+selftest DAT`: 15,392 runs, 0 wrong, on PAL and the Japanese release),
+and read back from built discs of both (2026-12-05). Not yet seen in the
+game ([`TESTING.md`](../TESTING.md#newer-switches)).**
+
+**The steps** (Nexxus's choices, 2026-12-05). Sponsor *n* is in era
+(season + *n* mod 3) div 3, the season counted from 0 (the opening
+playoffs count as season 0). Era 0 keeps the retail rating. At each
+new era the rating moves one place on a scale from worst to best,
+clamped at both ends:
+
+```text
+slump (6) < poor (5) < affected by the market (3) < swayed by the market (2) < stable (4) < good (1) < excellent (0)
+```
+
+The step for era *k* is (*x*² >> 16) mod 3 − 1, with *x* = *n* × *A* +
+*k* × *B* (32 bits), and *A* and *B* two odd numbers from the LMASTER
+seed (stream `sponsor-eras`, [The LMASTER seed](#the-lmaster-seed)).
+Squaring matters: with *x* alone, a sponsor repeated its last step 87%
+of the time, so the ratings piled up at the two ends; squared, a step
+repeats about a third of the time and the spread stays close to
+retail's. Only sponsors 1 to 200 change: the 5 empty records and the 7
+kit suppliers (201 to 212) keep theirs. **Empirical**
+(`python SRC/sponsoreras.py info DAT`), sponsors by rating:
+
+| Era | Excellent | Good | Stable | Swayed | Affected | Poor | Slump |
+|---|---|---|---|---|---|---|---|
+| 0 (retail) | 10 | 27 | 36 | 35 | 36 | 40 | 16 |
+| 1 | 17 | 25 | 34 | 26 | 42 | 31 | 25 |
+| 4 | 19 | 22 | 26 | 33 | 38 | 27 | 35 |
+| 8 | 22 | 23 | 27 | 29 | 27 | 35 | 37 |
+| 12 | 22 | 22 | 29 | 24 | 30 | 41 | 32 |
+
+`python SRC/sponsoreras.py expect DAT <id> <season>` prints a
+sponsor's rating in a season.
+
+**How it works** (**confirmed**). The game reads the rating (record
+`+0x38`) only from the copy `plSponsor_GetDb` (`SIMPRG.REL 0x160dc0`)
+makes of a sponsor's record: the Sponsor screen (`0xc9ac0`, `0xc9d38`,
+`0xc9fa0`) and the negotiation (`0x16aae0`) all go through it. So the
+function's `jr $ra` at `0x160e8c` becomes a `j` to the switch's code,
+which runs with the copy made: `$a2` is the buffer plus `0x40`, so the
+id is at `-0x40($a2)` and the rating at `-8($a2)`. The code asks
+`pwkGen_Keika` for the season, works out the era and the steps, and
+writes the new rating into the copy a byte at a time (the buffer may be
+unaligned: the copy has an `ldl`/`sdl` path). The record itself never
+changes, so nothing goes into the save, and a career keeps loading on
+the original disc. The return's delay slot (`move $v0, $zero`) still
+runs, and the code returns with `$v0` 0 as the function did. On the
+Japanese release the hook is at `0x15ef7c` (`plSponsor_GetDb` at
+`0x15eeb0`), found through `gamever.py`.
+
+**The descriptions.** Each sponsor's description (`MES.PAC` category
+950, message 1000 + id) ends with its operation in one or two
+sentences ("No longer in its prime. Poor performance."), which would
+contradict a changed rating. The switch drops them in every language,
+and keeps the sentences before; a text left with no closing full stop
+gets one. **Empirical** (`sponsoreras.py info DAT`): English loses one
+sentence in 111 descriptions and two in 89; French 107 and 93; German
+111 and 89; Italian 127 and 73; Spanish 108 and 92; the Japanese text
+of the PAL disc one in all 200. The files only get shorter, and each
+keeps its size in the archive. On the Japanese release only the
+Japanese and English slots hold text (the others say "dummy" and are
+left alone), and its English is an earlier draft with endings of its
+own, which the tool also knows
+([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md)). `python SRC/sponsoreras.py
+text DAT <id>` shows a sponsor's description before and after.
+
+**The test option.** `--eras-offset N` adds N seasons here too (one
+more word of code), so a new career starts in a later era.
+
+**Still unknown:** the whole switch in the game; whether the Sponsor
+screen draws the rating from the same copy every time it shows a
+company (the three reads traced say so); and whether the order of the
+scale matches what a player expects of "stable" against "swayed by the
+market" (in a boom a swayed company pays more, in a slump less).
+
 ## The code segment
 
-The LMASTER code segment is at `CAVE` = `0xe0000`, `0xc400` bytes
+The LMASTER code segment is at `CAVE` = `0xe0000`, `0xc500` bytes
 (`patch_disc.CAVE`, `CAVE_SIZE`), loaded from the zero bytes after the
 executable's first segment (`0x57d58` of them, on the PAL and the
 Japanese file alike). It was at `0xf8000` until 2026-11-19: it moved
@@ -1515,13 +1605,15 @@ offset is meant.
 | `+0xc000` | `0xec000` | the sponsor tiers' routine (`SPONSOR_PICK`), 53 words |
 | `+0xc100` | `0xec100` | the third tiers' Records routine (`TIER_RECORDS`), 20 words, and their records at `+0xc160`, 6 × `0x38` bytes |
 | `+0xc300` | `0xec300` | the coach's training plan (`TRAIN_TABLE`), 8 rows of 7 words (`training-plan`) |
+| `+0xc400` | `0xec400` | the sponsors' ratings code (`SPONSOR_ERA_CAVE`), 55 words (56 with `--eras-offset`; `sponsor-eras`) |
+| `+0xc4e0` | `0xec4e0` | its table (`SPONSOR_ERA_MAP`), 24 bytes: each rating's place on the scale, the place kept on the scale, the rating at each place |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
 table, to `0xc000` for the sponsor tiers' routine and tables, to
 `0xc100` for the routine that reads the live rank, to `0xc300` for the
-third tiers' records and to `0xc400` for the training plan, the first lite
-switch to load the segment. A
+third tiers' records, to `0xc400` for the training plan, the first lite
+switch to load the segment, and to `0xc500` for the sponsors' ratings. A
 switch that is off leaves its part zero.
 
 ## Real names
@@ -2540,6 +2632,8 @@ python SRC/manifest.py selftest                    # the build manifest: make, s
 python SRC/sponsortiers.py info DAT                # the sponsor tiers' slices, fees and clubs
 python SRC/sponsortiers.py check DAT               # the plan's own rules, both club ranges
 python SRC/sponsortiers.py selftest DAT            # the machine code against the plan
+python SRC/sponsoreras.py info DAT                 # the sponsors' ratings by era, and the descriptions
+python SRC/sponsoreras.py selftest DAT             # the ratings code against the plan, emulated
 python SRC/uniform.py keepers DAT/PLAYER           # the keeper kits of kit-standards, before and after
 python SRC/clubpresets.py check ISO/DLL/CEDITPRG.REL DAT     # the club-creation presets with the standard
 python SRC/clubpresets.py selftest ISO/DLL/CEDITPRG.REL DAT  # patch, decode again, compare

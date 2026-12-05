@@ -115,8 +115,8 @@ transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
-graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
-(player-editor), full-fixes (salesman-coach), and test-tools
+graphics (realism, modern-font, wide-money), eras (club-eras, club-kits, sponsor-eras),
+players (player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
 basic-combinations) and match-candidates (dribble-touchline, chase-nearest), which are
 in no edition.
@@ -164,6 +164,14 @@ sets it, so the negotiation's money input, in steps of £10,000 or
 (DLL/SIMPRG.REL 0x1690c0, 0x1691c8 and the suppliers' 0x1692d4), and a
 branch: their unused negative-fee path holds the rounding. See
 DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees.
+
+sponsor-eras (whole disc image only) changes each sponsor's operation
+rating with the eras (a third of the sponsors each season, one step up or
+down the scale or none, from the LMASTER seed), at the return of
+plSponsor_GetDb (DLL/SIMPRG.REL 0x160e8c), and drops the operation
+sentences from the 200 sponsors' descriptions (MES.PAC category 950) in
+every language. --eras-offset applies. See SRC/sponsoreras.py and
+DOC/LMASTER_MOD.md#sponsor-eras.
 
 rival-manager (whole disc image only) gives the rival club the manager of
 its own style. pwkTeam_Init2 finds TEAM_INIT_DATA table 6's record for the
@@ -5173,12 +5181,13 @@ def words(*ws):
 # CAVE_SIZE grew from 0x400 to 0x1400 for club-eras' tables, to 0x4200 for kit-eras' and to
 # 0xc000 for kit-standards' (6-byte kit rows) and sponsor-tiers', to 0xc100 for the sponsor tiers' live-rank routine,
 # to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
-# to 0xc400 for the coach's training plan's 8 rows (training-plan),
+# to 0xc400 for the coach's training plan's 8 rows (training-plan), to 0xc500 for the sponsors'
+# ratings code (sponsor-eras),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes after the cave are zero for 0x57d58 more, on the PAL and the Japanese
 # executable alike, and EE RAM below the executable is free to 0x100000).
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC400
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xC500
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
 assert TRAIN_TABLE == CAVE + 0xC300 and TRAIN_TABLE + 8 * 7 * 4 <= CAVE + CAVE_SIZE
@@ -5922,6 +5931,115 @@ def plan_club_eras(f, img, adopted=()):
     jobs.append(sles_word(ERA_HOOK, jal(ERA_GETDB), jal(ERA_CAVE),
                           "plOteam_GetManagerNoOffset: call the managers' code, not plOteam_GetDb"))
     return word_jobs(f, img, "club-eras", jobs)
+
+
+# sponsor-eras (LMASTER classic, full and max, the eras group; Nexxus's idea and choices,
+# 2026-12-05; sponsoreras.py, DOC/LMASTER_MOD.md#sponsor-eras): each sponsor's operation
+# rating (record +0x38) changes with the eras, a third of the sponsors each season, one
+# step up or down the goodness scale or none at each new era, from the LMASTER seed. The
+# game reads the rating only from the copy plSponsor_GetDb (SIMPRG.REL 0x160dc0, buffer in
+# $a0, id in $a1) makes of a record (the Sponsor screen at 0xc9ac0, 0xc9d38 and 0xc9fa0,
+# the negotiation at 0x16aae0), so its `jr $ra` at 0x160e8c becomes a `j` to the code here,
+# which runs with the copy done: $a2 is the buffer + 0x40, so the id is at -0x40($a2) and
+# the rating at -8($a2), read and written a byte at a time (the buffer may be unaligned:
+# the copy has an ldl/sdl path). The delay slot's `move $v0, $zero` still runs, and the code
+# returns with $v0 0 as the function did. Only sponsors 1-200 change. The code is at
+# CAVE + 0xc400, its 24-byte table (sponsoreras.map_bytes: each rating's place on the
+# scale, the place kept within the scale, the rating at each place) at CAVE + 0xc4e0.
+SPONSOR_ERA_CAVE, SPONSOR_ERA_MAP = CAVE + 0xC400, CAVE + 0xC4E0
+SPONSOR_ERA_HOOK = 0x160E8C
+SPONSOR_ERA_CODE = (SPONSOR_ERA_HOOK,)      # the Japanese build's is found with gamever.py
+assert SPONSOR_ERA_MAP + 0x18 <= CAVE + CAVE_SIZE
+SPONSOR_DESC_CATEGORY = 950
+
+
+def sponsor_era_words(offset=None, build=None):
+    """The routine at SPONSOR_ERA_CAVE, as words (sponsoreras.cmd_selftest runs them);
+    `offset` seasons added to the season (the build's --eras-offset by default). `build` is
+    a Japanese disc's CaveBuild (its pwkGen_Keika is elsewhere)."""
+    import sponsoreras
+    offset = eras_offset if offset is None else offset
+    a, b = sponsoreras.mults()
+    clamp, scale = sponsoreras.MAP_CLAMP, sponsoreras.MAP_SCALE
+    hi = (SPONSOR_ERA_MAP + 0x8000) >> 16                  # the table's address as %hi and %lo
+    lo = SPONSOR_ERA_MAP - (hi << 16)
+    items = [
+        addiu(SP, SP, -0x20), sd(RA, 0, SP), sd(A2, 8, SP),
+        jal(_at(build, KEIKA)), NOP,                         # $v0: the season, from 0
+        ld(A2, 8, SP),
+        sll(T1, V0, 0), slti(T1, T1, 0), movn(V0, ZERO, T1),  # the opening playoffs count as season 0
+        ] + ([addiu(V0, V0, offset)] if offset else []) + [  # the test offset adds to every season
+        lbu(T0, -0x40, A2), addiu(T1, T0, -sponsoreras.FIRST),
+        sltiu(T1, T1, sponsoreras.LAST - sponsoreras.FIRST + 1),
+        ("beqz", T1, "done"), NOP,                           # not sponsor 1-200: as retail
+        addiu(T2, ZERO, sponsoreras.ERA), divu(T0, T2), mfhi(T3), addu(V0, V0, T3),
+        divu(V0, T2), mflo(T4),                              # era = (season + id mod 3) div 3
+        ("beqz", T4, "done"), NOP,                           # era 0: the retail rating
+        lbu(T5, -8, A2), sltiu(T1, T5, 7), ("beqz", T1, "done"), NOP,   # not a rating 0-6: left alone
+        lui(T6, hi), addu(T1, T6, T5), lbu(T5, lo, T1),      # its place on the scale
+        lui(T8, a >> 16), ori(T8, T8, a & 0xFFFF), mult3(T9, T0, T8),     # id * A
+        lui(T8, b >> 16), ori(T8, T8, b & 0xFFFF), addu(T7, ZERO, ZERO),
+        ("label", "step"),                                   # era k = 1, 2, ... up to the era
+        addu(T7, T7, T8), addu(T1, T9, T7),                  # x = id * A + k * B
+        mult3(T1, T1, T1), srl(T1, T1, 16),                  # x * x >> 16 (x alone repeats its steps)
+        divu(T1, T2), mfhi(T1), addu(T5, T5, T1),            # the place moves by mod 3 - 1 ...
+        addu(T1, T6, T5), lbu(T5, lo + clamp - 1, T1),       # ... and stays on the scale
+        addiu(T4, T4, -1), ("bnez", T4, "step"), NOP,
+        addu(T1, T6, T5), lbu(T5, lo + scale, T1), sb(T5, -8, A2),  # the rating at that place, into the copy
+        ("label", "done"),
+        ld(RA, 0, SP), addiu(SP, SP, 0x20), addu(V0, ZERO, ZERO),
+        jr(RA), NOP]
+    out = _asm(SPONSOR_ERA_CAVE, items)
+    if 4 * len(out) > SPONSOR_ERA_MAP - SPONSOR_ERA_CAVE:
+        raise ValueError("sponsor-eras' code outgrows its space")
+    return out
+
+
+def sponsor_desc_files(data):
+    """{name: (offset, size)} of the sponsors' description files (950_<lang>.mbb) in a
+    MES.PAC's header or whole archive."""
+    return {name: at for name, at in mes_entries(data).items()
+            if name.startswith("%d_" % SPONSOR_DESC_CATEGORY)}
+
+
+def target_sponsor_eras(file, data):
+    """A MES.PAC target with the sponsors' descriptions ending before their operation."""
+    import sponsoreras
+    if norm(file) != norm(MES_FILE):
+        return data
+    out = bytearray(data)
+    for off, size in sponsor_desc_files(data).values():
+        new, _ = sponsoreras.strip_file(data[off:off + size])
+        if new is not None:
+            out[off:off + size] = new
+    return bytes(out)
+
+
+def plan_sponsor_eras(f, img, adopted=()):
+    """Jobs for --mod sponsor-eras: the code segment, the routine and its scale in it, the
+    return of plSponsor_GetDb that reaches it, and the descriptions in MES.PAC (or in a
+    MES.PAC target, `adopted`)."""
+    import sponsoreras
+    if len(sponsoreras.map_bytes()) != 0x18:
+        raise ValueError("sponsor-eras: sponsoreras.py's table isn't 24 bytes")
+    build = CaveBuild(f, img)
+    regions = [(SPONSOR_ERA_CAVE, words(*sponsor_era_words(build=build)), "the sponsors' ratings code"),
+               (SPONSOR_ERA_MAP, sponsoreras.map_bytes(), "the ratings' scale")]
+    jobs, notes = word_jobs(f, img, "sponsor-eras", list(code_segment_words(f, img)) +
+                            _region_jobs(f, img, regions) + [
+        simprg_word(SPONSOR_ERA_HOOK, jr(RA), j(SPONSOR_ERA_CAVE),
+                    "plSponsor_GetDb: return through the sponsors' ratings code")])
+    if norm(MES_FILE) in adopted:
+        return jobs, notes + ["note: sponsor-eras: the descriptions go in the target's %s" % MES_FILE]
+    why = "sponsor-eras: the descriptions end before their operation"
+    e = img.entry(MES_FILE)
+    head = read_at(f, img, e.path, 0, struct.unpack("<I", read_at(f, img, e.path, 0, 4))[0])
+    for name, (off, size) in sorted(sponsor_desc_files(head).items()):
+        data = read_at(f, img, e.path, off, size)
+        new, _ = sponsoreras.strip_file(data)
+        if new is not None:
+            jobs += diff_jobs(e.path, off, data, new, why)
+    return jobs, notes
 
 
 # kit-eras (LMASTER full and max; Nexxus's idea, 2026-11-19; kiteras.py): the club-eras'
@@ -7779,6 +7897,10 @@ SWITCHES = (
      "year, the better clubs getting the better managers and every club one of its own; the "
      "manager's tactics and formations come with him (with the third tier and club-kits, the "
      "third tier's clubs too; LMASTER full and max)"),
+    ("sponsor-eras", plan_sponsor_eras, [NEGO_FILE, SLES_FILE, MES_FILE],
+     "Sponsors: each sponsor's operation rating changes every 3 seasons, a third of the "
+     "sponsors each year, one step better or worse or the same; the descriptions drop their "
+     "sentences on the operation (LMASTER classic, full and max)"),
     ("realism", plan_realism, REALISM_FILES,
      "Graphics: LMAST Realism's crests and match pictures in the texture packs, and a "
      "2 px transparent edge on the licensed crests; needs --realism <pack folder>, "
@@ -7830,7 +7952,10 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                                  LIST_PACKS + STADIUM_DATA_PACKS),
                 "sponsor-boards": (target_sponsor_boards, [BUILD_STADIUM_FILE], []),
                 "moving-boards": (target_moving_boards, [BUILD_STADIUM_FILE], []),
-                "club-kits": (target_random_sponsors, [UNIFORM_FILE], UNIFORM_PACKS)}
+                "club-kits": (target_random_sponsors, [UNIFORM_FILE], UNIFORM_PACKS),
+                # After real-names: it drops the descriptions' last sentences, whatever
+                # the names before them.
+                "sponsor-eras": (target_sponsor_eras, [MES_FILE], [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
 PAL_ONLY_HOOKS = ("retail-text", "player-editor")
@@ -7892,7 +8017,7 @@ GROUPS = (       # (name, title, switches)
     ("stadiums", "Stadiums", ("real-grounds", "sponsor-boards")),
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "wide-money")),
-    ("eras", "Club eras", ("club-eras", "club-kits")),
+    ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner",)),
@@ -8509,8 +8634,8 @@ def main(argv):
     if offset is not None:
         if not offset.isdigit() or int(offset) > 9:
             raise SystemExit("--eras-offset takes 0 to 9")
-        if "club-eras" not in mods and "club-kits" not in mods:
-            raise SystemExit("--eras-offset goes with --mod club-eras or --mod club-kits")
+        if not {"club-eras", "club-kits", "sponsor-eras"} & set(mods):
+            raise SystemExit("--eras-offset goes with --mod club-eras, club-kits or sponsor-eras")
         global eras_offset
         eras_offset = int(offset)
     if "skip-tutorial" in mods:
