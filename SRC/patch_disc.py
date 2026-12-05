@@ -351,10 +351,12 @@ The rival's ground (114) stays its own. It turns on special-stadium (the
 STADIUM_DATA.TBB takes the change in its own bytes, unless its own edit
 is in the way.
 
-sponsor-boards (LMASTER full and max) draws every stadium's 12 advert
-boards afresh from all 205 sponsor logos (BUILD_STADIUM.TBB), a fixed
-shuffle per stadium (the rival's ground keeps its own); the retail grounds
-use 119 of them. The adidas board the match adds stays. moving-boards
+sponsor-boards (LMASTER classic, full and max) draws every stadium's 12
+advert boards afresh (BUILD_STADIUM.TBB), a fixed shuffle per stadium
+(the rival's ground keeps its own), from a window of 52 of the 205
+sponsor logos sorted by their sponsor's fee that slides with the ground's
+size, so the bigger grounds show the bigger sponsors (stadium.py boards);
+the retail grounds use 119 of the logos. The adidas board the match adds stays. moving-boards
 (LMASTER lite, full and max) makes the last ground's board switches like
 the level before it (BUILD_STADIUM rows 96-101, bytes 42-69), so the
 moving board bought at an earlier ground still shows. See
@@ -4060,17 +4062,36 @@ def plan_special_stadium(f, img, adopted=()):
 
 
 # sponsor-boards: every stadium's 12 advert boards are drawn afresh from
-# all 205 sponsor logos, a fixed shuffle per stadium (LMASTER full and max,
-# Nexxus's request, 2026-10-30; DOC/LMASTER_MOD.md#stadiums). A computer
-# club's ground shows its BUILD_STADIUM row's boards (InitStadium leaves
-# the match's own empty), and the retail rows use 119 of the logos.
+# the 205 sponsor logos, a fixed shuffle per stadium (Nexxus's request,
+# 2026-10-30; DOC/LMASTER_MOD.md#stadiums), from a window of the logos
+# sorted by their sponsor's fee that slides with the ground's size, so the
+# bigger grounds show the bigger sponsors (Nexxus's idea, 2026-12-05). A
+# computer club's ground shows its BUILD_STADIUM row's boards (InitStadium
+# leaves the match's own empty), and the retail rows use 119 of the logos.
+board_fees = None                                         # set by main with --mod sponsor-boards
+
+
+def read_board_fees(f, img):
+    """stadium.board_fees of the image's SIMPRG.REL (the Japanese build's table is found
+    through gamever.py, which needs the file under its own name)."""
+    import stadium
+    import tempfile
+    _, rel = read_file(f, img, NEGO_FILE)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "SIMPRG.REL")
+        with open(path, "wb") as g:
+            g.write(rel)
+        return stadium.board_fees(path)
+
+
 def plan_sponsor_boards(f, img, adopted=()):
     """Jobs for --mod sponsor-boards: the advert bytes of every
     BUILD_STADIUM row (real-grounds writes the rest of some rows)."""
     import stadium
-    return file_jobs(f, img, BUILD_STADIUM_FILE, stadium.sponsor_boards, [], None,
-                     "sponsor-boards: every ground's boards from all the sponsors", adopted,
-                     "has the sponsor boards")
+    fees = read_board_fees(f, img)
+    return file_jobs(f, img, BUILD_STADIUM_FILE, lambda d: stadium.sponsor_boards(d, fees), [],
+                     None, "sponsor-boards: every ground's boards from sponsors of its size",
+                     adopted, "has the sponsor boards")
 
 
 # moving-boards: the last ground's board switches made like the level before
@@ -4321,7 +4342,7 @@ def target_build_stadium(edit, file, data, old):
 
 def target_sponsor_boards(file, data, old):
     import stadium
-    return target_build_stadium(stadium.sponsor_boards, file, data, old)
+    return target_build_stadium(lambda d: stadium.sponsor_boards(d, board_fees), file, data, old)
 
 
 # real-grounds: each computer club plays at a ground of its real 2005-06
@@ -7874,8 +7895,8 @@ SWITCHES = (
      "Stadiums: every club plays at a ground of its real 2005-06 size (to 5,000), with a "
      "look to fit (the biggest bowl only for 80,000 and up), clubs of one size varied"),
     ("sponsor-boards", plan_sponsor_boards, [BUILD_STADIUM_FILE],
-     "Stadiums: every ground's advert boards drawn afresh from all 205 sponsors, so "
-     "they vary"),
+     "Stadiums: every ground's advert boards drawn afresh from the 205 sponsors, so "
+     "they vary, the bigger grounds showing the bigger sponsors"),
     ("moving-boards", plan_moving_boards, [BUILD_STADIUM_FILE],
      "Club: the moving advert board bought at an earlier ground shows at the last ground "
      "too (its boards are the plain ones, as at the level before, not the LCD set)"),
@@ -8303,8 +8324,11 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
         cso.cmd_extract(image, out)
         image, out, in_place = out, None, True
     img = Image(image)
-    global save_letter
+    global save_letter, board_fees
     save_letter = edition_letter(mods)
+    if "sponsor-boards" in mods:
+        with open(image, "rb") as g:
+            board_fees = read_board_fees(g, img)     # the target hook has no image of its own
     adopted = {}
     # Switches that need other switches, and switches that bring whole
     # files of their own (a file that grows), which then go the way of a

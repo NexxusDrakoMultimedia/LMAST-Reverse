@@ -728,6 +728,13 @@ discs are `LMAST-test-3b.iso` (offset 3) and `LMAST-test-0.iso` (no offset), bui
 never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
+- [ ] Stadium boards by sponsor tier (`--mod sponsor-boards`, in the
+      `stadiums` group; the test disc is `LMAST-test-boards.iso`). In
+      matches at a big ground (60,000 or more) and a small one (15,000
+      or less), the big ground's boards should show big companies and
+      the small ground's small ones, with no board blank or wrong.
+      `python SRC/stadium.py boards DAT` lists every ground's boards
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
 - [ ] Sponsor eras over a career (`--mod sponsor-eras`, in the eras
       group; the test disc is `LMAST-test-sponsoreras.iso`, built with
       `--eras-offset 2`). The first Sponsor screen passed (Nexxus's

@@ -190,6 +190,7 @@ def checks():
         ("stadium", ["stadium.py", "info", "DAT/STADIUM", "DAT/PARAM"],
          ["DAT/STADIUM", "DAT/PARAM"]),
         ("stadium_roundtrip", ["stadium.py", "roundtrip", "DAT/STADIUM"], ["DAT/STADIUM"]),
+        ("stadium_boards", ["stadium.py", "boards", "DAT"], ["DAT/STADIUM", "ISO/DLL/SIMPRG.REL"]),
         # SEQ/*.SQB and the PSC*.PAC scripts; the main script's listing
         # catches renamed commands and changed label handling.
         ("sqb", ["sqb.py", "info", "DAT/SEQ", "DAT/PARAM"], ["DAT/SEQ", "DAT/PARAM"]),

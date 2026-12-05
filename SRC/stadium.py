@@ -61,6 +61,12 @@ v - 1 of SPONSOR_TEXTURE_M; 206 and up all draw adidas, which the match
 adds by itself, so they are refused). `roundtrip` edits each row on its
 own and marks with !! any byte that changes outside it.
 
+`boards` prints the advert boards --mod sponsor-boards gives each ground:
+the 205 logos sorted by their sponsor's fee (SIMPRG.REL, next to DAT as
+ISO/DLL), each ground drawing from a window of them that slides from the
+biggest fees to the smallest with the ground's size. !! marks a board
+outside its window or a wrong number of sponsors.
+
 Usage:
     python stadium.py info  <DAT/STADIUM> [<DAT/PARAM>]   # check the folder
     python stadium.py pri   <file.PRI>                    # the 44 priorities
@@ -69,6 +75,7 @@ Usage:
     python stadium.py setlook   <in> <out> <id>=<src id> ...  # built like another
     python stadium.py setboards <in> <out> <id> <v1> ... <v12> [<id> ...]
     python stadium.py roundtrip <BUILD_STADIUM.TBB or DAT/STADIUM> ...
+    python stadium.py boards <DAT> [SIMPRG.REL]           # --mod sponsor-boards' plan
 """
 import os
 import struct
@@ -194,7 +201,7 @@ def copy_rows(data, pairs):
 
 
 # The LMASTER Mod's sponsor boards (DOC/LMASTER_MOD.md#stadiums): each
-# stadium's 12 advert textures are drawn afresh from all the sponsor logos
+# stadium's 12 advert textures are drawn afresh from the sponsor logos
 # (value v is logo v - 1 of SPONSOR_TEXTURE_M: 1-205, 0x1d31b8), a fixed
 # shuffle per stadium, where the retail rows use 119 of them. Value 206 and
 # up is ADT_TEXCMN entry 212, adidas, which the match puts first on every
@@ -233,22 +240,74 @@ def ground_sizes():
     return sizes
 
 
-def sponsor_boards(data):
+# The boards by sponsor tier (Nexxus's idea, 2026-12-05): the bigger the
+# ground, the bigger its sponsors. Board value v is sponsor v's logo (the
+# logo packs' entry is sponsor id - 1, 0x105db4; ADT_TEXCMN 7-211 are copies
+# of SPONSOR_TEXTURE_M 0-204), so the 205 logos are sorted by their record's
+# main-sponsor fee (SIMPRG.REL 0x23d978 + v * 0x48, +0x14; sponsortiers.py),
+# and each ground draws from a window of BOARD_WINDOW of them. The grounds are
+# ranked by size (then id), and a ground's window slides from the top fees
+# (the biggest ground) to the bottom ones (the smallest) with its rank, so
+# grounds of one size get overlapping, not equal, windows.
+BOARD_WINDOW = 52                   # about a quarter of the 205 logos; >= SPONSOR_BOARDS
+
+
+def board_fees(rel):
+    """{board value 1-205: its sponsor's main-sponsor fee} from SIMPRG.REL
+    (the Japanese build's too: the table is found through gamever.at)."""
+    import gamever
+    import sponsortiers
+    base = gamever.at(rel, sponsortiers.SPONSOR_TABLE)
+    data = open(rel, "rb").read()
+    out = {}
+    for v in SPONSOR_LOGOS:
+        off = base + v * sponsortiers.SPONSOR_RECORD
+        if struct.unpack_from("<I", data, off)[0] != v:
+            raise ValueError("%s: sponsor record at %#x holds id %d, not %d" % (
+                rel, off, struct.unpack_from("<I", data, off)[0], v))
+        out[v] = struct.unpack_from("<i", data, off + sponsortiers.FEE_OFFSET)[0]
+    return out
+
+
+def board_order(fees):
+    """The board values, biggest fee first (ties by value)."""
+    return sorted(fees, key=lambda v: (-fees[v], v))
+
+
+def board_windows(count, sizes=None):
+    """{stadium id: (start, stop)} in board_order for stadiums 0..count-1 but
+    the rival's: ranked by size (`sizes`, ground_sizes() by default; 40 when
+    unknown), the biggest first, ties by id, the window's start sliding with
+    the rank from 0 to len(SPONSOR_LOGOS) - BOARD_WINDOW."""
+    sizes = ground_sizes() if sizes is None else sizes
+    ids = sorted((i for i in range(count) if i != RIVAL_STADIUM),
+                 key=lambda i: (-sizes.get(i, 40), i))
+    room = len(SPONSOR_LOGOS) - BOARD_WINDOW
+    last = max(len(ids) - 1, 1)
+    return {i: (round(rank * room / last), round(rank * room / last) + BOARD_WINDOW)
+            for rank, i in enumerate(ids)}
+
+
+def sponsor_boards(data, fees):
     """BUILD_STADIUM.TBB bytes with every stadium's 12 advert textures but
-    the rival's drawn from SPONSOR_LOGOS: sponsor_count(its size) different
-    ones, each on at least one board, in a random order; None when they
-    already are. The file keeps its size."""
+    the rival's drawn from its window of the logos sorted by `fees`
+    (board_fees): sponsor_count(its size) different ones, each on at least
+    one board, in a random order; None when they already are. The file
+    keeps its size."""
     import lmseed
     _, t = tbb.parse(data)
     old = rows(t[0].data, BUILD_ROW)
     base = t[0].offset + t[0].data_offset
     out = bytearray(data)
     sizes = ground_sizes()
+    order = board_order(fees)
+    windows = board_windows(len(old), sizes)
     for i in range(len(old)):
         if i == RIVAL_STADIUM:
             continue
         rng = lmseed.stream("sponsor-boards", i)
-        kinds = rng.sample(SPONSOR_LOGOS, sponsor_count(sizes.get(i, 40)))
+        start, stop = windows[i]
+        kinds = rng.sample(order[start:stop], sponsor_count(sizes.get(i, 40)))
         boards = kinds + [rng.choice(kinds) for _ in range(SPONSOR_BOARDS - len(kinds))]
         rng.shuffle(boards)
         at = base + i * BUILD_ROW
@@ -724,6 +783,52 @@ def cmd_setboards(path, out_path, args):
     write_out(path, out_path, lambda data: set_boards(data, boards))
 
 
+def cmd_boards(dat, rel=None):
+    """The boards of --mod sponsor-boards, ground by ground from the biggest:
+    its size, its window's fees (in £: the stored fee x 100 / 6), how many
+    sponsors it shows and the boards; !! on a board outside the window, a
+    wrong number of sponsors, or a rival's row that changed."""
+    import sponsortiers
+    rel = sponsortiers.default_paths(dat, rel)
+    fees = board_fees(rel)
+    path = os.path.join(dat, "STADIUM", "BUILD_STADIUM.TBB")
+    data = open(path, "rb").read()
+    new = sponsor_boards(data, fees) or data
+    old_rows = rows(tbb.parse(data)[1][0].data, BUILD_ROW)
+    new_rows = rows(tbb.parse(new)[1][0].data, BUILD_ROW)
+    sizes = ground_sizes()
+    order = board_order(fees)
+    windows = board_windows(len(new_rows), sizes)
+
+    def pounds(v):
+        return "£{:,}".format(fees[v] * 100 // 6)
+    print("%d board sponsors by fee: %s (%d) down to %s (%d); window %d" % (
+        len(order), pounds(order[0]), order[0], pounds(order[-1]), order[-1], BOARD_WINDOW))
+    bad = 0
+    used = Counter()
+    for i in sorted(windows, key=lambda i: windows[i]):
+        start, stop = windows[i]
+        boards = list(new_rows[i][BUILD_ADVERT])
+        kinds = set(boards)
+        used.update(kinds)
+        probs = []
+        if not kinds <= set(order[start:stop]):
+            probs.append("boards %s outside the window" % sorted(kinds - set(order[start:stop])))
+        want = sponsor_count(sizes.get(i, 40))
+        if len(kinds) != want:
+            probs.append("%d sponsors, expected %d" % (len(kinds), want))
+        bad += bool(probs)
+        print("stadium %3d  %3d,000  fees %s to %s  %2d sponsors  %s%s" % (
+            i, sizes.get(i, 40), pounds(order[stop - 1]), pounds(order[start]), len(kinds),
+            " ".join("%3d" % v for v in boards), "  !! " + "; ".join(probs) if probs else ""))
+    if bytes(new_rows[RIVAL_STADIUM]) != bytes(old_rows[RIVAL_STADIUM]):
+        print("stadium %d (the rival's) changed  !! it keeps its own boards" % RIVAL_STADIUM)
+        bad += 1
+    print("%d of %d logos on some board; %d grounds with a problem" % (
+        len(used), len(order), bad))
+    return 1 if bad else 0
+
+
 def cmd_roundtrip(paths):
     """Edit each row on its own, its look and then its boards, and check
     that nothing outside the edited bytes changes, and that putting a row's
@@ -780,6 +885,8 @@ def main(argv):
         cmd_setlook(args[0], args[1], args[2:])
     elif cmd == "setboards" and len(args) >= 3:
         cmd_setboards(args[0], args[1], args[2:])
+    elif cmd == "boards" and len(args) in (1, 2):
+        return cmd_boards(args[0], args[1] if len(args) == 2 else None)
     elif cmd == "roundtrip" and args:
         cmd_roundtrip(args)
     else:

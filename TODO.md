@@ -51,12 +51,6 @@ assumes they are being done.
    moving LMASTER-Mod's pin to an LMAST-Reverse commit with classic
    ([the task](#the-lmaster-mod),
    [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
-3. **The LMASTER Mod: stadium boards by sponsor tier** (Nexxus's
-   idea, 2026-12-05): each ground's advert boards drawn from a slice
-   of the sponsors by fee, the bigger grounds getting the better
-   sponsors, in the `stadiums` group and so in LMASTER classic
-   ([the task](#the-lmaster-mod),
-   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums)).
 
 ## The goals, and what each still needs
 
@@ -363,11 +357,14 @@ aside, and every switch works on the Japanese release.
       then translate what the game shows
       ([`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md))
-- [ ] **understand** Legends for imported players (Nexxus's idea,
-      2026-12-03): whether a Virtua Pro Football player loaded in the
-      editor goes through the legend check (`YRSTPRG.REL 0x1acd0`,
-      called once, at `0x3010` in the build from scratch), and if not,
-      let an imported player whose name matches become that legend
+- [ ] **write** Legends for imported players (Nexxus's idea,
+      2026-12-03): a Virtua Pro Football player loaded in the editor
+      skips the legend check (traced 2026-12-05: the import goes from
+      step 8 straight to 15, past the build's steps 9 to 14), so let an
+      imported player whose name, nation and position match become that
+      legend. Needs Nexxus's choice first: whether the legend's template
+      replaces the imported player's VPF abilities or only fills what
+      VPF does not carry
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
@@ -388,20 +385,6 @@ aside, and every switch works on the Japanese release.
       2026-12-04). Needs each member's consent and a name of at most 19
       characters, lower case, in all five languages
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
-- [ ] **write** Stadium boards by sponsor tier (Nexxus's idea,
-      2026-12-05): `sponsor-boards` draws each ground's 12 advert boards
-      from all 205 logos; draw them instead from slices of the sponsors
-      sorted by fee, as the sponsor tiers do for kits, so the bigger the
-      stadium the better its sponsors. A ground's size (from
-      `real-grounds`) would pick its slice, as it already picks how many
-      different sponsors it shows. It is a build-time change to the
-      `BUILD_STADIUM` rows, so it stays in the `stadiums` group and in
-      LMASTER classic. Left: how capacities map to slices, whether a
-      board's logo *v* is sponsor *v* (the boards use
-      `SPONSOR_TEXTURE_M` 1–205, the fees cover sponsors 1–199 and the
-      suppliers), and what the logos past 199 do in the slices
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers))
 - [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
       (Nexxus's idea, 2026-12-04; made exact 2026-12-05): a low-tier
       main sponsor offered to every club, of the smallest size (6) and

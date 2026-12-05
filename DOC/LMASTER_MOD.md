@@ -2118,8 +2118,29 @@ different sponsors a ground shows grows with its size (Nexxus's
 request, 2026-10-31): 3 up to 8,000, then one more for each step of
 15,000, 20,000, 25,000 ... 50,000, and all 12 boards different from
 55,000 (`sponsor_count`, sizes as `real-grounds` gives them); each
-drawn sponsor is on at least one board and the rest repeat them. 202 of
-the 205 logos appear. The rival's ground (114) keeps its own boards.
+drawn sponsor is on at least one board and the rest repeat them. The
+rival's ground (114) keeps its own boards.
+
+**By sponsor tier** (Nexxus's idea, 2026-12-05): the bigger the ground,
+the bigger its sponsors. Value *v* is sponsor *v*'s logo (**confirmed**:
+the logo packs' entry is sponsor id − 1, `0x105db4`, and `ADT_TEXCMN`
+entries 7–211 are copies of `SPONSOR_TEXTURE_M`'s 0–204,
+[`0SYSTEM_DIR.md`](0SYSTEM_DIR.md#sponsors-sponsor_texture-_m-_s);
+**empirical**: the logos of sponsors 4 and 170 show their companies). So
+the switch sorts the 205 values by their sponsor record's main-sponsor
+fee (`SIMPRG.REL 0x23d978`, `+0x14`), and each ground draws from a
+window of 52 of them, about a quarter. The 118 grounds are ranked by
+size, then id, and the window slides with the rank from the top fees
+(the biggest ground) to the bottom ones (the smallest), so grounds of
+one size get overlapping windows, not one shared slice. Values 201 to
+205 are five BIG-BANG group logos (Konzern, Computer, Mobile, Motors,
+Beer), records the sponsors' code never offers, with fees from
+£2.9 million to £25 million; they go by their fees like the rest.
+**Empirical** (`python SRC/stadium.py boards DAT`, the same on the
+Japanese release): a 100,000 ground draws from sponsors of £7 million to
+£45 million, a 40,000 one from about £2.6 million to £4.4 million, and an
+8,000 one from £0.5 million to £1.9 million; 190 of the 205 logos appear
+(202 before the tiers, when every ground drew from all 205).
 The adidas board every ground shows (Nexxus's LMAST Realism makes it
 Nexxus Drako Multimedia) isn't one of the 12: it is
 `ADT_TEXCMN` entry 212, which no row names (they use 1–200); the match
@@ -2139,11 +2160,13 @@ code in the match set-up.
 with the counts by size on `LMAST-test-season4.iso` (Nexxus's report,
 2026-10-31): small grounds repeat a few sponsors (3 at the smallest), big
 grounds show 12 different ones, and the rival's boards are unchanged.
+The tiers are not yet seen in the game ([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ```bash
 python SRC/plrcommon.py show DAT/PARAM 0.7          # your stadium types
 python SRC/initteam.py stadiums DAT/PARAM           # the 119 match stadiums
 python SRC/stadium.py info DAT/STADIUM DAT/PARAM    # CONV_INFO_BUILD's ids by level
+python SRC/stadium.py boards DAT                    # sponsor-boards' window and boards per ground
 ```
 
 ## LMAST Realism on the disc

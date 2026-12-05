@@ -636,6 +636,12 @@ You can build the mod in three editions from named switches
       checked by emulation and read back on both releases, not yet
       seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
+- [x] `--mod sponsor-boards` by sponsor tier (2026-12-05, Nexxus's
+      idea): each ground draws its boards from a window of 52 of the 205
+      logos sorted by their sponsor's fee, sliding with the ground's
+      size, so the bigger grounds show the bigger sponsors; board *v* is
+      sponsor *v*'s logo. `stadium.py boards` prints and checks it
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
 - [x] LMASTER-Mod's release build draws `modern-font` and
       `title-banner` with its own `fonts` folder (Roboto Condensed and
       the Apache 2.0 licence text), passes `--version`, and its

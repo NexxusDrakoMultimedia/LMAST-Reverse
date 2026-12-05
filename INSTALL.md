@@ -181,7 +181,7 @@ Each group holds the switches of one feature:
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |
 | `leagues` | full | a third tier under each second division, shown in the Information menu, balanced league schedules, and the national cups a turn earlier |
 | `names` | classic | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
-| `stadiums` | classic | every club at a ground of its real size, with sponsor boards |
+| `stadiums` | classic | every club at a ground of its real size, with sponsor boards, the bigger grounds showing the bigger sponsors |
 | `stadium-capacity` | full | the Special stadium holds 100,000, not 110,000 |
 | `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
