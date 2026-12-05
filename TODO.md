@@ -513,14 +513,12 @@ are menu and data problems; the match bugs come after them.
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight)).
       Whether `RoleBallCarrier` also picks a wrong-side receiver is
       still open
-- [ ] **edit** A fix for the chase: in `0xb42f0`'s receiver path
-      (after `0xb444c`), give duty 2 to the head of the side's sorted
-      list instead when he would reach the ball clearly sooner (a
-      margin, or only once the ball is predicted to stop, so short
-      passes still go to their receiver). It needs a cave of about 20
-      words; a running combination's participant may still chase on
-      its own (`RoleCombination` checks `PlayFollowBall` at `0x1287e8`)
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
+- [ ] **test** Who chases a pass: `--mod chase-nearest` (group
+      `match-candidates`) sends the team-mate who reaches a pass in
+      flight 0.3 s sooner than its receiver; watch passes that run on
+      on `LMAST-test-chase.iso`
+      ([`TESTING.md`](TESTING.md#parameters),
+      [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
       both halves ([`TESTING.md`](TESTING.md#parameters))
@@ -550,6 +548,13 @@ are menu and data problems; the match bugs come after them.
       and the receiver's late change of direction; a state the moment
       the receiver has the ball, before his first touch, and one a few
       frames later, would show one fresh decision
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
+- [ ] **understand** A review of the match AI code as a whole (Nexxus's
+      request, 2026-12-05): the roles, the duty function `0xb42f0`, the
+      plays and how they hand the ball on, so the three traced bugs are
+      seen in context and the switches that change them don't clash.
+      It includes who else reads the header's named receiver (`+0x14`),
+      which `chase-nearest` leaves set
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 
 ## The end point

@@ -114,7 +114,7 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
 (player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
-basic-combinations) and match-candidates (dribble-touchline), which are
+basic-combinations) and match-candidates (dribble-touchline, chase-nearest), which are
 in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
@@ -204,7 +204,8 @@ pattern (0x14ccd8). basic-combinations (a candidate) adds 11 of the
 basic records in no set to the sets of their range: the three tables
 (0x28c7f0, 0x28c820, 0x28c850) become byte tables of 13, 14 and 20, and
 the shuffles take that many. The other 11 can't play as designed (an
-empty area preset, a preset that can fail, or a pass to the far wing). See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
+empty area preset, a preset that can fail, or a pass to the far wing).
+See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -213,6 +214,14 @@ short look-ahead with the on-pitch test at margin 0 (0xe3d1c); it now
 tests it at -30, so a dribble whose look-ahead ends within 30 units of
 a touchline or goal line is invalid, along the line too. See
 DOC/MATCH_AI.md#editing.
+
+chase-nearest (a candidate) sends the team-mate who would reach a pass in
+flight first after it, when he is an outfield player and 0.3 s sooner
+than the receiver. Retail always sends the receiver (the duty function
+DLL/GAMEPRG.REL 0xb42f0 never compares him with his team-mates), so a
+pass that runs past him is chased across the pitch. The branch at
+0xb4454 goes to an unreferenced method at 0xa5f68 that reads the side's
+reach-time list. See DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight.
 
 computer-subs (whole disc image only) makes a computer side take off
 its tired players and a lightly injured one first. Its ranking
@@ -3011,6 +3020,107 @@ def plan_dribble_touchline(f, img):
         (GAME_FILE, DRIBBLE_TEST, words(*DRIBBLE_TEST_OLD), words(*DRIBBLE_TEST_NEW),
          "%s 0x%x (a dribble's look-ahead kept 30 inside the lines)"
          % (GAME_FILE, DRIBBLE_TEST))])
+
+
+# chase-nearest (a candidate): while a pass is in flight, the duty function
+# 0xb42f0 gives "go for the ball" (duty 2) to the pass's named receiver
+# (the player table's header +0x14, taken at 0xb4390-0xb444c) and never
+# compares him with his team-mates (0xb4e84), though each side's players
+# are kept sorted by reach time (the list at MatchManager +0x10474 + side *
+# 0x2c, read by 0x422f0; the times at a player record's +0x26c, read by
+# 0x41d68). So a pass that runs past its receiver, or stops on the far
+# side, is chased by him across the pitch (DOC/MATCH_AI.md#who-goes-for-a-
+# pass-in-flight). The new code runs where the receiver is on this side:
+# the branch at 0xb4454 (b 0xb4550, its delay slot kept) goes to an
+# unreferenced method, 0xa5f68 (a pitch-bounds test nothing calls), which
+# makes the side's fastest player the collector ($s5) when he is an
+# outfield player (index 1-10), not the receiver, and reaches the ball
+# more than CHASE_MARGIN seconds sooner; the keeper and short passes keep
+# the game's choice. $v0 holds the side there (0xb443c); $s4 is the
+# MatchManager. Branches only, so no relocation; the Japanese overlay
+# moves the code, so the branches are encoded per build.
+CHASE_BRANCH = 0xB4454
+CHASE_BACK = 0xB4550
+CHASE_CAVE = 0xA5F68
+CHASE_LIST = 0x422F0             # the sorted list's reader: its +0x10474 must match
+CHASE_REACH = 0x41D68            # the reach time's reader: record +0x30, +0x26c
+CHASE_BRANCH_OLD = 0x1000003E    # b 0xb4550
+CHASE_MARGIN = 0x3E99999A        # 0.3 (seconds of reach time)
+CHASE_CAVE_OLD = (
+    0x3C0143A4, 0x3421547B, 0x44810000, 0xC4810000, 0x46000836, 0x00000000, 0x4501001A,
+    0x0000102D, 0x3C01C3A4, 0x3421547B, 0x44810000, 0x00000000, 0x46010036, 0x00000000,
+    0x45030013, 0x24020001, 0xC4810004, 0x3C014403, 0x3421F3D7, 0x44810000, 0x00000000,
+    0x46000836, 0x00000000, 0x4503000A, 0x24020001, 0x3C01C403, 0x3421F3D7, 0x44810000,
+    0x00000000, 0x46010036, 0x00000000, 0x45000002, 0x00000000, 0x24020001)
+
+
+def chase_cave(cave, back):
+    """The new words at `cave`, for a build with these addresses."""
+    def to_back(i, op):
+        return branch_word(op, cave + 4 * i, back)
+    lwc1 = lambda ft, off, rs: 0xC4000000 | rs << 21 | ft << 16 | off & 0xFFFF
+    code = [
+        addiu(T0, ZERO, 0x2C),              # 0   the side's sorted list
+        mult3(T0, V0, T0),
+        addu(T0, T0, 20),                   #     + $s4, the MatchManager
+        lui(T1, 1),
+        addu(T0, T0, T1),
+        lw(T2, 0x474, T0),                  # 5   the fastest player's word
+        None,                               # 6   beq t2, s5, back: he is the receiver
+        andi(T3, T2, 0xFFFF),               #     his index
+        addiu(T4, T3, -1),
+        sltiu(T4, T4, 10),                  #     an outfield player (1-10)?
+        None,                               # 10  beqz t4, back
+        andi(T7, 21, 0xFFFF),               #     the receiver's index
+        sltiu(T4, T7, 11),
+        None,                               # 13  beqz t4, back: not a player
+        addiu(T5, ZERO, 0x3C80),
+        mult3(T5, V0, T5),                  # 15  the side's records
+        addu(T5, T5, 20),
+        addiu(T6, ZERO, 0x580),
+        mult3(T3, T3, T6),
+        addu(T3, T3, T5),
+        lwc1(0, 0x29C, T3),                 # 20  f0: his reach time (+0x30 +0x26c)
+        mult3(T7, T7, T6),
+        addu(T7, T7, T5),
+        lwc1(1, 0x29C, T7),                 #     f1: the receiver's
+        lui(T9, CHASE_MARGIN >> 16),
+        ori(T9, T9, CHASE_MARGIN & 0xFFFF), # 25
+        0x44800000 | T9 << 16 | 2 << 11,    #     mtc1 t9, f2
+        0x46000000 | 2 << 16 | 0 << 11 | 0 << 6,   # add.s f0, f0, f2
+        0x46000000 | 1 << 16 | 0 << 11 | 0x3C,     # c.lt.s f0, f1: sooner by the margin?
+        NOP,
+        None,                               # 30  bc1f back
+        NOP,
+        None,                               #     b back
+        move(21, T2),                       #     $s5 = the fastest player
+    ]
+    code[6] = to_back(6, 0x10000000 | T2 << 21 | 21 << 16)     # beq t2, s5
+    code[10] = to_back(10, 0x10000000 | T4 << 21)              # beqz t4
+    code[13] = to_back(13, 0x10000000 | T4 << 21)              # beqz t4
+    code[30] = to_back(30, 0x45000000)                         # bc1f
+    code[32] = to_back(32, 0x10000000)                         # b
+    assert len(code) == len(CHASE_CAVE_OLD)
+    return tuple(code)
+
+
+def plan_chase_nearest(f, img):
+    """Jobs for --mod chase-nearest."""
+    branch, back, cave = CHASE_BRANCH, CHASE_BACK, CHASE_CAVE
+    if img.port is not None:
+        # where this build has them, as offsets into its GAMEPRG.REL; the two
+        # readers must be there too, byte for byte, so the offsets the new
+        # code uses hold on this build
+        branch, back, cave = (img.port.map(GAME_FILE, a, 0x10)[1]
+                              for a in (branch, back, cave))
+        img.port.map(GAME_FILE, CHASE_LIST, 0x28)
+        img.port.map(GAME_FILE, CHASE_REACH, 0x40)
+    return word_jobs(f, img, "chase-nearest", [
+        (GAME_FILE, CHASE_BRANCH, words(CHASE_BRANCH_OLD),
+         words(branch_word(0x10000000, branch, cave)),
+         "%s 0x%x (who goes for a pass in flight: to the new code)" % (GAME_FILE, CHASE_BRANCH)),
+        (GAME_FILE, CHASE_CAVE, words(*CHASE_CAVE_OLD), words(*chase_cave(cave, back)),
+         "%s 0x%x (the fastest team-mate goes for it)" % (GAME_FILE, CHASE_CAVE))])
 
 
 # --- the combination records (DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)
@@ -7474,6 +7584,9 @@ SWITCHES = (
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match (under test): a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
+    ("chase-nearest", plan_chase_nearest, [GAME_FILE],
+     "Match (under test): a pass that runs past its receiver is chased by the "
+     "team-mate who reaches it first (0.3 s sooner), not the receiver across the pitch"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
      "counting as its weights intend, and a lightly injured player first"),
@@ -7722,7 +7835,7 @@ GROUPS = (       # (name, title, switches)
       "through-balls", "pattern-repeats", "vpf-styles", "vpf-positions")),
     ("combination-candidates", "Combination candidates (under test)",
      ("pattern-variants", "basic-combinations")),
-    ("match-candidates", "Match fixes (under test)", ("dribble-touchline",)),
+    ("match-candidates", "Match fixes (under test)", ("dribble-touchline", "chase-nearest")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

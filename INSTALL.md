@@ -188,7 +188,7 @@ Each group holds the switches of one feature:
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, and a new club starting last in the world ranking |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 | `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
-| `match-candidates` | none | a dribble stays 3 m inside the lines, so a throw-in's receiver no longer pushes the ball straight out, under test |
+| `match-candidates` | none | a dribble stays 3 m inside the lines, so a throw-in's receiver no longer pushes the ball straight out, and a pass that runs past its receiver is chased by the nearest team-mate, under test |
 
 Some switches need files that are not in this repository:
 

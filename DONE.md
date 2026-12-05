@@ -575,6 +575,15 @@ You can build the mod in three editions from named switches
       and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
+- [x] `--mod chase-nearest` (group `match-candidates`, under test,
+      2026-12-05): a pass in flight is chased by the team-mate who
+      reaches it 0.3 s sooner than its receiver, not by the receiver
+      across the pitch. The cause was traced from Nexxus's states (the
+      duty function `0xb42f0` never compares the receiver with his
+      team-mates), as Ohayoghurt suggested; 34 words in an unused
+      method, checked over 14 states and read back on both releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
 - [x] `--mod sponsor-rounding` (lite, in `club-fixes`, 2026-12-05):
       every sponsor's fee is rounded to the nearest £20,000 where the
       candidate list sets it, so the negotiation's "Bid" input can reach

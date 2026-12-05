@@ -237,6 +237,26 @@ match AI behaves.
          metres before the goal line?
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
+- [ ] Who chases a pass (`--mod chase-nearest`, group
+      `match-candidates`). The disc is `LMAST-test-chase.iso`, LMASTER
+      max with both candidate groups (built 2026-12-05 with `python
+      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-chase.iso
+      --mod lmaster-max,combination-candidates,match-candidates
+      --copies --dat DAT --realism ../LMAST-Realism --font
+      "<RobotoCondensed[wght].ttf>" --test-build`; PCSX2 CRC
+      `100A87ED`; its `GAMEPRG.REL` read back with the new words). It
+      saves in max's folders, so a max career carries on. Watch a few
+      matches:
+      1. A pass that runs past its receiver or stops on the far side:
+         does a nearer team-mate go for it now, or does the receiver
+         still chase it across the pitch? If the receiver still does,
+         save a state while the ball is rolling and report the slot.
+      2. Short passes to feet: do they still reach the player they were
+         played to, without a team-mate stepping in?
+      3. Two players near a loose ball: does one go for it, or do they
+         take turns starting and stopping?
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match

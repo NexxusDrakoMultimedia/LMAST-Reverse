@@ -54,7 +54,7 @@ level:
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – |
-| `match-candidates` (title "Match fixes (under test)") | dribble-touchline ([below](#match-candidates)) | – | – | – |
+| `match-candidates` (title "Match fixes (under test)") | dribble-touchline, chase-nearest ([below](#match-candidates)) | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
 each other are one switch, as the rule above says, so five old names
@@ -2387,15 +2387,27 @@ which is how the test judges them
 
 ## Match candidates
 
-`dribble-touchline` is the group `match-candidates`, in no edition
-until it is seen working in the game; after a passing test it fits
-`match-fixes` (lite), since it changes no save data. It stops a
+`dribble-touchline` and `chase-nearest` are the group
+`match-candidates`, in no edition until each is seen working in the
+game; after a passing test each fits `match-fixes` (lite), since
+neither changes save data.
+
+`dribble-touchline` stops a
 throw-in's receiver pushing the ball straight out over the touchline:
 a dribble's short look-ahead must end 3 m inside every line, where
 retail allowed right up to it. It applies to every dribble of both
 teams, so a carrier with the ball within 3 m of a line can no longer
 dribble along it, and a run straight at the goal line stops about 3 m
 earlier. The words, the margin and what it does not cover are in
+[`MATCH_AI.md`](MATCH_AI.md#editing); the test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
+`chase-nearest` stops a pass that runs past its receiver being chased
+by him across the pitch while a team-mate stands next to the ball.
+Retail always sends the pass's named receiver; the switch sends the
+team-mate who would reach the ball first instead, when he is an
+outfield player and 0.3 s sooner. It applies to both teams' passes.
+The code, the margin and what it does not cover are in
 [`MATCH_AI.md`](MATCH_AI.md#editing); the test is in
 [`TESTING.md`](../TESTING.md#parameters).
 

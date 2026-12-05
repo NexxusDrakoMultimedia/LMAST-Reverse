@@ -1,16 +1,18 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2026 Nexxus Drako Multimedia -->
 
-# The match AI: the ball carrier's choice and the throw-in
+# The match AI: the ball carrier, the throw-in and the chase
 
 How a computer-controlled player with the ball decides what to do
-next, and how a throw-in picks its receiver. Both run in `GAMEPRG.REL`,
-the match overlay, with no data file of their own: the weights come
-from parameter tables in memory whose source is not found yet. No tool
-edits this yet; the switches that would are listed as candidates under
-[Editing](#editing). Two match bugs Nexxus reported trace to it: players
-who turn and run back toward their own goal with the ball, and a
-throw-in that the receiver dribbles straight out of play.
+next, how a throw-in picks its receiver, and who goes for a pass in
+flight. All three run in `GAMEPRG.REL`, the match overlay, with no data
+file of their own: the weights come from parameter tables in memory
+whose source is not found yet. `patch_disc.py` changes the code through
+two candidate switches, `dribble-touchline` and `chase-nearest`, and
+lists the other candidates under [Editing](#editing). Three match bugs
+Nexxus reported trace to it: players who turn and run back toward their
+own goal with the ball, a throw-in that the receiver dribbles straight
+out of play, and a pass chased by its receiver across the pitch.
 
 The ball, the pitch's bounds and the player table that this code reads
 are in [`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch). How the
@@ -148,7 +150,10 @@ player the pass was meant for, however far he is from where the ball
 will stop. Nearer team-mates keep their places. This is the
 "wrong wing" chase players report: a pass that overshoots, or a ball
 that stops on the far side, is chased by its named receiver across the
-pitch while a team-mate stands next to it.
+pitch while a team-mate stands next to it. It is the cause Ohayoghurt
+suggested (2026-12-05): the pass overshoots and the intended receiver
+chases it though he is no longer the nearest. `--mod chase-nearest`
+is a candidate fix ([Editing](#editing)).
 
 **Confirmed** (`GAMEPRG.REL`):
 
@@ -160,8 +165,9 @@ pitch while a team-mate stands next to it.
   (`0xb4390`–`0xb43c8`), and uses him when he is on this side
   (`0xb4430`–`0xb444c`).
 - The mode at MatchManager `+0x104d4` (set at `0x44d30`, by `0x44708`
-  from the kick's kind) is 0 while someone holds the ball. In every
-  mode but 2 the receiver gets duty 2 with no test at all
+  from the kick's kind) is 0 while someone holds the ball, and then the
+  receiver path is skipped (`0xb4428`). In every other mode but 2 the
+  receiver gets duty 2 with no test at all
   (`0xb4e84`–`0xb4e9c`). In mode 2 his reach time is compared with the
   opponents' first player only (`0xb4dc4`–`0xb4e6c`, `0x423c8` for the
   other side), never with his team-mates.
@@ -197,7 +203,8 @@ from the duty rule alone.
 | `0x9a728` | – | vision radius: `slti` 0x46 and 0x5a pick 100, 200 or 10,000 |
 | `0xda6f0`, `0xda778`, `0xda518` | – | an intention's score and its weights |
 | `0xe3ff0` | – | the backward rule reads the raw direction byte `+0x190` (dirs 4 to 6 only) |
-| `0xe3f00` | – | the pitch test of a dribble's look-ahead; off the pitch only sets bit 16 |
+| `0xe3d1c` | – | the short look-ahead's pitch test: off the pitch makes the dribble invalid |
+| `0xe3f00` | – | the sprint look-ahead's pitch test: off the pitch only sets bit 16 |
 | `0xa6798` | – | on the pitch: \|x\| ≤ 328.66 + margin and \|y\| ≤ 527.81 + margin |
 | `0xb80b8`, `0xbfb30` | – | throw-in placement of three team-mates from the table at `0x274498` |
 | `0x12b828` | `fb::RoleTIThrower` | the throw-in receiver draw |
@@ -210,6 +217,7 @@ from the duty rule alone.
 | `0x44708`, `0x44d30` | – | the mode at MatchManager `+0x104d4`, from the kick |
 | `0x163fb0`, `0x8e984`, `0x7b97c` | `match::MatchManager` slot 18 | who asks to claim the ball: a player in a trap motion, or the holder |
 | `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
+| `0xb4550`–`0xb4598` | – | the collector's side and index are read from `$s5` alone, after every path |
 | `0x103ca8` | `PlayFollowBall` Think | steers to the ball's interception point |
 
 ## Editing
@@ -242,6 +250,46 @@ toward the line is not stopped. The m2 and m3 receivers' touches end
 13 and 11 units inside the line, and the ball rolled 77 to 91 units
 after the touch, so −30 is close to the least that works and −40 is
 the next step if a test shows balls still going out. The test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
+**`--mod chase-nearest`** (group `match-candidates`, in no edition
+while it is tested; whole disc image only) sends the team-mate who
+would reach a pass in flight first after it, instead of the receiver,
+when he is clearly sooner. Where the duty function has just taken the
+receiver as the collector (`0xb444c`), the branch to the shared code
+(`0xb4454`, `b 0xb4550`, its delay slot kept) goes instead to new code
+at `0xa5f68`. That is a pitch-bounds method nothing calls (no
+relocation or branch reaches it), 34 words long. The new code:
+
+1. reads the head of this side's sorted list (MatchManager `+0x10474`
+   + side × `0x2c`, as `0x422f0` does; `$v0` holds the side, `$s4` the
+   MatchManager);
+2. keeps the receiver when the head is the receiver, the keeper
+   (index 0) or not a player, or when the receiver is not a player;
+3. otherwise compares their reach times (record `+0x26c`, as `0x41d68`
+   reads them) and makes the head the collector (`$s5`) when his time
+   plus 0.3 is still below the receiver's;
+4. returns to `0xb4550`.
+
+Every exit is a branch, so nothing needs relocating; on the Japanese
+build the code is at `0xa57a0` and returns to `0xb3d88`, and both
+readers are checked byte for byte there. The margin keeps short passes
+with their receiver: in the 2026-12-04 state below, the receiver
+(player 7) was 0.10 slower than player 10 and keeps the ball, while in
+the record-35 state (slot 2) player 6 (1.34) takes over from player 4
+(1.98). Of the 14 match states Nexxus has saved since 2026-12-04, that
+is the only swap; in the others the receiver is the fastest or no pass
+is in flight. The new collector is safe for the rest of the function:
+from `0xb4550` it stores `$s5` and reads his side and index from it
+alone, and the temporaries the new code uses are free, since the call
+at `0xb443c` has just ended. What it does not cover: mode 2 still compares the
+collector with the opponents' first player only, a running
+combination's participant may still chase on its own (`RoleCombination`
+checks `PlayFollowBall` at `0x1287e8`), and the choice is made afresh
+each time the duty function runs, so two players with times about 0.3
+apart could swap back and forth. Whether any other code reads the
+header's named receiver, so that he still goes for the ball, is not
+checked. The test is in
 [`TESTING.md`](../TESTING.md#parameters).
 
 The other candidates, each to be tested in the game before it joins an
@@ -317,8 +365,8 @@ below was checked by a second reader (**empirical**).
   1, is side 1, team 112 side 0). Nexxus saved it during a wrong-wing
   chase by team 112, after one of Nexxus's players had kicked the ball
   away. The ball is at rest at (218.8, 385.2), on the right wing:
-  velocity 0, ball state 0, last toucher and claimant both −1, so no
-  player has been sent to collect it. Team 112's player 6 is in
+  velocity 0, ball state 0, player in control and claimant both −1, so
+  nobody has trapped it yet. Team 112's player 6 is in
   `PlayRWTB` 97.3 units from it, running toward it; he is that club's
   nearest player (player 7, on the wing at x 244.3, is 109.8 away), and
   Nexxus's player 1, in `PlayClear`, is nearer still (85.9). The
@@ -336,7 +384,8 @@ below was checked by a second reader (**empirical**).
   duty 2. Nexxus saw it as a problem with who was selected
   ([`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2) for the
   combination). A state from 2026-12-04 shows the same: its receiver,
-  player 7, has the duty while player 10 is faster.
+  player 7, has the duty while player 10 is faster (3.09 against
+  3.19).
 
 ## Still unknown
 
@@ -370,6 +419,12 @@ below was checked by a second reader (**empirical**).
   `PlayFollowBall`.
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
   on the wrong side for a switch of play (not re-checked).
+- Whether `chase-nearest` plays well: that the nearer team-mate takes
+  the ball, that short passes still reach their receiver, and that no
+  two players swap the duty back and forth. How often the duty function
+  runs during a pass is not traced, nor whether any code besides it
+  reads the header's named receiver (`+0x14`), which would keep the
+  receiver running too.
 
 ## Checking the claims
 
@@ -379,6 +434,8 @@ Who goes for a pass in flight:
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4390 48 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4dc4 48 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x22f20 32 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4420 16 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4550 16 --sles ISO/SLES_541.51
 ```
 
 The view cones, the vision radius, the backward rule and the pitch
