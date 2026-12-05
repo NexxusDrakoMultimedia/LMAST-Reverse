@@ -504,7 +504,11 @@ are menu and data problems; the match bugs come after them.
       state saved while such a pass is in the air, a team-mate nearer the
       ball than the receiver, would show the claimant (`B + 0x4ba4`) and
       every player's distance
-      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
+      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch)).
+      The 2026-12-05 state (48:31) came after the ball stopped: no
+      claimant, and the chaser was his club's nearest
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#tested-in-pcsx2)), so the pass in
+      the air is still needed
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
       both halves ([`TESTING.md`](TESTING.md#parameters))

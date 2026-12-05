@@ -257,6 +257,20 @@ below was checked by a second reader (**empirical**).
   line.
 - In the 2026-12-04 state 4, the thrower holds the ball overhead 6.7
   units outside the line (x −335.4).
+- **A loose ball after the wrong-wing chase** (Nexxus's report,
+  2026-12-05, `LMAST-test-alltests.iso`, clock 48:31; your club, team
+  1, is side 1, team 112 side 0). Nexxus saved it during a wrong-wing
+  chase by team 112, after one of Nexxus's players had kicked the ball
+  away. The ball is at rest at (218.8, 385.2), on the right wing:
+  velocity 0, ball state 0, last toucher and claimant both −1, so no
+  player has been sent to collect it. Team 112's player 6 is in
+  `PlayRWTB` 97.3 units from it, running toward it; he is that club's
+  nearest player (player 7, on the wing at x 244.3, is 109.8 away), and
+  Nexxus's player 1, in `PlayClear`, is nearer still (85.9). So at
+  this frame the chaser is not the wrong player: the wrong choice, if
+  any, came earlier, while the ball was in the air. The player table's
+  header `+0xc` is −1 and `+0x10` is 9, where the earlier states had
+  both equal to the last toucher.
 
 ## Still unknown
 
