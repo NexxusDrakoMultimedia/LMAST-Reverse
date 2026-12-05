@@ -51,6 +51,12 @@ assumes they are being done.
    clash, before each joins an edition
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
+3. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
+   2026-12-05): the LMASTER-Mod repository's wiring for a fourth
+   edition, a patch and manifest beside lite, full and max. The
+   edition is built in `patch_disc.py`
+   ([the task](#the-lmaster-mod),
+   [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
 
 ## The goals, and what each still needs
 
