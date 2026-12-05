@@ -248,6 +248,18 @@ purchase queues the pitch's event + 1 (the follow-up) or + 2 (the fraud
 notice) in `CEvsJob_ResultSales` (`0x132278`–`0x1322b4`): the fraud
 when a random byte (`EvsWork+0x30`) is at least the pitch's `+0x90`.
 
+**The flags are saved (confirmed).** The event flags are one byte each
+at block 0 `+0x49b0`, and the save writes all 342 of them
+([`RAM_CAREER.md`](RAM_CAREER.md)), so an item's flag that is set when
+you save is set when the career is loaded. That matters for
+`salesman-items` and the retail disc: a career saved in the 8 turns
+after the special coach's follow-up holds flag 336, and nothing on the
+retail disc clears it: its `EndSales` table pairs flag 336 with event 0
+(`0x1d8cf0`), and its check-58 pairs have no turn check after the coach
+(`0x1d92a8`). Loaded there, the flag stays set for good. As the highest
+flag, it then picks the boost before every match: abilities 59–63, in
+place of any later item's (2026-12-05).
+
 The follow-ups (categories 35100–35106) have full English text from
 entry 1 on ("Those "Opaque Sunglasses" you bought the other day are
 fantastic!"); entry 0 is only a label, `HOGEHOGE` in English and 本文

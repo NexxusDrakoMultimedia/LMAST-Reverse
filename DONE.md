@@ -581,6 +581,13 @@ You can build the mod in three editions from named switches
       it. Fourteen words in each of the two fee functions, read back on
       both releases; not yet seen in the game
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
+- [x] Lite's saves on the retail disc (2026-12-05, after Nexxus
+      made lite save-safe both ways): of the three lite switches in
+      question, `mobile-site` (a booked event runs on any disc) and
+      `crest-layers` (the save holds the built crest) pass, and
+      `salesman-items` fails for its special coach (flag 336 is saved
+      and the retail disc never clears it)
+      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#lite-under-the-new-rule))
 
 ## The end point
 

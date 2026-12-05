@@ -70,21 +70,21 @@ then on.
 | camp-types | both ways | a booked camp's type is saved, copied from `CAMP_LIST` at booking ([`CAMP_FORMAT.md`](CAMP_FORMAT.md#editing)). Either way, a camp booked on one disc runs once with the type it was booked with (on retail, a mod booking trains the right camp once) and later bookings use the loaded disc's types |
 | camp-cities, camp-santiago, camp-clubs | both ways | disc data (`CAMP_LIST.TBB`, `CAMP_EXPLANE.TBB`) and one loop bound |
 | drill-names, retail-text, injury-lines | both ways | text, and a condition line computed from the remaining days and stored nowhere |
-| salesman-items | one way, probably | retail to mod is safe. Mod to retail: the special coach's follow-up sets flag 336, and its "worn off" event 188 clears it 8 turns later through the switch's event table and check pair (`SIMPRG.REL 0x1d8cf0`, `0x1d92a8`; [`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-salesmans-items)). A save made in those 8 turns and loaded on retail would keep flag 336 set, and retail's boost for it (`0x21070c`, abilities 59–63) has nothing to clear it. Needs a read of where flags 331–336 live in the save ([Still unknown](#still-unknown)). Rare: the coach comes from season 8 |
+| salesman-items | one way (fails the rule) | retail to mod is safe. Mod to retail fails (**confirmed**, 2026-12-05): the special coach's follow-up sets flag 336, the event flags are saved with block 0, and nothing on the retail disc clears 336, so a career saved in the 8 turns after the coach keeps the attack-pattern boost before every match for good on the retail disc ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-salesmans-items)). The two items' boosts (the spikes and the headphones) change only code and store nothing new, so they pass. Rare: the coach comes from season 8 |
 | training-plan | both ways | the plan is built from the policy when shown; the rows hold retail practices only |
 | injury-value | both ways | an injury value of up to 16,001 fits the field and the retail ladder; it only lasts longer |
 | injury-row | both ways | a read clamp in `judgeKegaKind`, nothing stored |
 | season-status, pr-cycle, overseas-pop, cup-last16 | both ways | code that changes how much of something is earned; the results (tickets sold, popularity, PR success) are in the retail ranges |
 | moving-boards | both ways | disc data (`BUILD_STADIUM.TBB`) |
 | rested-clubs | both ways | computer clubs' fatigue is clamped lower (500, not 1,000), inside the retail range |
-| crest-layers | open | disc data (`EDIT_EMBLEM.TBB`), but if your crest is saved as preset and layer keys, a crest made with one of the mended keys 4–11 of tables 93, 101 or 105 would be drawn from the short retail table on the retail disc ([`EMBLEM_DIR.md`](EMBLEM_DIR.md)). How the save holds your crest isn't traced |
+| crest-layers | both ways | **confirmed** (2026-12-05): the save holds your crest built, with its accessories, and every screen and the match draw that; only the club editor looks the layer keys up in `EDIT_EMBLEM.TBB` ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-crest-structures)) |
 | sponsor-rounding | both ways | a fee is rounded where it is set (`SIMPRG.REL 0x1690c0`, `0x1691c8`); a saved fee is a plain value in range either way |
 | rival-manager | both ways | the rival's manager is picked at career start; any of the four is a retail manager |
 | press-tendency, computer-subs, match-policy, strong-tactics, through-balls | both ways | match code |
 | pattern-repeats | both ways | match code; it changes the draws of the saved seed `g_gameSeed`, so a career takes another course, which nothing checks |
 | vpf-styles, vpf-positions | both ways | the imported player's styles and positions are stored in the retail fields with retail values (13 is "none") |
 | injury-lines, sponsor-negotiation | both ways | restorations from the Japanese release's code; the negotiated fee is stored like any fee ([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md)) |
-| mobile-site | open | retail to mod is safe. Mod to retail: Renew Mobile Site booked and saved before it runs. Retail clears the event's flag in `plClubEvent_GetList` (`0x20e868`, [`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#the-offer-record-32-bytes)); whether a booked event 37 still runs on retail isn't traced |
+| mobile-site | both ways | **confirmed** (2026-12-05): a booked event is its number in the saved calendar, and the day runs it through `plClubEvent_Execute` without the list the retail disc keeps it off, so a Renew Mobile Site booked on a lite disc runs on the retail disc too ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#the-offer-record-32-bytes)) |
 | title-banner | both ways | display |
 
 ### Full only
@@ -189,14 +189,39 @@ Nexxus's choices, 2026-12-05:
    now a career saved on a lite disc must also load and play on the
    retail disc. This is recorded with lite's rule in
    [`LMASTER_MOD.md`](LMASTER_MOD.md#the-lmaster-seed) ("Which edition
-   a switch goes in"). It puts the three lite switches marked one way
-   or open above (`salesman-items`, `mobile-site`, `crest-layers`) to
-   the test: each is checked, and fixed or moved to full if it fails.
+   a switch goes in"). It put three lite switches to the test; traced
+   on 2026-12-05, `mobile-site` and `crest-layers` pass and
+   `salesman-items` fails for its special-coach part
+   ([below](#lite-under-the-new-rule)).
 3. The name is classic.
 4. `special-stadium` is out.
 5. `league-balance` and `national-cups` are out.
 6. A later switch that is safe both ways goes into classic by default
    (and so into full and max too).
+
+## Lite under the new rule
+
+The three lite switches the both-ways rule put in question were traced
+in the code on 2026-12-05 (the details are in each format doc):
+
+| Switch | Result |
+|---|---|
+| `mobile-site` | passes: a booked event runs on any disc |
+| `crest-layers` | passes: the built crest is saved and drawn as saved |
+| `salesman-items` | fails, for the special coach only: flag 336 is saved and the retail disc never clears it |
+
+`salesman-items` holds three independent fixes: the special coach's
+training (flag 336 and its two table pairs, and event 190's handler),
+the spikes' boost and the headphones' boost. Only the first stores
+anything the retail disc can't handle. The way out is Nexxus's choice:
+
+- **Split it** (recommended): `salesman-items` keeps the two items in
+  lite, and the coach's training becomes a switch of its own in a
+  full-only group, since full's careers have their own saves.
+- **Move all of it** to a full-only group.
+
+Either way it is a code change in `patch_disc.py` and its
+`regress.py` baseline, and a line in `LMASTER_MOD.md`'s status table.
 
 ## Checks in the game
 
@@ -216,22 +241,12 @@ disc and the untouched retail disc.
    start, save, and load again.
 3. **A lite save on the retail disc**, the same as check 1 on a lite
    disc, since lite now promises it too.
-4. **A mended crest layer.** A crest made on classic with one of the keys
-   `crest-layers` brings back, loaded on the retail disc (once the
-   layer that the key turns into is known, [`EMBLEM_DIR.md`](EMBLEM_DIR.md)).
 
 Offline, a classic save is checked with `save.py info`: its folder must be
 `-G` and its layout CRC `0xa225`.
 
 ## Still unknown
 
-- Where the event flags 331–336 are saved, and so whether a classic save
-  made in the 8 turns after the special coach's follow-up keeps the
-  attack-pattern boost forever on the retail disc (`salesman-items`).
-- Whether a Renew Mobile Site booked on classic runs on the retail disc
-  (`mobile-site`).
-- How your crest is saved, and so whether `crest-layers` can show
-  differently on the retail disc.
 - Whether block 2 keeps a computer club's manager (the PlMinfo whose
   first u32 is unknown, [`SAVE_FORMAT.md`](SAVE_FORMAT.md#still-unknown))
   or stadium id, which `club-eras` and `real-grounds` would then write.

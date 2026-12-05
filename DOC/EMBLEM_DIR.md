@@ -154,6 +154,20 @@ The next structure holds a club's crest: `emblem` (`PlEmblem`) +0,
 `emblempreset` +0x168 and `main_color_id` +0x1d6. A club's crest is
 read and written with `pwkTeam_GetEmblemSet`/`SetEmblemSet`.
 
+**The save holds the built crest (confirmed, 2026-12-05).**
+`pwkTeam_GetEmblemSet` (`0x26ee68`) reads your club's set at block 1
+`+0x6c` and the other team's at `+0x2b0`, and the save's field list
+writes 449 of each set's 472 bytes: the whole `PlEmblem` with its nine
+built accessories, the preset numbers with the layer keys, and the
+main colour, leaving out only the `Trs` pad bytes and the padding.
+`CEmblemData::Initialize` (exported by `SIMPRG.REL`, `0x103a50`), which
+turns a preset's layer keys into accessories through the layer tables,
+is called only by the club editor (`CEDITPRG.REL 0x2294`, `0x241c`) and
+the developers' test module (`TESTPRG.REL 0x162e8`). Every other screen
+and the match draw the saved `PlEmblem`, so a crest is drawn the same
+whatever `EDIT_EMBLEM.TBB` holds. A crest made on a `crest-layers` disc
+looks the same on the retail disc.
+
 **The 110-byte crests of tables 7–9 are `PlEmblemPreset`s (confirmed,
 `EDIT::CEmblemData::Initialize`, `0x103a50`).** It builds a `PlEmblem`
 from one, and the club's three colours:

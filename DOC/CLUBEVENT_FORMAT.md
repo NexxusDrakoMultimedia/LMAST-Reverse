@@ -74,6 +74,18 @@ edition of the LMASTER Mod has it) makes that store a nop
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)), and `clubevent.py show`
 says whether an executable still clears it.
 
+**A booked event runs without the list (confirmed).** Booking stores
+the event's number in that day of the calendar: `plClubEvent_GetEvent`
+(`0x20e9b8`) reads it as the u16 at `+0x38` of the day's `0x48`-byte
+record from `pwkSche_GetCale`, block 6 of the save, `0xffff` for none.
+On the day, `SIMPRG.REL 0x162ee8` calls `GetEvent`, runs
+`plClubEvent_Execute` (`0x20df50`), which reads the event's chance and
+success records but never `GetList`, and sets the report's event flag
+from the table at `SIMPRG.REL 0x241620` (event 37: flag 194 on success,
+195 on failure). So the store at `0x20e864` only keeps Renew Mobile Site
+off the list: a career saved on a `mobile-site` disc with it booked
+runs it on the retail disc too (2026-12-05).
+
 ## The chance record (8 bytes)
 
 **Confirmed** from `plClubEvent_Execute`; [`ECONOMY.md`](ECONOMY.md#pr-events)
