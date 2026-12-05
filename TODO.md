@@ -71,7 +71,7 @@ in the same order.
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
 | [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
-| [**The LMASTER Mod**](#the-lmaster-mod) | lite, full and max build, with most switches tested in PCSX2; every switch builds on the Japanese release, lite, full and max included | the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
+| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch builds on the Japanese release, the four editions included | the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
 ## The starting season
@@ -300,11 +300,6 @@ releases.
       counts as complete (Nexxus's choice, 2026-11-01)
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release); the
       check is in [`TESTING.md`](TESTING.md#playing-a-mod))
-- [ ] **distribute** The next LMASTER-Mod release pins LMAST-Reverse
-      `0808c3c` or later, so its manifests list every write with its
-      switch: `tools/build_release.py` refuses an older pin. The version
-      bump, pins, changelog and testing list are Nexxus's to make there
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **rebuild** Optional: dual-layer images, for a disc that grows
       past a single-layer DVD
       ([`REBUILD.md`](DOC/REBUILD.md#limits))
@@ -326,12 +321,13 @@ releases.
 
 ## The LMASTER Mod
 
-**Goal:** the project's own mod, in three editions (lite, full and max):
+**Goal:** the project's own mod, in four editions (lite, classic, full
+and max):
 fixes for what the release cut or broke, real names, a third tier and a
 harder economy. Each fix or improvement is a named `patch_disc.py`
 switch tested in PCSX2 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 
-**Works today:** the three editions build, with the switches grouped as
+**Works today:** the four editions build, with the switches grouped as
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels) lists them, and
 most are tested in PCSX2. Every switch builds on the Japanese
 release, and `modern-font` and `title-banner` draw with a font file
@@ -407,12 +403,16 @@ aside, and every switch works on the Japanese release.
       main sponsor and 310,396 as a secondary sponsor (amounts as
       Nexxus gave them, in the game's currency; which currency to
       confirm), the secondary deal exempt from the cull of offers over
-      2 million (that cull is not traced yet), and takes 30% off the
+      2 million, and takes 30% off the
       cost of club bases in the Oceania region. Nexxus supplies any
       assets (logo, boards). Left: a free or new sponsor record, its
-      name and description in every language, how a sponsor could
-      change the base costs (not traced), and the cull's code
-      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md),
+      name and description in every language, and how a sponsor could
+      change the base costs (not traced). The 2026-12-05 trace of the
+      offer lists found no cut by fee: offers are limited by company
+      size, through the quota rows of your status band, so the record's
+      size (`+0x8`) and its conditions decide where it is offered
+      ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which),
+      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md),
       [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-1-overseas-branches))
 - [ ] **understand** Candidate, waiting on Nexxus's decision: sponsor
       offers by the LMASTER tiers (Nexxus's wish, 2026-12-03). The game
@@ -443,21 +443,14 @@ aside, and every switch works on the Japanese release.
       (SLPM-66316), except the modern font, which may be PAL only
       (Nexxus's choice, 2026-11-13). The release itself is Nexxus's call,
       when testing, features and reverse engineering feel complete; this
-      is its one firm requirement. Every switch and LMASTER lite, full
-      and max build on the Japanese disc. The Japanese text Claude wrote
+      is its one firm requirement. Every switch and LMASTER lite,
+      classic, full and max build on the Japanese disc. The Japanese text Claude wrote
       ships unchecked until someone reports a mistake (Nexxus's choice, 2026-12-03;
       [`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)).
       Left: a Japanese disc built with the switches needs playing in the
       game beyond the tutorial's playoffs (a third-tier disc boots,
       starts a career and saves and loads, Nexxus's reports 2026-11-12)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc))
-- [ ] **distribute** LMASTER Mod's build for the two switches that draw
-      with a font file (`modern-font` and `title-banner`, 2026-11-13):
-      its release build should pass `--version <VERSION>` and `--font` (a
-      `fonts` folder in that repository with `RobotoCondensed[wght].ttf`
-      and the Apache 2.0 licence text, which `patch_disc.py` already
-      looks in), and its changelog should list both
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
       (group `combination-candidates`, in no edition) let 38 of the 49
       distinct unused combination records load (27 alternatives and 11
@@ -483,33 +476,16 @@ are menu and data problems; the match bugs come after them.
 
 - [ ] **understand** Bug: on a switch of play from wing to wing, the
       player chosen to receive the ball is sometimes from the wrong side
-      of the pitch. Find the receiver pick (the call-up of the selected
-      player on a long pass) and what it measures from. The receiver
-      pick is traced (`RoleBallCarrier` `0x11aed8`; own side only, side
-      frame per slot). The 2026-12-04 state (slot 2) is a long ball from
-      the centre to the right wing, to Union's player at index 5; next,
-      read the scorers' values for each candidate from a state paused
-      as the pass is chosen
-      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)).
-      A second possible cause (Ohayoghurt's report, 2026-12-05): the
-      pass overshoots its receiver, no team-mate goes for the loose ball,
-      and the intended receiver chases it even when he is no longer the
-      nearest. The ball's claim (`GAMEPRG.REL 0x22a50`) does let a later
-      claimant take over when he would reach the ball sooner (claim time
-      `B + 0x4ba0`), so the question is who asks to claim a pass in
-      flight: the claim is reached only through a virtual method,
-      `0x163fb0` (vtable word `0x258c0c`), whose callers aren't traced. A
-      state saved while such a pass is in the air, a team-mate nearer the
-      ball than the receiver, would show the claimant (`B + 0x4ba4`) and
-      every player's distance
-      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch)).
-      Found (2026-12-05, from Nexxus's states): the duty function
-      `0xb42f0` always sends the pass's named receiver after the ball
-      and never compares him with faster team-mates, though each
-      side's players are kept sorted by reach time
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight)).
-      Whether `RoleBallCarrier` also picks a wrong-side receiver is
-      still open
+      of the pitch. One cause is found and has a candidate switch,
+      `chase-nearest` ([`DONE.md`](DONE.md#the-lmaster-mod)). Still
+      open: whether the receiver pick itself (`RoleBallCarrier`
+      `0x11aed8`; own side only, side frame per slot) also chooses a
+      wrong-side receiver. The 2026-12-04 state (slot 2) is a long ball
+      from the centre to the right wing, to Union's player at index 5;
+      next, read the scorers' values for each candidate from a state
+      paused as the pass is chosen
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
+      [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
 - [ ] **test** Who chases a pass: `--mod chase-nearest` (group
       `match-candidates`) sends the team-mate who reaches a pass in
       flight 0.3 s sooner than its receiver; watch passes that run on

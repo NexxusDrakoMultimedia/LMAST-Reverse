@@ -180,6 +180,10 @@ modded disc's saves apart.
       of a disc built with the mod editor
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [x] The players' guide, [`INSTALL.md`](INSTALL.md)
+- [x] LMASTER-Mod's releases pin LMAST-Reverse `0808c3c` or later, so
+      their manifests list every write with its switch (0.7.0 pins
+      `a7c0d78`)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [x] The save editor and `save.py` read LMASTER full and max careers
       (the third tier's bigger save, built from the retail files by
       `patch_disc.save_code`), on PAL and the Japanese release, and check
@@ -621,6 +625,11 @@ You can build the mod in three editions from named switches
       careers in the retail folders. `special-stadium` moved to its own
       group, `stadium-capacity`, and `real-grounds` no longer turns it
       on, so classic's Camp Nou holds the retail 110,000
+- [x] LMASTER-Mod's release build draws `modern-font` and
+      `title-banner` with its own `fonts` folder (Roboto Condensed and
+      the Apache 2.0 licence text), passes `--version`, and its
+      changelog lists both (0.7.0)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
       [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
 

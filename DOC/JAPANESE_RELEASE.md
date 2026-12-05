@@ -90,8 +90,8 @@ the Japanese disc):
 ## Patching a Japanese disc
 
 `patch_disc.py patch` takes the Japanese image, with every switch, so
-LMASTER lite, full and max build for it (full and max with `--copies --dat
-DAT_JP`; the modern font and the retail text fixes leave the release
+LMASTER lite, classic, full and max build for it (classic, full and max
+with `--copies --dat DAT_JP`; the modern font and the retail text fixes leave the release
 alone with a note). `third-tier` is ported, its rules text in need of a
 checker ([below](#the-third-tier-on-the-japanese-disc)).
 Every switch must work here before LMASTER 1.0.0 (Nexxus's choice,
