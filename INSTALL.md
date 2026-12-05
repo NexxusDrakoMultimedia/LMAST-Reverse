@@ -163,7 +163,7 @@ three editions:
 | Edition | What it is |
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
-| `lmaster-full` | lite, plus `leagues`, `names`, `stadiums`, `graphics`, `eras`, `players` and `saves` |
+| `lmaster-full` | lite, plus `leagues`, `names`, `stadiums`, `graphics`, `eras`, `players`, `full-fixes` and `saves` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
 Each group holds the switches of one feature:

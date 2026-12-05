@@ -91,7 +91,7 @@ and --mod takes names of any level, comma-separated (or repeated).
 Editions: --mod lmaster-lite (or lmaster) is the LMASTER Mod's fixes,
 the groups training-fixes, injury-fixes, restorations, club-fixes,
 match-fixes, text-fixes and title-screen; --mod lmaster-full adds the groups
-leagues, names, stadiums, graphics, eras, players and saves, and --mod lmaster-max
+leagues, names, stadiums, graphics, eras, players, full-fixes and saves, and --mod lmaster-max
 adds the difficulty groups harder-economy and balance to full. Full and
 max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
@@ -112,7 +112,7 @@ pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-ba
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
-(player-editor), and test-tools
+(player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
 basic-combinations) and match-candidates (dribble-touchline), which are
 in no edition.
@@ -434,13 +434,14 @@ category 200's messages 4 and 7 get French, German, Italian and Spanish
 text in MES.PAC and its PRELOAD copies (SIMFILE, TACTICSLARGE and
 TACTICSMATCHLARGE 2-5), the same size as the placeholders they replace.
 See DOC/INJURIES.md.
-salesman-items (whole disc image only) fixes the travelling salesman's
-items: the special training coach's follow-up (EVENT 190, in
-EVENT/EVSDATABIN_EVENT.BIN and PRELOAD/SIMFILE0-6.PAC) sets flag 336, the
-unused boost to abilities 59-63, and event 188 clears it 8 turns later
-(SIMPRG.REL 0x1d8cc0, 0x1d8cf0, 0x1d92a8); the Lead-Spike Boots get the
-strength boost the headphones had, and the headphones abilities 26-32 in
-code written over the crosses boost (SLES 0x5313c8, 0x2105d0). See
+salesman-items (whole disc image only) fixes two of the travelling
+salesman's items: the Lead-Spike Boots get the strength boost the
+headphones had, and the headphones abilities 26-32 in code written over
+the crosses boost (SLES 0x5313c8, 0x2105d0). salesman-coach (whole disc
+image only; full and max) gives the special training coach's follow-up
+(EVENT 190, in EVENT/EVSDATABIN_EVENT.BIN and PRELOAD/SIMFILE0-6.PAC)
+flag 336, the unused boost to abilities 59-63, and event 188 clears it
+8 turns later (SIMPRG.REL 0x1d8cc0, 0x1d8cf0, 0x1d92a8). See
 DOC/EVSDATABIN_FORMAT.md#the-salesmans-items.
 
 training-plan (whole disc image only) gives the coach's training plan a
@@ -4598,11 +4599,16 @@ def plan_injury_lines(f, img, adopted=()):
 # (CEvsJob_EndSales, pairs at 0x1d8cc8). At kick-off 0x2102d0 (SLES) gives
 # your squad the boost of the highest flag set, through the jump table at
 # 0x5313c0. Flag 336, abilities 59-63, has no event, and two boosts don't
-# match their text. The fix (Nexxus's choice, 2026-10-31):
-# - the special training coach's follow-up (event 190, which only rests the
-#   squad) runs SuccessSales and sets 336; event 188, the temporary coach's
-#   "has waned", comes 8 turns later and clears it (with the lecturer's 335,
-#   whose end it already is);
+# match their text. The fix (Nexxus's choice, 2026-10-31), in two switches
+# since 2026-12-05 (Nexxus's choice), as only the coach's part stores
+# something the retail disc can't undo:
+# - salesman-coach (full and max): the special training coach's follow-up
+#   (event 190, which only rests the squad) runs SuccessSales and sets 336;
+#   event 188, the temporary coach's "has waned", comes 8 turns later and
+#   clears it (with the lecturer's 335, whose end it already is). The event
+#   flags are saved, and the retail disc never clears 336, so a career saved
+#   in those 8 turns would keep the boost for good there: not lite's;
+# - salesman-items (lite), the two items, code only:
 # - the Lead-Spike Boots (334) get the strength boost (abilities 24, 10, 25)
 #   the headphones had;
 # - the Football Theory Headphones (333) get the mental abilities 26-32, in
@@ -4652,27 +4658,33 @@ SALESMAN_HANDLER = (0, 34)
 
 
 def plan_salesman_items(f, img):
-    """Jobs for --mod salesman-items: the flag tables, the boosts, and the
-    coach's follow-up in the event table and its SIMFILE copies."""
-    words = [(NEGO_FILE, off, struct.pack("<%dI" % len(old), *old),
-              struct.pack("<%dI" % len(new), *new), "%s 0x%x (salesman flag table)"
-              % (NEGO_FILE, off)) for off, old, new in SALESMAN_TABLES]
+    """Jobs for --mod salesman-items: the spikes' and the headphones' boosts
+    (code only; the flags stay the retail ones)."""
     at, old, new = SALESMAN_CASES
-    words.append((SLES_FILE, at - 0xff000, struct.pack("<2I", *old), struct.pack("<2I", *new),
-                  "%s 0x%x (salesman boosts for flags 333, 334)" % (SLES_FILE, at)))
+    words = [(SLES_FILE, at - 0xff000, struct.pack("<2I", *old), struct.pack("<2I", *new),
+              "%s 0x%x (salesman boosts for flags 333, 334)" % (SLES_FILE, at))]
     words.append((SLES_FILE, SALESMAN_MENTAL_AT - 0xff000,
                   struct.pack("<33I", *SALESMAN_MENTAL_OLD),
                   struct.pack("<33I", *SALESMAN_MENTAL_NEW),
                   "%s 0x%x (the headphones' mental boost)" % (SLES_FILE, SALESMAN_MENTAL_AT)))
-    jobs, notes = word_jobs(f, img, "salesman-items", words)
-    why = "salesman-items: the coach's follow-up sets its flag"
+    return word_jobs(f, img, "salesman-items", words)
+
+
+def plan_salesman_coach(f, img):
+    """Jobs for --mod salesman-coach: the flag tables for flag 336, and the
+    coach's follow-up in the event table and its SIMFILE copies."""
+    words = [(NEGO_FILE, off, struct.pack("<%dI" % len(old), *old),
+              struct.pack("<%dI" % len(new), *new), "%s 0x%x (salesman flag table)"
+              % (NEGO_FILE, off)) for off, old, new in SALESMAN_TABLES]
+    jobs, notes = word_jobs(f, img, "salesman-coach", words)
+    why = "salesman-coach: the coach's follow-up sets its flag"
     path, data = read_file(f, img, EVENT_FILE)
     at = SALESMAN_EVENT * EVENT_SIZE + 8
     held = struct.unpack_from("<I", data, at)[0]
     if held == SALESMAN_HANDLER[1]:
         return jobs, notes
     if held != SALESMAN_HANDLER[0] or struct.unpack_from("<I", data, at - 8)[0] != SALESMAN_EVENT:
-        raise ValueError("salesman-items: %s's event %d has handler type %d, expected %d; "
+        raise ValueError("salesman-coach: %s's event %d has handler type %d, expected %d; "
                          "not the retail table?" % (EVENT_FILE, SALESMAN_EVENT, held,
                                                     SALESMAN_HANDLER[0]))
     new = data[:at] + struct.pack("<I", SALESMAN_HANDLER[1]) + data[at + 4:]
@@ -7533,9 +7545,11 @@ SWITCHES = (
     ("injury-lines", plan_injury_lines,
      [SLES_FILE, MES_FILE] + sum(INJURY_TEXT_PACKS.values(), []),
      "Injuries: the cut \"two months\" and \"nine months\" condition lines come back"),
-    ("salesman-items", plan_salesman_items, [NEGO_FILE, SLES_FILE, EVENT_FILE] + EVENT_PACKS,
-     "Salesman: the special coach teaches the attack patterns, the spikes and headphones "
-     "do what they say"),
+    ("salesman-items", plan_salesman_items, [SLES_FILE],
+     "Salesman: the spikes and the headphones do what they say"),
+    ("salesman-coach", plan_salesman_coach, [NEGO_FILE, EVENT_FILE] + EVENT_PACKS,
+     "Salesman: the special coach teaches the attack patterns for 8 turns (its saved flag "
+     "would stay set on the retail disc, so full and max only)"),
     ("training-plan", plan_training_plan, [NEGO_FILE, SLES_FILE],
      "Training: the coach's plan has a row for each training policy (man-marking, physical, "
      "formation, condition and match practice got the next name's row)"),
@@ -7721,6 +7735,7 @@ GROUPS = (       # (name, title, switches)
     ("graphics", "Graphics", ("realism", "modern-font", "wide-money")),
     ("eras", "Club eras", ("club-eras", "club-kits")),
     ("players", "Edit players", ("player-editor",)),
+    ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner",)),
     ("saves", "Separate saves", ("mod-saves",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
@@ -7728,7 +7743,10 @@ GROUPS = (       # (name, title, switches)
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
 # rule, 2026-11-21): nothing that changes the balance, the look or the schedules,
 # and nothing that touches what a retail career in progress holds, so a career
-# carries on under it as on the retail disc. LMASTER full adds the leagues
+# carries on under it as on the retail disc; and since 2026-12-05 the other way
+# too: a career saved under lite loads and plays on the retail disc, so no lite
+# switch stores what the retail game can't handle (a fix that does goes in
+# full-fixes, as salesman-coach did). LMASTER full adds the leagues
 # (the third tier, which changes the schedules, and the national cups' turns),
 # the real names, the stadiums, the graphics, the club eras and its own saves;
 # LMASTER max adds the difficulty groups to it (Nexxus's split, 2026-10-27).
@@ -7737,7 +7755,7 @@ GROUPS = (       # (name, title, switches)
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
 FULL_GROUPS = LITE_GROUPS + ("leagues", "names", "stadiums", "graphics", "eras", "players",
-                             "saves")
+                             "full-fixes", "saves")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),

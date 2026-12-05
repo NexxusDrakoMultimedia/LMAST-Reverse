@@ -592,9 +592,13 @@ You can build the mod in three editions from named switches
       made lite save-safe both ways): of the three lite switches in
       question, `mobile-site` (a booked event runs on any disc) and
       `crest-layers` (the save holds the built crest) pass, and
-      `salesman-items` fails for its special coach (flag 336 is saved
-      and the retail disc never clears it)
-      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#lite-under-the-new-rule))
+      `salesman-items` failed for its special coach (flag 336 is saved
+      and the retail disc never clears it). The coach became
+      `salesman-coach`, in the new full-only group `full-fixes`, and
+      lite keeps the two items (Nexxus's choice); the pair builds the
+      same disc as the old switch
+      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#lite-under-the-new-rule),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 
 ## The end point
 

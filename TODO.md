@@ -355,12 +355,6 @@ aside, and every switch works on the Japanese release.
       the edition to `patch_disc.py` and split `special-stadium` out of
       `stadiums`, then the checks in the game
       ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
-- [ ] **rebuild** Take the special coach out of lite: `salesman-items`
-      fails lite's both-ways rule, as a career saved in the coach's 8
-      turns keeps flag 336 on the retail disc for good. Split the coach
-      into a switch of its own in a full-only group (or move the whole
-      switch), as Nexxus chooses
-      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#lite-under-the-new-rule))
 
 - [ ] **write** The player editor's text in French, German, Italian
       and Spanish, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):

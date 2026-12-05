@@ -1643,7 +1643,7 @@ abilities 59–63 on its own. Every use takes all five:
 | `PLRESOURCECOMMON.PAC` 2.0, the hexagon weights | all five the same: Teamwork (2) weight 16 and Attacking (0) weight 20, for field players and goalkeepers |
 | `GP::PlTeamData2HEX_DATA` (`0x27b458`, at `0x27b70c`) | adds their average to a player's rating in the `GP::HEX_DATA` hexagon window, with the averages of 42–44 and 53–58 |
 | `TRAINING_LIST.TBB` | every practice grows the five by the same amount (+1, +4, +8 or +15) |
-| the travelling salesman's boost for flag 336 (`0x21070c`; `--mod salesman-items`) | a loop over all five, raising each by 40% for the match. It reads them from the team data (`+0x18c` is squad slot 0's `+0x16c`), which is why a scan of `PlPinfo` offsets misses it. No event sets the flag in the retail game ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-salesmans-items)) |
+| the travelling salesman's boost for flag 336 (`0x21070c`; `--mod salesman-coach`) | a loop over all five, raising each by 40% for the match. It reads them from the team data (`+0x18c` is squad slot 0's `+0x16c`), which is why a scan of `PlPinfo` offsets misses it. No event sets the flag in the retail game ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-salesmans-items)) |
 
 No call to the three functions that take an ability number
 (`plPinfo_Abil2PSM`, `pwkGUtl_GetGrowCoe`, `pwkGUtl_AddExp`) passes 59–63

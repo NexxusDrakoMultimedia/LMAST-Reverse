@@ -413,12 +413,13 @@ edition plays through a season.
       report, 2026-12-05)
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-- [ ] `--mod salesman-items` in a career from season 8, where the
-      special training coach visits: hire him, check that his "worked
-      wonders" follow-up comes and the "has waned" message 8 turns
-      after it, and over PINE that flag 336 is set and the match's copy
-      of your squad has abilities 59–63 raised (the saved players don't
-      change); the headphones and spikes the same way
+- [ ] `--mod salesman-coach` (full and max) in a career from season 8,
+      where the special training coach visits: hire him, check that his
+      "worked wonders" follow-up comes and the "has waned" message 8
+      turns after it, and over PINE that flag 336 is set and the match's
+      copy of your squad has abilities 59–63 raised (the saved players
+      don't change); `--mod salesman-items` (lite): the headphones and
+      spikes the same way
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The Special stadium late in a career: a 100,000 ground (`--mod
       special-stadium`) that fills when sold out

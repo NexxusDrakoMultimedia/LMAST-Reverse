@@ -12,7 +12,7 @@ arrays of fixed-size little-endian records, loaded whole by
 `DLL/SIMPRG.REL`. `python SRC/evsdatabin.py` reads them into CSV with
 named columns (see [Checking the claims](#checking-the-claims)); there is
 no writer. The LMASTER Mod edits the EVENT table with a patch, in the
-`salesman-items` switch ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
+`salesman-coach` switch ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 | File | Record size | Records | Getter (SIMPRG) | `EvsWork` slot | ID type byte |
 |---|---|---|---|---|---|
@@ -235,7 +235,8 @@ growing mentally, and the spikes' says their power is clearly up. The
 headphones' abilities are physical and fit the spikes better, and the
 spikes raise only crosses. The repeat count of 33 is the number of
 mental abilities (26–58), so the two cases may have been mixed up.
-`--mod salesman-items` gives the coach flag 336 and fixes the two items
+`--mod salesman-coach` (full and max) gives the coach flag 336, and
+`--mod salesman-items` (lite) fixes the two items
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 **The "worn off" events (confirmed).** Each item's end event has check
@@ -251,14 +252,17 @@ when a random byte (`EvsWork+0x30`) is at least the pitch's `+0x90`.
 **The flags are saved (confirmed).** The event flags are one byte each
 at block 0 `+0x49b0`, and the save writes all 342 of them
 ([`RAM_CAREER.md`](RAM_CAREER.md)), so an item's flag that is set when
-you save is set when the career is loaded. That matters for
-`salesman-items` and the retail disc: a career saved in the 8 turns
+you save is set when the career is loaded. That matters for the
+coach's fix and the retail disc: a career saved in the 8 turns
 after the special coach's follow-up holds flag 336, and nothing on the
 retail disc clears it: its `EndSales` table pairs flag 336 with event 0
 (`0x1d8cf0`), and its check-58 pairs have no turn check after the coach
 (`0x1d92a8`). Loaded there, the flag stays set for good. As the highest
 flag, it then picks the boost before every match: abilities 59–63, in
-place of any later item's (2026-12-05).
+place of any later item's (2026-12-05). So the coach's fix is a switch
+of its own, `salesman-coach`, in full and max, whose careers have their
+own saves, and lite keeps only the two items, which store nothing new
+(Nexxus's choice, 2026-12-05).
 
 The follow-ups (categories 35100–35106) have full English text from
 entry 1 on ("Those "Opaque Sunglasses" you bought the other day are

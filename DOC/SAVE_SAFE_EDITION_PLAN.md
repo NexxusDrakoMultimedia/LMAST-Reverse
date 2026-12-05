@@ -141,12 +141,13 @@ player can tell which disc made a save.
 | `graphics` | yes | realism, modern-font, wide-money |
 | `eras` | yes | club-eras, club-kits |
 | `players` | yes | player-editor |
+| `full-fixes` | no | salesman-coach (fails the rule, [below](#lite-under-the-new-rule)) |
 | `leagues` | no | third-tier, league-balance, national-cups |
 | `saves` | no | mod-saves |
 
-That is 31 lite switches and 10 from full: 41 of full's 46. The five
+That is 31 lite switches and 10 from full: 41 of full's 47. The six
 left out are `third-tier`, `league-balance`, `national-cups`,
-`special-stadium` and `mod-saves`.
+`special-stadium`, `salesman-coach` and `mod-saves`.
 
 **What needs splitting.** Editions are lists of whole groups
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-switch-levels)), so:
@@ -208,20 +209,17 @@ in the code on 2026-12-05 (the details are in each format doc):
 |---|---|
 | `mobile-site` | passes: a booked event runs on any disc |
 | `crest-layers` | passes: the built crest is saved and drawn as saved |
-| `salesman-items` | fails, for the special coach only: flag 336 is saved and the retail disc never clears it |
+| `salesman-items` | failed, for the special coach only: flag 336 is saved and the retail disc never clears it. Split on 2026-12-05 |
 
-`salesman-items` holds three independent fixes: the special coach's
+`salesman-items` held three independent fixes: the special coach's
 training (flag 336 and its two table pairs, and event 190's handler),
 the spikes' boost and the headphones' boost. Only the first stores
-anything the retail disc can't handle. The way out is Nexxus's choice:
-
-- **Split it** (recommended): `salesman-items` keeps the two items in
-  lite, and the coach's training becomes a switch of its own in a
-  full-only group, since full's careers have their own saves.
-- **Move all of it** to a full-only group.
-
-Either way it is a code change in `patch_disc.py` and its
-`regress.py` baseline, and a line in `LMASTER_MOD.md`'s status table.
+anything the retail disc can't handle, so it was split off (Nexxus's
+choice, 2026-12-05): `salesman-items` keeps the two items in lite, and
+the coach is `salesman-coach`, in the new full-only group `full-fixes`,
+since full's careers have their own saves. Classic leaves `full-fixes`
+out, as it holds only fixes that fail the rule
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 ## Checks in the game
 
