@@ -38,27 +38,20 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **Parameters: how the Sponsor screen picks from the eligible
-   sponsors** (`SIMPRG.REL 0x169b88`): the offers already follow your
-   club status through each sponsor's conditions; left is how many
-   candidates are drawn and how, before deciding whether the offers
-   should follow the LMASTER tiers instead
-   ([the task](#parameters),
-   [`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered)).
-2. **The LMASTER Mod: build LMASTER classic**, the save-safe edition
+1. **The LMASTER Mod: build LMASTER classic**, the save-safe edition
    between lite and full. The plan and Nexxus's choices are recorded;
    left is the edition in `patch_disc.py`, `special-stadium` split out
    of `stadiums`, and a disc for the checks in the game
    ([the task](#the-lmaster-mod),
    [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
-3. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
-   2026-12-03), after item 1: each club era gives the sponsors new
+2. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+   2026-12-03): each club era gives the sponsors new
    operation ratings, so different companies boom or slump from era to
    era and negotiate accordingly, with each description's last sentence
    swapped to match
    ([the task](#the-lmaster-mod),
    [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
-4. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+3. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
    request, 2026-12-05), so the switches under test (`chase-nearest`,
    `through-balls`, `dribble-touchline`) are seen in context and don't
    clash, before each joins an edition
@@ -175,12 +168,6 @@ The club game:
       engine's chance of an injury and of a heavy one (what writes the
       foul record's word at `+8`)
       ([`INJURIES.md`](DOC/INJURIES.md#still-unknown))
-- [ ] **understand** How the Sponsor screen picks candidates from the
-      sponsors whose conditions your club meets (`SIMPRG.REL 0x169b88`),
-      the flag table at `0x1da930` and the conditions' parameter, for
-      offers that could follow your club's tier (Nexxus's wish,
-      2026-12-03)
-      ([`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered))
 - [ ] **understand** The rest of the parameter files' open fields:
       [`REGULATION_FORMAT.md`](DOC/REGULATION_FORMAT.md#still-unknown),
       [`CLUBRESULT_FORMAT.md`](DOC/CLUBRESULT_FORMAT.md#still-unknown),
@@ -430,6 +417,14 @@ aside, and every switch works on the Japanese release.
       change the base costs (not traced), and the cull's code
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md),
       [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-1-overseas-branches))
+- [ ] **understand** Candidate, waiting on Nexxus's decision: sponsor
+      offers by the LMASTER tiers (Nexxus's wish, 2026-12-03). The game
+      already draws the offers' company sizes by your club status and
+      their number by your popularity at home, while the LMASTER
+      sponsor tiers use the world ranking. Decide whether the offers
+      should follow the tiers, stay on status, or only get a fuller
+      shuffle (its 20 swaps favour the lowest record ids)
+      ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

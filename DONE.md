@@ -96,7 +96,13 @@ and match tendencies are understood well enough to change.
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts))
 - [x] Which sponsors you are offered: those whose conditions your club
       meets (club status, overseas branches, division, records, European
-      entry); the big companies need a high club status
+      entry) and that no current sponsor, rival group or locked event
+      holds; the big companies need a high club status. How many comes
+      from your popularity at home and the business cycle, the company
+      sizes from a quota row drawn by your club status, and within a
+      size a 20-swap shuffle favours the lowest record ids. Kind 23 and
+      up are the kit suppliers' conditions, and the conditions'
+      parameter is never read
       ([`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered))
 - [x] The travelling salesman's items and their match boosts
       ([`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#the-salesmans-items))

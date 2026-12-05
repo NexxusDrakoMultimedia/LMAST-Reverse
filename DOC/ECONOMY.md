@@ -512,18 +512,32 @@ sponsors by this fee to give each club tier its own slice of them
 
 ### Which sponsors you are offered
 
-**Confirmed** (`SIMPRG.REL 0x169818`): the Sponsor screen's candidates
-are the sponsors whose conditions your club meets. For each record the
-builder reads a condition kind, a threshold and a parameter: for the
-main sponsor list `+0x1c` (u8 kind), `+0x1e` (u16 threshold) and
-`+0x20` (u16), then a second kind and threshold at `+0x22` and `+0x24`;
-the other list uses `+0x28`, `+0x2a` and `+0x2c`. A handler from the
-table at `0x1da458` (23 kinds) measures your club, and the sponsor
-passes when the measure is at least the threshold (at most for kinds
-0x11, 0x1a and 0x1b, which the code negates). A passing sponsor must
-also be free in the flag table at `0x1da930` (`0x169720`), and goes
-into the list that `0x169b88` turns into candidates, each with its fee
-and term (`0x1690a0`, `0x1691a8`).
+The Sponsor screen offers three lists: main sponsors, sub-sponsors and
+kit suppliers. In short: a company is offered when your club meets its
+conditions and nothing has taken it; how many you see depends on your
+popularity at home and the business cycle; which company sizes they
+are is drawn at random by your club status; and within a size the
+lowest record ids come first, because the game's shuffle is short.
+
+**Confirmed:** one function, `SIMPRG.REL 0x169fb0`, builds each list.
+Its arguments are the list (1 main sponsors, 0 sub-sponsors), a flag
+that adds one more request list (below), and a mode, 1 for the kit
+suppliers (calls at `0x16b69c` and `0x16b754`). It keeps the result as
+a count and a pointer to 0x14-byte candidates: the main sponsors at
+`0x1da918`, the sub-sponsors at `0x1da920`, the suppliers at
+`0x1da928`.
+
+#### The conditions
+
+**Confirmed** (`0x169818`): for each record the builder reads a
+condition kind, a threshold and a parameter: for the main sponsor list
+`+0x1c` (u8 kind), `+0x1e` (u16 threshold) and `+0x20` (u16), then a
+second kind and threshold at `+0x22` and `+0x24`; the sub-sponsor list
+uses `+0x28`, `+0x2a` and `+0x2c`. A handler from the table at
+`0x1da458` measures your club, and the sponsor passes when the measure
+is at least the threshold (at most for kinds 0x11, 0x1a and 0x1b, which
+the code negates). A passing sponsor must also not be taken
+(`0x169720`, [below](#what-makes-a-sponsor-unavailable)).
 
 | Kind | Handler | Measures |
 |---|---|---|
@@ -537,19 +551,168 @@ and term (`0x1690a0`, `0x1691a8`).
 | 19 | `0x161fe8` | your league's MVP record (`0x161238`) |
 | 20 | `0x162020` | your league's Best XI record (`0x1611d0`) |
 | 21 | `0x162058` | a European competition entry (`pwkRec_CheckELEntry_TeamUserOnly`) |
-| 22 | `0x162090` | nothing: always passes |
+| 22, 23 | `0x162090` | nothing: always passes |
+| 24 | `0x161c28` | club status, as kind 1 |
+| 25 | `0x161ec0` | the top division, as kind 15 |
+| 26 | `0x161f60` | your league's past record, as kind 17 |
+| 27 | `0x1620a0` | 1 when `pwkLg_GetMyDiv` is 0, else `0x160ff8(1)` |
+| 28 | `0x1620e0` | −1: never passes |
+
+The list decides which records are looked at. The main list skips a
+record whose `+0x4` is 2 (no record has it), the sub-sponsor list one
+whose `+0x4` is 0, and both skip one whose kind at `+0x1c` is 23 or
+more (`0x1698a8`, `0x169998`). The supplier list takes only those: a
+record whose `+0x4` isn't 0 and whose kind is 23 or more, tested with
+`+0x1c` and `+0x1e` alone (`0x169a90`). A sub-sponsor must also not be
+in the main sponsor list (`0x1da918`, checked at `0x169a0c`), so no
+company is offered for both at once.
+
+The condition's parameter (`+0x20`, `+0x2c`) is stored at `0x249490`
+before the handler runs (`0x1698cc`, `0x1699bc`), and nothing else in
+the overlay refers to `0x249490`, so the parameter does nothing.
 
 **Empirical** (the 199 main sponsors): 98 have no condition (kind 22).
 The status thresholds are 12,000 to 50,000, and they follow the size:
 the size-0 companies need a status of 40,000 or more, a league record
 or the MVP; the size-1 companies mostly 35,000 to 40,000; sizes 4–6 need
 at most a low status (one at 12,000), an overseas branch or the kind-16
-division condition. Five records (two each of sizes 0 and 1, one of
-size 2) have kind 25, past the table's 23 kinds, and the builder skips
-a sponsor whose kind is 23 or more (`0x1698a8`), so they are never
-offered as main sponsor. So the offers already follow your club's standing,
-by status rather than by the world ranking the LMASTER sponsor tiers
-use.
+division condition. `+0x4` is 1 for 195 records (main or sub-sponsor),
+0 for five (main only: records 6, 7, 26, 27 and 53, two each of sizes 0
+and 1 and one of size 2), 3 for the seven kit suppliers (206–212) and 4
+for 201–205, whose descriptions (950:1201–1205) are "dummy". The five
+main-only records have kind 25, so the main list skips them and the
+supplier list skips them for their `+0x4`: no condition offers them,
+and they are also locked (below). The suppliers' conditions: 212 none
+(kind 23), 211 a status of 500, 209 20,000, 207 45,000, 208 the top
+division, 206 kind 26 at 3 and 210 kind 27 at 7. 201–205 have kind 28
+and are never offered.
+
+So the offers already follow your club's standing, by status rather
+than by the world ranking the LMASTER sponsor tiers use, and so do the
+company sizes ([below](#how-many-candidates-and-which)).
+
+#### What makes a sponsor unavailable
+
+**Confirmed** (`0x169410`, run at the start of each build): `0x1da930`
+points to a byte per sponsor id, and 1 means the sponsor can't be
+offered (`0x169720`). The table is cleared, then set for:
+
+1. Your sponsors: the ids in your 13 sponsor slots (slot 0 the main
+   sponsor; `0x169008` reads the sponsor work at `+0x11cc4`, 0x14
+   bytes a slot, and `0x169070` the list of the same shape at
+   `0x2497f8`).
+2. Their rivals: 49 groups at `0x1da790`, each a head id, a count and
+   the ids. When the head is one of your sponsors or is in a request
+   list, every id of the group is taken. Most groups pair a company with
+   one or two others; the largest, headed by 36, holds seven.
+3. Ten locked sponsors (`0x1da858`: 6, 7, 25, 26, 53 and 201–205): each
+   is taken until the bit of the same number is set (`0x16a790`, a
+   bitfield at sponsor work `+0x11e5c`, from bit 208 in another work
+   area). Once its bit is set, its rival group is taken instead.
+4. The 16 ids at sponsor work `+0x11ddc` (8 bytes each).
+
+#### How many candidates, and which
+
+**Confirmed** (`0x169fb0`):
+
+1. **How many.** The number of candidates comes from a table, by your
+   popularity in your home nation (`pwkTeam_Pop(0)`) and the business
+   cycle ([above](#the-business-cycle)) (`0x168d80`). The main sponsor
+   table is `0x242568`; the sub-sponsors use one of five tables by how
+   many advert boards your stadium has (`plTeam_CountStadiumAdvertise`,
+   jump table `0x242490`: up to 5, 6–7, 8–9, 10–11, 12), with 5 to 17
+   candidates; the suppliers always get 7.
+2. **Which sizes.** A quota row, one of 16, is drawn at random by your
+   club status (`0x168ea0`). Your band is how many of the thresholds at
+   `0x1dab78` (0, 4,370, 8,739, 13,108, 21,846, 30,584, 39,322, 52,429
+   and 61,167) are below your status, at most 8, and the band's weights
+   (`0x1da938`, out of 100) pick the row. The row gives the most
+   candidates of each company size, one size marked 255 for "the rest"
+   (`0x242808` for the main sponsors; for the sub-sponsors `0x242878`,
+   `0x2428e8` or `0x242958` by the boards, jump table `0x2424c0`). It is
+   cut to the number of candidates from size 6, the smallest, up: each
+   size keeps its number while candidates are left, the 255 size takes
+   what remains, and bigger sizes get none. The suppliers have no limit
+   per size.
+3. **A planning pass** walks the eligible list in id order and counts
+   how many of each size it can fill within those limits
+   (`0x16a254`–`0x16a32c`). A size with fewer eligible companies than
+   its limit leaves its places empty.
+4. **Filling the list**, in this order:
+   - a re-offer of the sponsor in your slot (slot 0 for the main list,
+     slots 1–12 for the sub-sponsors), when `0x168bd0` allows it
+     ([still unknown](#still-unknown));
+   - the request lists (`0x169b88`): `0x249588` for the main sponsors,
+     `0x2495a8` for the sub-sponsors, and `0x2495c8` for either when
+     the second argument is 1. Their sponsors skip the conditions, the
+     taken table and the size limits;
+   - the eligible records whose `+0x3c` isn't 0 (15 records have
+     one), size limits permitting, in id order (`0x169ca0`);
+   - 20 random swaps of the eligible list (`0x1689a8`, through
+     `fcEuroRand_Get0toI` on `g_paramSeed`), then the rest from the
+     front of the list, size limits permitting, until the number of
+     candidates is reached (`0x169e20`).
+5. If the main list ends with fewer than two candidates, records 174,
+   194 and 197 are added (`0x2429e8`). Last, a company listed twice
+   keeps its first place and the list is closed up (`0x16a698`).
+
+Each candidate's fee and term are set as it is added: `0x1690a0` for a
+main sponsor, `0x1691a8` for a sub-sponsor and `0x1692b0` for a kit
+supplier. The supplier's fee is also record `+0x18` × the business
+cycle factor (`0x1dace0`, the same 1.25 to 0.75), with a term drawn
+from `0x1dad08`. `sponsor-rounding` patches only the first two, so
+supplier fees are not rounded
+([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md#rounding-the-fees)).
+
+The main sponsor candidates (`0x242568`), by your popularity at home
+and the business cycle:
+
+| Popularity up to | Cycle 0 (125%) | 1 | 2 | 3 | 4 (75%) |
+|---|---|---|---|---|---|
+| 4,369 | 4 | 3 | 3 | 3 | 2 |
+| 8,738 | 5 | 3 | 3 | 3 | 2 |
+| 13,107 | 5 | 5 | 4 | 3 | 2 |
+| 21,845 | 6 | 5 | 5 | 4 | 3 |
+| 30,583 | 6 | 6 | 5 | 4 | 4 |
+| 39,321 | 7 | 6 | 6 | 5 | 4 |
+| 52,428 | 8 | 7 | 6 | 6 | 5 |
+| 61,166 | 9 | 8 | 8 | 7 | 6 |
+| 65,535 | 10 | 9 | 8 | 7 | 6 |
+
+The main sponsor quota rows (`0x242808`; size 0 is the biggest
+company, R takes the rest) and the rows each status band draws
+(`0x1da938`; the sub-sponsors' weights, `0x1da9c8`, are the same for
+every board count):
+
+| Row | Size 0 | 1 | 2 | 3 | 4 | 5 | 6 | Drawn by bands (weight) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | – | – | – | – | – | R | 3 | 0 (35) |
+| 1 | – | – | – | – | R | 1 | 2 | 0 (45), 1 (20) |
+| 2 | – | – | – | – | R | 2 | 1 | 0 (15), 1 (40) |
+| 3 | – | – | – | R | 2 | 1 | 1 | 0 (5), 1 (30), 2 (30) |
+| 4 | – | – | – | R | 1 | 1 | 1 | 1 (10), 2 (40) |
+| 5 | – | – | R | 1 | 2 | 1 | 1 | 2 (30), 3 (10) |
+| 6 | – | – | R | 2 | 1 | 1 | 1 | 3 (50), 4 (10) |
+| 7 | – | – | R | 2 | 1 | 1 | – | 3 (30), 4 (20) |
+| 8 | – | R | 2 | 1 | 1 | 1 | – | 3 (10), 4 (40), 5 (10) |
+| 9 | – | R | 2 | 2 | 2 | – | – | 4 (20), 5 (20), 6 (5) |
+| 10 | – | R | 2 | 2 | 1 | – | – | 4 (10), 5 (50), 6 (15), 7 (10) |
+| 11 | – | R | 3 | 1 | 1 | – | – | 5 (20), 6 (40), 7 (15) |
+| 12 | R | 2 | 2 | 2 | 1 | – | – | 6 (30), 7 (25), 8 (10) |
+| 13 | R | 2 | 2 | 1 | 1 | – | – | 6 (10), 7 (40), 8 (20) |
+| 14 | R | 3 | 3 | 1 | – | – | – | 7 (10), 8 (50) |
+| 15 | R | 2 | 3 | 1 | – | – | – | 8 (20) |
+
+20 swaps hardly mix a list of about a hundred eligible companies: a
+place is left alone with a chance of (1 − 2/*n*)<sup>20</sup>, about
+two in three for *n* = 100 (**inferred** from the code, not counted in
+the game). So the companies offered within a size lean strongly to the
+lowest record ids, and the same ones tend to come back while your
+status and popularity stay put.
+
+The quota row's board count (`0x168ea0`) puts 9 boards with 5 or fewer,
+where the quota tables (`0x2424c0`) put it with 6–8; the three weight
+tables are the same, so this changes nothing.
 
 ## TV contracts
 
@@ -859,10 +1022,20 @@ breaks even. Tour income is unchanged.
   the club byte `+0xa0` in an offer is.
 - What the PR events' byte 6 bonus was for (`0x20df48` is a stub), and
   how often a tour's hosts ask for players.
-- How `0x169b88` picks the candidates from the eligible list (how many,
-  and whether at random), what the flag table at `0x1da930` marks, what
-  the conditions' parameter (`+0x20`) does, and what `+0x18` is for
-  (suppliers?).
+- The Sponsor screen's list ([how it is
+  built](#which-sponsors-you-are-offered)): what record `+0x3c` holds
+  (15 records, values 66 to 832; the picker only tests it for 0); what
+  fills the request lists (`0x249588`, `0x2495a8`, `0x2495c8` and
+  `0x2495e8`, cleared at `0x16b0b0`; the code from `0x16b288` walks your
+  14 sponsor slots and appends by a kind byte 0–4 through the jump table
+  at `0x2424f0`, with 0x23-byte records at `0x249608`); what the 16 ids
+  at sponsor work `+0x11ddc` are; which events set the bits that unlock
+  the ten locked sponsors; and whether `0x168bd0`'s re-offer ever
+  passes. It asks `0x169720` whether the slot's sponsor is free, but
+  `0x169410` has just marked every sponsor in your slots taken, so as
+  read it never does (**inferred**; not seen in the game).
+- What kind 27's `0x160ff8(1)` measures, so what supplier 210's
+  condition (7) means.
 - What a TV contract's term adds (G000's 4-year contracts are 15% over
   the formula), how often `Pwk.CheckTV` pays, and what each station
   record's fields mean.
@@ -885,6 +1058,12 @@ python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkTeam_PopChangeRank pwkTeam_PopI
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x2681a0 700
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x268e18 60
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 1690a0 60 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 169fb0 420 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 169410 200 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 169818 300 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 1689a8 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 168d80 200 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/SIMPRG.REL 0x249490
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 163a10 90 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 165dc0 240 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 165598 30 --sles ISO/SLES_541.51

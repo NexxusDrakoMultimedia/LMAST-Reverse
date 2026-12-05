@@ -200,8 +200,11 @@ up, when the candidate list is built (Nexxus's request, 2026-12-05).
 choice: £10,000 is €15,000, which the euro input can't reach). No fee
 moves more than £10,000; 726 of the 1,050 main sponsor fees and 912 of
 the others change. The two functions that set the fee, `0x1690a0`
-(main sponsor, record `+0x14`) and `0x1691a8` (sub-sponsors and
-suppliers, `+0x18`), are the same code `0x108` apart. Each converts
+(main sponsor, record `+0x14`) and `0x1691a8` (sub-sponsors,
+`+0x18`), are the same code `0x108` apart. The kit suppliers' fee is
+set by a third function, `0x1692b0`, which the switch leaves alone, so
+supplier fees are not rounded
+([`ECONOMY.md`](ECONOMY.md#how-many-candidates-and-which)). Each converts
 the record's fee to a float with a path for negative values that no
 fee takes. That path goes, and its words hold the rounding, reached by
 a branch placed after the fee has been multiplied and cut to an
