@@ -45,9 +45,10 @@ assumes they are being done.
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 2. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
-   2026-12-05): the LMASTER-Mod repository's wiring for a fourth
-   edition, a patch and manifest beside lite, full and max. The
-   edition is built in `patch_disc.py`
+   2026-12-05): it launches with LMASTER 0.8.0, when Nexxus decides.
+   LMASTER-Mod already lists the edition (its `release.toml`, README
+   and changelog); left are classic's save checks in `TESTING.md` and
+   moving LMASTER-Mod's pin to an LMAST-Reverse commit with classic
    ([the task](#the-lmaster-mod),
    [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
 3. **The LMASTER Mod: stadium boards by sponsor tier** (Nexxus's
@@ -335,9 +336,11 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
-- [ ] **distribute** LMASTER classic in the LMASTER-Mod repository: a
-      fourth patch and manifest beside lite, full and max (the edition
-      is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
+- [ ] **distribute** LMASTER classic in LMASTER 0.8.0 (Nexxus's
+      choice, 2026-12-05; the date is Nexxus's call). LMASTER-Mod lists
+      the edition beside lite, full and max; its pin still names an
+      LMAST-Reverse commit without classic, so the release moves it
+      (the edition is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
       its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
 - [ ] **write** The player editor's text in French, German, Italian
@@ -400,29 +403,26 @@ aside, and every switch works on the Japanese release.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers))
 - [ ] **write** Easter egg: Nexxus Drako Multimedia as a sponsor
-      (Nexxus's idea, 2026-12-04), to do with the sponsor work. It
-      offers with no conditions (any club status), pays 3,131,996 as a
-      main sponsor and 310,396 as a secondary sponsor (amounts as
-      Nexxus gave them, in the game's currency; which currency to
-      confirm), the secondary deal exempt from the cull of offers over
-      2 million, and takes 30% off the
-      cost of club bases in the Oceania region. Nexxus supplies any
-      assets (logo, boards). Left: a free or new sponsor record, its
-      name and description in every language, and how a sponsor could
-      change the base costs (not traced). The 2026-12-05 trace of the
-      offer lists found no cut by fee: offers are limited by company
-      size, through the quota rows of your status band, so the record's
-      size (`+0x8`) and its conditions decide where it is offered
+      (Nexxus's idea, 2026-12-04; made exact 2026-12-05): a low-tier
+      main sponsor offered to every club, of the smallest size (6) and
+      stable operation (4), its fee in line with the other sponsors of
+      that size (no amount of its own). LMAST Realism already shows
+      its logo in place of adidas on the boards. Left: a free record
+      (or one of the five unoffered BIG-BANG records, 201 to 205), its
+      name and description in every language, its logo in the sponsor
+      packs, and how the offer lists reach it (offers are limited by
+      company size, through the quota rows of your status band)
       ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which),
-      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md),
-      [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#entry-1-overseas-branches))
-- [ ] **understand** Candidate, waiting on Nexxus's decision: sponsor
-      offers by the LMASTER tiers (Nexxus's wish, 2026-12-03). The game
-      already draws the offers' company sizes by your club status and
-      their number by your popularity at home, while the LMASTER
-      sponsor tiers use the world ranking. Decide whether the offers
-      should follow the tiers, stay on status, or only get a fuller
-      shuffle (its 20 swaps favour the lowest record ids)
+      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md))
+- [ ] **write** Sponsor offers by the LMASTER tiers and eras
+      (Nexxus's wish, 2026-12-03; Nexxus's choice, 2026-12-05): the
+      offers your club gets follow the sponsor tiers (your club's live
+      world ranking, as the computer clubs' sponsors do) and the eras.
+      Today the game draws the offers' company sizes by your club
+      status and their number by your popularity at home, and its 20
+      swaps favour the lowest record ids. Left: where the tier replaces
+      the status band's quota rows, and what the eras change in the
+      offers (the operation ratings already follow `sponsor-eras`)
       ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
@@ -457,17 +457,19 @@ aside, and every switch works on the Japanese release.
       (group `combination-candidates`, in no edition) let 38 of the 49
       distinct unused combination records load (27 alternatives and 11
       basic records; the other 11 basics can't play as designed). Once the test shows
-      whether they play sensibly, Nexxus decides which edition they
-      join (they change the match balance, so full by the lite rule)
+      whether they play sensibly, they join LMASTER lite if they can
+      (Nexxus's choice, 2026-12-05: they restore unused records), else
+      full
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
 - [ ] **test** The combination candidates on `LMAST-test-chase.iso`:
       `combiwatch.py watch pine` through a match, judging each new
       record as it starts ([`TESTING.md`](TESTING.md#parameters))
-- [ ] **understand** Candidate, waiting on Nexxus's decision: the 32
-      dialogue categories cut before both releases (derby interviews, a
-      facilities tour, notices). Restoring them needs new triggers in
-      the event system and new English text, so decide first whether
-      the mod should add new content
+- [ ] **write** The 32 dialogue categories cut before both releases
+      (derby interviews, a facilities tour, notices), restored in
+      LMASTER lite if they can be (Nexxus's choice, 2026-12-05): lite
+      takes restorations of cut content when a career's save stays
+      retail both ways, otherwise full. Restoring them needs new
+      triggers in the event system and new English text
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
 
