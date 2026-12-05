@@ -45,20 +45,25 @@ assumes they are being done.
    should follow the LMASTER tiers instead
    ([the task](#parameters),
    [`ECONOMY.md`](DOC/ECONOMY.md#which-sponsors-you-are-offered)).
-2. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
-   2026-12-03): each club era gives the sponsors new operation ratings,
-   so different companies boom or slump from era to era and negotiate
-   accordingly, with each description's last sentence swapped to match
+2. **The LMASTER Mod: build LMASTER classic**, the save-safe edition
+   between lite and full. The plan and Nexxus's choices are recorded;
+   left is the edition in `patch_disc.py`, `special-stadium` split out
+   of `stadiums`, and a disc for the checks in the game
+   ([the task](#the-lmaster-mod),
+   [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
+3. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+   2026-12-03), after item 1: each club era gives the sponsors new
+   operation ratings, so different companies boom or slump from era to
+   era and negotiate accordingly, with each description's last sentence
+   swapped to match
    ([the task](#the-lmaster-mod),
    [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
-3. **The LMASTER Mod: read save state 4, the ball rolling out of touch**
-   (Nexxus's report, 2026-12-04: Union Berlin at home to team 120,
-   clock 32:59, on an LMASTER max disc). The player table, the ball
-   holder and each player's play can now be read from a state, so find
-   who was meant to reach the ball and why nobody did, then trace the
-   cause in the code (the stuck-ball task under
-   [The LMASTER Mod](#the-lmaster-mod),
-   [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2)).
+4. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+   request, 2026-12-05), so the switches under test (`chase-nearest`,
+   `through-balls`, `dribble-touchline`) are seen in context and don't
+   clash, before each joins an edition
+   ([the task](#the-lmaster-mod),
+   [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -468,7 +473,7 @@ aside, and every switch works on the Japanese release.
       whether they play sensibly, Nexxus decides which edition they
       join (they change the match balance, so full by the lite rule)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
-- [ ] **test** The combination candidates on `LMAST-test-combinations.iso`:
+- [ ] **test** The combination candidates on `LMAST-test-chase.iso`:
       `combiwatch.py watch pine` through a match, judging each new
       record as it starts ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Candidate, waiting on Nexxus's decision: the 32
@@ -521,7 +526,8 @@ are menu and data problems; the match bugs come after them.
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
-      both halves ([`TESTING.md`](TESTING.md#parameters))
+      both halves on `LMAST-test-chase.iso`
+      ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
       The 2026-12-05 state caught the decision right after a run: a
@@ -541,7 +547,7 @@ are menu and data problems; the match bugs come after them.
       ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
       (group `match-candidates`) keeps a dribble 3 m inside the lines;
-      watch throw-ins and wing play on `LMAST-test-throwin.iso`
+      watch throw-ins and wing play on `LMAST-test-chase.iso`
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9

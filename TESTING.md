@@ -174,7 +174,8 @@ match AI behaves.
       condition policy's new plan is seen, Nexxus's 0.7.0 report,
       2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] Side 1's through balls, `--mod through-balls`
-      (`LMAST-test-through-balls.iso`, this switch only): watch a whole
+      (on `LMAST-test-chase.iso`, which the chase check below builds;
+      through-balls is in lite, so every max disc has it): watch a whole
       match and count, for each club in each half, the passes played
       into the space behind the defence for a runner. On the retail
       disc each club should have one half with almost none (the half it
@@ -184,7 +185,8 @@ match AI behaves.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The combinations the retail game never loads,
       `--mod pattern-variants,basic-combinations`
-      (`LMAST-test-combinations.iso`, these two only), with PCSX2's PINE
+      (on `LMAST-test-chase.iso`, which has both candidate groups; the
+      chase check below builds it), with PCSX2's PINE
       on and no EE overclock. Start the match from a memory-card save
       or a state taken in the club menus, never from a state taken in
       a match (the records are chosen at match setup). Match setup
@@ -212,20 +214,16 @@ match AI behaves.
       `LMAST-test-alltests.iso`, which has every candidate switch and
       no test tools): basic records 11, 21 and 34 played normally and
       setup never hung, but no alternative pattern started. More
-      matches are needed for the alternatives. PINE serves one client
+      matches are needed for the alternatives. That disc still had the
+      11 basic records taken out later that day; the chase disc has only
+      the 11 that stay. PINE serves one client
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
 - [ ] Throw-ins that go out (`--mod dribble-touchline`, group
-      `match-candidates`). The disc is `LMAST-test-throwin.iso`, LMASTER
-      max with the switch (built 2026-12-05 with `python
-      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-throwin.iso
-      --mod lmaster-max,dribble-touchline --copies --dat DAT --realism
-      ../LMAST-Realism --font "<RobotoCondensed[wght].ttf>"
-      --test-build`; PCSX2 CRC `100A87ED`; its `GAMEPRG.REL` read back
-      with the new words). It saves in max's folders, so a max career carries
-      on. Save states from the old disc can't be used: a match must
-      start on this disc. Watch:
+      `match-candidates`). The disc is `LMAST-test-chase.iso`, which the
+      chase check below builds. Save states from an older disc can't be
+      used: a match must start on this disc. Watch:
       1. Throw-ins near your opponents' and your own halves: does the
          receiver still push the ball straight out? Note what he does
          instead (turns inward, stops, passes). If balls still go out,
