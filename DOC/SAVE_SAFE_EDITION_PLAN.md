@@ -9,8 +9,8 @@ nothing is built yet. Nexxus asked for an edition that
 backwards compatible with original, but adds more than just bugfixes
 and cut content" (2026-12-05). It is to be a subset of LMASTER full,
 not of max (Nexxus's choice, 2026-12-05), so the difficulty groups
-`harder-economy` and `balance`, and the planned `start-bottom` switch
-meant for `balance`, are out of it.
+`harder-economy` and `balance` (with `start-bottom`, in `balance`
+since 2026-12-05) are out of it.
 
 This doc works out what "save-safe both ways" means for this game,
 sorts every switch of `python SRC/patch_disc.py switches` by it, and
@@ -116,7 +116,7 @@ Three store values the retail screens don't allow, so they are one way
 at best: `wider-tickets` (ticket prices to £80, retail's plan stops at
 £50), `dearer-ads` (an ad budget to £10M, retail's stops at £5M) and
 `transfer-fees` (fees to £250M, retail's cap is £120M). `start-bottom`
-(planned for `balance`) only sets the starting world ranking of a new
+(in `balance`) only sets the starting world ranking of a new
 career, a value in range.
 
 ## The proposed edition
