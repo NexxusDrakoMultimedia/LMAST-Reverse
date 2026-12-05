@@ -230,8 +230,9 @@ the disc.
 and MIDI. `svr.py` rebuilds every texture file and writes a picture into
 a texture; `csp.py` writes same-size textures in CSP packs (all 489 PAL
 and 438 Japanese packs rebuild byte for byte). LMAST Realism's crests and
-match pictures and its `Fixes`, `Adboards` and `Leagues` folders are on a
-disc through `--mod realism`, tested in PCSX2.
+match pictures and its `Fixes` and `Leagues` folders are on a disc
+through `--mod realism`, tested in PCSX2 (its `Adboards` folder stays
+off the disc since 2026-12-05).
 `--mod modern-font` draws the main text in a new face (PAL).
 
 **Done when:** every texture file can be written back and the pack's
@@ -269,6 +270,18 @@ chosen folders are seen on a disc in the game.
       copy would be rewritten for a new size, and no picture of LMAST Realism
       needs it yet
       ([`SVR_FORMAT.md`](DOC/SVR_FORMAT.md#writing))
+- [ ] **understand** Windows in the Nexxus Drako Multimedia maroon
+      (Nexxus's idea, 2026-12-06; a long shot, for some day): the
+      game's menu and message windows drawn in NDM's signature maroon
+      (`#7f0000`, with gold `#ffd900` where the windows have a second
+      colour; Nexxus's design system). First find out what gives a
+      window its colour: a texture (a CSP, ACROBATA or common pack,
+      which `csp.py`, `acrobata.py` or `svr.py` can already rewrite
+      at the same size) or colour values in the code (the `WP::`
+      window classes in `SIMPRG.REL`, `CListWindow` in the
+      executable), and whether every screen shares one window style.
+      Then a switch, probably in the graphics group. Nothing is traced
+      yet
 
 ## Playing a mod
 
