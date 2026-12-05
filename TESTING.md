@@ -370,6 +370,21 @@ edition plays through a season.
 
 ### Fixes and stadiums
 
+- [ ] *Short.* `--mod sponsor-rounding` (lite): every sponsor's fee is a
+      whole £10,000. The disc is `LMAST-test-rounding.iso`, LMASTER max
+      (which has the switch) with `dribble-touchline` too, so the
+      throw-in check above can use it as well (built 2026-12-05 with
+      `python SRC/patch_disc.py patch "<the PAL image>"
+      LMAST-test-rounding.iso --mod lmaster-max,dribble-touchline
+      --copies --dat DAT --realism ../LMAST-Realism --font
+      "<RobotoCondensed[wght].ttf>" --test-build`; PCSX2 CRC
+      `100A87ED`). At the next Sponsor screen of a max career (a new
+      season's list; a list already built keeps its old fees):
+      1. Do all the main sponsor, sub-sponsor and supplier fees end in
+         0,000 (no £2,500, £5,000 or £7,500)?
+      2. Negotiate with a main sponsor: can the bid be set to any
+         £10,000 step, and does a signed contract pay the fee shown?
+      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
 - [ ] *Short* with a save from spring (March to June). `--mod
       rested-clubs` (lite): computer clubs' players stay fresher late in
       the season. Build `python SRC/patch_disc.py patch "<your

@@ -481,7 +481,10 @@ candidate's fee is set when the candidate list is built (`0x1690a0`,
 `0x1691a8`): the record's `+0x14` (main sponsor) or `+0x18` (the other
 kind) × the business-cycle factor, 1.25, 1.1, 1.0, 0.9 or 0.75 (doubles
 at `0x1daba0` and `0x1dac40`), stored at the candidate's `+0xc`. Signing
-books fee × 100 as income 0, once (`0xc8234`). A bigger club isn't paid
+books fee × 100 as income 0, once (`0xc8234`). The LMASTER Mod's
+`sponsor-rounding` rounds that fee to the nearest £10,000
+([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md#rounding-the-fees)).
+A bigger club isn't paid
 more by the same sponsor; it is offered bigger ones, through the
 sponsors' conditions ([below](#which-sponsors-you-are-offered)).
 

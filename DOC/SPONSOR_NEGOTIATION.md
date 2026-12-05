@@ -179,6 +179,54 @@ as it was.
 python SRC/patch_disc.py patch disc.iso nego.iso --mod sponsor-negotiation
 ```
 
+## Rounding the fees
+
+The "Bid" input moves in steps of £10,000 (€10,000). **Confirmed:**
+the screen fills the input's definition at `0xca12c`–`0xca138`: steps
+of 40,000, 60,000 and 30,000 in the stored unit (euro, pound, yen; £1
+and €1 are 6 and 4 stored), a maximum of 300,000,000 and a start of
+3,000,000. A candidate's fee is the sponsor's fee × the economy's
+factor ([`ECONOMY.md`](ECONOMY.md#sponsors)), so it is often not a
+whole step: £1,350,000 × 1.1 is £1,485,000, and the last £5,000 can't
+be bid away. Over the 210 sponsors with a fee and the five economies,
+444 of 1,050 main sponsor fees and 790 of 1,050 sub-sponsor and
+supplier fees are off the £10,000 step (**empirical**, the factors
+and the table read from the overlay).
+
+`--mod sponsor-rounding` (group `club-fixes`, so in every edition)
+rounds every candidate's fee to the nearest £10,000, half up, when the
+candidate list is built (Nexxus's request, 2026-12-05). No fee moves
+more than £5,000. The two functions that set the fee, `0x1690a0`
+(main sponsor, record `+0x14`) and `0x1691a8` (sub-sponsors and
+suppliers, `+0x18`), are the same code `0x108` apart. Each converts
+the record's fee to a float with a path for negative values that no
+fee takes. That path goes, and its words hold the rounding, reached by
+a branch placed after the fee has been multiplied and cut to an
+integer (`0x176eb0`):
+
+| Address (main; other + `0x108`) | New code |
+|---|---|
+| `0x1690c0`–`0x1690d0` | `move $s2, $a0` / `mtc1 $v0, $f12` / `nop` / `b 0x1690f8` / `cvt.s.w $f12, $f12` (the old positive path) |
+| `0x1690d4` | `addiu $v0, $v0, 300` |
+| `0x1690d8` | `addiu $at, $zero, 600` (£10,000 in hundredths of the stored unit) |
+| `0x1690dc` | `divu $v0, $at` |
+| `0x1690e0` | `addiu $v1, $zero, 0x18` (the word the branch below replaced) |
+| `0x1690e4`–`0x1690f0` | `mflo $v0` / `nop` / `b 0x169138` / `mult $v0, $v0, $at` |
+| `0x169130` | `b 0x1690d4` (was `addiu $v1, $zero, 0x18`; its delay slot, the `lui` at `0x169134`, runs as before) |
+
+Fourteen words in each function, branches only, no relocation sites.
+The fee is stored at the candidate's `+0xc` as before, so the Sponsor
+screen shows the rounded fee, signing pays it and a negotiation starts
+from it. In euros a fee is a whole €15,000, so half of them still end
+in €5,000; in yen every fee is a whole step. Candidates already in a
+saved list keep their fees until the list is next built. On the
+Japanese release the two functions are at `0x167140` and `0x167248`,
+identical.
+
+```bash
+python SRC/patch_disc.py patch disc.iso round.iso --mod sponsor-rounding
+```
+
 ## Tested in PCSX2
 
 On the skip-tutorial disc with `--sponsor-negotiation`, at the first
@@ -201,6 +249,10 @@ can't cost the club its last main sponsor candidate.
 
 ## Still unknown
 
+- Whether the "Bid" input steps from the fee it starts at or by its
+  digits, and whether the rounded fees show and sign as built
+  (`sponsor-rounding` is not yet seen in the game,
+  [`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
 - Where messages 61 and 63 show, if anywhere. Neither Sponsor screen
   passes 61 or 63 as a message id: the Japanese overlay's screen
   (SIMPRG.REL `0xc2000`–`0xcb000`) holds 61 only as screen state
@@ -223,4 +275,7 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xc6630 4 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xc8ee0 58 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x16aa58 60 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO_JP/DLL/SIMPRG.REL 0xc4b70 12 --sles ISO_JP/SLPM_663.16
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xca0e4 24 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1690a0 66 --sles ISO/SLES_541.51
+python SRC/snr2.py relocs ISO/DLL/SIMPRG.REL 0x1690a0 0x1692b0
 ```

@@ -575,6 +575,12 @@ You can build the mod in three editions from named switches
       and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
+- [x] `--mod sponsor-rounding` (lite, in `club-fixes`, 2026-12-05):
+      every sponsor's fee is rounded to the nearest £10,000 where the
+      candidate list sets it, so the negotiation's "Bid" input can reach
+      it. Fourteen words in each of the two fee functions, read back on
+      both releases; not yet seen in the game
+      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
 
 ## The end point
 

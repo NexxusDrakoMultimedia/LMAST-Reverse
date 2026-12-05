@@ -99,7 +99,8 @@ both in -V.
 Groups: training-fixes (camp-types, camp-cities, camp-santiago,
 camp-clubs, drill-names, salesman-items, training-plan), injury-fixes (injury-value,
 injury-row), club-fixes (season-status, pr-cycle,
-overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers), match-fixes
+overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers,
+sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
 strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions),
 text-fixes (retail-text),
@@ -151,6 +152,13 @@ check (DLL/SIMPRG.REL 0xc5ca0) is a stub returning 0 in PAL; the patch
 makes it return 1 for a sponsor not yet negotiated with on this screen, 12
 words in all (0xc5ca0 and the unused method at 0xd3748). See
 DOC/SPONSOR_NEGOTIATION.md.
+
+sponsor-rounding (whole disc image only) rounds every sponsor's fee to the
+nearest £10,000 (€15,000) where the candidate list sets it, so the
+negotiation's money input, in steps of £10,000, can reach it. Fourteen
+words in each of the two fee functions (DLL/SIMPRG.REL 0x1690c0 and
+0x1691c8): their unused negative-fee path holds the rounding. See
+DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees.
 
 rival-manager (whole disc image only) gives the rival club the manager of
 its own style. pwkTeam_Init2 finds TEAM_INIT_DATA table 6's record for the
@@ -1833,6 +1841,52 @@ def plan_sponsor_negotiation(f, img):
             raise ValueError("%s 0x%x doesn't hold the expected code; not the retail "
                              "overlay?" % (NEGO_FILE, off))
     return jobs, notes
+
+
+# sponsor-rounding: a candidate's fee is the record's fee × the business
+# cycle's factor (1.25, 1.1, 1.0, 0.9, 0.75), cut to an integer by 0x176eb0
+# and stored at the candidate's +0xc in hundredths of the stored money
+# (SIMPRG.REL 0x1690a0 for a main sponsor, 0x1691a8 for the others, the
+# same code 0x108 apart; the comments below give the first). So £1,350,000 × 1.1 is £1,485,000, which the
+# Sponsor screen's money input (steps of £10,000) can't reach. Each
+# function's int-to-float start has a path for negative fees that no fee
+# takes (all are 0 to 2,700,000); it goes, and its words hold the rounding,
+# reached by a branch from the word after the conversion and branching back:
+# fee = (fee + 300) / 600 × 600, 600 being £10,000 (€15,000). Branches only,
+# no relocation sites in either run (the overlay is relocated when it loads).
+SPONSOR_ROUND_MAIN, SPONSOR_ROUND_BACK = 0x1690C0, 0x169130
+SPONSOR_ROUND_MAIN2, SPONSOR_ROUND_BACK2 = 0x1691C8, 0x169238   # the other kinds' function
+SPONSOR_ROUND_OLD = (0x04400006, 0x0080902D, 0x44826000, 0, 0x46806320, 0x10000008, 0,
+                     0x00021842, 0x30420001, 0x00431025, 0x44826000, 0, 0x46806320)
+SPONSOR_ROUND_NEW = (
+    0x0080902D,     # move    $s2, $a0
+    0x44826000,     # mtc1    $v0, $f12        the fee, never negative
+    0,              # nop
+    0x1000000A,     # b       0x1690f8         on to the float-to-double call
+    0x46806320,     #  cvt.s.w $f12, $f12
+    0x2442012C,     # addiu   $v0, $v0, 300    (from 0x169130) round half up
+    0x24010258,     # addiu   $at, $zero, 600  £10,000 / €15,000
+    0x0041001B,     # divu    $v0, $at
+    0x24030018,     # addiu   $v1, $zero, 0x18 the word the branch took
+    0x00001012,     # mflo    $v0
+    0,              # nop
+    0x10000012,     # b       0x169138         back, to the mult
+    0x00411018)     #  mult    $v0, $v0, $at
+SPONSOR_ROUND_BRANCH = (0x24030018, 0x1000FFE8)   # addiu $v1, $zero, 0x18 / b 0x1690d4
+
+
+def plan_sponsor_rounding(f, img):
+    """Jobs for --mod sponsor-rounding."""
+    jobs = []
+    for kind, start, back in (("main sponsor", SPONSOR_ROUND_MAIN, SPONSOR_ROUND_BACK),
+                              ("sub-sponsor and supplier", SPONSOR_ROUND_MAIN2,
+                               SPONSOR_ROUND_BACK2)):
+        jobs += [
+            (NEGO_FILE, start, words(*SPONSOR_ROUND_OLD), words(*SPONSOR_ROUND_NEW),
+             "%s 0x%x (%s fees: the rounding)" % (NEGO_FILE, start, kind)),
+            (NEGO_FILE, back, words(SPONSOR_ROUND_BRANCH[0]), words(SPONSOR_ROUND_BRANCH[1]),
+             "%s 0x%x (%s fees: the branch to it)" % (NEGO_FILE, back, kind))]
+    return word_jobs(f, img, "sponsor-rounding", jobs)
 
 
 # --- separate saves (DOC/SAVE_FORMAT.md#separate-saves-for-a-modded-disc) --------
@@ -7298,6 +7352,9 @@ SWITCHES = (
      "Skip the tutorial (for testing)"),
     ("sponsor-negotiation", plan_sponsor_negotiation, [NEGO_FILE],
      "Sponsor negotiation: negotiate with the main sponsor, as in the Japanese release"),
+    ("sponsor-rounding", plan_sponsor_rounding, [NEGO_FILE],
+     "Sponsor fees: every sponsor's fee is rounded to the nearest £10,000 (€15,000), "
+     "a step the negotiation's money input can reach"),
     ("rival-manager", plan_rival_manager, [SLES_FILE],
      "Rival's manager: the rival gets the manager of its own style"),
     ("press-tendency", plan_press_tendency, [GAME_FILE],
@@ -7559,7 +7616,7 @@ GROUPS = (       # (name, title, switches)
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",
      ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards",
-      "rested-clubs", "crest-layers")),
+      "rested-clubs", "crest-layers", "sponsor-rounding")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
       "through-balls", "pattern-repeats", "vpf-styles", "vpf-positions")),
