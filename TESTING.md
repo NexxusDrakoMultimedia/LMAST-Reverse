@@ -729,7 +729,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
 - [ ] Stadium boards by sponsor tier (`--mod sponsor-boards`, in the
-      `stadiums` group; the test disc is `LMAST-test-boards.iso`). In
+      `stadiums` group; the test disc is `LMAST-test-boards2.iso`). In
       matches at a big ground (60,000 or more) and a small one (15,000
       or less), the big ground's boards should show big companies and
       the small ground's small ones, with no board blank or wrong.
@@ -885,7 +885,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
       `--mod transfer-fees` or `lmaster-max`
       ([`ECONOMY.md`](DOC/ECONOMY.md#transfer-fees))
 - [ ] The moving advert board at the last ground (`--mod moving-boards`,
-      the disc is `LMAST-test-boards.iso`, built 2026-11-10): in a
+      the disc is `LMAST-test-boards2.iso`, built 2026-11-10): in a
       career with the moving board bought and a level-4 stadium, check
       that the rotating electric boards show at home games, then buy the
       LCD board and check that it replaces them; also look at a computer
