@@ -994,6 +994,27 @@ and from the team object's `+0x1788`, and read as
   checked. Nexxus's states of 2026-12-05 (a backwards run and two
   throw-ins out of play) are read in
   [`MATCH_AI.md`](MATCH_AI.md#tested-in-pcsx2).
+- **The combination candidates in a match** (Nexxus's report,
+  2026-12-05). A career match on `LMAST-test-alltests.iso`, LMASTER max
+  with `pattern-variants`, `basic-combinations` and `dribble-touchline`,
+  your club (team 1) at home to team 112, watched over PINE with
+  `combiwatch.py`. Match setup did not hang, at kick-off or at
+  half-time. At 2:41 the computer club held patterns 220, 236 and 269
+  (269 is pattern 14's alternative) and basic records 2, 5, 10 and 13
+  from outside the retail tables; your club held 284, 300 and 380, all
+  base moves, as intended, and basic records 21, 26 and 34. After
+  half-time the computer club held 236, 268 and 428 and basic records
+  2, 11 and 13. Nine combinations started: records 11 (computer, at
+  8:55, 23:34 and 45:35), 34 (yours, 84:59) and 21 (yours, 87:23),
+  none of which the retail game loads, and 284, 22 (twice) and 6.
+  Nexxus watched each of the five: all looked like normal play. No
+  alternative pattern started, so whether one plays sensibly is still
+  open.
+  - At 2:41 the computer club's controller did not hold record 11, yet
+    it started record 11 at 8:55, in the same set (0). Most likely the
+    club changed team style: each of its three style records draws its
+    own 8 basic records, and the controller is refilled from the new
+    one (**inferred**, not traced).
 
 ## Still unknown
 
@@ -1022,9 +1043,15 @@ and from the team object's `+0x1788`, and read as
   your club in a match), and what `+0x15e0` and `0xc6288` do when a
   candidate is tried.
 - Whether the 27 alternatives and 22 basic records that
-  `pattern-variants` and `basic-combinations` load play sensibly
-  (untested; [`TESTING.md`](../TESTING.md#parameters)), and what the
+  `pattern-variants` and `basic-combinations` load play sensibly. Seen
+  so far: basic records 11, 21 and 34 played normally in one match; no
+  alternative has started yet
+  ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
+- Whether a team style change refills the combination controller from
+  that style's record, with its own draw of 8 basic records (the likely
+  reason a computer club started a record its controller did not hold
+  earlier in the half; [Tested in PCSX2](#tested-in-pcsx2)).
 - Slot type 6's position (`0xc3270`).
 - What builds the [zone network](#the-zone-network) and when, which
   players it takes (one team's 11 and one of the other's in the state

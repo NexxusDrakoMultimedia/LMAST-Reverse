@@ -207,7 +207,13 @@ match AI behaves.
          525, watch the fourth player `watch` lists: does he stand idle?
       3. Note for each such record how often it started, whether it
          looked right, and the clock times. The low basic records are
-         rare, so a few matches' tallies help
+         rare, so a few matches' tallies help.
+      One match is done (Nexxus's report, 2026-12-05, on
+      `LMAST-test-alltests.iso`, which has every candidate switch and
+      no test tools): basic records 11, 21 and 34 played normally and
+      setup never hung, but no alternative pattern started. More
+      matches are needed for the alternatives. PINE serves one client
+      at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
 - [ ] Throw-ins that go out (`--mod dribble-touchline`, group
