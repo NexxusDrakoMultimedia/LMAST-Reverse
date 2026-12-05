@@ -108,7 +108,7 @@ title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
-pr-costs, camp-costs, tour-costs, fresh-clubs), leagues (league-balance, national-cups,
+pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
@@ -468,6 +468,11 @@ transfer-fees and the best reach about £246M. slow-reputation (whole disc
 image only) halves what raises club status: a match's win and draw
 factors (SLES 0x399668), the points for final places (0x555188,
 0x555260, 0x555288) and the yearly 500 (0x26e2c4); losses stay.
+start-bottom (whole disc image only) puts a new club last in its first
+world ranking (after the opening playoffs): the year end's sort (SIMPRG.REL
+0x1522c0) moves your club below every other when it had no position
+before, through an unused method at 0x157ec8. See
+DOC/SAVE_FORMAT.md#fields-found-so-far.
 third-tier (whole disc image only, with --copies and --dat; in
 lmaster-full and lmaster-max; turns on mod-saves) adds the LMASTER third
 tier: a hidden league under each second division, competitions 50-55, as
@@ -4843,6 +4848,79 @@ def plan_slow_reputation(f, img):
     return word_jobs(f, img, "slow-reputation", SLOW_REPUTATION)
 
 
+# start-bottom: a new club starts at the foot of the world ranking. The
+# ranking is made once a year, at the year end: SIMPRG.REL 0x150680
+# (ClubRank::UpdateYearEnd's club update) gives every club its points,
+# then 0x1522c0 sorts the 441 entries (459 with third-tier) on its stack
+# by points and writes each one's position at entry +6 (0x152358), before
+# 0x152060 stores them in the clubs' records. Your club is entry 0. Its
+# position until then is 0 (not yet ranked), which 0x1520a8(1) reads. The
+# new code runs between the two loops: if your old position is 0, every
+# entry placed after yours moves up one and yours becomes the last. From
+# the next year end your club is placed by its points as before. 0x152370
+# (blez $s1, its delay slot clears $s0) branches to an unreferenced method
+# at 0x157ec8 (48 words, its one relocation site at 0x157f14 left alone)
+# and back. Branches only: the read is a bal, PC-relative. The Japanese
+# overlay moves the method 0x78 further than the ranking code, so the
+# branches are encoded for the build's addresses.
+START_BOTTOM_BRANCH, START_BOTTOM_BACK = 0x152370, 0x152378
+START_BOTTOM_OLD_RANK = 0x1520A8          # (team) -> its position, 0 = not yet ranked
+START_BOTTOM_CAVE = 0x157EC8
+START_BOTTOM_BRANCH_OLD = 0x1A20000B      # blez $s1, 0x1523a0
+START_BOTTOM_CAVE_OLD = (0x27BDFFC0, 0x2407FFFF, 0x7FB00030, 0x7FB10020, 0x0080802D,
+                         0xFFBF0010, 0x26110008, 0x24040017, 0x8E030104, 0x00031900,
+                         0x02031821, 0xA0650000, 0x8E020104, 0x00021100, 0x02221021,
+                         0x14C40017, 0xAC470000)
+
+
+def branch_word(op, at, to):
+    """A branch at `at` to `to`: `op` holds the opcode and registers."""
+    off = (to - at - 4) // 4
+    if not -0x8000 <= off < 0x8000:
+        raise ValueError("start-bottom: a branch from 0x%x can't reach 0x%x" % (at, to))
+    return op | (off & 0xFFFF)
+
+
+def start_bottom_cave(cave, old_rank, back):
+    """The new words at `cave`, for a build with these addresses."""
+    loop = cave + 0x1C
+    return (
+        branch_word(0x04110000, cave, old_rank),      # bal  0x1520a8: your old position
+        0x24040001,                                   #  addiu $a0, $zero, 1 (team 1)
+        branch_word(0x14400000, cave + 8, back),      # bnez $v0, back: ranked before
+        0,                                            #  nop
+        0x96480006,                                   # lhu  $t0, 6($s2): your new place
+        0x0240482D,                                   # move $t1, $s2
+        0x0220502D,                                   # move $t2, $s1: the clubs
+        0x952B0006,                                   # loop: lhu $t3, 6($t1)
+        0x010B602B,                                   # sltu $t4, $t0, $t3: after yours?
+        0x016C5823,                                   # subu $t3, $t3, $t4: up one
+        0xA52B0006,                                   # sh   $t3, 6($t1)
+        0x254AFFFF,                                   # addiu $t2, $t2, -1
+        branch_word(0x15400000, cave + 0x30, loop),   # bnez $t2, loop
+        0x25290008,                                   #  addiu $t1, $t1, 8
+        0xA6510006,                                   # sh   $s1, 6($s2): yours last
+        branch_word(0x10000000, cave + 0x3C, back),   # b    back
+        0)                                            #  nop
+
+
+def plan_start_bottom(f, img):
+    """Jobs for --mod start-bottom."""
+    branch, back = START_BOTTOM_BRANCH, START_BOTTOM_BACK
+    old_rank, cave = START_BOTTOM_OLD_RANK, START_BOTTOM_CAVE
+    if img.port is not None:
+        # where this build has them, as offsets into its SIMPRG.REL
+        branch, back, old_rank, cave = (img.port.map(NEGO_FILE, a, 0x10)[1]
+                                        for a in (branch, back, old_rank, cave))
+    new_cave = start_bottom_cave(cave, old_rank, back)
+    return word_jobs(f, img, "start-bottom", [
+        (NEGO_FILE, START_BOTTOM_BRANCH, words(START_BOTTOM_BRANCH_OLD),
+         words(branch_word(0x10000000, branch, cave)),
+         "%s 0x%x (the world ranking: to the new code)" % (NEGO_FILE, START_BOTTOM_BRANCH)),
+        (NEGO_FILE, START_BOTTOM_CAVE, words(*START_BOTTOM_CAVE_OLD), words(*new_cave),
+         "%s 0x%x (the world ranking: a new club last)" % (NEGO_FILE, START_BOTTOM_CAVE))])
+
+
 # third-tier, the game over: finishing in the second division's bottom ends the
 # game after one season, not two running (Nexxus's third-tier idea,
 # DOC/LMASTER_MOD.md). SIMPRG.REL 0x15d958 (from 2007, with your club in
@@ -7468,6 +7546,9 @@ SWITCHES = (
      "ranks at the retail price, the next at 1.5x, then up to the best at 6x"),
     ("slow-reputation", plan_slow_reputation, [SLES_FILE],
      "Balance: club status (reputation) rises half as fast; losses stay"),
+    ("start-bottom", plan_start_bottom, [NEGO_FILE],
+     "Balance: a new club starts at the foot of the world ranking (441st, 459th with "
+     "the third tier), then climbs by its points"),
     ("third-tier", plan_third_tier,
      [SLES_FILE, SAVE_FILE, NEGO_FILE, DISC + "DLL/YRSTPRG.REL", OTEAM_FILE, MES_FILE, RANK_FILE]
      + list(TIER_UID_FILES),
@@ -7631,7 +7712,8 @@ GROUPS = (       # (name, title, switches)
       "season-demand")),
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
-      "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs")),
+      "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
+      "start-bottom")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),

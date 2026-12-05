@@ -341,6 +341,22 @@ edition plays through a season.
 
 ### Economy and balance
 
+- [ ] *Short.* `--mod start-bottom` (max, `balance`): a new club starts
+      last in the world ranking. The disc is `LMAST-test-ranking.iso`,
+      LMASTER max (which has `start-bottom`) with `dribble-touchline`,
+      so the throw-in check can use it too; its sponsor fees are the
+      earlier £10,000 rounding, so not for the sponsor check (built 2026-12-05 with `python SRC/patch_disc.py patch "<the
+      PAL image>" LMAST-test-ranking.iso --mod
+      lmaster-max,dribble-touchline --copies --dat DAT --realism
+      ../LMAST-Realism --font "<RobotoCondensed[wght].ttf>"
+      --test-build`; PCSX2 CRC `100A87ED`). Start a new career and play
+      through the opening playoffs. Then, at the first turn of the
+      first season:
+      1. Information, All Clubs Ranking: is your club last (459th; the
+         third tier is in max)?
+      2. After that season's end: has your club moved up by its results
+         (it is placed by points again from then on)?
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [ ] The rest of the `--mod balance` switches, `injury-lines`,
       `injury-value` and `pr-cycle`, on a `--mod lmaster-max` disc: each
       row marked "not checked in the game" in

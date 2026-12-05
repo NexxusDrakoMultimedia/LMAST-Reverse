@@ -666,6 +666,47 @@ choice, 2026-10-26) halves every gain: the win and draw factors, every
 place's points and the yearly 500 (250.0). Losses stay. Only this code
 reads those tables.
 
+**Your club's first world ranking.** Your club is placed in the world
+ranking by its points like every other club. Its position is 0 (not
+yet ranked) until the first ranking, at the year end after the opening
+playoffs. **Confirmed** (`SIMPRG.REL`): the club update `0x150680`
+reads your old position through `0x1520a8(1)` (your PlTeamData
+`+0x41fc`) and saves it with `pwkRec_SetOldWorldClubRank_TeamUserOnly`
+(`0x150700`–`0x150708`). Then `0x1522c0` sorts its 441 entries (459
+with `third-tier`; 8 bytes each on the update's stack, entry *i* for
+team *i* + 1, points at `+0`) by points with the comparator `0x150848`.
+It writes each entry's place, from 1, at `+6` (`0x152358`) and stores
+the places in the clubs' records through `0x152060` (`0x152378`).
+
+`patch_disc.py --mod start-bottom` (in `--mod balance`, Nexxus's
+request, 2026-12-05) puts a new club last in that first ranking: 441st,
+or 459th with the third tier, the place Nexxus would expect for a club
+that has never played. Between the two loops, when your old position
+is 0, every entry placed after yours moves up one and yours becomes the
+last. From the next year end your club is placed by its points as
+before, and a career that already has a position is not changed. The
+code goes into an unreferenced method at `0x157ec8` (48 words; nothing
+calls, branches to or points at it, and its one relocation site,
+`0x157f14`, is left alone):
+
+| Address | New code |
+|---|---|
+| `0x152370` | `b 0x157ec8` (was `blez $s1, 0x1523a0`; its delay slot clears `$s0` as before) |
+| `0x157ec8` | `bal 0x1520a8` / `addiu $a0, $zero, 1` (your old position) |
+| `0x157ed0` | `bnez $v0, 0x152378` / `nop` (ranked before: nothing changes) |
+| `0x157ed8` | `lhu $t0, 6($s2)` / `move $t1, $s2` / `move $t2, $s1` (your new place, the entries, their count) |
+| `0x157ee4` | loop: `lhu $t3, 6($t1)` / `sltu $t4, $t0, $t3` / `subu $t3, $t3, $t4` / `sh $t3, 6($t1)` (a place after yours moves up one) |
+| `0x157ef4` | `addiu $t2, $t2, -1` / `bnez $t2, 0x157ee4` / `addiu $t1, $t1, 8` |
+| `0x157f00` | `sh $s1, 6($s2)` / `b 0x152378` / `nop` (yours last) |
+
+Eighteen words in all, branches only: the read is a `bal`, relative
+to the program counter, so no relocation is needed. The Japanese
+overlay has the ranking code `0x1be8` lower and the method `0x1c60`
+lower (`0x150788`, `0x1504c0`, `0x156268`), so `patch_disc.py` encodes
+the branches for the build's addresses. A simulation of the words over
+800 shuffled rankings for each release (441 and 459 clubs, your club
+new or already placed) put every place where the rule says.
+
 **Tested in PCSX2** (Nexxus's report and save states, 2026-10-27, a German
 career on an LMASTER max build, CRC `E2A9E3B9`). The club status is
 hidden in game, so it was read from two save states a turn apart (turn
@@ -1209,6 +1250,10 @@ own files name their slot wasn't checked.
   the league factor of a status change, the three weighted values behind
   the world rank points (`SIMPRG.REL 0x151568`), and whether the club
   rank limits the players an AI club signs.
+- Whether `start-bottom` shows your club last in the All Clubs Ranking
+  after the opening playoffs, and whether the live tier then gives it the
+  sponsors and kits of a club ranked last. Not yet seen in the game
+  ([`TESTING.md`](../TESTING.md#economy-and-balance)).
 - The Special Mention texts of dissatisfaction kinds 0–3 (kind 4 is
   confirmed in game).
 - The six u16 at PAL block 1 `+0x129d8`, which the Japanese save
@@ -1251,6 +1296,10 @@ python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x26dd40 38
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x288a24 60
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 151938 60 --sles ISO/SLES_541.51
 python SRC/tbb.py dump DAT/PARAM/CLUB_RANK_SYSTEM.TBB 3
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1506f4 12 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1522c0 56 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/SIMPRG.REL 0x157ec8
+python SRC/snr2.py relocs ISO/DLL/SIMPRG.REL 0x157ec8 0x157f88
 python SRC/save.py spec  <card>/BESLES-54151-G003
 python SRC/save.py set   <card>/BESLES-54151-G003 edited.bin money=2000000000 0:all=99
 python SRC/snr2.py dis ISO/DLL/SAVEPRG.REL 0x33140 160 --sles ISO/SLES_541.51

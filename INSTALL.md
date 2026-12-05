@@ -185,7 +185,7 @@ Each group holds the switches of one feature:
 | `players` | full | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
-| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, and computer clubs fresh all season |
+| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, and a new club starting last in the world ranking |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 | `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
 | `match-candidates` | none | a dribble stays 3 m inside the lines, so a throw-in's receiver no longer pushes the ball straight out, under test |

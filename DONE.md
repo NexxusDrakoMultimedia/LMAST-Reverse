@@ -581,6 +581,13 @@ You can build the mod in three editions from named switches
       it. Fourteen words in each of the two fee functions, read back on
       both releases; not yet seen in the game
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
+- [x] `--mod start-bottom` (max, in `balance`, 2026-12-05): a new club
+      starts last in the world ranking (441st, 459th with the third
+      tier) and climbs by its points from the next year end. The year
+      end's sort moves your club last when it had no position before,
+      through an unused method; simulated on both releases, not yet
+      seen in the game
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [x] Lite's saves on the retail disc (2026-12-05, after Nexxus
       made lite save-safe both ways): of the three lite switches in
       question, `mobile-site` (a booked event runs on any disc) and
