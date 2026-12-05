@@ -48,8 +48,8 @@ a heading of the same name.
    the PAL release and on the Japanese one. *Done when* the image
    formats players keep are covered and a career can be played, saved,
    edited and carried to a modded disc on both releases.
-7. **The LMASTER Mod.** The project's own mod, in three editions (lite,
-   full and max): fixes for what the release cut or broke, real names,
+7. **The LMASTER Mod.** The project's own mod, in four editions (lite,
+   classic, full and max): fixes for what the release cut or broke, real names,
    a third tier and a harder economy. *Done when* every candidate is
    built and tested in the game or set aside, and every switch works on
    the Japanese release (the firm requirement for LMASTER 1.0.0, Nexxus's

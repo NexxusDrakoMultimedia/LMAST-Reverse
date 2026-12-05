@@ -152,18 +152,20 @@ then build a modded image from the Redump one:
 python SRC/patch_disc.py patch disc.iso lmaster.iso --mod lmaster-full --copies --dat DAT
 ```
 
-`--copies` and `--dat` are needed for LMASTER full and max: the third
-tier and the real names change files the game also keeps copies of,
+`--copies` and `--dat` are needed for LMASTER classic, full and max:
+the third tier, the real names and the kits change files the game
+also keeps copies of,
 and the patcher finds those copies through `DAT/`.
 
 `--mod` takes an edition, a group or a single switch, or several
 separated by commas (`--mod lmaster-lite,harder-economy`). There are
-three editions:
+four editions:
 
 | Edition | What it is |
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
-| `lmaster-full` | lite, plus `leagues`, `names`, `stadiums`, `graphics`, `eras`, `players`, `full-fixes` and `saves` |
+| `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras` and `players`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
+| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes` and `saves` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
 Each group holds the switches of one feature:
@@ -178,11 +180,12 @@ Each group holds the switches of one feature:
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition |
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |
 | `leagues` | full | a third tier under each second division, shown in the Information menu, balanced league schedules, and the national cups a turn earlier |
-| `names` | full | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
-| `stadiums` | full | every club at a ground of its real size, with sponsor boards |
-| `graphics` | full | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
-| `eras` | full | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
-| `players` | full | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
+| `names` | classic | real names for leagues, clubs, stadiums and national teams, and your club's stadium named after you |
+| `stadiums` | classic | every club at a ground of its real size, with sponsor boards |
+| `stadium-capacity` | full | the Special stadium holds 100,000, not 110,000 |
+| `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text in Roboto Condensed, and up to 12 digits of money |
+| `eras` | classic | club eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)) |
+| `players` | classic | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, and a new club starting last in the world ranking |

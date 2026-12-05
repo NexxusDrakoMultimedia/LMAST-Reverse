@@ -169,7 +169,8 @@ can play or share.
    Either or both. A patch on its own still needs room for a full
    temporary image while it is made.
 3. Optionally, add the project's ready-made changes, the LMASTER Mod.
-   The **LMASTER lite**, **LMASTER full** and **LMASTER max** buttons
+   The **LMASTER lite**, **LMASTER classic**, **LMASTER full** and
+   **LMASTER max** buttons
    tick exactly the groups of that edition, and **None** clears them;
    neither touches the test tools. Each group has a box that ticks all
    its switches (it shows partly ticked when only some are on); press

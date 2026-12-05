@@ -371,7 +371,7 @@ type; see [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#scene-types).
 
 | Tool | Reads | Does |
 |---|---|---|
-| [`patch_disc.py`](SRC/patch_disc.py) | the disc image, `ISO/DATA.CVM` or `ISO/DATA.ISO` | writes edited `DAT/` files, archive entries and files outside `DATA.CVM` (`disc:SLES_541.51`) back onto the disc, with their copies (below), and applies named switches (`--mod`; `--mod lmaster-lite`, `--mod lmaster-full` and `--mod lmaster-max` for the LMASTER Mod); `locate`, `copies` and `verify` find where a file lives, where its copies are, and check an image holds given bytes; `switches` prints the editions, groups and switches |
+| [`patch_disc.py`](SRC/patch_disc.py) | the disc image, `ISO/DATA.CVM` or `ISO/DATA.ISO` | writes edited `DAT/` files, archive entries and files outside `DATA.CVM` (`disc:SLES_541.51`) back onto the disc, with their copies (below), and applies named switches (`--mod`; `--mod lmaster-lite`, `--mod lmaster-classic`, `--mod lmaster-full` and `--mod lmaster-max` for the LMASTER Mod); `locate`, `copies` and `verify` find where a file lives, where its copies are, and check an image holds given bytes; `switches` prints the editions, groups and switches |
 | [`preload.py`](SRC/preload.py) | `DAT/PRELOAD`, `ISO/SLES_541.51`, `ISO/DLL/*.REL` | checks every `PRELOAD` pack entry against the file it copies, gives each pack's free room for a rebuild, prints the game's load lists, and says which packs hold a file and which screen loads each (`who`), so you can tell where the game reads that file from |
 
 ```bash
@@ -399,8 +399,10 @@ What `patch_disc.py patch` handles ([`REBUILD.md`](DOC/REBUILD.md)):
   entries that change size ([`PRELOAD_DIR.md`](DOC/PRELOAD_DIR.md)).
 - **Switches** (`--mod <name>,...`, or each as a flag of its own).
   The LMASTER Mod ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md), the home of
-  every switch) comes in three editions made of groups of switches:
-  `--mod lmaster-lite` (the bug fixes and restorations), `--mod lmaster-full` (lite plus the
+  every switch) comes in four editions made of groups of switches:
+  `--mod lmaster-lite` (the bug fixes and restorations), `--mod
+  lmaster-classic` (lite plus the names, grounds, graphics and eras,
+  with saves that load on the retail disc and back), `--mod lmaster-full` (classic plus the
   third tier and the other added content, with the modded
   disc's own saves in `-F`) and `--mod lmaster-max` (full plus the
   difficulty groups, saves in `-M`; both keep VS data in `-V`).

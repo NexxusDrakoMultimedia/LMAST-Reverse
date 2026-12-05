@@ -12,7 +12,7 @@ build changes from the retail game.
 The manifest is written next to the output by Build disc (the editor adds
 `manifest.py make` after `patch_disc.py patch`), or by hand. It holds:
 
-  edition   Lite, Full, Max or Custom (patch_disc.edition_title)
+  edition   Lite, Classic, Full, Max or Custom (patch_disc.edition_title)
   switches  every switch the build turned on, with its group and description
   options   the flags a switch reads (--eras-offset, --skip-nation, ...)
   seed      the LMASTER seed

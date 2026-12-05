@@ -363,6 +363,31 @@ What these prove: each switch does in the game what
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md) says it does, and every
 edition plays through a season.
 
+### LMASTER classic's saves
+
+Build `LMAST-test-classic.iso` (`--mod lmaster-classic --test-build
+--copies --dat DAT`, with the font and Realism) and keep the
+untouched retail disc to hand. Both use the same memory card. The
+results go into
+[`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game).
+
+- [ ] **A classic save on the retail disc** (the key check). On the
+      classic disc, start a career and play into the season: past a
+      league game day, with a PR event booked, and money above
+      £9,999,999,999 if the save editor can set it. Make an edit player
+      in the editor at the year start, and save. Load the career on
+      the retail disc: it must be listed, load, and play several turns
+      and a match. Then save, and load it again on the classic disc
+- [ ] **A retail save on the classic disc.** Load a mid-season retail
+      career (a `G` save), play to the season's end and the next year
+      start, save, and load it again
+- [ ] **A lite save on the retail disc**: the first check on a lite
+      disc, since lite now promises it too
+- [ ] **Camp Nou at 110,000** on the classic disc: Barcelona's ground
+      is the `ho04a` bowl and shows 110,000, as the Special stadium
+      holds without `special-stadium`
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
+
 ### Economy and balance
 
 - [ ] *Short.* `--mod start-bottom` (max, `balance`): a new club starts

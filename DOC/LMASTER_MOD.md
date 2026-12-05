@@ -7,13 +7,13 @@ The LMASTER Mod puts back content the PAL release cut, fixes what it
 left broken, and offers a few improvements and harder-economy options.
 Every change is a separate switch of `SRC/patch_disc.py`, so it can be
 built into a disc image and tested in PCSX2 on its own. The switches are
-grouped, and the groups make up three editions: LMASTER lite, full and
-max.
+grouped, and the groups make up four editions: LMASTER lite, classic,
+full and max.
 
 This doc is the home of every switch, group and edition: what it does in
 the game, what it changes (files or code), the option that selects it,
 and how it was tested. The tables are `SWITCHES`, `GROUPS`, `LITE_GROUPS`,
-`FULL_GROUPS` and `EDITIONS` in `patch_disc.py`;
+`CLASSIC_GROUPS`, `FULL_GROUPS` and `EDITIONS` in `patch_disc.py`;
 `python SRC/patch_disc.py switches` prints them, and `regress.py` keeps
 that output as the check `patch_disc_switches`. The Japanese release is
 covered in [`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md). Release notes
@@ -25,36 +25,37 @@ here.
 The switches come in three levels, and `--mod` takes a name of any
 level:
 
-1. **Editions**: `lmaster-lite` (also `lmaster`), `lmaster-full` and
-   `lmaster-max`, each a list of groups.
+1. **Editions**: `lmaster-lite` (also `lmaster`), `lmaster-classic`,
+   `lmaster-full` and `lmaster-max`, each a list of groups.
 2. **Groups**: features that each work alone. Every switch is in
    exactly one group.
 3. **Switches**: one feature each. Parts that need each other are one
    switch (the third tier's five parts are `third-tier`), and machinery
    is no switch: `third-tier` turns on `mod-saves` itself.
 
-| Group | Switches | Lite | Full | Max |
-|---|---|---|---|---|
-| `training-fixes` | camp-types, camp-cities, camp-santiago, camp-clubs, drill-names, salesman-items, training-plan | yes | yes | yes |
-| `injury-fixes` | injury-value, injury-row | yes | yes | yes |
-| `restorations` | injury-lines, sponsor-negotiation, mobile-site | yes | yes | yes |
-| `club-fixes` | season-status, pr-cycle, overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers, sponsor-rounding | yes | yes | yes |
-| `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes |
-| `text-fixes` | retail-text ([below](#retail-text-fixes)) | yes | yes | yes |
-| `title-screen` | title-banner ([below](#title-banner)) | yes | yes | yes |
-| `leagues` | league-balance, national-cups, third-tier | – | yes | yes |
-| `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes |
-| `stadiums` | special-stadium, real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes |
-| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), wide-money ([below](#wide-money)) | – | yes | yes |
-| `eras` (title "Club eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)) | – | yes | yes |
-| `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes |
-| `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | yes | yes |
-| `saves` | mod-saves | – | yes | yes |
-| `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | yes |
-| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | yes |
-| `test-tools` | skip-tutorial, launcher | – | – | – |
-| `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – |
-| `match-candidates` (title "Match fixes (under test)") | dribble-touchline, chase-nearest ([below](#match-candidates)) | – | – | – |
+| Group | Switches | Lite | Classic | Full | Max |
+|---|---|---|---|---|---|
+| `training-fixes` | camp-types, camp-cities, camp-santiago, camp-clubs, drill-names, salesman-items, training-plan | yes | yes | yes | yes |
+| `injury-fixes` | injury-value, injury-row | yes | yes | yes | yes |
+| `restorations` | injury-lines, sponsor-negotiation, mobile-site | yes | yes | yes | yes |
+| `club-fixes` | season-status, pr-cycle, overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers, sponsor-rounding | yes | yes | yes | yes |
+| `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes | yes |
+| `text-fixes` | retail-text ([below](#retail-text-fixes)) | yes | yes | yes | yes |
+| `title-screen` | title-banner ([below](#title-banner)) | yes | yes | yes | yes |
+| `leagues` | league-balance, national-cups, third-tier | – | – | yes | yes |
+| `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes | yes |
+| `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
+| `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
+| `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
+| `eras` (title "Club eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)) | – | yes | yes | yes |
+| `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes | yes |
+| `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
+| `saves` | mod-saves | – | – | yes | yes |
+| `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
+| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | – | yes |
+| `test-tools` | skip-tutorial, launcher | – | – | – | – |
+| `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
+| `match-candidates` (title "Match fixes (under test)") | dribble-touchline, chase-nearest ([below](#match-candidates)) | – | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
 each other are one switch, as the rule above says, so five old names
@@ -124,8 +125,10 @@ whose saved flag the retail disc never clears (traced 2026-12-05;
 so the coach became `salesman-coach`, in the full-only group
 `full-fixes` (Nexxus's choice, 2026-12-05). A fix that fails the rule
 goes there.
-The planned LMASTER classic follows the same rule
-([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#decisions)). The title banner is lite's one
+LMASTER classic follows the same rule: every group it adds to lite is
+safe both ways, and a later switch that is goes into classic by default
+([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#decisions)).
+The title banner is lite's one
 deliberate exception to "nothing graphical": it names the edition and
 version a disc was built from (Nexxus's request, 2026-11-13), and it is in
 every edition.
@@ -150,9 +153,19 @@ it was booked, the next type's training, and every later booking uses
 the fixed type: the old or the new behaviour, no corruption
 ([`CAMP_FORMAT.md`](CAMP_FORMAT.md#editing)).
 
-LMASTER full is lite, the third tier, the balanced league schedules, the
-national cups a turn earlier, the real names, the real grounds, the
-graphics, the club eras and the modded disc's own saves; LMASTER max adds the two
+LMASTER classic (built 2026-12-05, Nexxus's plan) is lite and every
+group of full that keeps a career's save as the retail game has it,
+both ways: the real names, the real grounds and sponsor boards, the
+graphics, the club eras and the edit players, 41 of full's 47
+switches. Its careers stay in the retail folders, and a career moves
+between it and the retail disc either way. The six it leaves out
+change the save's layout or folders, or store what the retail disc
+can't handle: `third-tier`, `league-balance`, `national-cups`,
+`special-stadium` (group `stadium-capacity`), `salesman-coach` and
+`mod-saves` ([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#the-proposed-edition)).
+LMASTER full is classic, the third tier, the balanced league schedules, the
+national cups a turn earlier, the Special stadium at 100,000, the
+special coach's fix and the modded disc's own saves; LMASTER max adds the two
 difficulty groups, `harder-economy` and `balance` (Nexxus's split,
 2026-10-27). Before that date `lmaster-full` held what `lmaster-max`
 holds now, so a test report from before it that names a full disc means
@@ -166,7 +179,7 @@ Full's careers go to `BESLES-54151-Fnnn` and max's to `-Mnnn`:
 from a disc whose economy and injuries work differently isn't one to
 load on another. The VS data of both goes to `BESLES-54151-Vnnn`, as a
 VS team is the same on either. `G` and `C` stay the retail game's
-career and VS folders. The tutorial skip and the developers' launcher
+career and VS folders, which lite and classic use too. The tutorial skip and the developers' launcher
 are test tools, in no edition.
 
 `patch_disc.py switches` prints the tree. The editor's Build disc window
@@ -178,10 +191,12 @@ disc built with the level names is byte for byte the one the switch lists
 built (checked on `LMAST-test-full-germany.iso`, 2026-10-27), and a max
 disc differs from the earlier full build in the VS letter alone (one
 byte, checked on `LMAST-test-max-germany.iso`). A test disc of each
-edition (full and max need `--copies` and `--dat` for the third tier):
+edition (classic, full and max need `--copies` and `--dat` for the real
+names, the kits and the grounds, and full and max for the third tier):
 
 ```bash
 python SRC/patch_disc.py patch "Let's Make a Soccer Team! (Europe, Australia) (En,Fr,De,Es,It).iso" lmaster-lite.iso --mod lmaster-lite
+python SRC/patch_disc.py patch "Let's Make a Soccer Team! (Europe, Australia) (En,Fr,De,Es,It).iso" lmaster-classic.iso --mod lmaster-classic --copies --dat DAT
 python SRC/patch_disc.py patch "Let's Make a Soccer Team! (Europe, Australia) (En,Fr,De,Es,It).iso" lmaster-full.iso --mod lmaster-full --copies --dat DAT
 python SRC/patch_disc.py patch "Let's Make a Soccer Team! (Europe, Australia) (En,Fr,De,Es,It).iso" lmaster-max.iso --mod lmaster-max --copies --dat DAT
 ```
@@ -1857,9 +1872,14 @@ language.
 
 ## Stadiums
 
-Group `stadiums` (LMASTER full and max, Nexxus's request,
-2026-10-30). Its switches change how big grounds are; the names of the
-grounds are in [Real names](#real-names).
+Group `stadiums` (LMASTER classic, full and max, Nexxus's request,
+2026-10-30), with `real-grounds` and `sponsor-boards`, and group
+`stadium-capacity` (full and max), with `special-stadium`, split out
+on 2026-12-05 because a retail save may hold more Special stadium
+season tickets than it allows, so it is not in classic
+([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#full-only)).
+These switches change how big grounds are; the names of the grounds
+are in [Real names](#real-names).
 
 **How a ground's size works (confirmed).** Two tables hold capacities:
 
@@ -1949,9 +1969,11 @@ figures are approximate, which the rounding mostly absorbs; Old Trafford
   clubs naming the same ground (AC Milan and Inter, Lazio and Roma,
   Juventus and Torino, Bayern and 1860) share one. 90,000 (Azadi;
   Maracanã's 88,000) goes to 85,000, since no id is left for
-  90,000–95,000. Camp Nou alone is at 100,000, which is why the switch
-  turns on `special-stadium`, and it is the only club on the `ho04a`
-  bowl.
+  90,000–95,000. Camp Nou alone goes on the Special stadium's ids
+  96–101, the only club on the `ho04a` bowl: at 100,000 with
+  `special-stadium` (full and max), at the retail 110,000 without it
+  (classic). Until 2026-12-05 `real-grounds` turned `special-stadium`
+  on; it no longer does, so classic can have the grounds without it.
 - **Result.** The clubs use 96 of the 118 ids (89 in retail; the
   rival's 114 apart). By model: `ho04a` 1 club, `aw04b` 27, `aw03a` 10,
   `aw01a` 16, `ho03a` 50 and the smaller ladder models the rest. The

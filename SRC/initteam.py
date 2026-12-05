@@ -515,8 +515,8 @@ class StadiumData:
 # Stadium ids 0-101 are the ones a club's own ground reaches as it is built
 # (CONV_INFO_BUILD), and InitStadium fills the stands by their capacity, so
 # they keep it: 8, 15-25, 30-40 and 50-60 thousand, and 100 for 96-101 with
-# special-stadium. A ground's look follows its size, closer than the
-# ladder's models allow at the top (Nexxus's reports, 2026-10-30: the big clubs
+# special-stadium (110 without it, as in classic). A ground's look follows
+# its size, closer than the ladder's models allow at the top (Nexxus's reports, 2026-10-30: the big clubs
 # looked too small), but the ho04a bowl is Camp Nou's alone, on the
 # Special stadium's ids, and the retail game's own away grounds (aw01a,
 # aw03a) come back on their ids (Nexxus's choices, 2026-10-31):
@@ -549,7 +549,7 @@ GROUND_RETAIL = {102: 8, 103: 18, 104: 15, 105: 18, 106: 20, 107: 18, 108: 40, 1
                  110: 35, 111: 40, 112: 42, 113: 42, 114: 42, 115: 42, 116: 70, 117: 110,
                  118: 70}
 LADDER_SKIPPED = {40}           # the ladder's 40,000 grounds are ho02a; 40 uses the ids above
-SPECIAL_GROUND = (range(96, 102), 100)              # with special-stadium
+SPECIAL_GROUND = (range(96, 102), 100)              # 110 without special-stadium
 SMALLEST_BAND = 12.5                                # below it, the 8,000 ground
 # The ladder's ids by level: 0-5 hold 8; then 30 ids a level, 6 leagues x
 # 5 variants (no stand, 1 or 2 stands, roof, lights), the variants holding

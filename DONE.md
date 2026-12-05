@@ -614,6 +614,14 @@ You can build the mod in three editions from named switches
       same disc as the old switch
       ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#lite-under-the-new-rule),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] LMASTER classic (`--mod lmaster-classic`, 2026-12-05,
+      Nexxus's request and plan): lite and the groups `names`,
+      `stadiums`, `graphics`, `eras` and `players`, 41 switches, with
+      careers in the retail folders. `special-stadium` moved to its own
+      group, `stadium-capacity`, and `real-grounds` no longer turns it
+      on, so classic's Camp Nou holds the retail 110,000
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
+      [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
 
 ## The end point
 

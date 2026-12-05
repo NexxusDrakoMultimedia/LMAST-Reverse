@@ -3,8 +3,10 @@
 
 # Plan: a save-safe LMASTER edition between lite and full
 
-A plan, agreed by Nexxus on 2026-12-05 ([Decisions](#decisions));
-nothing is built yet. Nexxus asked for an edition that
+A plan, agreed by Nexxus on 2026-12-05 ([Decisions](#decisions)),
+and built the same day as `--mod lmaster-classic`: the edition's home
+is now [`LMASTER_MOD.md`](LMASTER_MOD.md#the-switch-levels), and this
+doc keeps the reasoning and the checks still open. Nexxus asked for an edition that
 "doesn't break original saves nor stops future saves from being
 backwards compatible with original, but adds more than just bugfixes
 and cut content" (2026-12-05). It is to be a subset of LMASTER full,
@@ -152,10 +154,12 @@ left out are `third-tier`, `league-balance`, `national-cups`,
 **What needs splitting.** Editions are lists of whole groups
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-switch-levels)), so:
 
-- `special-stadium` leaves `stadiums` for a group of its own (or one
-  with the other full-only switches); `stadiums` keeps real-grounds and
+- `special-stadium` left `stadiums` for a group of its own,
+  `stadium-capacity` (full and max); `stadiums` keeps real-grounds and
   sponsor-boards. It stays out of classic (Nexxus's choice,
-  2026-12-05).
+  2026-12-05). `real-grounds` used to turn `special-stadium` on, only
+  so that Camp Nou, on the Special stadium's ids, showed 100,000; it no
+  longer does, so on classic Camp Nou holds the retail 110,000.
 - No switch needs cutting in two. `club-eras` and `club-kits` take the
   third tier's clubs only when `third-tier` is on, so without it they
   build as they do today. `third-tier`'s parts (the bigger save, the
@@ -170,14 +174,12 @@ it goes to full as a retail one does: `save.py convert` to the bigger
 save and `save.py rename` to `-F`
 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#separate-saves-for-a-modded-disc)).
 
-**Building it, later** (not done in this plan): a `CLASSIC_GROUPS` list and
-an `EDITIONS` entry in `patch_disc.py` (with `edition_title`,
-`mod_names` and the title banner's edition text), the regression check
-`patch_disc_switches` blessed again, `INSTALL.md`'s editions line,
-`LMASTER_MOD.md`'s edition table, `TESTING.md`'s checks below, and the
-release wiring in the LMASTER-Mod repository (a fourth patch and
-manifest). Classic needs `--copies` and `--dat` like full, for real names,
-the kits and the grounds.
+**Built** (2026-12-05): `CLASSIC_GROUPS` and the `lmaster-classic`
+entry of `EDITIONS` in `patch_disc.py`; `edition_title` gives
+"Classic", which the title banner shows. Classic needs `--copies` and
+`--dat` like full, for the real names, the kits and the grounds. Left
+is the release wiring in the LMASTER-Mod repository (a fourth patch
+and manifest).
 
 ## Decisions
 
@@ -225,7 +227,8 @@ out, as it holds only fixes that fail the rule
 
 None of the "both ways" claims for a mod save on the retail disc has
 been seen. The key one is the first. All use the folder card, the classic
-disc and the untouched retail disc.
+disc (`LMAST-test-classic.iso`, [`TESTING.md`](../TESTING.md#lmaster-classics-saves))
+and the untouched retail disc.
 
 1. **A classic save on the retail disc** (the key check). On a classic disc,
    start a career, play into the season (past a league game day, with a

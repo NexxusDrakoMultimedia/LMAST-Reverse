@@ -38,20 +38,14 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: build LMASTER classic**, the save-safe edition
-   between lite and full. The plan and Nexxus's choices are recorded;
-   left is the edition in `patch_disc.py`, `special-stadium` split out
-   of `stadiums`, and a disc for the checks in the game
-   ([the task](#the-lmaster-mod),
-   [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
-2. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
+1. **The LMASTER Mod: sponsors' operation by era** (Nexxus's idea,
    2026-12-03): each club era gives the sponsors new
    operation ratings, so different companies boom or slump from era to
    era and negotiate accordingly, with each description's last sentence
    swapped to match
    ([the task](#the-lmaster-mod),
    [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)).
-3. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+2. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
    request, 2026-12-05), so the switches under test (`chase-nearest`,
    `through-balls`, `dribble-touchline`) are seen in context and don't
    clash, before each joins an edition
@@ -340,13 +334,10 @@ release, and `modern-font` and `title-banner` draw with a font file
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
-- [ ] **distribute** Build LMASTER classic, the save-safe edition
-      between lite and full (Nexxus's request and choices, 2026-12-05):
-      lite and 10 of full's switches, saves in `-G` and `-C`, careers
-      loading from the retail disc and back. The plan is agreed: add
-      the edition to `patch_disc.py` and split `special-stadium` out of
-      `stadiums`, then the checks in the game
-      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
+- [ ] **distribute** LMASTER classic in the LMASTER-Mod repository: a
+      fourth patch and manifest beside lite, full and max (the edition
+      is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
+      its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
 - [ ] **write** The player editor's text in French, German, Italian
       and Spanish, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):

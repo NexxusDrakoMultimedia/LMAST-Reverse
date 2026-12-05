@@ -69,8 +69,8 @@ the integrity descriptor's size table change, and the UDF end anchor moves
 to the new last sector. Files outside DATA.CVM keep their size.
 
 The Japanese release (SLPM_663.16) takes the same switches, so lmaster-lite,
-lmaster-full and lmaster-max build for it (full and max with --copies and
---dat DAT_JP; realism matches the pack against the Japanese textures).
+lmaster-classic, lmaster-full and lmaster-max build for it (classic, full
+and max with --copies and --dat DAT_JP; realism matches the pack against the Japanese textures).
 third-tier is ported there, but its rules text stays as the Japanese game
 has it. Each switch gives its bytes
 as PAL offsets; on a Japanese disc they are found in its executable and
@@ -90,9 +90,13 @@ and --mod takes names of any level, comma-separated (or repeated).
 `switches` prints the editions, groups and switches.
 Editions: --mod lmaster-lite (or lmaster) is the LMASTER Mod's fixes,
 the groups training-fixes, injury-fixes, restorations, club-fixes,
-match-fixes, text-fixes and title-screen; --mod lmaster-full adds the groups
-leagues, names, stadiums, graphics, eras, players, full-fixes and saves, and --mod lmaster-max
-adds the difficulty groups harder-economy and balance to full. Full and
+match-fixes, text-fixes and title-screen; --mod lmaster-classic adds the
+groups names, stadiums, graphics, eras and players, everything that keeps
+a career's save as the retail game has it, both ways (DOC/LMASTER_MOD.md#the-switch-levels);
+--mod lmaster-full adds the groups leagues, stadium-capacity, full-fixes
+and saves to classic, and --mod lmaster-max
+adds the difficulty groups harder-economy and balance to full. Lite and
+classic save where the retail game does. Full and
 max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
 both in -V.
@@ -110,7 +114,7 @@ tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
-(special-stadium, real-grounds, sponsor-boards), saves (mod-saves),
+(real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
 graphics (realism, modern-font, wide-money), eras (club-eras, club-kits), players
 (player-editor), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher), combination-candidates (pattern-variants,
@@ -4284,8 +4288,9 @@ def target_sponsor_boards(file, data, old):
 # look of the right grounds
 # (STADIUM/BUILD_STADIUM.TBB, no copies), real_grounds_stadiums their
 # bands, and real_grounds_clubs points each club record at its ground
-# (SRC/grounds.csv). The 100,000 band is 96-101, so it turns on
-# special-stadium.
+# (SRC/grounds.csv). Camp Nou goes on 96-101, the Special stadium's ids:
+# 100,000 with special-stadium (full and max), the retail 110,000 without
+# it (classic).
 BUILD_STADIUM_FILE = "STADIUM/BUILD_STADIUM.TBB"
 def target_real_grounds(file, data, old):
     """A PLRESOURCESIM.PAC, STADIUM_DATA.TBB or BUILD_STADIUM.TBB target
@@ -7208,8 +7213,10 @@ def banner_version_text():
 
 
 def edition_title(mods):
-    """"Max", "Full" or "Lite" when `mods` holds that whole edition, else "Custom"."""
-    for name, title in (("lmaster-max", "Max"), ("lmaster-full", "Full"), ("lmaster-lite", "Lite")):
+    """"Max", "Full", "Classic" or "Lite" when `mods` holds that whole edition
+    (the biggest one it holds), else "Custom"."""
+    for name, title in (("lmaster-max", "Max"), ("lmaster-full", "Full"),
+                        ("lmaster-classic", "Classic"), ("lmaster-lite", "Lite")):
         if set(SWITCH_GROUPS[name]) <= set(mods):
             return title
     return "Custom"
@@ -7806,8 +7813,7 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor}
 SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor")
-SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "real-grounds": ("special-stadium",),
-                  "fresh-clubs": ("rested-clubs",)}
+SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
                                                   "tier-uids", "one-season-end", "tier-menu")}
 # Merged on 2026-11-19: switches that needed each other are one switch (the
@@ -7847,7 +7853,8 @@ GROUPS = (       # (name, title, switches)
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),
-    ("stadiums", "Stadiums", ("special-stadium", "real-grounds", "sponsor-boards")),
+    ("stadiums", "Stadiums", ("real-grounds", "sponsor-boards")),
+    ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "wide-money")),
     ("eras", "Club eras", ("club-eras", "club-kits")),
     ("players", "Edit players", ("player-editor",)),
@@ -7862,19 +7869,26 @@ GROUPS = (       # (name, title, switches)
 # carries on under it as on the retail disc; and since 2026-12-05 the other way
 # too: a career saved under lite loads and plays on the retail disc, so no lite
 # switch stores what the retail game can't handle (a fix that does goes in
-# full-fixes, as salesman-coach did). LMASTER full adds the leagues
+# full-fixes, as salesman-coach did). LMASTER classic adds to lite every
+# group that keeps a career's save as the retail game has it, both ways:
+# the real names, the stadiums, the graphics, the club eras and the edit
+# players (DOC/SAVE_SAFE_EDITION_PLAN.md, Nexxus's plan, 2026-12-05). A
+# later switch that is safe both ways goes in classic by default.
+# LMASTER full adds the leagues
 # (the third tier, which changes the schedules, and the national cups' turns),
-# the real names, the stadiums, the graphics, the club eras and its own saves;
+# the Special stadium's capacity, the special coach's fix and its own saves;
 # LMASTER max adds the difficulty groups to it (Nexxus's split, 2026-10-27).
 # Full and max save careers under their own letters (SAVE_LETTERS), so neither
 # mixes with the retail game's.
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
-FULL_GROUPS = LITE_GROUPS + ("leagues", "names", "stadiums", "graphics", "eras", "players",
-                             "full-fixes", "saves")
+CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players")
+FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),
+    ("lmaster-classic", "LMASTER classic (lite, names, stadiums, graphics, eras; retail saves)",
+     CLASSIC_GROUPS),
     ("lmaster-full", "LMASTER full (lite, third tier, names, graphics, eras; F saves)",
      FULL_GROUPS),
     ("lmaster-max", "LMASTER max (full and the difficulty groups; M saves)",
