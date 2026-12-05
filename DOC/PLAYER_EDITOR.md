@@ -121,9 +121,27 @@ or CB, and comes out with the template's own positions
 (**confirmed**).
 
 The legend check is called once, in the build from scratch
-(`YRSTPRG.REL 0x3010`). Whether a *Virtua Pro Football* player loaded
-in the editor reaches it isn't traced
-([Still unknown](#still-unknown)).
+(`YRSTPRG.REL 0x3010`). A *Virtua Pro Football* player loaded in the
+editor never reaches it (**confirmed**, [The editor's
+steps](#the-editors-steps)), so an imported player whose name is a
+legend's stays the player he was in VPF.
+
+### The editor's steps
+
+The editor is a state machine: its step is the work's `+0x190`, and
+each step's function sets the next (**confirmed**, `YRSTPRG.REL`). The
+first question (`0x2778`) sets step 4 on Yes; on No, the Japanese
+release goes on to the build (step 9) and the PAL release to step 22,
+the end (`0x27f0`, which `--mod player-editor` writes back to 9).
+
+| Path | Steps |
+|---|---|
+| Build from scratch (No) | 9 … 11, then 12 (`0x2fa0`: the first build driver, with the legend check, `0x3010`), 13 (`0x3078`: the second, items and club-rank factor, `0x30fc`), 14 (`0x3180`), 15 |
+| VPF import (Yes) | 4 (`0x2828`: loads a resource), 5 (`0x28e0`: the memory card's edit-player list, `CMemoryCardEditPlayerList_Task`), 6 (`0x2968`: `GetEditPlayerData` copies the VPF player into the work at `+0x1a4`; step 22 if it fails), 7 (`0x29f0`: sets his looks from it), 8 (`0x2af0`), then 15 |
+
+So the import skips steps 9 to 14: no legend check, no items and no
+club-rank factor. The player comes into the club as his VPF record
+gives him.
 
 ### Who the legends are
 
@@ -200,6 +218,8 @@ in [`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names).
 | `0x1ba58` | (legend template) | copies table 26's row into the `PlPbase`, byte by byte ([The template](#the-template-table-26)) |
 | `0x33d20`, `0x33da0` | (data) | 16 {row byte, skill} and 22 {row byte, play style} pairs for `0x1ba58`: bytes 38–53 skills 0–15, 54–75 styles 1–22 |
 | `0x3010` | (build from scratch) | the one call of the legend check |
+| `0x2778`, `0x27f0` | (first question) | Yes sets step 4 (the VPF import); No sets step 22 on PAL, 9 on the Japanese release |
+| `0x2968`, `0x2af0` | (VPF import, steps 6 and 8) | `GetEditPlayerData` fills the work's `+0x1a4`; step 8 goes on to step 15, past the build's steps 9 to 14 |
 | `SLES 0x5319a0`, `0x5319b0` | `plMisc_Apos2Pos` | the position groups the check compares |
 
 ## Editing
@@ -240,9 +260,6 @@ The other 98 legends haven't each been tried.
 
 ## Still unknown
 
-- Whether a *Virtua Pro Football* player loaded in the editor goes
-  through the legend check (only the build from scratch is seen to
-  call it, at `0x3010`).
 - What the third hundred of names (9200–9299) is for: for the real
   players it repeats the surname, for the *Captain Tsubasa* rows it
   holds a third spelling.
