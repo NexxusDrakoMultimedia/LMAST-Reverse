@@ -291,13 +291,13 @@ chosen folders are seen on a disc in the game.
       sheet has 19 positions in three sets: the four broad ones, a
       9-position set and a 13-position set (UV records at SLES
       `0x399cc0`, group starts at `0x39a728`; the cells must not move).
-      Three options, any of which could be a switch:
+      Three options; Nexxus's choice (2026-12-06) is (a) and (c):
       (a) redraw the letters in Roboto Condensed, the modern-font face,
       as a same-size `svr.py replace` plus `csp.py replace`;
       (b) use the Japanese badges, which are already on the PAL disc as
       `GP_ICON0.CSP` entry 1 (byte-identical to every Japanese slot):
       copy that entry into the English slot; it reads SB for FB, OM for
-      AM and CAP for CPT;
+      AM and CAP for CPT (not chosen: it looks much the same as now);
       (c) show a player's detailed main position with the 9- or
       13-position badges where the game shows only the broad four.
       Still to find: which screens draw which set
