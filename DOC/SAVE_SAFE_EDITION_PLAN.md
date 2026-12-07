@@ -82,7 +82,7 @@ then on.
 | crest-layers | both ways | **confirmed** (2026-12-05): the save holds your crest built, with its accessories, and every screen and the match draw that; only the club editor looks the layer keys up in `EDIT_EMBLEM.TBB` ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-crest-structures)) |
 | sponsor-rounding | both ways | a fee is rounded where it is set (`SIMPRG.REL 0x1690c0`, `0x1691c8`, `0x1692d4`); a saved fee is a plain value in range either way |
 | rival-manager | both ways | the rival's manager is picked at career start; any of the four is a retail manager |
-| press-tendency, computer-subs, match-policy, strong-tactics, through-balls | both ways | match code |
+| press-tendency, computer-subs, match-policy, strong-tactics, through-balls, dribble-touchline, chase-nearest | both ways | match code (the last two `GAMEPRG.REL` only; in lite from 0.8.0, Nexxus's choice, 2026-12-08) |
 | pattern-repeats | both ways | match code; it changes the draws of the saved seed `g_gameSeed`, so a career takes another course, which nothing checks |
 | vpf-styles, vpf-positions | both ways | the imported player's styles and positions are stored in the retail fields with retail values (13 is "none") |
 | injury-lines, sponsor-negotiation | both ways | restorations from the Japanese release's code; the negotiated fee is stored like any fee ([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md)) |

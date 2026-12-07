@@ -106,7 +106,8 @@ injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers,
 sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
-strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions),
+strong-tactics, through-balls, dribble-touchline, chase-nearest,
+pattern-repeats, vpf-styles, vpf-positions),
 text-fixes (retail-text),
 title-screen (title-banner),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
@@ -118,9 +119,8 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 easter-eggs (nexxus-sponsors),
 graphics (realism, modern-font, modern-badges, wide-money), eras (club-eras, club-kits, sponsor-eras),
 players (player-editor), full-fixes (salesman-coach), and test-tools
-(skip-tutorial, launcher), combination-candidates (pattern-variants,
-basic-combinations) and match-candidates (dribble-touchline, chase-nearest), which are
-in no edition.
+(skip-tutorial, launcher) and combination-candidates (pattern-variants,
+basic-combinations), which are in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -8160,10 +8160,10 @@ SWITCHES = (
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
      "Match (under test): 11 basic combinations no team draws join their sets"),
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
-     "Match (under test): a dribble stays 3 m inside the lines, so a throw-in's "
+     "Match: a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
     ("chase-nearest", plan_chase_nearest, [GAME_FILE],
-     "Match (under test): a pass that runs past its receiver is chased by the "
+     "Match: a pass that runs past its receiver is chased by the "
      "team-mate who reaches it first (0.3 s sooner), not the receiver across the pitch"),
     ("computer-subs", plan_computer_subs, [GAME_FILE],
      "Substitutions: a computer side takes off its tired players, stamina "
@@ -8433,10 +8433,10 @@ GROUPS = (       # (name, title, switches)
       "rested-clubs", "crest-layers", "sponsor-rounding")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
-      "through-balls", "pattern-repeats", "vpf-styles", "vpf-positions")),
+      "through-balls", "dribble-touchline", "chase-nearest", "pattern-repeats", "vpf-styles",
+      "vpf-positions")),
     ("combination-candidates", "Combination candidates (under test)",
      ("pattern-variants", "basic-combinations")),
-    ("match-candidates", "Match fixes (under test)", ("dribble-touchline", "chase-nearest")),
     ("text-fixes", "Text fixes", ("retail-text",)),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

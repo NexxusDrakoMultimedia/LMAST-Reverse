@@ -589,14 +589,14 @@ You can build the mod in three editions from named switches
       pitch's bounds now mapped
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#the-throw-in),
       [`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
-- [x] `--mod dribble-touchline` (group `match-candidates`, under test,
+- [x] `--mod dribble-touchline` (now in `match-fixes`, lite, from 0.8.0; under test,
       2026-12-05): a dribble's short look-ahead must end 3 m inside the
       lines, so a throw-in's receiver can't push the ball straight out.
       Four words in the dribble's validity, checked from four angles
       and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
-- [x] `--mod chase-nearest` (group `match-candidates`, under test,
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
+- [x] `--mod chase-nearest` (now in `match-fixes`, lite, from 0.8.0; under test,
       2026-12-05): a pass in flight is chased by the team-mate who
       reaches it 0.3 s sooner than its receiver, not by the receiver
       across the pitch. The cause was traced from Nexxus's states (the
@@ -604,7 +604,7 @@ You can build the mod in three editions from named switches
       team-mates), as Ohayoghurt suggested; 34 words in an unused
       method, checked over 14 states and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
 - [x] `--mod sponsor-rounding` (lite, in `club-fixes`, 2026-12-05):
       every sponsor's and supplier's fee is rounded to the nearest £20,000 where the
       candidate list sets it, so the negotiation's "Bid" input can reach

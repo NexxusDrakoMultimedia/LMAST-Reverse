@@ -222,8 +222,8 @@ from the duty rule alone.
 
 ## Editing
 
-**`--mod dribble-touchline`** (group `match-candidates`, in no edition
-while it is tested; whole disc image only) keeps a dribble 3 m inside
+**`--mod dribble-touchline`** (group `match-fixes`, so lite and up,
+Nexxus's choice, 2026-12-08; whole disc image only) keeps a dribble 3 m inside
 the lines. The short look-ahead test (`0xe3d10` to `0xe3d20`) now
 reads the look-ahead at `sp+0x30` itself instead of its copy at
 `sp+0x10`, which nothing else reads, and the two freed words load a
@@ -252,8 +252,8 @@ after the touch, so −30 is close to the least that works and −40 is
 the next step if a test shows balls still going out. The test is in
 [`TESTING.md`](../TESTING.md#parameters).
 
-**`--mod chase-nearest`** (group `match-candidates`, in no edition
-while it is tested; whole disc image only) sends the team-mate who
+**`--mod chase-nearest`** (group `match-fixes`, so lite and up,
+Nexxus's choice, 2026-12-08; whole disc image only) sends the team-mate who
 would reach a pass in flight first after it, instead of the receiver,
 when he is clearly sooner. Where the duty function has just taken the
 receiver as the collector (`0xb444c`), the branch to the shared code

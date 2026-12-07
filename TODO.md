@@ -38,13 +38,7 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
-   request, 2026-12-05), so the switches under test (`chase-nearest`,
-   `through-balls`, `dribble-touchline`) are seen in context and don't
-   clash, before each joins an edition
-   ([the task](#the-lmaster-mod),
-   [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-2. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
+1. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
    2026-12-05): it launches with LMASTER 0.8.0, when Nexxus decides.
    LMASTER-Mod already lists the edition (its `release.toml`, README
    and changelog); left are classic's save checks in `TESTING.md` and
@@ -286,7 +280,7 @@ chosen folders are seen on a disc in the game.
       captain and set-piece badges and the shirt-number digits in Roboto
       Condensed and the detailed main position on the player's detail
       page, on both releases. Play the checks of
-      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-max1.iso`
+      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-max3.iso`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
@@ -415,7 +409,7 @@ aside, and every switch works on the Japanese release.
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
       checked by emulation. Left: everything in the game, on
-      `LMAST-test-max1.iso` ([`TESTING.md`](TESTING.md#newer-switches),
+      `LMAST-test-max3.iso` ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] **write** The Nexxus sponsors on the Japanese release: its
       packs already hold 233 logos (entry 232 is its own `sup_901`),
@@ -469,7 +463,7 @@ aside, and every switch works on the Japanese release.
       (Nexxus's choice, 2026-12-05: they restore unused records), else
       full
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
-- [ ] **test** The combination candidates on `LMAST-test-chase.iso`:
+- [ ] **test** The combination candidates on `LMAST-test-max3.iso`:
       `combiwatch.py watch pine` through a match, judging each new
       record as it starts ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **write** The 32 dialogue categories cut before both releases
@@ -498,15 +492,15 @@ are menu and data problems; the match bugs come after them.
       paused as the pass is chosen
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
-- [ ] **test** Who chases a pass: `--mod chase-nearest` (group
-      `match-candidates`) sends the team-mate who reaches a pass in
-      flight 0.3 s sooner than its receiver; watch passes that run on
-      on `LMAST-test-chase.iso`
+- [ ] **test** Who chases a pass: `--mod chase-nearest` (lite, in
+      `match-fixes`) sends the team-mate who reaches a pass in flight
+      0.3 s sooner than its receiver; watch passes that run on on
+      `LMAST-test-max3.iso`
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
-      both halves on `LMAST-test-chase.iso`
+      both halves on `LMAST-test-max3.iso`
       ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
@@ -526,8 +520,8 @@ are menu and data problems; the match bugs come after them.
       decision
       ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
-      (group `match-candidates`) keeps a dribble 3 m inside the lines;
-      watch throw-ins and wing play on `LMAST-test-chase.iso`
+      (lite, in `match-fixes`) keeps a dribble 3 m inside the lines;
+      watch throw-ins and wing play on `LMAST-test-max3.iso`
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
@@ -539,6 +533,9 @@ are menu and data problems; the match bugs come after them.
       request, 2026-12-05): the roles, the duty function `0xb42f0`, the
       plays and how they hand the ball on, so the three traced bugs are
       seen in context and the switches that change them don't clash.
+      Those switches are in lite from 0.8.0 (Nexxus's choice,
+      2026-12-08), so this review now follows them rather than gating
+      them.
       It includes who else reads the header's named receiver (`+0x14`),
       which `chase-nearest` leaves set
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))

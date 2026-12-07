@@ -39,7 +39,7 @@ level:
 | `injury-fixes` | injury-value, injury-row | yes | yes | yes | yes |
 | `restorations` | injury-lines, sponsor-negotiation, mobile-site | yes | yes | yes | yes |
 | `club-fixes` | season-status, pr-cycle, overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers, sponsor-rounding | yes | yes | yes | yes |
-| `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes | yes |
+| `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, dribble-touchline, chase-nearest ([below](#throw-ins-and-chases)), pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes | yes |
 | `text-fixes` | retail-text ([below](#retail-text-fixes)) | yes | yes | yes | yes |
 | `title-screen` | title-banner ([below](#title-banner)) | yes | yes | yes | yes |
 | `leagues` | league-balance, national-cups, third-tier | – | – | yes | yes |
@@ -56,7 +56,6 @@ level:
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | – | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
-| `match-candidates` (title "Match fixes (under test)") | dribble-touchline, chase-nearest ([below](#match-candidates)) | – | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
 each other are one switch, as the rule above says, so five old names
@@ -2632,7 +2631,7 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   (the digit cells against the build's UV table; the routine's words
   emulated over all 6,859 position triples, 0 differences from the
   table above; both releases), and the packs, copies and words read
-  back from built discs (`LMAST-test-max1.iso`, 2026-12-06). **Not
+  back from built discs (`LMAST-test-max3.iso`, 2026-12-08). **Not
   tested in PCSX2 yet** ([`TESTING.md`](../TESTING.md)).
 
 ## Wide money
@@ -2855,12 +2854,13 @@ base move or its alternative, and every team's basic draw picks 8 of
 which is how the test judges them
 ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
 
-## Match candidates
+## Throw-ins and chases
 
-`dribble-touchline` and `chase-nearest` are the group
-`match-candidates`, in no edition until each is seen working in the
-game; after a passing test each fits `match-fixes` (lite), since
-neither changes save data.
+`dribble-touchline` and `chase-nearest` are in `match-fixes`, so every
+edition from lite up has them (Nexxus's choice, 2026-12-08, for 0.8.0,
+ahead of their test in the game). Both change only `GAMEPRG.REL`'s
+match code and store nothing in a save, so they keep lite's rule that a
+career loads on the retail disc and back.
 
 `dribble-touchline` stops a
 throw-in's receiver pushing the ball straight out over the touchline:

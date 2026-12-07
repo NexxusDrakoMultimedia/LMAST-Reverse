@@ -174,7 +174,7 @@ match AI behaves.
       condition policy's new plan is seen, Nexxus's 0.7.0 report,
       2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] Side 1's through balls, `--mod through-balls`
-      (on `LMAST-test-chase.iso`, which the chase check below builds;
+      (on `LMAST-test-max3.iso`, the max test disc with everything;
       through-balls is in lite, so every max disc has it): watch a whole
       match and count, for each club in each half, the passes played
       into the space behind the defence for a runner. On the retail
@@ -185,8 +185,8 @@ match AI behaves.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The combinations the retail game never loads,
       `--mod pattern-variants,basic-combinations`
-      (on `LMAST-test-chase.iso`, which has both candidate groups; the
-      chase check below builds it), with PCSX2's PINE
+      (on `LMAST-test-max3.iso`, the max test disc with everything,
+      which has the combination candidates too), with PCSX2's PINE
       on and no EE overclock. Start the match from a memory-card save
       or a state taken in the club menus, never from a state taken in
       a match (the records are chosen at match setup). Match setup
@@ -221,8 +221,9 @@ match AI behaves.
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
 - [ ] Throw-ins that go out (`--mod dribble-touchline`, group
-      `match-candidates`). The disc is `LMAST-test-chase.iso`, which the
-      chase check below builds. Save states from an older disc can't be
+      `match-fixes`, lite and up). The disc is `LMAST-test-max3.iso`,
+      the max test disc with everything of the
+      [modern badges](#modern-badges) checks. Save states from an older disc can't be
       used: a match must start on this disc. Watch:
       1. Throw-ins near your opponents' and your own halves: does the
          receiver still push the ball straight out? Note what he does
@@ -234,15 +235,10 @@ match AI behaves.
       3. In front of goal: does any carrier freeze in the last few
          metres before the goal line?
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
-- [ ] Who chases a pass (`--mod chase-nearest`, group
-      `match-candidates`). The disc is `LMAST-test-chase.iso`, LMASTER
-      max with both candidate groups (built 2026-12-05 with `python
-      SRC/patch_disc.py patch "<the PAL image>" LMAST-test-chase.iso
-      --mod lmaster-max,combination-candidates,match-candidates
-      --copies --dat DAT --realism ../LMAST-Realism --font
-      "<RobotoCondensed[wght].ttf>" --test-build`; PCSX2 CRC
-      `100A87ED`; its `GAMEPRG.REL` read back with the new words). It
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
+- [ ] Who chases a pass (`--mod chase-nearest`, group `match-fixes`,
+      lite and up). The disc is `LMAST-test-max3.iso`, the max test disc
+      with everything of the [modern badges](#modern-badges) checks. It
       saves in max's folders, so a max career carries on. Watch a few
       matches:
       1. A pass that runs past its receiver or stops on the far side:
@@ -254,7 +250,7 @@ match AI behaves.
       3. Two players near a loose ball: does one go for it, or do they
          take turns starting and stopping?
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#match-candidates))
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match
@@ -475,7 +471,8 @@ results go into
       [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
       The disc is `LMAST-test-cups2.iso` (built 2026-12-05 with `python
       SRC/patch_disc.py patch "<the PAL image>" LMAST-test-cups2.iso
-      --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
+      --mod lmaster-max,combination-candidates --copies --dat DAT --realism
+      ../LMAST-Realism
       --font "RobotoCondensed[wght].ttf" --test-build`; PCSX2 CRC
       `100A87ED`; its cups read back with no crossed ties and no tie on
       the row of the tie on its left). Seen on the first rebuild,
@@ -729,7 +726,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
 - [ ] Stadium boards by sponsor tier (`--mod sponsor-boards`, in the
-      `stadiums` group; the test disc is `LMAST-test-max1.iso`, the max
+      `stadiums` group; the test disc is `LMAST-test-max3.iso`, the max
       test disc with everything of the [modern badges](#modern-badges)
       checks). In
       matches at a big ground (60,000 or more) and a small one (15,000
@@ -749,10 +746,11 @@ never with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; the test disc is
-      `LMAST-test-max1.iso`, a max test build with everything, the same
+      `LMAST-test-max3.iso`, a max test build with everything, the same
       disc as the [modern badges](#modern-badges) checks:
-      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-max1.iso
-      --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
+      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-max3.iso
+      --mod lmaster-max,combination-candidates --copies --dat DAT --realism
+      ../LMAST-Realism
       --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos
       ../LMASTER-Mod/logos --test-build`). *Short* for
       the first part: a new career starts with Nexxus Drako Gaming signed
@@ -919,7 +917,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
       `--mod transfer-fees` or `lmaster-max`
       ([`ECONOMY.md`](DOC/ECONOMY.md#transfer-fees))
 - [ ] The moving advert board at the last ground (`--mod moving-boards`,
-      in the `club-fixes` group; the disc is `LMAST-test-max1.iso`,
+      in the `club-fixes` group; the disc is `LMAST-test-max3.iso`,
       built 2026-12-06): in a
       career with the moving board bought and a level-4 stadium, check
       that the rotating electric boards show at home games, then buy the
@@ -938,11 +936,11 @@ digits in Roboto Condensed and shows a player's main position in detail
 on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
 [`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
-`LMAST-test-max1.iso`, a max test disc with everything (the same disc
+`LMAST-test-max3.iso`, a max test disc with everything (the same disc
 as the Nexxus sponsors check):
 
 ```bash
-python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max1.iso --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
+python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-max,combination-candidates --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
 ```
 
 - [ ] *Short.* The shirt numbers in Roboto Condensed: on the squad list
