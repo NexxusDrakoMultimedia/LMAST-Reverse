@@ -45,6 +45,13 @@ assumes they are being done.
    moving LMASTER-Mod's pin to an LMAST-Reverse commit with classic
    ([the task](#the-lmaster-mod),
    [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
+2. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+   request, 2026-12-05), after 0.8.0 is released (Nexxus's choice,
+   2026-12-08), so `chase-nearest`, `through-balls` and
+   `dribble-touchline`, in lite from 0.8.0, are seen in context and
+   don't clash
+   ([the task](#the-lmaster-mod),
+   [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 
 ## The goals, and what each still needs
 
@@ -534,8 +541,7 @@ are menu and data problems; the match bugs come after them.
       plays and how they hand the ball on, so the three traced bugs are
       seen in context and the switches that change them don't clash.
       Those switches are in lite from 0.8.0 (Nexxus's choice,
-      2026-12-08), so this review now follows them rather than gating
-      them.
+      2026-12-08); the review comes after that release.
       It includes who else reads the header's named receiver (`+0x14`),
       which `chase-nearest` leaves set
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
