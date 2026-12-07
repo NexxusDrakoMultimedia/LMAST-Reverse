@@ -79,7 +79,7 @@ switch `tier-menu` was folded into `third-tier` the same way
 
 ## The LMASTER seed
 
-Every random choice in LMASTER full and max comes from one 32-bit seed,
+Every random choice in LMASTER classic, full and max comes from one 32-bit seed,
 `0x31031996` (Nexxus's choice, 2026-11-19), so a build is the same every
 time, on any machine and any Python. LMASTER lite has no random choices and
 does not use it. `lmseed.py` holds the seed and a small generator of its own
@@ -298,7 +298,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Play styles of an imported Virtua Pro Football player | bug (a compare function that subtracts pointers) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record): the import's qsort compare (`SAVEPRG.REL 0x3df00`) never reads the ratings, so slot t keeps style t when rated 70+, and 18 of the 22 VPF styles never come in; G.Binns, rated 86 in a style that doesn't count, came in with none | `--mod vpf-styles`: the compare's 4 words load both ratings and return b − a through the tail of the executable's `strcmp`, and one more rates style 0 ("none") at 0 in the sorted copy so it never takes a slot ([`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record)) | restored, tested in PCSX2: an edited V. Drake came in with four styles in slots 1–4 where the retail import gives one |
 | The moving advert board (advert slot 4) doesn't show at the last ground | bug (data), in PAL | [`STADIUM_DIR.md`](STADIUM_DIR.md#the-request-in-a-match): the style needs boards 43 and 52 on in the ground's row, and the level-4 rows (ids 96–101, the ones `CONV_INFO_BUILD` reaches; the seventh `ho04a` row, 117, isn't in that table and is left as it is) have them off and the LCD set on | `--mod moving-boards` (lite): bytes 42–69 of those rows made like the level-3 grounds' (plain boards on, LCD set off), so the moving board and the LCD board each change something at every level. Computer clubs' level-4 grounds show the plain boards too. 96 bytes in `BUILD_STADIUM.TBB`, no copies | built 2026-11-10 as `LMAST-test-boards.iso`, not yet tested in PCSX2 (Nexxus's report, 2026-11-10) |
 | Retail text: wrong leagues in two Game Over conditions, the Spanish intro's club count, "AL-Hyde" | broken text, in PAL | [Retail text fixes](#retail-text-fixes) | `--mod retail-text` (lite): the messages' own text in `MES.PAC`, and the name's `STATIONMES` copies | tested in PCSX2 with the real names on `LMAST-test-names.iso` (Nexxus's report, 2026-10-30) |
-| Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`, and Bayern's keeper as Oliver Kahn in the player database (2026-12-03; built and read back on both releases; seen as "Oliver Kahn" on every screen Nexxus looked at, Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05); `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
+| Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (classic, full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`, and Bayern's keeper as Oliver Kahn in the player database (2026-12-03; built and read back on both releases; seen as "Oliver Kahn" on every screen Nexxus looked at, Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05); `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
 | Crest presets 4–11 in three tables | broken data (a missing byte) | [`EMBLEM_DIR.md`](EMBLEM_DIR.md): tables 93, 101, 105 of `EDIT_EMBLEM.TBB` | record 4 rewritten as `04 00`, its accessory and the 8 bytes after the stray `00` (adding the key alone would make it 13 bytes), so every table is 12 whole records; the file keeps its size. `--mod crest-layers` (lite), through `emblem.py fixlayers`; the Japanese file is the same | built and read back on both releases (2026-12-03). Not yet seen in the game ([`TESTING.md`](../TESTING.md#data)) |
 | The rival's manager by style | bug (wrong register), in both releases (Japanese `0x25e8e8`) | [`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#the-rival-club-tables-6-7-and-8): the loop at `0x25e6d0` finds the record for the rival's style, but its load reads record 0, so the rival always gets H.Raphanel (898), never I.Ricardo (1,970), L.Alfano (1,247) or L.Nobili (1,246) | one instruction at `0x25e6d8`: `lw $s3, 8($a0)` (`8c930008`) becomes `lw $s3, 4($v1)` (`8c730004`). The rival's style is already the opposite of yours (`0x5531e0`), so its manager then matches it. `--mod rival-manager` | fixed, tested in PCSX2 (Nexxus's report): in a new Teamwork career in England, the rival SC Dunstable's Information screen showed a different policy area (the big blue area on the right, which follows the manager) from the unpatched game. The game never shows the rival manager's name. The other three styles weren't tried |
 | The press tendency counts only as 0 or 1 | bug (a constant), in both releases | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-tendencies): both press readers clamp a player's level to a per-side cap, which a career match leaves at its constructor's 2 (`GAMEPRG.REL 0x74320`), and each reader turns 2 into the cap 1 with a `movz` in the delay slot after setting 4, so levels 2–4 act as 1 | `movz $s0, $a1, $v0` (`0x9a474`, `00a2800a`) and `movz $s0, $a3, $v0` (`0x9a52c`, `00e2800a`) become `nop`, which keeps the cap 4 for all five levels. `--mod press-tendency` (lite) | **Checked over PINE** in a German league match on `LMAST-test-season2.iso` (2026-10-31): both readers' words read 0 (`nop`) in memory, with the caps at `02` as expected. A first version patched the cap's setter `0x74380` instead, which a career match never runs: its word was in memory and both caps still read 2. **Tested in PCSX2** by eye (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): Nexxus's own club closes down a lot harder than on the retail disc |
@@ -317,7 +317,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Side 1's through balls | bug (a missing negation), in both releases (Japanese `GAMEPRG.REL 0xdf474`, `0xdca80`, `0xdcdb8`, `0xdd0c0`) | [`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2): the front and killer passes take a kick only if its target y lies beyond the defenders' line (`match +0x10410`); for side 1 they negate the line but not the target, though their own checks (`0xdf268`) negate both, so the club in slot 1 (one club in each half, as the clubs swap slots) takes no through ball | four loops of five words, `GAMEPRG.REL 0xdfc3c` (front pass) and `0xdd248`, `0xdd580`, `0xdd888` (killer pass): `beqz side; lwc1 line; neg.s; c.olt.s line, y; nop` becomes `lwc1 line; beql side, $zero, +2; c.olt.s line, y; c.olt.s y, line; nop`. Side 0 runs the retail compare in the branch's delay slot; side 1 compares y < line, which is −line < −y. Both keep one instruction between the compare and its `bc1tl`. `--mod through-balls` (lite) | built 2026-12-04 and read back by disassembly; `gamever` finds all four loops on the Japanese build. Not yet seen in the game ([`TESTING.md`](../TESTING.md#parameters)) |
 | Goalkeeping aptitude of imported VPF players | bug (unset fields left at 0), in PAL (the Japanese release has no import) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record), found by Ohayoghurt: the import stores only the first of a player's three positions (`SAVEPRG.REL 0x3ebc4`, `0x3ebd0`); the other two stay 0, the goalkeeper's cell, instead of 13 (none), and each gives the goalkeeper cell one more level, so every imported outfield player has goalkeeping level 2 | `--mod vpf-positions`: the main-position picker the import runs just before (`0x3ddc8`, its only caller `0x3ebb4`) loses its 9-case jump table (`0x547c0`): the same cells are worked out in a few words (3*i*/2 for an even index *i*, 3(*i* − 1)/2 + 1 for an odd one, plus 1 when the player leans right), and the words saved write 13 to positions 2 and 3 of the edit work (`+0x24`, `+0x28`) and the `PlPinfo` (`+0x1b8`, `+0x1bc`), through the caller's `$s1` and `$s5`. 19 words at `0x3de48`; the two relocated words of the table's address (`0x3de58`, `0x3de60`) stay as they are. Players imported before the fix keep the extra level in the save | restored, tested in PCSX2 (Nexxus's report, 2026-11-01): on `LMAST-test-vpfpos.iso` (this switch alone) G.Binns, a forward, came in with only his forward cell lit and the goalkeeper box dark. The old and new picker were also run in a small MIPS simulator for all 9 indices and both leanings: the same cell every time, and all four positions set to 13 |
 | Coach's training plan by policy | broken data (rows out of step with the names), in both releases (Japanese `SIMPRG.REL 0x224d70`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): the plan has 6 rows (`SIMPRG.REL 0x228cc0`) for 8 training policies; man-marking (3) gets the physical row, physical (4) the formation row, and formation, condition and match practice (5–7) the match row | 8 rows in the code segment (`0xec300`): retail's six as they were, and two new ones for man-marking and condition (no free bytes follow the retail table). The clamp `slti`/`movz` at `SIMPRG.REL 0xf0850` becomes `lui`/`addiu $t8` to the new table, and the four row reads (`0xf085c`, `0xf08b0`, `0xf08fc`, `0xf0944`) add `$t8` instead of `$sp`. `--mod training-plan` (lite). Only the player's own club uses the plan (computer clubs train without it) | built and read back on both releases (2026-12-03; Japanese `0xef5a0`). The new rows' practices are a first proposal. **Tested in PCSX2** (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): the coach's plan for the condition policy reads Stamina, Speed, Stamina, Rest, Combination Play, Practice Game, Condition, Rest, not the retail plan. The man-marking row isn't reported |
-| The in-game player editor | cut from PAL's year start (the Japanese release offers it) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation): CheckActionPlayerData (`SAVEPRG.REL`) skips event 52, the offer to make a player, always with VPF Import off and with it on unless a VPF player was loaded | `--mod player-editor` (full and max): branch 0 at once whatever the setting (`0x45900`, `0x4590c`), so the offer comes as in the Japanese release, and No to the VPF load builds a player (`YRSTPRG.REL 0x27f0`) ([below](#the-player-editor)) | the offer, the build from scratch, the legends and a spoken call name ("Carter") tested in PCSX2 and all ten call-name groups opening (Nexxus's report, 2026-12-03); VPF Import on not yet tested |
+| The in-game player editor | cut from PAL's year start (the Japanese release offers it) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation): CheckActionPlayerData (`SAVEPRG.REL`) skips event 52, the offer to make a player, always with VPF Import off and with it on unless a VPF player was loaded | `--mod player-editor` (classic, full and max): branch 0 at once whatever the setting (`0x45900`, `0x4590c`), so the offer comes as in the Japanese release, and No to the VPF load builds a player (`YRSTPRG.REL 0x27f0`) ([below](#the-player-editor)) | the offer, the build from scratch, the legends and a spoken call name ("Carter") tested in PCSX2 and all ten call-name groups opening (Nexxus's report, 2026-12-03); VPF Import on not yet tested |
 
 ## Improvements
 
@@ -782,7 +782,7 @@ Other retail typos seen while making the name table, not fixed:
 
 ## Club kits
 
-`--mod club-kits` (LMASTER full and max) is one switch made of the four
+`--mod club-kits` (LMASTER classic, full and max) is one switch made of the four
 parts described in the sections below, which keep their own headings
 because each has its own tests: [Random sponsors](#random-sponsors) (a
 sponsor and a kit supplier on every club's kit, and the 114 clubs with
@@ -802,7 +802,7 @@ aliases of `club-kits`
 ## Random sponsors
 
 The sponsors part of `--mod club-kits` (before 0.6.0 the switch `random-sponsors`, in group
-`graphics` before 2026-11-19; in LMASTER full and max; built 2026-11-10; Nexxus's request) gives every club's kit a main
+`graphics` before 2026-11-19; in LMASTER classic, full and max; built 2026-11-10; Nexxus's request) gives every club's kit a main
 sponsor and a kit supplier, drawn again every season, and it also
 unlicenses the Italian, Spanish and Dutch clubs. In the retail game only
 your club (and the rival) show them: a computer club's kit request
@@ -917,7 +917,7 @@ rules and numbers are in [Kit standards](#kit-standards).
 
 ## Club eras
 
-`--mod club-eras` (group `eras`, in LMASTER full and max; built 2026-11-19;
+`--mod club-eras` (group `eras`, in LMASTER classic, full and max; built 2026-11-19;
 Nexxus's idea and choices; `cluberas.py`). Every computer club changes
 manager every 3 seasons, a third of the clubs each year, and the better
 clubs get the better managers, each club one of its own. A manager brings
@@ -1050,7 +1050,7 @@ third of the clubs each year) and a whole season of play.
 
 ## Kit eras
 
-The kit eras part of `--mod club-kits` (group `eras`, in LMASTER full and max;
+The kit eras part of `--mod club-kits` (group `eras`, in LMASTER classic, full and max;
 before 0.6.0 the switch `kit-eras`, which needed `random-sponsors`; built 2026-11-19; Nexxus's idea and every choice below;
 `kiteras.py`, with `kit_words` and `plan_kit_eras` in `patch_disc.py`).
 Every computer club changes kits each time its club era changes (the
@@ -1123,7 +1123,7 @@ logos have other counts in `SPONSOR_TEXTURE*.PAC`, [`JAPANESE_RELEASE.md`](JAPAN
 
 ## Kit standards
 
-The kit standard part of `--mod club-kits` (group `eras`, in LMASTER full and max;
+The kit standard part of `--mod club-kits` (group `eras`, in LMASTER classic, full and max;
 before 0.6.0 the switch `kit-standards`, which needed `kit-eras`; built 2026-11-19; Nexxus's idea and every rule below;
 `kiteras.py` `build_standards` and `std_table_bytes`, `std_words` and
 `plan_kit_standards` in `patch_disc.py`). Every computer club's kits
@@ -1269,7 +1269,7 @@ how the presets look in the club editor.
 
 ## Sponsor tiers
 
-The sponsor tiers part of `--mod club-kits` (group `eras`, in LMASTER full and max;
+The sponsor tiers part of `--mod club-kits` (group `eras`, in LMASTER classic, full and max;
 before 0.6.0 the switch `sponsor-tiers`, which needed `random-sponsors`; built 2026-11-19; Nexxus's idea and choices;
 `sponsortiers.py`, with `plan_sponsor_tiers` in `patch_disc.py`). The
 better the club, the bigger its main sponsor: a club's sponsor is drawn
@@ -1859,7 +1859,7 @@ switch that is off leaves its part zero.
 
 ## Real names
 
-`--mod real-names` (group `names`, in LMASTER full and max; built and
+`--mod real-names` (group `names`, in LMASTER classic, full and max; built and
 tested in PCSX2 on 2026-10-30) gives every league,
 competition, club and national team its real name of the game's era
 where the retail game uses a made-up one: Highbury as Arsenal, City as
@@ -2175,7 +2175,7 @@ Diaconsa, whose Realism crest is FC Rangers' (1981), is FC Rangers;
 Baki is Inter Baku and Baku is Qarabagh. The
 World Club Championship is a made-up tournament and
 keeps its name. AL-Hyde is Al-Sadd (Sadd Sports Club, Nexxus's report):
-"Al-Sadd" in full and max, while lite only fixes its casing to
+"Al-Sadd" in classic, full and max, while lite only fixes its casing to
 "Al-Hyde" ([Retail text fixes](#retail-text-fixes)). That leaves Doha,
 which had the Sadd crest: the
 only Qatari crest left in Realism's Middle East folder is Al-Gharafa's,
@@ -2401,11 +2401,11 @@ python SRC/stadium.py boards DAT                    # sponsor-boards' window and
 
 ## LMAST Realism on the disc
 
-`--mod realism` (group `graphics`, LMASTER full and max; Nexxus's choice,
+`--mod realism` (group `graphics`, LMASTER classic, full and max; Nexxus's choice,
 2026-11-07) puts the logos and match pictures of
 [LMAST Realism](https://github.com/NexxusDrakoMultimedia/LMAST-Realism),
 Nexxus's own PCSX2 texture pack, onto the disc, so they show without
-PCSX2's texture replacement. It is one switch, in full and max and not
+PCSX2's texture replacement. It is one switch, in classic, full and max and not
 lite, because it is an improvement and no fix.
 
 ```bash
@@ -2468,7 +2468,7 @@ logo gets a board of its own at your ground through
 
 ## Modern font
 
-`--mod modern-font` (group `graphics`, LMASTER full and max, not lite:
+`--mod modern-font` (group `graphics`, LMASTER classic, full and max, not lite:
 it changes the look and fixes nothing) draws the game's main text in
 Roboto Condensed (Nexxus's idea, 2026-11-13). The European languages
 draw all their text from one picture, `FONT_20_A`, through 214 glyph
@@ -2646,7 +2646,7 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
 
 ## Wide money
 
-`--mod wide-money` (group `graphics`, LMASTER full and max, not lite:
+`--mod wide-money` (group `graphics`, LMASTER classic, full and max, not lite:
 it changes the look and fixes nothing) shows up to 12 digits of euros
 and pounds, as the game already does for yen (Nexxus's request,
 2026-12-04). The retail game clamps the euro and pound amount it shows
@@ -2745,7 +2745,7 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
 
 ## The player editor
 
-`--mod player-editor` (group `players`, LMASTER full and max; built
+`--mod player-editor` (group `players`, LMASTER classic, full and max; built
 2026-12-03; whole disc image only) lets you make an edit player in the
 game's own editor, as in the Japanese release, whatever the game
 settings' VPF Import is set to. It is Nexxus's idea (2026-12-03). It

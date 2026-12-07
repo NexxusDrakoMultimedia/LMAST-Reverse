@@ -1098,7 +1098,7 @@ These were `**test**` tasks in `TODO.md` until 2026-11-21 (Nexxus's request: che
 - [ ] **test** Random sponsors and kit suppliers for the clubs you don't
       manage, drawn again every season (the poll went 4-0 for it,
       Nexxus, 2026-11-10), with the licensed leagues unlicensed. Done:
-      the sponsors part of `--mod club-kits` (full and max) sets them from the team
+      the sponsors part of `--mod club-kits` (classic, full and max) sets them from the team
       number and the season, unlicenses the 114 clubs with generated kits
       from `SRC/kits.csv`, and lets every club's kit draw its logos (the
       gate was at `0x2c54d8`); seen on Real Betis in PCSX2. Left: the

@@ -329,7 +329,7 @@ of the player editor's legend names (2000:9064-9264) are spelt right
 target gets the fixes in its own bytes; the Japanese release is left
 alone. See DOC/LMASTER_MOD.md#retail-text-fixes.
 
-real-names (LMASTER full and max) gives every league, competition, club
+real-names (LMASTER classic, full and max) gives every league, competition, club
 and national team its real name of the era, in the five European
 languages: realnames.py writes SRC/realnames.csv's names into MES.PAC's
 name lists and the English messages that mention a competition. The
@@ -348,7 +348,7 @@ biggest a club can build, hold 100,000 at each level instead of 110,000,
 and the match stadiums of such a ground (STADIUM_DATA 96-101) with it.
 See DOC/LMASTER_MOD.md#stadiums.
 
-real-grounds (LMASTER full and max) puts each club at a ground of its
+real-grounds (LMASTER classic, full and max) puts each club at a ground of its
 real 2005-06 capacity, rounded to 5,000 (SRC/grounds.csv), with a look to
 fit: your own ground's ladder up to 35,000 and at 50,000-60,000,
 STADIUM_DATA ids 102-118 for 20,000-30,000 (aw01a: 103, 105, 107),
@@ -368,19 +368,19 @@ advert boards afresh (BUILD_STADIUM.TBB), a fixed shuffle per stadium
 sponsor logos sorted by their sponsor's fee that slides with the ground's
 size, so the bigger grounds show the bigger sponsors (stadium.py boards);
 the retail grounds use 119 of the logos. The adidas board the match adds stays. moving-boards
-(LMASTER lite, full and max) makes the last ground's board switches like
+(every LMASTER edition) makes the last ground's board switches like
 the level before it (BUILD_STADIUM rows 96-101, bytes 42-69), so the
 moving board bought at an earlier ground still shows. See
 DOC/LMASTER_MOD.md#stadiums.
 
-crest-layers (LMASTER lite, full and max) mends the three short layer
+crest-layers (every LMASTER edition) mends the three short layer
 tables of EMBLEM/EDIT_EMBLEM.TBB (93, 101, 105: samples 20, 22 and 23,
 layer 1), whose record 4 lost its key and holds a stray byte, so the
 crest editor found nothing for keys 4-11 there (emblem.py
 fixlayers). The file keeps its size; no preset crest uses those keys.
 See DOC/EMBLEM_DIR.md#the-layer-tables-12143.
 
-club-kits (LMASTER full and max; with kit eras, the kit standard and the
+club-kits (LMASTER classic, full and max; with kit eras, the kit standard and the
 sponsor tiers it is one switch, the parts below the sponsors' code) gives the
 computer clubs' kits a
 main sponsor and a kit supplier, drawn again every season. In the retail
@@ -395,7 +395,7 @@ copies, uniform.apply_kits), since a licensed kit carries its sponsor in
 the texture. The code is PAL's; the Japanese release is left alone. See
 DOC/LMASTER_MOD.md#random-sponsors.
 
-realism (LMASTER full and max) puts LMAST Realism's crests and match
+realism (LMASTER classic, full and max) puts LMAST Realism's crests and match
 pictures in the texture packs (texmap.py apply, DOC/TEXMAP.md), with a
 2 px transparent edge on the licensed crests. The pack is not in the
 repository: --realism names its replacements folder (or the pack's
@@ -403,7 +403,7 @@ folder), else a LMAST-Realism clone beside this repository is used; an
 edition without the pack leaves the switch out. It needs --copies and
 --dat. See DOC/LMASTER_MOD.md#lmast-realism-on-the-disc.
 
-own-stadium (LMASTER full and max; whole disc image only) names your
+own-stadium (LMASTER classic, full and max; whole disc image only) names your
 club's stadium after you, "<your name> Stadium", where the game used your
 city: VarBuf_MakeMyStadium reads variable slot 0, not 3 (SLES 0x11eafc).
 
@@ -424,7 +424,7 @@ the first of the three positions, leaving the others 0 (GK) instead of
 13 (none). The main-position picker (DLL/SAVEPRG.REL 0x3ddc8) gets its
 9-case jump table replaced by the same cells worked out in a few words,
 and the words saved write 13 to the second and third positions of the
-edit work and the PlPinfo. player-editor (LMASTER full and max; whole
+edit work and the PlPinfo. player-editor (LMASTER classic, full and max; whole
 disc image only) lets the year start offer the game's own player editor
 whatever the game settings' VPF Import is, as the Japanese release does:
 CheckActionPlayerData (DLL/SAVEPRG.REL 0x45900, 0x4590c) ends at once
@@ -4147,7 +4147,7 @@ def target_crest_layers(file, data):
 
 
 # random-sponsors: the computer clubs' kits get a main sponsor and a kit
-# supplier, drawn again every season (LMASTER full and max, Nexxus's request,
+# supplier, drawn again every season (LMASTER classic, full and max, Nexxus's request,
 # 2026-11-10, after a poll of players that went 4-0 for it; DOC/UNIFORM_FORMAT.md).
 # pwkTeam_GetUnif (0x26e9d8) gives only
 # your club a sponsor (PlUnif +4) and a supplier (+5); every other club it
@@ -4358,7 +4358,7 @@ def target_sponsor_boards(file, data, old):
 
 # real-grounds: each computer club plays at a ground of its real 2005-06
 # capacity, rounded to 5,000, the clubs of one size spread over the stadium
-# ids of that size (LMASTER full and max, Nexxus's request, 2026-10-30;
+# ids of that size (LMASTER classic, full and max, Nexxus's request, 2026-10-30;
 # DOC/LMASTER_MOD.md#stadiums). Its look follows its size more closely than
 # the ladder's models do: initteam.real_grounds_build gives ids 102-118 the
 # look of the right grounds
@@ -5882,7 +5882,7 @@ def _asm(base, items):
     return out
 
 
-# club-eras (LMASTER full and max; Nexxus's idea and choices, 2026-11-19; cluberas.py,
+# club-eras (LMASTER classic, full and max; Nexxus's idea and choices, 2026-11-19; cluberas.py,
 # DOC/LMASTER_MOD.md#planned): every computer club changes manager every 3 seasons, a third
 # of the clubs each year, the better clubs getting the better managers, each club one of its
 # own. The game asks plOteam_GetManagerNoOffset (0x216668) for a club's manager: it calls
@@ -6401,7 +6401,7 @@ def plan_nexxus_sponsors(f, img, adopted=()):
     return jobs, notes
 
 
-# kit-eras (LMASTER full and max; Nexxus's idea, 2026-11-19; kiteras.py): the club-eras'
+# kit-eras (LMASTER classic, full and max; Nexxus's idea, 2026-11-19; kiteras.py): the club-eras'
 # computer clubs also change kits, every time their era changes, to a design of one of the
 # kit suppliers, keeping the home shirt's colours, with new away colours that do not clash.
 # It runs at the end of the sponsors' code (random-sponsors, which it needs: the sponsors'
@@ -7491,7 +7491,7 @@ def plan_retail_text(f, img, adopted=()):
 
 
 # real-names: every league, competition, club and national team under its
-# real name of the era (LMASTER full and max; DOC/LMASTER_MOD.md#real-names).
+# real name of the era (LMASTER classic, full and max; DOC/LMASTER_MOD.md#real-names).
 # realnames.py holds the names and writes them into MES.PAC's name lists
 # and the English messages that mention a competition. The lists grow, so
 # their STATIONMES copies grow too: the switch brings MES.PAC as a whole
@@ -7541,7 +7541,7 @@ def plan_real_names(f, img, adopted=()):
 
 
 # own-stadium: your club's stadium takes your name, "<name> Stadium", in
-# place of the city's (LMASTER full and max, Nexxus's choice, 2026-10-30).
+# place of the city's (LMASTER classic, full and max, Nexxus's choice, 2026-10-30).
 # Msg::VarBuf_MakeMyStadium (SLES 0x11eaf8) builds the stadium name,
 # variable slot 9, which category 10's message 11001 shows, as
 # snprintf("%s %s", slot 3, the word "Stadium"); slot 3 is the city. Slot
@@ -7560,7 +7560,7 @@ OWN_STADIUM_FUNC = 0x11eaf8
 
 
 # realism: LMAST Realism's crests and match pictures on the disc, and a
-# transparent edge on the licensed crests (LMASTER full and max, Nexxus's
+# transparent edge on the licensed crests (LMASTER classic, full and max, Nexxus's
 # choice, 2026-11-07; texmap.py apply, DOC/TEXMAP.md). The pack's files are
 # not in the repo, so --realism <the pack's replacements folder> names
 # them; an edition that holds the switch skips it without the folder.
@@ -7626,8 +7626,8 @@ def plan_realism(f, img, adopted=()):
     return [], ["note: realism: put the pack's pictures in the texture packs"]
 
 
-# modern-font: the game's main text drawn in Roboto Condensed (LMASTER full
-# and max; fontmod.py, DOC/LMASTER_MOD.md#modern-font). The face is not in
+# modern-font: the game's main text drawn in Roboto Condensed (LMASTER
+# classic, full and max; fontmod.py, DOC/LMASTER_MOD.md#modern-font). The face is not in
 # the repo (its file is the player's own), so --font <file.ttf> names it;
 # an edition that holds the switch skips it without one. European
 # languages (the PAL release) only: the Japanese release draws language 0
@@ -8278,7 +8278,7 @@ SWITCHES = (
      "the Spanish intro's 216 clubs are 26, AL-Hyde is Al-Hyde, and a youth candidate's "
      "second comment rates charisma, not potential"),
     ("real-names", plan_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE],
-     "LMASTER full: every league, competition, club, stadium and national team under its "
+     "Names: every league, competition, club, stadium and national team under its "
      "real name of the era, in five languages, and Bayern's keeper as Oliver Kahn; "
      "needs --copies"),
     ("own-stadium", plan_own_stadium, [SLES_FILE],
@@ -8308,12 +8308,12 @@ SWITCHES = (
      "the kits follow a standard in every era: front and shorts numbers, emblems, collars and "
      "number designs varied, number colours and the captain's band that show, real keeper "
      "kits, and the club-creation presets starting with numbers and emblems on (with the "
-     "third tier and club-eras, the third tier's clubs too; LMASTER full and max)"),
+     "third tier and club-eras, the third tier's clubs too; LMASTER classic, full and max)"),
     ("club-eras", plan_club_eras, [SLES_FILE],
      "Clubs: every computer club changes manager every 3 seasons, a third of the clubs each "
      "year, the better clubs getting the better managers and every club one of its own; the "
      "manager's tactics and formations come with him (with the third tier and club-kits, the "
-     "third tier's clubs too; LMASTER full and max)"),
+     "third tier's clubs too; LMASTER classic, full and max)"),
     ("sponsor-eras", plan_sponsor_eras, [NEGO_FILE, SLES_FILE, MES_FILE],
      "Sponsors: each sponsor's operation rating changes every 3 seasons, a third of the "
      "sponsors each year, one step better or worse or the same; the descriptions drop their "
