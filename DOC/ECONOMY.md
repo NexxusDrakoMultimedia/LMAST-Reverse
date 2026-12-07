@@ -488,6 +488,14 @@ A bigger club isn't paid
 more by the same sponsor; it is offered bigger ones, through the
 sponsors' conditions ([below](#which-sponsors-you-are-offered)).
 
+Bytes `+0x5` and `+0x6` are the company's business, the Sponsor
+screen's "Category" (**empirical**): they hold the same value in all 212
+records, 0 to 75, and message 950's id 500 + the value names it (950:507
+"Car", 950:516 "Game", 950:575 "Kit manufacturer"). Every group's names
+fit its word: 0 holds the computer firms ("IT"), 7 the motor firms, 16
+GIMSOZ, Sappinent, GORUDETT and Al-Entran Bgg ("Game"), and 75 the seven
+kit suppliers 206–212. No reader of the two bytes is traced yet.
+
 Record `+0x8` is the company's size (0, the biggest, to 6) and `+0x38`
 its operation (0, excellent, to 6, in a slump), the two ratings the
 Sponsor screen shows (**empirical**, from the descriptions and fees);
@@ -529,7 +537,8 @@ The word at `0x23d9b8` sits in the region of record 0 but is a count of
 its own: record 0's other bytes are competition id lists the code reads
 (`0x160078`, `0x160098`, `0x160274`, `0x160d10`), so the region is no
 spare record. Record byte `+0x4` is a byte (`lbu` at `0x169890`); bytes
-`+0x5`–`+0x7` hold other data.
+`+0x5` and `+0x6` are the business ([above](#sponsors)) and `+0x7`
+holds other data.
 
 Most callers test what `plSponsor_GetDb` returns, but `0x168bb8` (a
 wrapper), `0x16a44c` (the three first-career ids), `0x16b22c` and
@@ -1083,6 +1092,9 @@ breaks even. Tour income is unchanged.
 - The cost of kind 1 (stands) in full, and what the window calls the
   `+0x1c` cost of kinds 3, 8, 14 and 15.
 - Which sponsor category `0x1563e8` gives each kind and slot.
+- Which code reads a sponsor's business (record `+0x5` and `+0x6`),
+  why it is held twice, and whether it does more than name the
+  Sponsor screen's "Category".
 - *k* in the attendance formula, and what the turn-up rate's four tables
   are indexed by.
 - Plan `+0x16` (7,000 in every save).

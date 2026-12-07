@@ -20,6 +20,10 @@ Two main sponsors join the 212 sponsor records (SIMPRG.REL 0x23d978 + id *
        tops are 90,000 and 8,700); a discount in category 41, setting up a
        club base in Oceania (950:941)
 
+Both are in business 16, Game (bytes +0x5 and +0x6; message 950:516), as
+GIMSOZ (182) and Sappinent (30) are; their templates are 19 (2 wheeled
+vehicles) and 7 (Car).
+
 Each discount is the record's own pair, which pwkSponsor_GetDiscount
 (SIMPRG.REL 0x16c5e0) reads as it reads every record's: 50% as your main
 sponsor (+0x32 category, +0x33 percent), 30% as a sub (+0x34, +0x35), as
@@ -121,6 +125,14 @@ CUT_FIELDS = (0x14, 0x18)        # what sponsor-fees cuts (patch_disc.INCOME_TAB
 # an audio room", 950:941 "...establishing club bases in Oceania"; empirical).
 DISCOUNT_TEXT = 900
 DISCOUNT_WORDS = {AUDIO_ROOM: "audio room", 41: "establishing club bases in Oceania"}
+# The business the Sponsor screen names ("Category:"): bytes +0x5 and +0x6, equal in all 212
+# retail records, and message 950's id 500 + n names business n (950:507 "Car", 950:516
+# "Game"; empirical, every group's names fit its word). Both are Game, as GIMSOZ (182) and
+# Sappinent (30) are: Nexxus's choice, 2026-12-08 ("for now" for Multimedia).
+BUSINESS_FIELDS, BUSINESS_TEXT = (0x5, 0x6), 500
+GAME = 16
+BUSINESS = {MULTIMEDIA: GAME, GAMING: GAME}
+BUSINESS_WORDS = {GAME: "Game"}
 
 
 def discount_category(sid, exe):
@@ -172,6 +184,9 @@ def record_changes(rel, exe, cut=None):
     for new_id, tmpl in TEMPLATES.items():
         t = record_of(rel, tmpl)
         ch = [(0x0, 4, u32(t, 0), new_id, "the id")]
+        biz = BUSINESS[new_id]
+        ch += [(off, 1, t[off], biz, "business %d, %s (950:%d)" % (
+            biz, BUSINESS_WORDS[biz], BUSINESS_TEXT + biz)) for off in BUSINESS_FIELDS]
         if t[0x1C] != 22:      # 37: a status condition for each list
             ch += [(0x1C, 1, t[0x1C], 22, "main-list condition: kind 22, always passes"),
                    (0x1E, 2, u16(t, 0x1E), 0, "its threshold"),
@@ -1377,6 +1392,12 @@ def selftest_text(dat):
             bad.append("950_1 id %d (discount category %d) reads %r, not about %s" % (
                 DISCOUNT_TEXT + cat, cat, text, words))
         lines.append("950_1 id %d: %s" % (DISCOUNT_TEXT + cat, " ".join(text.split())))
+    for biz, word in BUSINESS_WORDS.items():
+        text = old.text(DESC_CATEGORY, 1, BUSINESS_TEXT + biz).strip()
+        if text != word:
+            bad.append("950_1 id %d (business %d) reads %r, not %r" % (
+                BUSINESS_TEXT + biz, biz, text, word))
+        lines.append("950_1 id %d: %s" % (BUSINESS_TEXT + biz, text))
     return lines, bad
 
 

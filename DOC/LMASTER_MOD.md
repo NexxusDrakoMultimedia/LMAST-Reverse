@@ -1641,12 +1641,19 @@ passes); record 37 asked for a status of 40,000 (main) and 35,000
 touched), the kit suppliers 206–212 and the TV stations' names
 213–231. Id 232 would take logo entry 231, the adidas "+10" logo, so
 the new ids are 233 and 234 (Nexxus's choice, 2026-12-05). Each record
-is its template with only these changed: the id, 233's conditions, the
-fees `+0x10`, `+0x14` and `+0x18`, and the discount bytes
-`+0x32`–`+0x35`. Byte `+0x4` stays 1 (main or sub-sponsor), the
-operation `+0x38` 4, and `+0x3c` 0 (no owning club). 234's template
-gave 50% off a base's set-up in region 0 (category 29); that is
-replaced.
+is its template with only these changed: the id, the business
+`+0x5` and `+0x6`, 233's conditions, the fees `+0x10`, `+0x14` and
+`+0x18`, and the discount bytes `+0x32`–`+0x35`. Byte `+0x4` stays 1
+(main or sub-sponsor), the operation `+0x38` 4, and `+0x3c` 0 (no
+owning club). 234's template gave 50% off a base's set-up in region 0
+(category 29); that is replaced.
+
+**The business** (Nexxus's choice, 2026-12-08: "Game" for both, "for
+now" for Multimedia). Both records are business 16, which the Sponsor
+screen names "Game" (message 950:516), as GIMSOZ (182) and Sappinent
+(30) are ([`ECONOMY.md`](ECONOMY.md#sponsors)). The templates gave 19
+(233, "2 wheeled vehicles") and 7 (234, "Car"), which the screen showed
+for 234 on `LMAST-test-max3.iso` (Nexxus's report, 2026-12-08).
 
 **The fees** (Nexxus's choice, 2026-12-06: "the best in their tier,
 but only just"). Each is one step above the best of its company size
