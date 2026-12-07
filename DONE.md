@@ -148,8 +148,11 @@ LMAST Realism's pictures go on a disc.
       `--mod modern-badges` (group `graphics`, classic and up, both
       releases) redraws the position, staff, captain and set-piece
       badges in Roboto Condensed, adds a striker badge and shows a
-      player's main position in detail on his detail page
-      ([`ICON_SHEET.md`](DOC/ICON_SHEET.md),
+      player's main position in detail on his detail page. The number
+      badge (type 0) is traced too, and the switch redraws the shirt
+      numbers' 20 digits in Roboto Condensed strictly inside the retail
+      digits
+      ([`ICON_SHEET.md`](DOC/ICON_SHEET.md#the-number-badge),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges))
 
 ## Playing a mod

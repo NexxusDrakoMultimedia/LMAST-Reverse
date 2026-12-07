@@ -283,9 +283,10 @@ chosen folders are seen on a disc in the game.
       Then a switch, probably in the graphics group. Nothing is traced
       yet
 - [ ] **test** Modern badges (built 2026-12-06): the position, staff,
-      captain and set-piece badges in Roboto Condensed and the detailed
-      main position on the player's detail page, on both releases. Play
-      the checks of [`TESTING.md`](TESTING.md#modern-badges)
+      captain and set-piece badges and the shirt-number digits in Roboto
+      Condensed and the detailed main position on the player's detail
+      page, on both releases. Play the checks of
+      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-max1.iso`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
@@ -412,7 +413,7 @@ aside, and every switch works on the Japanese release.
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
       checked by emulation. Left: everything in the game, on
-      `LMAST-test-nxd3.iso` ([`TESTING.md`](TESTING.md#newer-switches),
+      `LMAST-test-max1.iso` ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] **write** The Nexxus sponsors on the Japanese release: its
       packs already hold 233 logos (entry 232 is its own `sup_901`),

@@ -2540,7 +2540,8 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
 
 `--mod modern-badges` (group `graphics`, LMASTER classic, full and max,
 not lite: it changes the look and fixes nothing; both releases) redraws
-the badges of the icon sheet in Roboto Condensed, the face of
+the badges and the shirt-number digits of the icon sheet in Roboto
+Condensed, the face of
 modern-font, and shows a player's main position in detail on his
 detail page (Nexxus's idea and choices, 2026-12-06). The sheet, its
 cells and how the game picks a badge are in
@@ -2560,6 +2561,16 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   redrawn sheet whole, as Nexxus preferred slot 6's drawing (Nexxus's
   choice, 2026-12-06). On the Japanese release all seven sheets are the
   Japanese one, each redrawn with the Japanese labels (SB, OM, CAP).
+- **The shirt numbers** (Nexxus's choice, 2026-12-06: "Make the numbers
+  Roboto as well if you can, being strict about width"): the 20 digits
+  the number badge draws (the one-digit row and the two-digit row) in
+  Roboto Condensed at weights 700 and 600, each strictly inside its
+  retail digit: the same rows, baseline and figure height, ink no wider
+  than the retail digit's and within its columns, one squeeze and one
+  pen position a row (tabular figures), so the numbers keep their
+  spacing on screen. The cells keep their background and the navy ink's
+  opacity ramp
+  ([`ICON_SHEET.md`](ICON_SHEET.md#the-number-badge)).
 - **The striker badge**: the grey blank cell under GK gets the slot's
   striker label over a copy of the FW cell's green bar: ST in English,
   German and Japanese, BU in French, PU in Italian, AR in Spanish
@@ -2610,11 +2621,13 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   so a build with `--font` and modern-badges alone also has modern-font
   (PAL; the Japanese release skips modern-font with a note).
 - **Checked:** `posbadges.py info` over both releases' 14 packs (no
-  pixel outside the redrawn cells, the same palette and lengths),
-  `posbadges.py selftest` (the routine's words emulated over all 6,859
-  position triples, 0 differences from the table above, on both
-  releases), and the packs, copies and words read back from built
-  discs. **Not tested in PCSX2 yet** ([`TESTING.md`](../TESTING.md)).
+  pixel outside the redrawn cells, the same palette and lengths, every
+  new digit inside its retail digit's ink box), `posbadges.py selftest`
+  (the digit cells against the build's UV table; the routine's words
+  emulated over all 6,859 position triples, 0 differences from the
+  table above; both releases), and the packs, copies and words read
+  back from built discs (`LMAST-test-max1.iso`, 2026-12-06). **Not
+  tested in PCSX2 yet** ([`TESTING.md`](../TESTING.md)).
 
 ## Wide money
 

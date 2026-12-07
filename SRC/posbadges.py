@@ -22,12 +22,20 @@ built (nothing drawn is stored in this repository):
   - the captain badge (CPT, CAP or KPT) and the five set-piece badges (PK,
     LFK, SFK, LCK, RCK in English) at a 12 px cap height, each slot's own
     letters; a lower-case letter in LABELS is drawn as a 9 px small capital,
-    as the retail badges draw it.
+    as the retail badges draw it;
+  - the 20 digits of the shirt numbers (icon type 0): the one-digit row
+    (UV group 2, 14x16 cells from (81,20)) at weight 700 and the two-digit
+    row (group 3, 7x16 cells at x 1 + 8k) at weight 600, strictly inside
+    each retail digit: the same 12 rows (y 22 to 33, the same baseline and
+    figure height), every digit's ink within the columns of the retail
+    digit's ink in its cell, one sideways squeeze a row (0.79 for the
+    two-digit row) and one pen position a row (tabular figures).
 
 Every new pixel takes a palette index the cell already uses, on the ramp
-from its background to its ink, so the palette never changes and the pack
-keeps its length. The one-pixel retail leftovers in the frame next to a
-redrawn tile (English GK, MF, YM, Italian TQ ...) take the frame's index.
+from its background to its ink (for the digits, the navy ink's opacity
+ramp over each cell's own transparent background), so the palette never
+changes and the pack keeps its length. The one-pixel retail leftovers in
+the frame next to a redrawn tile (English GK, MF, YM, Italian TQ ...) take the frame's index.
 English (slot 1) takes slot 6's redrawn sheet whole: the same labels, with
 the drawing Nexxus preferred. On the Japanese release all seven packs hold
 the Japanese sheet (slot 0's), and each is redrawn with its labels.
@@ -47,11 +55,15 @@ Usage:
 length and every byte outside entry 1, the palette is the same, no pixel
 outside the redrawn cells changed, and no label lost more than a pixel of
 ink below its tile (`!!` otherwise; a round letter overshoots the baseline
-by under half a pixel, which the tile cuts as the retail tiles do). A
+by under half a pixel, which the tile cuts as the retail tiles do). For
+the digits it checks that every new digit's ink lies inside the retail
+digit's ink box, that each cell keeps its background index, that a row has
+one squeeze, and that no digit lost more than a pixel of ink (`!!`). A
 folder is the Japanese release's when its GP_ICON1 and
 GP_ICON0 hold the same sheet; --jp says so for one pack. `png` writes the
-retail and redrawn sheets side by side. `selftest` runs the routine's words
-on an EE interpreter over every main, second and third position (0-15, -1
+retail and redrawn sheets side by side. `selftest` checks that UV groups 2
+and 3 of the build's table are the digit cells the tool draws, and runs the
+routine's words on an EE interpreter over every main, second and third position (0-15, -1
 and the 32-bit extremes) against the table of DOC/ICON_SHEET.md, and counts
 the players of the database beside the executable (DAT/PARAM or
 DAT_JP/PARAM) under each badge. Needs pillow for info and png.
@@ -192,16 +204,16 @@ def _ring(x0, y0):
 _fonts = {}
 
 
-def _font(face):
-    if face not in _fonts:
+def _font(face, weight=WEIGHT):
+    if (face, weight) not in _fonts:
         from PIL import ImageFont
         f = ImageFont.truetype(face, 100 * SUPER // 10, layout_engine=ImageFont.Layout.BASIC)
         try:
-            f.set_variation_by_axes([WEIGHT])
+            f.set_variation_by_axes([weight])
         except (OSError, AttributeError):
             pass
-        _fonts[face] = f
-    return _fonts[face]
+        _fonts[face, weight] = f
+    return _fonts[face, weight]
 
 
 def render(face, text, width, height, cap, small, pad, track=TRACK):
@@ -255,6 +267,156 @@ def render(face, text, width, height, cap, small, pad, track=TRACK):
     return best[1], sx, lost
 
 
+# --- the shirt numbers ----------------------------------------------------------
+
+# Icon type 0, the number badge (DOC/ICON_SHEET.md#the-number-badge), draws a
+# one-digit number with a cell of UV group 2 (records 11-20: 14x16 cells side by
+# side from (81,20)) and each digit of a two-digit number with a cell of group 3
+# (records 21-30: 7x16 cells at x 1 + 8k, a free column between them). The code
+# puts the cells at fixed offsets in the badge (x 3; x 3 and 10), so a cell's
+# width is all the room its digit has and nothing else spaces them.
+DIGIT_ROWS = (("one", 81, 14, 14), ("two", 1, 8, 7))   # name, first x, step, cell width
+DIGIT_Y, DIGIT_H = 20, 16
+# Roboto Condensed weights near the retail digits' ink (Nexxus's choice of
+# face, 2026-12-06): the one-digit row's total opacity 1% above retail's, the
+# two-digit row's 6% (at 500 it matches but reads thinner than retail).
+DIGIT_WEIGHT = {"one": 700, "two": 600}
+
+
+def digit_cells():
+    """[(row, digit, x0, y0, w, h)]: every digit cell of the sheet."""
+    return [(row, d, x + step * d, DIGIT_Y, w, DIGIT_H)
+            for row, x, step, w in DIGIT_ROWS for d in range(10)]
+
+
+def ink_box(idx, pal, x0, y0, w, h):
+    """(left, right, top, bottom), inclusive, of the pixels of a cell that are
+    not transparent; None for an empty cell."""
+    pts = [(x, y) for y in range(y0, y0 + h) for x in range(x0, x0 + w)
+           if pal[idx[y * SIZE + x]][3]]
+    if not pts:
+        return None
+    return (min(p[0] for p in pts), max(p[0] for p in pts),
+            min(p[1] for p in pts), max(p[1] for p in pts))
+
+
+def _digit_glyph(face, weight, ch):
+    """(image, left, top): the ink of digit `ch` at the font's size, `left`
+    and `top` its offset from the pen at the baseline."""
+    from PIL import Image, ImageDraw
+    font = _font(face, weight)
+    b = font.getbbox(ch, anchor="ls")
+    pad = 8
+    img = Image.new("L", (b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad), 0)
+    ImageDraw.Draw(img).text((pad - b[0], pad - b[1]), ch, font=font, fill=255, anchor="ls")
+    box = img.getbbox()
+    return img.crop(box), box[0] - (pad - b[0]), box[1] - (pad - b[1])
+
+
+def render_digits(face, row, boxes):
+    """{digit: (coverage, info)} for one row: each digit as an 8-bit coverage
+    picture of its whole cell, `boxes` {digit: (x0, y0, w, h, ink box)} the
+    retail cells and their ink. The digits share one height (the retail
+    digits' rows), one baseline (under their lowest row) and one sideways
+    squeeze, the largest that keeps every digit within its retail ink's
+    columns; they share one pen position (the font's figures are tabular),
+    centred on the retail ink, and a digit that would still leave its retail
+    columns is moved inside them. Each then moves by under half a pixel to
+    where its stems land most squarely on pixel columns. `info` is (ink
+    width in pixels, squeeze, ink lost outside the retail rows in pixels)."""
+    from PIL import Image
+    S = SUPER
+    weight = DIGIT_WEIGHT[row]
+    any_box = next(iter(boxes.values()))
+    x_c, y_c = any_box[0], any_box[1]
+    top = min(b[4][2] for b in boxes.values()) - y_c
+    bottom = max(b[4][3] for b in boxes.values()) - y_c + 1       # the baseline
+    flat = _digit_glyph(face, weight, "7")                        # a flat top: the figure height
+    scale = (bottom - top) * S / -flat[2]
+    glyphs = {d: _digit_glyph(face, weight, str(d)) for d in boxes}
+    widths = {d: g[0].width * scale for d, g in glyphs.items()}
+    sx = min(1.0, min((b[4][1] - b[4][0] + 1) * S / widths[d] for d, b in boxes.items()))
+    # One pen position: the row's ink centred on the retail ink of the row.
+    lefts = {d: g[1] * scale * sx for d, g in glyphs.items()}
+    new_l = min(lefts.values())
+    new_r = max(lefts[d] + widths[d] * sx for d in boxes)
+    old_l = min(b[4][0] for b in boxes.values()) - x_c
+    old_r = max(b[4][1] for b in boxes.values()) - x_c + 1
+    pen = (old_l + old_r) * S / 2 - (new_l + new_r) / 2
+    out = {}
+    for d, (x0, y0, w, h, ink) in boxes.items():
+        img, _, gtop = glyphs[d]
+        gw = max(1, round(img.width * scale * sx))
+        gh = max(1, round(img.height * scale))
+        g = img.resize((gw, gh), Image.LANCZOS)
+        lo, hi = (ink[0] - x0) * S, (ink[1] - x0 + 1) * S - gw
+        want = min(max(round(pen + lefts[d]), lo), max(lo, hi))
+        gy = bottom * S + round(gtop * scale)
+        best = None
+        for off in range(want - S // 2, want + S // 2 + 1):
+            if off < lo or off > max(lo, hi):
+                continue
+            canvas = Image.new("L", (w * S, h * S), 0)
+            canvas.paste(g, (off, gy))
+            cand = canvas.resize((w, h), Image.BOX)
+            score = sum(v * v for v in cand.tobytes()) - 4 * abs(off - want) * 255
+            if best is None or score > best[0]:
+                best = (score, cand, canvas)
+        _, cand, canvas = best
+        # Ink outside the retail rows (a round figure's overshoot) is cut.
+        rows_in = canvas.crop((0, (ink[2] - y0) * S, w * S, (ink[3] - y0 + 1) * S))
+        lost = (sum(canvas.tobytes()) - sum(rows_in.tobytes())) / 255 / (S * S)
+        px = cand.load()
+        for y in range(h):
+            if not ink[2] - y0 <= y <= ink[3] - y0:
+                for x in range(w):
+                    px[x, y] = 0
+        out[d] = (cand, (gw / S, sx, lost))
+    return out
+
+
+def _alpha_ramp(pal, idx, cells, ink_rgb, bg):
+    """[(t, index)]: the indices `cells` use with the ink's colour, t its
+    opacity from 0 (`bg`) to 1."""
+    use = collections.Counter(idx[y * SIZE + x] for reg in cells for x, y in reg)
+    top = max(pal[i][3] for i in use if pal[i][:3] == ink_rgb)
+    ramp = {0.0: bg}
+    for i, _ in use.most_common():
+        if pal[i][:3] == ink_rgb and pal[i][3]:
+            ramp.setdefault(pal[i][3] / top, i)
+    return sorted(ramp.items())
+
+
+def draw_digits(idx, old, pal, face, report):
+    """Redraw the digit cells of the sheet in `idx` (its retail pixels `old`):
+    each cell keeps its own background index and every ink pixel takes an
+    index the digit cells already use for their ink, by opacity. `report`
+    gets (row, digit, retail ink width, new ink width, squeeze, lost ink)."""
+    cells = digit_cells()
+    regs = [_rect(x0, y0, w, h) for _, _, x0, y0, w, h in cells]
+    opaque = collections.Counter(old[y * SIZE + x] for reg in regs for x, y in reg
+                                 if pal[old[y * SIZE + x]][3])
+    ink_rgb = pal[max(opaque, key=lambda i: (pal[i][3], opaque[i]))][:3]
+    for row, _, _, _ in DIGIT_ROWS:
+        boxes = {}
+        for r, d, x0, y0, w, h in cells:
+            if r == row:
+                box = ink_box(old, pal, x0, y0, w, h)
+                if box is None:
+                    raise ValueError("the %s-digit cell of %d is empty" % (row, d))
+                boxes[d] = (x0, y0, w, h, box)
+        drawn = render_digits(face, row, boxes)
+        for d, (x0, y0, w, h, box) in boxes.items():
+            reg = _rect(x0, y0, w, h)
+            bg = collections.Counter(old[y * SIZE + x] for x, y in reg).most_common(1)[0][0]
+            ramp = _alpha_ramp(pal, old, regs, ink_rgb, bg)
+            cov, (gw, sx, lost) = drawn[d]
+            for x, y in reg:
+                idx[y * SIZE + x] = bg
+            _paint(idx, cov, x0, y0, ramp)
+            report.append((row, d, box[1] - box[0] + 1, gw, sx, lost))
+
+
 # --- drawing on palette indices ---------------------------------------------
 
 def _lum(c):
@@ -303,12 +465,15 @@ def changed_mask(slot, jp=False):
     m.update(_rect(STRIKER_BAR[0], STRIKER_BAR[1], BAR_W, BAR_H))
     for _, r, _, _ in SPECIAL:
         m.update(_rect(*r))
+    for _, _, x0, y0, w, h in digit_cells():
+        m.update(_rect(x0, y0, w, h))
     return m
 
 
-def draw_sheet(blob, slot, face, jp=False, report=None):
-    """The sheet `blob` (an SVR) with slot `slot`'s badges redrawn in `face`.
-    `report`, a list, gets a (label, squeeze, lost ink) for each label."""
+def draw_sheet(blob, slot, face, jp=False, report=None, digits=None):
+    """The sheet `blob` (an SVR) with slot `slot`'s badges and digits redrawn
+    in `face`. `report`, a list, gets a (label, squeeze, lost ink) for each
+    label; `digits` the lines of draw_digits."""
     tex = svr.parse_svr(blob)
     if (tex.width, tex.height, tex.bpp) != (SIZE, SIZE, 8):
         raise ValueError("the icon sheet is %dx%d, %d bpp, not %dx%d at 8 bpp"
@@ -362,6 +527,9 @@ def draw_sheet(blob, slot, face, jp=False, report=None):
         for x, y in keep:                       # the triangle stays on top
             idx[y * SIZE + x] = old[y * SIZE + x]
         report.append((text, sx, lost))
+
+    # The shirt numbers' digits.
+    draw_digits(idx, old, pal, face, [] if digits is None else digits)
 
     body = tex.join(palette_bytes, [bytes(idx)] + list(levels[1:]), pads, tail)
     return svr.encode_svr(tex, body)
@@ -509,10 +677,10 @@ def _check(path, face, jp):
     if not jp and slot == ENGLISH:
         with open(os.path.join(os.path.dirname(path), PACK % DUTCH), "rb") as g:
             base = csp.split_csp(g.read())[0][TEXTURE_ENTRY][0]
-    report = []
+    report, digits = [], []
     draw_slot = DUTCH if base is not None else slot
     blob_in = base if base is not None else csp.split_csp(pack)[0][TEXTURE_ENTRY][0]
-    drawn = draw_sheet(blob_in, draw_slot, face, jp, report)
+    drawn = draw_sheet(blob_in, draw_slot, face, jp, report, digits)
     new = csp.replace_entry(pack, TEXTURE_ENTRY, drawn)
     problems = []
     if len(new) != len(pack):
@@ -542,7 +710,7 @@ def _check(path, face, jp):
                 else:
                     outside += 1
     if outside:
-        problems.append("%d pixels outside the badges changed" % outside)
+        problems.append("%d pixels outside the badges and digits changed" % outside)
     leftovers = 0
     for x0, y0, _ in badge_cells(draw_slot, jp):
         ring = _ring(x0, y0)
@@ -557,7 +725,7 @@ def _check(path, face, jp):
         r = svr.parse_svr(old_e[TEXTURE_ENTRY][0]).split()[1][0]
         retail = "; %d pixels differ from slot %d's retail sheet (slot %d's, redrawn)" % (
             sum(1 for p, q in zip(r, b) if p != q), slot, DUTCH)
-    lines = ["%s (slot %d%s): %d labels, %d pixels changed in the badges, %d outside; "
+    lines = ["%s (slot %d%s): %d labels, %d pixels changed in the badges and digits, %d outside; "
              "%d frame leftovers cleaned; %d bytes%s"
              % (os.path.basename(path), slot, ", Japanese" if jp else "", len(report), inside,
                 outside, leftovers, len(new), retail),
@@ -566,6 +734,40 @@ def _check(path, face, jp):
     worst = max(report, key=lambda r: r[2])
     lines.append("  most ink below a tile: %s %.1f pixels (a round letter's overshoot)"
                  % (worst[0], worst[2]) if worst[2] else "  no ink below a tile")
+    # The digits: each new digit's ink inside its retail digit's ink box, one
+    # squeeze a row, and the cell's own background kept.
+    pal = t_in.palette()
+    for row, _, _, _ in DIGIT_ROWS:
+        mine = [r for r in digits if r[0] == row]
+        if len(mine) != 10:
+            problems.append("%s-digit row: %d digits drawn" % (row, len(mine)))
+            continue
+        widths = []
+        for r, d, x0, y0, w, h in digit_cells():
+            if r != row:
+                continue
+            old_box, new_box = ink_box(a, pal, x0, y0, w, h), ink_box(b, pal, x0, y0, w, h)
+            if new_box is None:
+                problems.append("%s-digit %d: no ink" % (row, d))
+                continue
+            if not (old_box[0] <= new_box[0] and new_box[1] <= old_box[1]
+                    and old_box[2] <= new_box[2] and new_box[3] <= old_box[3]):
+                problems.append("%s-digit %d: ink x %d-%d, y %d-%d leaves the retail digit's "
+                                "x %d-%d, y %d-%d" % ((row, d) + new_box + old_box))
+            bg_a = collections.Counter(a[y * SIZE + x] for x, y in _rect(x0, y0, w, h)).most_common(1)[0][0]
+            bg_b = collections.Counter(b[y * SIZE + x] for x, y in _rect(x0, y0, w, h)).most_common(1)[0][0]
+            if bg_a != bg_b:
+                problems.append("%s-digit %d: background index %d, was %d" % (row, d, bg_b, bg_a))
+            widths.append("%d %d/%d" % (d, new_box[1] - new_box[0] + 1, old_box[1] - old_box[0] + 1))
+        squeezes = {round(s, 6) for _, _, _, _, s, _ in mine}
+        if len(squeezes) != 1:
+            problems.append("%s-digit row: %d different squeezes" % (row, len(squeezes)))
+        lost = max(mine, key=lambda r: r[5])
+        if lost[5] > 1.0:
+            problems.append("%s-digit %d loses %.1f pixels of ink" % (row, lost[1], lost[5]))
+        lines.append("  %s-digit cells (ink width new/retail): %s; squeeze %.2f; weight %d; "
+                     "most ink cut: %d %.1f pixels"
+                     % (row, ", ".join(widths), mine[0][4], DIGIT_WEIGHT[row], lost[1], lost[5]))
     return lines, problems
 
 
@@ -626,6 +828,23 @@ def cmd_selftest(exe_path):
     epos = [b - 256 if b > 127 else b for b in elf.data[elf.v2f(epos_at):elf.v2f(epos_at) + 16]]
     side = [b - 256 if b > 127 else b for b in elf.data[elf.v2f(side_at):elf.v2f(side_at) + 16]]
     code = badge_words(epos_at, side_at)
+    bad, runs = [], 0
+    # The digit cells (DOC/ICON_SHEET.md#the-number-badge): UV groups 2 and 3
+    # of the build's table against digit_cells().
+    import gamever
+    uv_at, starts_at = gamever.at(exe_path, UV_TABLE, 0x40), gamever.at(exe_path, GROUP_STARTS, 0x20)
+    starts = struct.unpack("<16I", elf.data[elf.v2f(starts_at):elf.v2f(starts_at) + 64])
+    for group, row in ((2, "one"), (3, "two")):
+        for r, d, x0, y0, w, h in digit_cells():
+            if r != row:
+                continue
+            o = elf.v2f(uv_at + 16 * (starts[group] + d))
+            rect = tuple(round(v * SIZE, 3) for v in struct.unpack("<4f", elf.data[o:o + 16]))
+            if rect != (x0, y0, x0 + w, y0 + h):
+                bad.append("UV group %d, digit %d: %s, expected %s" % (group, d, rect, (x0, y0, x0 + w, y0 + h)))
+    print("digit cells: UV groups 2 and 3 (records %d-%d, %d-%d of the table at 0x%x) %s"
+          % (starts[2], starts[2] + 9, starts[3], starts[3] + 9, uv_at,
+             "match digit_cells" if not bad else "!! differ"))
     print("routine at 0x%x: %d words; Apos2Epos 0x%x, Apos2Side 0x%x" % (ROUTINE, len(code), epos_at, side_at))
     stores = []
 
@@ -640,7 +859,6 @@ def cmd_selftest(exe_path):
     cpu.load(side_at, bytes(b & 0xFF for b in side))
     icon, pinfo, back = 0x600000, 0x700000, 0x7FFF00
     values = list(range(16)) + [-1, 0x7FFFFFFF, -0x80000000]
-    bad, runs = [], 0
     for m in values:
         for s in values:
             for t in values:

@@ -747,11 +747,12 @@ never with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; the test disc is
-      `LMAST-test-nxd3.iso`, a max test build:
-      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-nxd3.iso
+      `LMAST-test-max1.iso`, a max test build with everything, the same
+      disc as the [modern badges](#modern-badges) checks:
+      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-max1.iso
       --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
-      --font "<RobotoCondensed[wght].ttf>" --test-build`, with
-      LMASTER-Mod's `logos` folder beside the repository). *Short* for
+      --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos
+      ../LMASTER-Mod/logos --test-build`). *Short* for
       the first part: a new career starts with Nexxus Drako Gaming signed
       as the main sponsor. See its name, description (ending before
       the operation sentence, as the others' do on this build), fee
@@ -927,15 +928,27 @@ never with `--skip-tutorial`, which skips the opening playoffs
 ### Modern badges
 
 `modern-badges` (2026-12-06; built and read back from both releases'
-discs, not seen in the game) redraws the badges in Roboto Condensed and
-shows a player's main position in detail on his detail page
+discs, not seen in the game) redraws the badges and the shirt-number
+digits in Roboto Condensed and shows a player's main position in detail
+on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
-[`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use a max test
-disc:
+[`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
+`LMAST-test-max1.iso`, a max test disc with everything (the same disc
+as the Nexxus sponsors check):
 
 ```bash
-python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-badges2.iso --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --test-build
+python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max1.iso --mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
 ```
+
+- [ ] *Short.* The shirt numbers in Roboto Condensed: on the squad list
+      and on the tactics screen's player icons, one-digit numbers (1 to
+      9) and two-digit numbers (10 to 99) read right, sit where the
+      retail numbers sat (centred on their square, the two digits of a
+      number neither touching nor further apart than before), and look
+      no bolder or fainter than the badges around them. Note any number
+      that reads as another (3 and 8, 1 and 7, 6 and 9 at a glance), and
+      whether the injured players' squares still show their number
+      ([`ICON_SHEET.md`](DOC/ICON_SHEET.md#the-number-badge)).
 
 - [ ] *Short.* The player's detail page: a player who plays one side
       shows LSB, RSB, LWB, RWB, LSM, RSM, LWG or RWG; one whose positions

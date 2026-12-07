@@ -5,12 +5,12 @@
 
 The small badges of the management screens come from one picture per
 language: the position badges (GK, DF, CB, LWG ...), the staff badges
-(M, AC, PC ...), the captain badge and the set-piece badges, with the
-shirt numbers and other small icons around them. The game draws a badge
-by its icon type and an index into a table of picture rectangles in the
-executable. `posbadges.py` reads the sheet and redraws its badge letters
-for the LMASTER Mod's `modern-badges` switch
-([`LMASTER_MOD.md`](LMASTER_MOD.md#modern-badges)).
+(M, AC, PC ...), the captain badge and the set-piece badges, the digits
+of the shirt-number badge, and other small icons around them. The game
+draws a badge by its icon type and an index into a table of picture
+rectangles in the executable. `posbadges.py` reads the sheet and redraws
+its badge letters and digits for the LMASTER Mod's `modern-badges`
+switch ([`LMASTER_MOD.md`](LMASTER_MOD.md#modern-badges)).
 
 ## The files
 
@@ -54,6 +54,7 @@ each draw one group:
 
 | Type | Group | Records | Draws |
 |---|---|---|---|
+| 0 | 0, 1, 2, 3 | 0 to 30 | the shirt-number badge ([below](#the-number-badge)) |
 | 1 | 4 | 31 to 35 | the broad badge: GK, DF, MF, FW, and the blank cell (35) |
 | 2 | 6 | 46 to 59 | the detailed badge of an `Apos`, from 46 (GK) to 58 (FW), and the blank cell (59) |
 | 3 | 5 | 36 to 59 | indices 0 to 8 the side-less badges (GK, FB, CB, WB, DM, SM, AM, WG, FW), 9 the blank cell, then 10 to 23 the same records as type 2 |
@@ -87,6 +88,53 @@ its badge with `ConvertPositionType0` (the call at `0x286a04`), and
 `WP::Detail_DrawPositionIconCB` (`0x282850`) draws it as type 1 (the
 word at `0x28285c`). So a retail detail page shows only GK, DF, MF or
 FW.
+
+### The number badge
+
+Type 0 shows a player's shirt number on a small square, with a coloured
+bar under it. `GP::ConvertNumber` (`0x27ed18`, for a `PlPinfo`) fills
+its `IconData`: `+0` the shirt number (`PlPinfo +0x1c3`), `+4` which
+square to draw (its fourth argument when that is 1, 2 or 3; for 0, 4
+when `plPinfo_IsLkega`, else 5 when `plPinfo_IsHkega`, else 1, and 1
+when its fifth argument is 0), `+8` the bar (`Apos2Pos` of the main
+position, or -1). Type 0 then draws
+(**confirmed**, `0x27df2c` to `0x27e0e8`, each through the sprite
+setter `0x27de10`, positions in pixels from the badge's corner):
+
+| Sprite | Group | Index | Position |
+|---|---|---|---|
+| the square | 0 (records 0 to 6, 19x18) | `+4` | 0, 0 |
+| the bar | 1 (records 7 to 10, 19x5) | `+8` | 0, 13 |
+| a one-digit number 1 to 9 | 2 (records 11 to 20) | the number | 3, 1 |
+| a two-digit number 10 to 99 | 3 (records 21 to 30) | the tens, then the units | 3, 1 and 10, 1 |
+
+Number 0 and 100 or more draw no digit (index -1). A negative number
+draws no square or bar (`0x27df30`) and then takes the one-digit path
+with its own negative index (`0x27dff0`); a shirt number is never
+negative, as `ConvertNumber` reads it unsigned (`lbu` at `0x27ed44`).
+There is no advance-width table: the two digits of a two-digit number
+sit at the fixed x offsets 3.0 and 10.0 (`0x27e048`, `0x27e078`), 7
+pixels apart, so each digit has exactly its 7-pixel cell, and the cells
+abut on screen. A single digit has the whole 14-pixel cell of group 2.
+**Empirical**: the sprites are drawn at the size of their rectangles
+(the size on screen is not traced); the rest of the badge fits that.
+
+The digit cells (**confirmed** by the UV table, `posbadges.py selftest`
+on both releases; the pixels **empirical**, all 14 sheets):
+
+| Row | Group | Records | Cells | Retail ink |
+|---|---|---|---|---|
+| one-digit | 2 | 11 to 20 (digit 0 to 9) | 14x16 side by side, x 81 + 14d, y 20 to 35 | x +3 to +10 (0 and 4 to +11, 1 +4 to +8), y 22 to 33 |
+| two-digit | 3 | 21 to 30 (digit 0 to 9) | 7x16, x 1 + 8d, y 20 to 35 (a free column between cells) | x +0 to +5 (1 +0 to +3), y 22 to 33 |
+
+The digits are navy (10,20,29; 10,19,29 on slot 0) on a transparent
+cell, with no outline or shadow: their anti-aliasing is the ink's
+opacity: 11 palette indices, with opacities from 15 to 255, on PAL
+slots 1 to 6, and 15 indices on slot 0 (whose cells' background is a
+transparent navy index, 7; the other slots' is index 0). Every digit is
+12 rows tall on one baseline under row 33. The digit cells of all seven
+PAL sheets have the same ink boxes (their indices differ with the
+palette), and the Japanese sheets are slot 0's.
 
 ## The cells
 
@@ -128,6 +176,10 @@ Retail Spanish repeats CCD and LI.
 | `0x27dde0` | – | group start from `0x39a728` plus the index |
 | `0x27de38` | – | index -1 draws an empty sprite |
 | `0x27deb0` | – | the dispatcher: type below 25 through `0x556e70`; types 1, 2, 3, 4 use groups 4, 6, 5, 7 (`0x27e0f0` to `0x27e13c`) |
+| `0x27df2c` | – | type 0: the square (group 0) at 0,0, the bar (group 1) at 0,13, then the digits |
+| `0x27dff8` | – | type 0, number 1 to 9: one cell of group 2 at x 3, y 1 |
+| `0x27e02c` | – | type 0, number 10 to 99: the tens (group 3) at x 3 and the units at x 10 (`0x27e078`) |
+| `0x27ed18` | `ConvertNumber__2GPPQ22GP8IconDataPCQ25Param7PlPinfoiii` | `IconData +0` the shirt number `PlPinfo +0x1c3`, `+4` the square, `+8` the bar |
 | `0x27edf8` | `ConvertPositionType0__2GPPQ22GP8IconDataPCQ25Param7PlPinfo` | `Apos2Pos` of `PlPinfo +0x1b4` |
 | `0x27ee28` | `ConvertPositionType1__2GPPQ22GP8IconDataPCQ25Param7PlPinfo` | `Apos2Epos` of `PlPinfo +4` |
 | `0x27ee58` | `ConvertPositionType2__2GPPQ22GP8IconDataPCQ25Param7PlPinfo` | `PlPinfo +4` |
@@ -167,13 +219,35 @@ when the disc is built (no drawn picture is in this repository):
   common index (Nexxus's choice, 2026-12-06): (24,48) on every slot, and
   on slot 4 (165,67) and (166,67). (Slot 1's own leftovers at (53,49)
   and (116,151) go with its retail sheet, which slot 6's replaces.)
+- It redraws the 20 digits of the number badge in Roboto Condensed
+  (Nexxus's choice, "being strict about width", 2026-12-06), each
+  strictly inside its retail digit: the same 12 rows (y 22 to 33, so the
+  same baseline and figure height; a flat-topped 7 sets the height and a
+  round figure's overshoot of under half a pixel is cut), every digit's
+  ink within the columns of the retail digit's ink in its cell, and no
+  pixel outside the cell. A row shares one sideways squeeze (the largest
+  that keeps every digit inside its retail columns: 1.00 for the
+  one-digit row, 0.79 for the two-digit row) and one pen position (the
+  font's figures are tabular), centred on the row's retail ink; a digit
+  that would still leave its retail columns moves inside them, then each
+  moves by under half a pixel to where its stems land most squarely on
+  pixel columns. The weights, 700 for the one-digit row and 600 for the
+  two-digit row, keep the rows' total ink within 1% and 6% of retail's
+  (500 matches the two-digit row's but reads thinner). New ink widths:
+  8 px (1: 5 px) against retail's 8 or 9, and 6 px (1: 4 px) against
+  retail's 6 and 4. A cell keeps its background index, and its ink takes
+  the navy opacity ramp the digit cells already use, so there is no
+  outline or shadow to keep.
 - English (slot 1) takes slot 6's redrawn sheet whole (Nexxus's choice,
   2026-12-06).
 - `info` checks what it drew: the same pack length and bytes outside
   entry 1, the same palette, no pixel changed outside the redrawn cells,
-  and no label losing more than 1 px of ink below its tile (`!!`).
-  Measured: 4,390 (Italian) to 4,948 (English, Dutch) pixels change, 0
-  outside the cells, on both releases.
+  no label losing more than 1 px of ink below its tile, and for the
+  digits each new ink box inside the retail one, the cell's background
+  kept, one squeeze a row and no digit losing more than 1 px of ink
+  (`!!`). Measured: 5,387 (Italian) to 5,974 (Japanese) pixels change, 0
+  outside the cells, on both releases; the most ink a digit loses is
+  0.5 px (the one-digit 3).
 
 ```bash
 python SRC/posbadges.py info DAT/CSE "RobotoCondensed[wght].ttf"
@@ -200,17 +274,25 @@ Nothing yet: the checks are in [`TESTING.md`](../TESTING.md).
 - Whether BU, PU and AR read as the striker in French, Italian and
   Spanish (Nexxus's choice, 2026-12-06, unchecked by a speaker).
 - What entry 0 of each `GP_ICON<n>.CSP` holds in detail.
+- Which screens draw the number badge (type 0), what the squares of
+  group 0 (records 0 to 6) and their `+4` values mean on screen, and
+  what calls `ConvertNumber` with which fourth argument. The other
+  `ConvertNumber` (`0x27ef10`, for a `PlCoreInfo`) is not traced.
+- The sprites' size on screen: taken to be their rectangles' size, not
+  traced in the draw code.
 
 ## Checking the claims
 
 ```bash
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 27ddb0 24        # the lookup and the group lookup
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 27e0f0 20        # types 1 to 4 and their groups
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 27df2c 112       # type 0: the square, the bar, the digits
+python SRC/sles_disasm.py ISO/SLES_541.51 dis ConvertNumber
 python SRC/sles_disasm.py ISO/SLES_541.51 dis ConvertPositionType0
 python SRC/sles_disasm.py ISO/SLES_541.51 dis ConvertStaff
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 28285c 1
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 286a04 1
 python SRC/patch_disc.py copies DAT CSE/GP_ICON1.CSP            # the two PRELOAD copies
 python SRC/posbadges.py info DAT/CSE "RobotoCondensed[wght].ttf"
-python SRC/posbadges.py selftest ISO/SLES_541.51               # the detail page's routine
+python SRC/posbadges.py selftest ISO/SLES_541.51               # the digit cells and the detail page's routine
 ```
