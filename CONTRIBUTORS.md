@@ -18,7 +18,7 @@ records who did the work and who made it possible.
 | Contributor | Contribution |
 |---|---|
 | **Pyra Drake** (Nexxus) | every commit in the repository, the in-game test results recorded in `DOC/` ("Tested in PCSX2", "Nexxus's report"), the choices behind the LMASTER Mod ("Nexxus's choice"), [LMAST Realism](https://github.com/NexxusDrakoMultimedia/LMAST-Realism), and the project's goals and conventions |
-| **Claude** (Anthropic; Claude Opus 5.5 and Claude Sonnet 5.5, with one commit by Claude Sonnet 5) | the reverse engineering, the docs in `DOC/` and the tools in `SRC/`, written under the maintainer's direction; credited with a `Co-Authored-By` line on each commit it helped write |
+| **Claude (Anthropic)** (Claude Opus 5.5 and Claude Sonnet 5.5, with one commit by Claude Sonnet 5) | the reverse engineering, the docs in `DOC/` and the tools in `SRC/`, written under the maintainer's direction; credited with a `Co-Authored-By` line on each commit it helped write |
 
 The README's [Disclaimer](README.md#disclaimer) explains how AI is used
 in this project. Every commit is authored by Pyra Drake; the assistants
@@ -38,6 +38,13 @@ git log --format="%(trailers:key=Co-Authored-By,valueonly)" | sort | uniq -c
 |---|---|
 | **TW** on the LMAST Discord | first decrypted `DATA.CVM` (with the help of ChatGPT), which opened up the game's data for this project. The original write-up is kept in [`LMAST_DATA_CVM_INFO.md`](DOC/LMAST_DATA_CVM_INFO.md) |
 | **Ohayoghurt** on the LMAST Discord | found, with this project's tools, why every Virtua Pro Football player imported into the game can play in goal: the import leaves two position slots at the goalkeeper's id (report on the Discord, 2026-11-01; [`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#the-record)); asked whether potential and the early growth types make a player grow faster, which led to tracing both (2026-12-04; [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities)); suggested why a pass is chased across the pitch, its receiver going for it though no longer the nearest, which the game code confirmed (2026-12-05; [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight)) |
+
+## Art
+
+| Contributor | Contribution |
+|---|---|
+| **Andy Kusanagi** | the kits and their reverse engineering for [LMAST Realism](https://github.com/NexxusDrakoMultimedia/LMAST-Realism) (the kits stay in the PCSX2 pack; [`TEXMAP.md`](DOC/TEXMAP.md)) |
+| **Maestro** | the club logos for LMAST Realism, whose pictures the `realism` switch puts on the disc |
 
 ## Community
 
