@@ -1,0 +1,106 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Nexxus Drako Multimedia -->
+
+# The credits roll (`credits.py`)
+
+After an ending, which you reach by winning the 1st Division or the
+Champions League (Nexxus's report, 2026-12-08), the game scrolls its
+staff credits up the screen. The lines are message category 493 of
+`MESSAGE/MES.PAC`, read in id order by the roll task in `SIMPRG.REL`.
+`credits.py` reads the roll and works out the lines the LMASTER Mod's
+`credits` switch adds after it ([`LMASTER_MOD.md`](LMASTER_MOD.md#credits));
+`patch_disc.py` writes them through `mbb.py`
+([`MBB_FORMAT.md`](MBB_FORMAT.md)).
+
+## Layout
+
+One message is one line of the roll.
+
+| Item | Value | Status |
+|---|---|---|
+| Category | 493 in `MES.PAC` | **confirmed** (the roll's text, read by the task below) |
+| Lines per language | 500 (ids 0 to 499) in every language's file | **empirical**, every language of both releases |
+| End of the roll | the line `END`: id 391 in the European languages (1 to 6), id 281 in the Japanese release's slot 0 | **confirmed** marker; ids **empirical** |
+| After `END` | 108 lines of `SPACE` in every language (ids 392 to 499 in Europe, 282 to 389 of the Japanese release's 390 lines) | **empirical** |
+| Empty line | the line `SPACE` | **confirmed** |
+| Pause | the line `PAUSE` | **confirmed** marker; no retail line uses it, and what it does is not traced |
+| Heading | starts at the left, as "Chief Producer" | **empirical** |
+| Name | indented four spaces | **empirical** |
+| Between sections | two `SPACE` lines | **empirical** |
+| Longest line | 30 characters with its indent ("Director of European Marketing") | **empirical** |
+
+No retail line holds a control byte or a tag: the roll is plain text in
+the language's character set (cp850 in Europe, cp932 in Japan; see
+[`MBB_FORMAT.md`](MBB_FORMAT.md)). The PAL release's slot 0 holds
+Japanese text the PAL game never shows (its roll has its `END` at 281,
+like the Japanese release's).
+
+## Confirmed from the game code
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `SIMPRG.REL 0xab718` | `WP::CScrollPlate_Task` (constructor, exported) | the roll task; it keeps 40 line entries on screen |
+| `SIMPRG.REL 0xab9b0` | the task's update | compares each new line with `"PAUSE"`, `"END"` and `"SPACE"` |
+| `SIMPRG.REL 0x226218` | – | the string `"PAUSE"` |
+| `SIMPRG.REL 0x226220` | – | the string `"END"` |
+| `SIMPRG.REL 0x226228` | – | the string `"SPACE"` |
+
+`TESTPRG.REL` also imports the constructor (calls at `0x1f9d4` and
+`0x1faf8`), so the test menu can show the roll too.
+
+## Editing
+
+```bash
+python SRC/credits.py info DAT
+python SRC/credits.py info DAT --contributors CONTRIBUTORS.md --sponsors SPONSORS.md
+```
+
+`info` prints, for each language, where the roll ends and the lines the
+switch would add, with `!!` on any problem. The lines come from two
+files in the repository root:
+
+- `CONTRIBUTORS.md`: every `## ` section whose table lists people (its
+  first column headed Name or Contributor) becomes a heading, with the
+  first bold name of each row under it.
+- `SPONSORS.md`: the Ko-fi supporters, one `- <name>` line each, under
+  the heading "Ko-fi Supporters". The file may be missing or empty.
+
+The block is two `SPACE` lines, "LMAST Reverse", the sections (each
+after a `SPACE`), two `SPACE` lines and the supporters, then `END`. It
+replaces the retail `END` and the spare lines after it, so the retail
+credits are left as they are, and so is the file's length: `MES.PAC`
+stays 19,109,488 bytes and no other message moves. Running it on a
+file that already has the block finds the block and writes nothing new.
+
+The tool refuses:
+
+- a line longer than 30 characters with its indent;
+- a name with a character the language's code page lacks ("Łukasz"
+  fails in cp850; "Jürgen" passes);
+- a name that is a marker (`SPACE`, `END`, `PAUSE`);
+- a block that doesn't fit the 108 spare lines. With today's
+  contributors that leaves room for 91 supporters.
+
+The PAL release gets the block in languages 1 to 6; the Japanese
+release in slot 0. `patch_disc.py` tells the two apart by whether the
+file's slot 1 roll has an `END`.
+
+## Still unknown
+
+- What `PAUSE` does: the update compares with it, but no retail line
+  uses it and its branch is not traced.
+- How wide a line can be before it leaves the screen: 30 characters is
+  the longest retail line, not a measured limit.
+- Whether the roll reads past id 499, and whether a language's file
+  could be lengthened to hold more lines.
+- Whether the test menu's roll (`TESTPRG.REL`) reads the same category.
+
+## Checking the claims
+
+```bash
+python SRC/credits.py info DAT
+python SRC/credits.py info DAT_JP
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xab9b0 80 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/SIMPRG.REL 0x226220
+python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 493 --lang 1
+```

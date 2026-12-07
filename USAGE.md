@@ -208,7 +208,10 @@ can play or share.
      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras).
      It has no boxes to fill in.
    - **Title screen** holds `title-banner`, a banner naming the LMASTER
-     Mod, its version and its edition, which every edition has. It is
+     Mod, its version and its edition, and `credits`, the project's
+     contributors and Ko-fi supporters after the retail credits
+     ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits)); every edition
+     has both. The banner is
      drawn with the same font file as `modern-font`. The editor passes
      the Font file box to the build only when `modern-font` or
      `modern-badges` is ticked;

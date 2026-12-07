@@ -41,7 +41,7 @@ level:
 | `club-fixes` | season-status, pr-cycle, overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers, sponsor-rounding | yes | yes | yes | yes |
 | `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, dribble-touchline, chase-nearest ([below](#throw-ins-and-chases)), pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes | yes |
 | `text-fixes` | retail-text ([below](#retail-text-fixes)) | yes | yes | yes | yes |
-| `title-screen` | title-banner ([below](#title-banner)) | yes | yes | yes | yes |
+| `title-screen` | title-banner ([below](#title-banner)), credits ([below](#credits)) | yes | yes | yes | yes |
 | `leagues` | league-balance, national-cups, third-tier | – | – | yes | yes |
 | `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes | yes |
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
@@ -2743,6 +2743,40 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod lmaster-full --font "R
   info`), and a full or max disc. Seen since (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05):
   the banner shows on a max disc with the game in German.
 
+## Credits
+
+`--mod credits` (group `title-screen`, in every edition, Nexxus's
+request, 2026-12-08) adds the project's own credits to the roll that
+follows an ending (winning the 1st Division or the Champions League).
+After SEGA's credits, where the retail roll ended, it shows "LMAST
+Reverse", then a heading for each table of people in
+[`CONTRIBUTORS.md`](../CONTRIBUTORS.md) with their names under it, then
+"Ko-fi Supporters" with the names in [`SPONSORS.md`](../SPONSORS.md):
+Nexxus Drako Multimedia's Ko-fi supporters, who have given any amount
+since the project began. Nexxus updates `SPONSORS.md` from their own
+list before each release, with Ko-fi display names (Nexxus's choice,
+2026-12-08). The retail credits are left as they are.
+
+The lines take the place of the retail `END` and the spare lines after
+it, so `MES.PAC` keeps its length and nothing else moves. There is room
+for 108 lines; with today's contributors that leaves 91 supporters.
+A line may be at most 30 characters with its four-space indent, and
+each name must be in the language's character set (cp850 in Europe:
+"Jürgen" fits, "Łukasz" doesn't); the build stops and says which name
+fails. The roll, its markers and the limits are in
+[`CREDITS.md`](CREDITS.md).
+
+```bash
+python SRC/credits.py info DAT                     # the lines each language gets
+python SRC/patch_disc.py patch <retail iso> out.iso --mod credits --dat DAT
+```
+
+The PAL release gets the lines in its six European languages; the
+Japanese release (`--dat DAT_JP`) in its one roll. Both builds were
+checked by `patch_disc.py verify`: the disc's `MES.PAC` equals the one
+`credits.py` makes (2026-12-08). **Not yet seen in the game**
+([`TESTING.md`](../TESTING.md#newer-switches)).
+
 ## The player editor
 
 `--mod player-editor` (group `players`, LMASTER classic, full and max; built
@@ -3009,6 +3043,7 @@ python SRC/p2state.py selftest                     # the state checker for the e
 python SRC/preload.py info DAT                     # the room in the PRELOAD copies --copies fills
 python SRC/fontmod.py info ISO/SLES_541.51 DAT/0SYSTEM "RobotoCondensed[wght].ttf"
 python SRC/titlebanner.py info DAT/CSE/SC_TITLEBG1.CSP "RobotoCondensed[wght].ttf"
+python SRC/credits.py info DAT                    # the lines the credits roll gets
 python SRC/posbadges.py info DAT/CSE "RobotoCondensed[wght].ttf"
 python SRC/posbadges.py selftest ISO/SLES_541.51
 ```

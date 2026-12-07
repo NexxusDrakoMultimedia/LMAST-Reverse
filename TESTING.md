@@ -777,6 +777,16 @@ never with `--skip-tutorial`, which skips the opening playoffs
       as a sub gives 30% off a base's set-up in Oceania). Last, save
       and load a career with either signed, past a year end. Credit pending
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [ ] The credits roll (`--mod credits`, in the `title-screen` group,
+      every edition; any disc built with it, such as the next max test
+      disc). Win the 1st Division or the Champions League (a save near
+      the end of a season helps) and watch the credits after the
+      ending: after SEGA's credits, "LMAST Reverse" and the headings
+      and names of `CONTRIBUTORS.md`, then "Ko-fi Supporters", should
+      scroll past like the retail lines, none cut off at the right, and
+      the roll should end as before. Say which language you played in
+      ([`CREDITS.md`](DOC/CREDITS.md),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch
       "<the PAL image>" LMAST-test-editor4.iso --mod player-editor,retail-text

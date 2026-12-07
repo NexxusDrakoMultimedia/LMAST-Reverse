@@ -676,6 +676,14 @@ You can build the mod in three editions from named switches
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
       [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md))
+- [x] `--mod credits` (every edition, both releases): the credits roll
+      after an ending names LMAST Reverse's contributors
+      (`CONTRIBUTORS.md`) and Nexxus Drako Multimedia's Ko-fi supporters
+      (`SPONSORS.md`) after SEGA's credits, in the spare lines after the
+      retail `END`. `credits.py` reads the roll and checks the lines.
+      Not yet seen in the game
+      ([`CREDITS.md`](DOC/CREDITS.md),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
 
 ## The end point
 

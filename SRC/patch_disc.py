@@ -109,7 +109,7 @@ sponsor-rounding), match-fixes
 strong-tactics, through-balls, dribble-touchline, chase-nearest,
 pattern-repeats, vpf-styles, vpf-positions),
 text-fixes (retail-text),
-title-screen (title-banner),
+title-screen (title-banner, credits),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
@@ -7457,6 +7457,68 @@ def target_retail_text(file, data):
     return fix_retail_text(data) if norm(file) == norm(MES_FILE) else data
 
 
+# credits (every LMASTER edition, the title-screen group; Nexxus's idea and choices,
+# 2026-12-08; credits.py, DOC/LMASTER_MOD.md#credits): the credits roll after an ending
+# (MES.PAC category 493) gains the repository's own credits after the retail ones, where
+# the retail END was: CONTRIBUTORS.md's people and SPONSORS.md's Ko-fi supporters. Text
+# only, in the roll's spare lines, so the file keeps its slot. The Japanese release's roll
+# is its slot 0; PAL's languages 1-6.
+def credits_langs(japanese):
+    import credits
+    return credits.JP_LANGS if japanese else credits.PAL_LANGS
+
+
+def add_credits(data, japanese=False):
+    """MES.PAC bytes with the repository's credits in the roll; ValueError on a problem."""
+    import credits
+    lines, problems = credits.read_lines()
+    if problems:
+        raise ValueError("credits: " + "; ".join(problems))
+    out, moved = credits.rewrite(data, lines, credits_langs(japanese))
+    if moved:
+        raise ValueError("credits: a message file outgrows its slot in %s" % MES_FILE)
+    return out
+
+
+def target_credits(file, data):
+    """A MES.PAC target with the credits in its own bytes (the target's release is read
+    from its credits roll: the Japanese one ends before id 300)."""
+    if norm(file) != norm(MES_FILE):
+        return data
+    return add_credits(data, japanese=mes_is_japanese(data))
+
+
+def mes_is_japanese(data):
+    """Whether a MES.PAC is the Japanese release's: its slot 1 roll holds placeholders, not
+    the European credits (JAPANESE_RELEASE.md: slots 1-6 hold `test`)."""
+    import credits
+    import mbb
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    try:
+        rows = credits.roll(pack, 1)
+    except ValueError:
+        return True
+    return not any(t.strip() == credits.END for _, t in rows)
+
+
+def plan_credits(f, img, adopted=()):
+    """Jobs for --mod credits: MES.PAC's changed bytes (or a MES.PAC target, `adopted`,
+    that has them)."""
+    if norm(MES_FILE) in adopted:
+        return [], ["note: credits: added the credits to the target's %s" % MES_FILE]
+    path, data = read_file(f, img, MES_FILE)
+    new = add_credits(data, japanese=img.port is not None)
+    if new == data:
+        return [], ["note: %s already has the credits" % MES_FILE]
+    return diff_jobs(path, 0, data, new, "credits: LMAST Reverse's contributors and Ko-fi "
+                                         "supporters in the credits roll"), []
+
+
 def plan_retail_text(f, img, adopted=()):
     """Jobs for --mod retail-text: MES.PAC's changed bytes, and the
     STATIONMES copies of the name lists it changes (or a MES.PAC target,
@@ -8340,6 +8402,9 @@ SWITCHES = (
     ("title-banner", plan_title_banner, TITLE_PACKS,
      "Title screen: a banner names the LMASTER Mod, its version and its edition (PAL and "
      "Japanese release; needs --font <file>)"),
+    ("credits", plan_credits, [MES_FILE],
+     "Credits: the roll after an ending names LMAST Reverse's contributors (CONTRIBUTORS.md) "
+     "and Ko-fi supporters (SPONSORS.md) after the retail credits (PAL and Japanese release)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
@@ -8367,6 +8432,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "overseas-bases": (target_overseas_bases, [SIM_FILE], LIST_PACKS),
                 # The retail fixes before the tier's text, which finds them in
                 # place; the real names last, over the tier's sentences too.
+                "credits": (target_credits, [MES_FILE], []),
                 "retail-text": (target_retail_text, [MES_FILE],
                                 STATIONMES + sum(CHARISMA_COPIES.values(), [])),
                 "third-tier": (target_tier_text, [MES_FILE], []),
@@ -8454,7 +8520,7 @@ GROUPS = (       # (name, title, switches)
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
-    ("title-screen", "Title screen", ("title-banner",)),
+    ("title-screen", "Title screen", ("title-banner", "credits")),
     ("saves", "Separate saves", ("mod-saves",)),
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
