@@ -1733,8 +1733,10 @@ shows them.
 
 **The logos.** Nexxus's own pictures (all rights reserved), read from
 LMASTER-Mod's `logos` folder (`nxd-` for 233, `ndg-` for 234) and never
-copied into this repository: the banner for the kit and `_M` logos,
-the square one for the small logo, and the advert board. The build
+copied into this repository: the banner for the kit logo, the square
+one for the small logo, and the advert board for both the board and the
+`_M` logo, the one the Sponsor screen's list and grid show, so they
+match (Nexxus's choice, 2026-12-08). The build
 takes them from `--logos <folder>` (which turns the switch on), else
 `../LMASTER-Mod/logos`; an edition without them leaves the switch out
 with a note, and the switch named on its own stops. They go on top of

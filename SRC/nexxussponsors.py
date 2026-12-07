@@ -59,9 +59,10 @@ signed as your main sponsor and 233 as a sub-sponsor in slot 5
 The logos are Nexxus's own pictures (all rights reserved), read from a
 LMASTER-Mod clone's logos folder and never copied into this repository:
 nxd- (Multimedia, 233) and ndg- (Gaming, 234), each a
-*-banner-clear-red-text.png (the 128x64 kit logo and the 128x32 _M logo),
-a *-square-clear-red-text.png (the 64x64 _S logo) and a *-adboard.png (the
-128x32 advert board). `info` and `selftest` draw stand-in pictures unless
+*-banner-clear-red-text.png (the 128x64 kit logo), a
+*-square-clear-red-text.png (the 64x64 _S logo) and a *-adboard.png (the
+128x32 advert board and the 128x32 _M logo, the Sponsor screen's list and
+grid, so they show the same picture: Nexxus's choice, 2026-12-08). `info` and `selftest` draw stand-in pictures unless
 --logos names the folder, so their output is the same on every machine.
 
 Usage:
@@ -379,14 +380,16 @@ def _kit_logo(src, w, h, margin):
     return out
 
 
-def _plate_logo(src, w, h, margin):
-    """An opaque logo for the _M pack (all 232 retail ones are opaque): the picture
-    centred on white."""
+def _board_plate(src, w, h):
+    """The advert board picture as an opaque _M logo (all 232 retail ones are opaque; the
+    Sponsor screen's list and grid),
+    Nexxus's choice, 2026-12-08: the same picture as the board. It is 4:1 like the
+    plate, so it fills it; the board PNG's alpha is the PS2's (128 opaque), so it is
+    flattened on white and made fully opaque."""
     from PIL import Image
-    pic = _scale(_crop(src), w - 2 * margin, h - 2 * margin)
-    out = Image.new("RGBA", (w, h), WHITE + (255,))
-    out.alpha_composite(pic, ((w - pic.width) // 2, (h - pic.height) // 2))
-    return out
+    flat = Image.new("RGB", src.size, WHITE)
+    flat.paste(src.convert("RGB"), (0, 0), src.getchannel("A").point(lambda a: min(255, 2 * a)))
+    return _scale(flat.convert("RGBA"), w, h).resize((w, h), Image.LANCZOS)
 
 
 def pictures(folder):
@@ -396,8 +399,9 @@ def pictures(folder):
     for sid in IDS:
         banner = Image.open(os.path.join(folder, BANNER % PREFIXES[sid])).convert("RGBA")
         square = Image.open(os.path.join(folder, SQUARE % PREFIXES[sid])).convert("RGBA")
+        board = Image.open(os.path.join(folder, ADBOARD % PREFIXES[sid])).convert("RGBA")
         out[TEX_FILE].append(_kit_logo(banner, 128, 64, 2))
-        out[TEX_M_FILE].append(_plate_logo(banner, 128, 32, 1))
+        out[TEX_M_FILE].append(_board_plate(board, 128, 32))
         out[TEX_S_FILE].append(_kit_logo(square, 64, 64, 1))
     return {p: [_pixels(im) for im in ims] for p, ims in out.items()}
 
