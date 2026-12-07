@@ -2750,8 +2750,9 @@ request, 2026-12-08) adds the project's own credits to the roll that
 follows an ending (winning the 1st Division or the Champions League).
 After SEGA's credits, where the retail roll ended, it shows "LMAST
 Reverse", then a heading for each table of people in
-[`CONTRIBUTORS.md`](../CONTRIBUTORS.md) with their names under it, then
-"Ko-fi Supporters" with the names in [`SPONSORS.md`](../SPONSORS.md):
+[`CONTRIBUTORS.md`](../CONTRIBUTORS.md) with their names under it,
+"LMASTER Special Thanks" with the LMAST/SFCC Discord (Nexxus's request,
+2026-12-08), then "Ko-fi Supporters" with the names in [`SPONSORS.md`](../SPONSORS.md):
 Nexxus Drako Multimedia's Ko-fi supporters, who have given any amount
 since the project began. Nexxus updates `SPONSORS.md` from their own
 list before each release, with Ko-fi display names (Nexxus's choice,

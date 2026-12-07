@@ -66,7 +66,11 @@ files in the repository root:
   the heading "Ko-fi Supporters". The file may be missing or empty.
 
 The block is two `SPACE` lines, "LMAST Reverse", the sections (each
-after a `SPACE`), two `SPACE` lines and the supporters, then `END`. It
+after a `SPACE`), "LMASTER Special Thanks" with the LMAST/SFCC Discord
+(a fixed section in `credits.py`, Nexxus's wording, 2026-12-08: the
+Discord is a bullet in `CONTRIBUTORS.md`, and its full name there is
+too long for a line), two `SPACE` lines and the supporters, then
+`END`. It
 replaces the retail `END` and the spare lines after it, so the retail
 credits are left as they are, and so is the file's length: `MES.PAC`
 stays 19,109,488 bytes and no other message moves. Running it on a
