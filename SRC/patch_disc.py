@@ -6117,7 +6117,8 @@ def plan_sponsor_eras(f, img, adopted=()):
 # CAVE + 0xf270, which, when your main sponsor (slot 0, sp + 0xa0) is 233 or 234, makes the
 # boards the cycle of your first min(subs, 11) sub-sponsors and the main sponsor. With
 # --test-build, pwkSponsor_Initialize's jal 0x257200 (SLES 0x257338) calls CAVE + 0xf300,
-# which runs it, then signs 234 into slot 0 for NEXXUS_STARTER_TERM seasons from 2006-07.
+# which runs it, then signs 234 into slot 0 and 233 into sub slot NEXXUS_STARTER_SUB for
+# NEXXUS_STARTER_TERM seasons from 2006-07.
 # With sponsor-eras in the build, the two descriptions lose their operation sentence by
 # that switch's own rule (nexxussponsors.descriptions, through sponsoreras.strip).
 NEXXUS_DB, NEXXUS_RECORDS, NEXXUS_TABLES = CAVE + 0xC500, CAVE + 0xC580, CAVE + 0xC620
@@ -6132,6 +6133,7 @@ NEXXUS_HOMEBOARD_AT, NEXXUS_HOMEBOARD_BACK = 0x213688, 0x21373C                 
 NEXXUS_STARTER_AT, NEXXUS_START_COPY = 0x257338, 0x257200
 NEXXUS_TEAM_POINTER, NEXXUS_SET_LOGO, NEXXUS_SLOTS = 0x257148, 0x26E3B0, 0x11CC4
 NEXXUS_STARTER_TERM = 3          # seasons, 2006-07 to 2008-09 (main terms run 1 to 5)
+NEXXUS_STARTER_SUB = 5           # 233's sub slot: 0x257200 fills slots 0-4 and 13 (Nexxus's request, 2026-12-08)
 NEXXUS_FILES = ["0SYSTEM/SPONSOR_TEXTURE.PAC", "0SYSTEM/SPONSOR_TEXTURE_M.PAC",
                 "0SYSTEM/SPONSOR_TEXTURE_S.PAC", "STADIUM/ADT_TEXCMN.PAC"]
 nexxus_logos = None              # set by main from --logos
@@ -6226,8 +6228,12 @@ def nexxus_starter_words():
     slot 0 of the club block (getPwkTeamPointer + 0x11cc4) holds 234, served 0 and length
     NEXXUS_STARTER_TERM + 1 (the opening playoffs' two year starts leave it as a week-1
     signing), +7 = 1 as signing leaves it, record 234's fee (+0x14), and
-    pwkTeam_SetLogoUnif(0, 234) puts its logo on your kit."""
+    pwkTeam_SetLogoUnif(0, 234) puts its logo on your kit. Slot NEXXUS_STARTER_SUB (the
+    first one the start records leave empty) holds 233 as a sub-sponsor the same way, with
+    its slot index at +6 as 0x257200 writes it and record 233's sub fee (+0x18)."""
     hi, lo = _hilo(NEXXUS_RECORDS + 0x48 + 0x14)
+    shi, slo = _hilo(NEXXUS_RECORDS + 0x18)
+    sub = (NEXXUS_SLOTS & 0xFFFF) + 0x14 * NEXXUS_STARTER_SUB
     out = _asm(NEXXUS_STARTER, [
         addiu(SP, SP, -0x20), sd(RA, 0, SP), sq(S0, 0x10, SP),
         jal(NEXXUS_START_COPY), NOP,
@@ -6241,6 +6247,12 @@ def nexxus_starter_words():
         sb(ZERO, (NEXXUS_SLOTS & 0xFFFF) + 6, S0),
         addiu(V0, ZERO, 1), sb(V0, (NEXXUS_SLOTS & 0xFFFF) + 7, S0),
         lui(T0, hi), lw(V0, lo, T0), sw(V0, (NEXXUS_SLOTS & 0xFFFF) + 0xC, S0),
+        addiu(V0, ZERO, NEXXUS_FIRST), sw(V0, sub, S0),
+        sb(ZERO, sub + 4, S0),
+        addiu(V0, ZERO, NEXXUS_STARTER_TERM + 1), sb(V0, sub + 5, S0),
+        addiu(V0, ZERO, NEXXUS_STARTER_SUB), sb(V0, sub + 6, S0),
+        addiu(V0, ZERO, 1), sb(V0, sub + 7, S0),
+        lui(T0, shi), lw(V0, slo, T0), sw(V0, sub + 0xC, S0),
         move(A0, ZERO), jal(NEXXUS_SET_LOGO), addiu(A1, ZERO, NEXXUS_FIRST + 1),
         ("label", "done"),
         ld(RA, 0, SP), lq(S0, 0x10, SP), jr(RA), addiu(SP, SP, 0x20)])
@@ -6291,7 +6303,8 @@ def nexxus_homeboard_changes():
 def nexxus_starter_changes():
     """[(SLES address, old, new, why)]: the test builds only."""
     return [(NEXXUS_STARTER_AT, jal(NEXXUS_START_COPY), jal(NEXXUS_STARTER),
-             "pwkSponsor_Initialize: a new career starts with 234 as the main sponsor (test build)")]
+             "pwkSponsor_Initialize: a new career starts with 234 as the main sponsor and 233 as "
+             "a sub-sponsor (test build)")]
 
 
 def nexxus_code_regions(exe, rel, cut=None):

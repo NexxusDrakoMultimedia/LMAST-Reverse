@@ -756,18 +756,20 @@ never with `--skip-tutorial`, which skips the opening playoffs
       --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos
       ../LMASTER-Mod/logos --test-build`). *Short* for
       the first part: a new career starts with Nexxus Drako Gaming signed
-      as the main sponsor. See its name, description (ending before
-      the operation sentence, as the others' do on this build), fee
-      (£1,550,000 as a main sponsor; the test build signs it at that
-      fee) and
-      discount line ("50% discount for establishing club bases in
-      Oceania") on the Sponsor screen, its logo on your kit, and its
-      board at your ground in a home match (all 12 boards with no
-      sub-sponsors; with some, theirs and Nexxus Drako Gaming's in turn,
-      the moving boards included). Then see the set-up cost of a club
-      base in Oceania at half price, set against the same base with
-      another main sponsor (the base's upkeep and investment stay
-      full price). Longer: with a big club (status band 5 or more),
+      as the main sponsor and Nexxus Drako Multimedia as a sub-sponsor,
+      beside the four retail sub-sponsors. On the Sponsor screen see
+      each one's name, description (ending before the operation
+      sentence, as the others' do on this build), fee (Gaming £1,550,000
+      as the main sponsor, Multimedia £1,650,000 as a sub; the test
+      build signs them at those fees) and discount line ("50% discount
+      for establishing club bases in Oceania" for Gaming, "30% discount
+      on installation of an audio room" for Multimedia). See Gaming's
+      logo on your kit, and at your ground in a home match the boards
+      of your sub-sponsors (Multimedia's among them) and Gaming's in
+      turn, the moving boards included. Then see the set-up cost of a
+      club base in Oceania at half price and an audio room at 30% off,
+      each set against the same item on a career without them (a
+      base's upkeep and investment stay full price). Longer: with a big club (status band 5 or more),
       Nexxus Drako Multimedia among the main sponsor offers over a few
       Sponsor screens at £8,750,000 times the business cycle's factor
       (this max build has `sponsor-fees`; £15,500,000 without it),

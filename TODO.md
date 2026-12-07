@@ -382,9 +382,11 @@ aside, and every switch works on the Japanese release.
       skips the legend check (traced 2026-12-05: the import goes from
       step 8 straight to 15, past the build's steps 9 to 14), so let an
       imported player whose name, nation and position match become that
-      legend. Nexxus's choice (2026-12-06): when an imported VPF player's
-      name, nation and position match a legend's, the legend's template
-      replaces the VPF stats
+      legend. Chosen by a poll of the LMASTER community on Discord
+      (option A, 3 votes to 1; Nexxus's report, 2026-12-08): when an
+      imported VPF player's name, nation and position match a legend's,
+      the legend's template replaces the VPF stats (the other option:
+      the template only fills what VPF doesn't carry over)
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in

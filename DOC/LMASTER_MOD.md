@@ -1767,8 +1767,14 @@ without `sponsor-eras` (the selftest checks both variants).
 only, `pwkSponsor_Initialize`'s call at `0x257338` goes to `0xef300`,
 which runs the retail start (`0x257200`) and then signs 234 into your
 slot 0 for 3 seasons (2006–07 to 2008–09) at its record's fee, and puts
-its logo on your kit (`pwkTeam_SetLogoUnif`), so a new career starts
-with Nexxus Drako Gaming.
+its logo on your kit (`pwkTeam_SetLogoUnif`). It also signs 233 into
+slot 5, the first sub-sponsor slot the retail start leaves empty (it
+fills slots 0 to 4 and 13), for the same 3 seasons at its record's sub
+fee (Nexxus's request, 2026-12-08). So a new career starts with Nexxus
+Drako Gaming as the main sponsor and Nexxus Drako Multimedia as a
+sub-sponsor, beside the four retail ones. `nexxussponsors.py selftest`
+emulates the starter and checks both slots and that no other slot
+changes.
 
 **Saves.** A career that signs either sponsor stores its id in the
 save. On a disc without the switch that id fails the accessors, and

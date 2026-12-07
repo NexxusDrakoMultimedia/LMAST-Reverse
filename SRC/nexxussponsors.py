@@ -48,7 +48,8 @@ STADIUM/ADT_TEXCMN.PAC (GAMEPRG.REL 0x1d31b8 maps board values 233 and 234
 to them). The boards show only at your own ground (InitStadium, SLES
 0x213688): when your main sponsor is 233 or 234 its board joins your
 sub-sponsors' boards. With --test-build a new career starts with 234
-signed as your main sponsor (pwkSponsor_Initialize, SLES 0x257338).
+signed as your main sponsor and 233 as a sub-sponsor in slot 5
+(pwkSponsor_Initialize, SLES 0x257338).
 
 The logos are Nexxus's own pictures (all rights reserved), read from a
 LMASTER-Mod clone's logos folder and never copied into this repository:
@@ -1094,8 +1095,13 @@ def selftest_homeboard(exe, pd, regions):
 START_COPY, TEAM_POINTER, SET_LOGO, START_TABLE, SLOT0 = 0x257200, 0x257148, 0x26E3B0, 0x3994A8, 0x11CC4
 
 
-def selftest_starter(exe, pd, fee):
+def selftest_starter(exe, pd, fee, sub_fee):
     bad = []
+    # 0x257200 copies its six start records (0x3994a8 to +0x78) into slot 0 (byte 6 0xff),
+    # slots 1-4 (0xfe, in turn) and slot 13 (0xfc), so the sub slot the starter fills is free.
+    kinds = [exe[exe_offset(exe, START_TABLE + 0x14 * i, 0x14) + 6] for i in range(6)]
+    if kinds != [0xFF, 0xFE, 0xFE, 0xFE, 0xFE, 0xFC] or pd.NEXXUS_STARTER_SUB != 5:
+        bad.append("the start records fill slots %s, not 0-4 and 13" % kinds)
     for addr, want in ((0x257338, 0x0C000000 | START_COPY >> 2), (0x25733C, 0), (START_COPY, 0x27BDFF60),
                        (TEAM_POINTER, 0x27BDFFF0), (SET_LOGO, 0x27BDFFD0)):
         if exe_word(exe, addr) != want:
@@ -1111,6 +1117,7 @@ def selftest_starter(exe, pd, fee):
         block = 0x1000000
         cpu.load(CAVE, cave_bytes(pd, [(STARTER_CODE, pd.words(*pd.nexxus_starter_words()), "")]))
         cpu.st(RECORDS + REC_SIZE + 0x14, fee, 4)
+        cpu.st(RECORDS + 0x18, sub_fee, 4)
         calls = []
 
         def clobber(c):
@@ -1137,13 +1144,24 @@ def selftest_starter(exe, pd, fee):
         cpu.run(STARTER_CODE, STOP)
         if (cpu.r[29], cpu.r[16], cpu.rq[16]) != (0x1F00000, 0x5A5A5A5A, 0x1234):
             bad.append("the starter doesn't keep $sp and $s0")
-        results.append((bytes(cpu.mem[block + SLOT0:block + SLOT0 + 0x14]), calls))
+        sub = block + SLOT0 + 0x14 * pd.NEXXUS_STARTER_SUB
+        results.append((bytes(cpu.mem[block + SLOT0:block + SLOT0 + 0x14]), calls,
+                        bytes(cpu.mem[sub:sub + 0x14]),
+                        bytes(cpu.mem[block + SLOT0 + 0x14:sub]) + bytes(cpu.mem[sub + 0x14:block + SLOT0 + 0x118])))
     want = bytearray(0x14)
     struct.pack_into("<I", want, 0, GAMING)
     want[5], want[7] = pd.NEXXUS_STARTER_TERM + 1, 1
     struct.pack_into("<I", want, 0xC, fee)
-    if results[0] != (bytes(want), [(0, GAMING)]):
+    want_sub = bytearray(0x14)
+    struct.pack_into("<I", want_sub, 0, MULTIMEDIA)
+    want_sub[5], want_sub[6], want_sub[7] = pd.NEXXUS_STARTER_TERM + 1, pd.NEXXUS_STARTER_SUB, 1
+    struct.pack_into("<I", want_sub, 0xC, sub_fee)
+    if results[0][:2] != (bytes(want), [(0, GAMING)]):
         bad.append("the starter leaves slot 0 %s and calls %s" % (results[0][0].hex(), results[0][1]))
+    if results[0][2] != bytes(want_sub):
+        bad.append("the starter leaves slot %d %s" % (pd.NEXXUS_STARTER_SUB, results[0][2].hex()))
+    if any(results[0][3]):
+        bad.append("the starter writes another slot")
     if results[1][1]:
         bad.append("the starter calls pwkTeam_SetLogoUnif with no club block")
     # The opening playoffs' two year starts (SIMPRG.REL 0x16af98: +4 += 1; 0x16b580: a slot
@@ -1155,7 +1173,8 @@ def selftest_starter(exe, pd, fee):
     seasons = starts - 2 + 1              # the two playoff ones, then week 1's season and later ones
     if seasons != pd.NEXXUS_STARTER_TERM:
         bad.append("the starter's contract lasts %d seasons, not %d" % (seasons, pd.NEXXUS_STARTER_TERM))
-    return ["test-build starter: slot 0 %s, %d seasons" % (bytes(want).hex(), seasons)], bad
+    return ["test-build starter: slot 0 %s, slot %d %s, %d seasons"
+            % (bytes(want).hex(), pd.NEXXUS_STARTER_SUB, bytes(want_sub).hex(), seasons)], bad
 
 
 # --- selftest: the board textures (GAMEPRG.REL 0x1d31b8) ------------------------------------
@@ -1401,7 +1420,8 @@ def cmd_selftest(dat, folder=None):
         print("pictures: %s" % what)
         for name, run in (("records", lambda: selftest_records(iso, pd, exe, regions)),
                           ("homeboard", lambda: selftest_homeboard(exe, pd, regions)),
-                          ("starter", lambda: selftest_starter(exe, pd, u32(records(rel, exe), REC_SIZE + 0x14))),
+                          ("starter", lambda: selftest_starter(exe, pd, u32(records(rel, exe), REC_SIZE + 0x14),
+                                                               u32(records(rel, exe), 0x18))),
                           ("boards", lambda: selftest_boards(iso)),
                           ("packs", lambda: selftest_packs(dat, exe, folder)),
                           ("text", lambda: selftest_text(dat))):
