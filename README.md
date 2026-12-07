@@ -712,7 +712,7 @@ its data files are not part of it and are not covered by this license.
 See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for everyone who has worked on
 the project, the community it is made for (the
 [LMAST/SFCC English Fan Discord](https://discord.gg/7DNrGye9TZ)), the
-first decryption of `DATA.CVM` by **@tw09627**, and the software it
+first decryption of `DATA.CVM` by **TW**, and the software it
 builds on.
 
 ## Acknowledgements
