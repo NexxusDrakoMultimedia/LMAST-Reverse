@@ -20,8 +20,9 @@ Two main sponsors join the 212 sponsor records (SIMPRG.REL 0x23d978 + id *
        tops are 90,000 and 8,700); a discount in category 41, setting up a
        club base in Oceania (950:941)
 
-Both are in business 16, Game (bytes +0x5 and +0x6; message 950:516), as
-GIMSOZ (182) and Sappinent (30) are; their templates are 19 (2 wheeled
+Their business (bytes +0x5 and +0x6, the Sponsor screen's "Category"):
+233 is 58, Publication (message 950:558), and 234 is 16, Game (950:516),
+as GIMSOZ (182) and Sappinent (30) are; their templates are 19 (2 wheeled
 vehicles) and 7 (Car).
 
 Each discount is the record's own pair, which pwkSponsor_GetDiscount
@@ -127,12 +128,12 @@ DISCOUNT_TEXT = 900
 DISCOUNT_WORDS = {AUDIO_ROOM: "audio room", 41: "establishing club bases in Oceania"}
 # The business the Sponsor screen names ("Category:"): bytes +0x5 and +0x6, equal in all 212
 # retail records, and message 950's id 500 + n names business n (950:507 "Car", 950:516
-# "Game"; empirical, every group's names fit its word). Both are Game, as GIMSOZ (182) and
-# Sappinent (30) are: Nexxus's choice, 2026-12-08 ("for now" for Multimedia).
+# "Game"; empirical, every group's names fit its word). Nexxus's choices, 2026-12-08:
+# Gaming is Game, as GIMSOZ (182) and Sappinent (30) are; Multimedia is Publication.
 BUSINESS_FIELDS, BUSINESS_TEXT = (0x5, 0x6), 500
-GAME = 16
-BUSINESS = {MULTIMEDIA: GAME, GAMING: GAME}
-BUSINESS_WORDS = {GAME: "Game"}
+GAME, PUBLICATION = 16, 58
+BUSINESS = {MULTIMEDIA: PUBLICATION, GAMING: GAME}
+BUSINESS_WORDS = {GAME: "Game", PUBLICATION: "Publication"}
 
 
 def discount_category(sid, exe):

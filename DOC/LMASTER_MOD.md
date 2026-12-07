@@ -1648,12 +1648,13 @@ is its template with only these changed: the id, the business
 owning club). 234's template gave 50% off a base's set-up in region 0
 (category 29); that is replaced.
 
-**The business** (Nexxus's choice, 2026-12-08: "Game" for both, "for
-now" for Multimedia). Both records are business 16, which the Sponsor
-screen names "Game" (message 950:516), as GIMSOZ (182) and Sappinent
-(30) are ([`ECONOMY.md`](ECONOMY.md#sponsors)). The templates gave 19
-(233, "2 wheeled vehicles") and 7 (234, "Car"), which the screen showed
-for 234 on `LMAST-test-max3.iso` (Nexxus's report, 2026-12-08).
+**The business** (Nexxus's choices, 2026-12-08), which the Sponsor
+screen shows as "Category" ([`ECONOMY.md`](ECONOMY.md#sponsors)): 233
+is business 58, "Publication" (message 950:558), and 234 is 16, "Game"
+(950:516), as GIMSOZ (182) and Sappinent (30) are. The templates gave
+19 (233, "2 wheeled vehicles") and 7 (234, "Car"), which the screen
+showed for 234 on `LMAST-test-max3.iso` (Nexxus's report,
+2026-12-08).
 
 **The fees** (Nexxus's choice, 2026-12-06: "the best in their tier,
 but only just"). Each is one step above the best of its company size
