@@ -38,20 +38,42 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: release LMASTER classic** (Nexxus's request,
-   2026-12-05): it launches with LMASTER 0.8.0, when Nexxus decides.
-   LMASTER-Mod already lists the edition (its `release.toml`, README
-   and changelog); left are classic's save checks in `TESTING.md` and
-   moving LMASTER-Mod's pin to an LMAST-Reverse commit with classic
-   ([the task](#the-lmaster-mod),
-   [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md)).
-2. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
-   request, 2026-12-05), after 0.8.0 is released (Nexxus's choice,
-   2026-12-08), so `chase-nearest`, `through-balls` and
-   `dribble-touchline`, in lite from 0.8.0, are seen in context and
-   don't clash
+1. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
+   request, 2026-12-05; LMASTER 0.8.0 is released, so it can start):
+   the roles, the duty function `0xb42f0`, the plays and who else reads
+   the header's receiver (`+0x14`), so `chase-nearest`,
+   `through-balls` and `dribble-touchline`, in lite from 0.8.0, are
+   seen in context and don't clash. Start with the static reading; the
+   wrong-side receiver and the run-back bug need Nexxus's save states
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
+2. **The LMASTER Mod: the untranslated text in French, German, Italian
+   and Spanish**, needed before LMASTER 1.0.0 (Nexxus's choice,
+   2026-12-03): start with the player editor's labels (about 229
+   messages per language), after listing what is "dummy", empty or
+   still English with `python SRC/mbb.py csv`. It needs no game
+   ([the player editor's task](#the-lmaster-mod),
+   [the rest of the text](#the-lmaster-mod),
+   [`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages)).
+3. **The LMASTER Mod: legends for imported players**: the choice is
+   made (option A, Nexxus's report, 2026-12-08), so an imported Virtua
+   Pro Football player whose name, nation and position match a legend's
+   takes the legend's template in place of the VPF stats. The trace is
+   done, so it can be written and checked by tool; the PCSX2 check can
+   follow ([the task](#the-lmaster-mod),
+   [`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends)).
+4. **The LMASTER Mod: the new switches on the Japanese release**, the
+   one firm requirement for LMASTER 1.0.0: build the four editions on
+   `ISO_JP` and run `python SRC/gamever.py check ISO_JP` to find which
+   of `intro`, `credits`, `modern-badges` and `nexxus-sponsors` fail
+   there. `nexxus-sponsors` is known to need a design of its own
+   ([the task](#the-lmaster-mod),
+   [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
+5. **Tidy this file after 0.8.0**: move the classic release tasks to
+   `DONE.md`, drop "in lite from 0.8.0" as a future event, and add the
+   `credits` and `intro` switches to "The LMASTER Mod". Do it once the
+   session that is committing them has finished, as both edit
+   `TODO.md` and `DONE.md`.
 
 ## The goals, and what each still needs
 
