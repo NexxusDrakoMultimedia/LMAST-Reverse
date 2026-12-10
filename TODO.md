@@ -38,33 +38,33 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
-   request, 2026-12-05; LMASTER 0.8.0 is released): the roles, the duty
-   function `0xb42f0` and the plays, so `chase-nearest`,
-   `through-balls` and `dribble-touchline`, in lite from 0.8.0, are seen
-   in context and don't clash. The static reading is done (2026-12-10,
-   Ghidra reads the R5900 code, `snr2.py ghidra`): the header's receiver
-   (`+0x14`) has 75 readers and none of the likeliest clashes; the duty
-   bytes have one writer; in every mode only the collector gets duty 2
-   or 3 when the receiver is on his side, so `chase-nearest` leaves the
-   receiver without a chase duty (two roles aside); and a combination's
-   receiver chases by script (`Combi11`, in 522 of 538 scripts) whatever
-   the duty. What is left: the mode word's open tests, and the two
-   checks that need Nexxus's save states, the wrong-side receiver and
-   the run-back bug ([the task](#the-lmaster-mod),
-   [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-2. **The LMASTER Mod: the new switches on the Japanese release**, the
-   one firm requirement for LMASTER 1.0.0: build the four editions on
-   `ISO_JP` and run `python SRC/gamever.py check ISO_JP` to find which
-   of `intro`, `credits`, `modern-badges` and `nexxus-sponsors` fail
-   there. `nexxus-sponsors` is known to need a design of its own
+1. **The LMASTER Mod: the switches on the Japanese release**, the one
+   firm requirement for LMASTER 1.0.0. `python SRC/gamever.py check
+   ISO_JP` finds every address the tools use (115, 2026-12-10), and
+   `intro`, `credits` and `modern-badges` have their Japanese paths.
+   Left: build LMASTER lite, classic, full and max on `ISO_JP` and read
+   what each switch does there; then `nexxus-sponsors` and
+   `modern-font`, which leave the Japanese release alone today and must
+   work there too (Nexxus's choice, 2026-12-10)
    ([the task](#the-lmaster-mod),
    [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
-3. **Tidy this file after 0.8.0**: move the classic release tasks to
-   `DONE.md`, drop "in lite from 0.8.0" as a future event, and add the
-   `credits` and `intro` switches to "The LMASTER Mod". Do it once the
-   session that is committing them has finished, as both edit
-   `TODO.md` and `DONE.md`.
+2. **The LMASTER Mod: the text the switches add in English only**,
+   needed before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): find which
+   switches write English text without French, German, Italian and
+   Spanish, and give it them, as the player editor's text was
+   (2026-12-10) ([the task](#the-lmaster-mod)).
+3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
+   request, 2026-12-05): the roles, the duty function `0xb42f0` and the
+   plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
+   in lite since 0.8.0, are seen in context and don't clash. The static
+   reading is done (2026-12-10); left are who writes the header's
+   receiver (`+0x14`), the mode word's open tests, and the two checks
+   that need Nexxus's save states, the wrong-side receiver and the
+   run-back bug ([the task](#the-lmaster-mod),
+   [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
+4. **The LMASTER Mod: how the player editor's items work**: what the
+   item and item-set bytes do to a new player, read in Ghidra
+   (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
 
 ## The goals, and what each still needs
 
@@ -357,19 +357,14 @@ switch tested in PCSX2 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 
 **Works today:** the four editions build, with the switches grouped as
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels) lists them, and
-most are tested in PCSX2. Every switch builds on the Japanese
-release, and `modern-font` and `title-banner` draw with a font file
-(`--font`).
+most are tested in PCSX2. LMASTER 0.8.0 (2026-12-08) shipped lite,
+classic, full and max. Every switch builds on the Japanese release but
+`nexxus-sponsors`, which leaves it alone, and `import-legends`, which
+has nothing to change there (no VPF import); `modern-font` and
+`title-banner` draw with a font file (`--font`).
 
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
-
-- [ ] **distribute** LMASTER classic in LMASTER 0.8.0 (Nexxus's
-      choice, 2026-12-05; the date is Nexxus's call). LMASTER-Mod lists
-      the edition beside lite, full and max; its pin still names an
-      LMAST-Reverse commit without classic, so the release moves it
-      (the edition is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
-      its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
 - [ ] **write** The text the LMASTER switches add in English only,
       before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): check which
@@ -408,8 +403,21 @@ aside, and every switch works on the Japanese release.
 - [ ] **write** The Nexxus sponsors on the Japanese release: its
       packs already hold 233 logos (entry 232 is its own `sup_901`),
       so its ids and logo entries need a design of their own; the
-      switch leaves the Japanese release alone today
+      switch leaves the Japanese release alone today, and must work
+      there before LMASTER 1.0.0 (Nexxus's choice, 2026-12-10)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [ ] **write** `modern-font` on the Japanese release, before LMASTER
+      1.0.0 (Nexxus's choice, 2026-12-10). The Japanese text (language
+      0) draws from `FONT_ASCII` (half-width letters and katakana, 11x26
+      cells) and `FONT_KANJI` (full-width kana and kanji, 20x26 cells,
+      two 2-bit planes), not from `FONT_20_A`, and its cells have no
+      per-glyph widths. Roboto Condensed has no Japanese glyphs (no kana,
+      kanji or full-width forms, checked 2026-12-10), so the Latin cells
+      can take Roboto Condensed and the kana and kanji need a Japanese
+      face beside it: Noto Sans JP (Nexxus's choice, 2026-12-10). Needs a writer
+      for the two pictures in their cell layout
+      ([`FONT_FORMAT.md`](DOC/FONT_FORMAT.md#the-japanese-builds-fonts-language-0),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] **write** Sponsor offers by the LMASTER tiers and eras
       (Nexxus's wish, 2026-12-03; Nexxus's choice, 2026-12-05): the
       offers your club gets follow the sponsor tiers (your club's live
@@ -438,8 +446,10 @@ aside, and every switch works on the Japanese release.
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
 - [ ] **rebuild** **Needed before LMASTER 1.0.0** (Nexxus's choice,
       2026-11-01): every switch works on the Japanese release
-      (SLPM-66316), except the modern font, which may be PAL only
-      (Nexxus's choice, 2026-11-13). The release itself is Nexxus's call,
+      (SLPM-66316), `modern-font` and `nexxus-sponsors` included
+      (Nexxus's choice, 2026-12-10; `modern-font` was to be PAL only,
+      2026-11-13). `import-legends` is the one exception: the Japanese
+      release has no VPF import to change. The release itself is Nexxus's call,
       when testing, features and reverse engineering feel complete; this
       is its one firm requirement. Every switch and LMASTER lite,
       classic, full and max build on the Japanese disc. The Japanese text Claude wrote
@@ -525,32 +535,27 @@ are menu and data problems; the match bugs come after them.
       the receiver has the ball, before his first touch, and one a few
       frames later, would show one fresh decision
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
-- [ ] **understand** A review of the match AI code as a whole (Nexxus's
+- [ ] **understand** The rest of the match AI review (Nexxus's
       request, 2026-12-05): the roles, the duty function `0xb42f0`, the
       plays and how they hand the ball on, so the three traced bugs are
-      seen in context and the switches that change them don't clash.
-      Those switches are in lite from 0.8.0 (Nexxus's choice,
-      2026-12-08); the review comes after that release.
-      It includes who else reads the header's named receiver (`+0x14`),
-      which `chase-nearest` leaves set: the 75 readers are listed and
-      the likeliest to clash are read (2026-12-10) and the duty bytes
-      have one writer and every role starts `PlayFollowBall` for duty 2
-      or 3 through one helper, and in every mode only the collector gets
-      either when the receiver is on his side; left is what the other
-      readers do with the receiver, and who writes it
+      seen in context and the switches that change them, in lite since
+      0.8.0, don't clash. Done (2026-12-10): the 75 readers of the
+      header's named receiver (`+0x14`) are listed and the likeliest to
+      clash read; the duty bytes have one writer, every role starts
+      `PlayFollowBall` for duty 2 or 3 through one helper, and in every
+      mode only the collector gets either when the receiver is on his
+      side. Left, read in Ghidra (`python SRC/snr2.py ghidra`,
+      [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
+      not with `snr2.py dis`: who writes `+0x14` and what the other
+      readers do with it; who starts the plays no role loads; the mode
+      word's open tests (mode 3's angles, the kick-kind flag bits,
+      `+0xfdc8`, `+0xfe14`) and the two tests that give duty 6; the
+      places that load `0x26` for the free kicks, corners and
+      `SideAttack`, not yet sorted into play ids and role ids; and what
+      the ball state word `+0x4b98` is. Each answer goes into
+      `MATCH_AI.md`'s "Still unknown" first
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
-- [ ] **understand** What is left of the match AI review. Read the
-      R5900 code in Ghidra (`python SRC/snr2.py ghidra`,
-      [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
-      not with `snr2.py dis`: who starts the plays no role loads; the mode word's open tests (mode 3's
-      angles, the kick-kind flag bits, `+0xfdc8`, `+0xfe14`) and the two
-      tests that give duty 6;
-      the places that load `0x26` for the free kicks, corners and
-      `SideAttack`, not yet sorted into play ids and role ids; what the
-      ball state word `+0x4b98` is; and who writes the header's `+0x14`.
-      Each answer goes into `MATCH_AI.md`'s "Still unknown" first
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 
 ## The end point
 

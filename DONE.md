@@ -642,7 +642,8 @@ You can build the mod in three editions from named switches
       `stadiums`, `graphics`, `eras` and `players`, 41 switches, with
       careers in the retail folders. `special-stadium` moved to its own
       group, `stadium-capacity`, and `real-grounds` no longer turns it
-      on, so classic's Camp Nou holds the retail 110,000
+      on, so classic's Camp Nou holds the retail 110,000. Released in
+      LMASTER 0.8.0 (2026-12-08), beside lite, full and max
 - [x] `--mod sponsor-eras` (the eras group: classic, full and max,
       2026-12-05, Nexxus's idea and choices): every 3 seasons, a third
       of the sponsors each season, a sponsor's operation rating moves

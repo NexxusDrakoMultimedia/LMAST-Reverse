@@ -2513,9 +2513,16 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   modern-badges is ticked. The
   face's own file says "Licensed under the Apache License, Version 2.0"
   (version 3.008); only drawn pictures, not the file, go into a disc.
-- **PAL only** (Nexxus's choice, 2026-11-13). The Japanese release draws
-  language 0 from other fonts, so the switch does nothing there and says
-  so; it doesn't stop `lmaster-full` from building.
+- **PAL only for now.** The Japanese release draws language 0 from
+  other fonts (`FONT_ASCII` and `FONT_KANJI`, fixed cells with no
+  per-glyph widths, [`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)),
+  so the switch does nothing there and says so; it doesn't stop
+  `lmaster-full` from building. It is to work there too before LMASTER
+  1.0.0 (Nexxus's choice, 2026-12-10; it was PAL only by Nexxus's
+  choice of 2026-11-13). Roboto Condensed has no Japanese glyphs: no
+  hiragana, katakana, kanji or full-width forms (checked 2026-12-10 by
+  drawing them with Pillow), so the kana and kanji need a second,
+  Japanese face.
 - **What it writes:** `0SYSTEM/FONT_20_A.SVR` (the same size and palette,
   new pixels) and the glyph records of font 0 at `SLES_541.51 0x563990`
   (2,168 of their 4,280 bytes change). The two 8x8 pixel fonts stay.
