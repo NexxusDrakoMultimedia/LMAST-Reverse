@@ -953,9 +953,9 @@ as the Nexxus sponsors check):
 python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-max,combination-candidates --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
 ```
 
-- [ ] *Short.* The squad, transfer and scout lists still show GK, DF, MF
-      and FW, in the new letters, and nothing looks out of place around
-      them.
+- [ ] *Short.* The transfer and scout lists still show GK, DF, MF and
+      FW, in the new letters, and nothing looks out of place around them
+      (the squad lists do: Nexxus's report, 2026-12-10).
 - [ ] *Short.* Which staff job shows which staff badge (M, AC, PC, GC,
       YM, SC) on the tactics policy screen or the staff list; the badges
       themselves look right (Nexxus's report, 2026-12-10).
