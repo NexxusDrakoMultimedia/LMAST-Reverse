@@ -45,10 +45,12 @@ assumes they are being done.
    from 0.8.0, are seen in context and don't clash. Started 2026-12-10:
    the header's receiver (`+0x14`) has 75 readers, listed in
    `MATCH_AI.md`; the likeliest to clash are read and none does, and
-   the duty bytes have one writer, the duty function, and the roles pick
-   take a player over by the duty (`0x118a78`, `0x118d20`); next, which
-   play each role's own Think starts for each duty, and the roles and
-   plays not yet read. Start with the static reading; the
+   the duty bytes have one writer, the duty function, and every role
+   starts `PlayFollowBall` through one shared helper (`0x116ee8`) for
+   duty 2 or 3; next, whether a receiver given duty 3 in a pass in
+   flight keeps running after `chase-nearest` sends a team-mate, and the
+   roles and plays not yet read. Start with the static reading (Ghidra
+   reads the R5900 code, `snr2.py ghidra`); the
    wrong-side receiver and the run-back bug need Nexxus's save states
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
@@ -572,9 +574,10 @@ are menu and data problems; the match bugs come after them.
       It includes who else reads the header's named receiver (`+0x14`),
       which `chase-nearest` leaves set: the 75 readers are listed and
       the likeliest to clash are read (2026-12-10) and the duty bytes
-      have one writer and the roles take a player over by it; left is
-      which play each role's own Think starts for each duty, what the
-      other readers do with the receiver, and who writes it
+      have one writer and every role starts `PlayFollowBall` for duty 2
+      or 3 through one helper; left is whether a receiver given duty 3
+      in a pass in flight can keep running after `chase-nearest`, what
+      the other readers do with the receiver, and who writes it
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 

@@ -317,8 +317,29 @@ now", not "which play starts" (**inferred**). The sister helper
 parameters into the running play's `+0x18` and `+0x1c` (`0x118e04`,
 `0x118e0c`). So a role that wants a chase can take a player who is idle,
 following the ball or keeping, and the duty that gates it comes only
-from the duty function. Which play each role starts was not read: that
-is each role's own Think.
+from the duty function.
+
+The chase itself (read in Ghidra, so **inferred** for what it means,
+**confirmed** for the calls). Each role class has a start method (vtable
+slot 3) that calls `0x116ee8` (17 callers, one in each of the 17 roles
+above). Every player's `PlayerCore` holds its play objects and a table
+of pointers to them at byte `0x70 + id * 4`, built by the constructor at
+`0x921b0`, so `PlayFollowBall` (id `0x26`) is the pointer at `+0x108`
+and its object is at `+0x1910`. `0x116ee8` reads the duty (`0x115838`).
+For duty 2 or 3, or duty 5 with bit 0 of the role's flags word set, or
+duty 4 with bit 1 set, it fills in that play's `+0x18` and `+0x1c` (a
+time window, for duty 3 from `0x1173b0`), switches the player into it
+with `0x115768` and returns 1. For any other duty it ends the play
+(`0x1186b0`). So every role starts `PlayFollowBall` the same way, and
+the duty alone decides it: duty 2 is not the only one, duty 3 starts it
+too. The duty function assigns 3 instead of 2 in one branch (decompile
+line 578), the one taken when a local equal to 2 (**inferred**: the
+mode 2 of the table below, a pass in flight): if the ball's target is a
+player and a reach-time comparison with a game constant (`0xa8578`
+index `0x5a8`) holds, he gets 2, otherwise 3. So a receiver in mode 2
+can be sent after the ball with duty 3 as well as 2. The 17 roles own only a few
+plays between them (`0x24` and `0x25` for most, `6`, `0x22`, `0x12`,
+`0x13`, `0x14`), none of them `0x26`, which they all take over from.
 
 The duty bytes themselves have one writer. The array at team `+0x16dc`
 (one byte per player, index × 4) is stored to only by the duty function
@@ -583,11 +604,11 @@ below was checked by a second reader (**empirical**).
 - What writes the header's named receiver (`+0x14`) and its fallback
   `+0x18` (a register-tracked search found no store to either through
   the header pointer, and the 28-byte records at `0x45928` to `0x459c0`
-  are not the header); what duties 3 to 6 mean (6 looks like the
-  goalkeeper's); which play each role's own Think starts for each duty
-  (the shared helpers `0x118a78` and `0x118d20` only gate and retarget,
-  [above](#who-else-reads-the-named-receiver)); what the cases of the
-  switch in `0x118700` test.
+  are not the header); what duties 3 to 6 mean (duty 3 starts
+  `PlayFollowBall` like duty 2, and 6 looks like the goalkeeper's); what
+  the branch of the duty function that picks 3 instead of 2 tests; what
+  the cases of the switch in `0x118700` test; the other plays that the
+  roles start (each role's own `0x115768` calls).
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
   on the wrong side for a switch of play (not re-checked).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
@@ -596,13 +617,12 @@ below was checked by a second reader (**empirical**).
   runs during a pass is not traced. What the sites of the header's named
   receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
   that were read only at the surface do (the markers, `FreeRunning`,
-  `SideChange`, the other plays and roles), and which play each
-  role's Think starts for each duty, and whether any role starts
-  `PlayFollowBall` (id `0x26`) by another route (other code loads
-  `0x26`, as a play id or a role id; `0x12277c` is
-  `RoleGKKicker`'s constructor, and the rest were not sorted): whether
-  anything keeps the receiver running after `chase-nearest` sends a
-  team-mate. What
+  `SideChange`, the other plays and roles), and whether anything keeps
+  the receiver running after `chase-nearest` sends a team-mate: duty 3
+  also starts `PlayFollowBall`, so the check is whether the receiver can
+  be given duty 3 once a team-mate has duty 2. Other code loads `0x26`
+  as a play id or a role id (the free-kick and corner plays, `SideAttack`
+  and others) and was not sorted. What
   the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
 
 ## Checking the claims
