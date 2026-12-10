@@ -2582,8 +2582,8 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   retail digit: the same rows, baseline and figure height, ink no wider
   than the retail digit's and within its columns, one squeeze a row,
   and each digit centred on its own in its cell (a lone 4 sat right of
-  centre with the font's own spacing; Nexxus's report, 2026-12-10). The cells keep their background and the navy ink's
-  opacity ramp
+  centre with the font's own spacing; Nexxus's report, 2026-12-10).
+  The cells keep their background and the navy ink's opacity ramp
   ([`ICON_SHEET.md`](ICON_SHEET.md#the-number-badge)).
 - **The forward stays FW.** A forward's detail page shows the FW
   badge, and the grey blank cell under GK stays as it is. The game's
