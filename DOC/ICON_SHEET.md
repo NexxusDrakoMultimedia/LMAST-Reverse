@@ -265,9 +265,16 @@ On `LMAST-test-intro.iso`, a max test build with `modern-badges`
 number badges in Roboto Condensed, one- and two-digit, with a lone 4
 centred in its square, a forward's detail page drawing the FW badge
 (type 3, index 22), the squad, transfer and scout lists' GK, DF, MF and
-FW, and the staff
-and set-piece badges in the new letters (Nexxus's report). Which job shows which staff badge, and the
-captain badge, are still to see; the other checks are in
+FW, and the staff and set-piece badges in the new letters (Nexxus's
+report). The staff badges stand for manager (M), assistant coach
+(AC), physical coach (PC), goalkeeper coach (GC), youth manager (YM)
+and scout (SC) (Nexxus's report, 2026-12-10). Through `ConvertStaff`
+and records 60 to 65 that would make jobs 0 to 2 assistant coaches, 3
+the physical coach, 4 the goalkeeper coach, 5 the manager and 6 the
+youth manager (**inferred**: the code's indices against Nexxus's
+meanings, not each job seen on screen); `ConvertStaff` never gives
+index 5, the scout. The captain badge is still to see; the other
+checks are in
 [`TESTING.md`](../TESTING.md#modern-badges).
 
 ## Still unknown
@@ -279,8 +286,9 @@ captain badge, are still to see; the other checks are in
   icon manager's `Entry` are not all enumerated either.
 - Which screens draw types 2 and 3, and which draw the captain and
   set-piece records.
-- Which staff job shows which staff badge on screen (`ConvertStaff`
-  gives the index; the cell order comes from the UV table).
+- Whether `PlMinfo +0xa0`'s job numbers match the inferred staff
+  badges above (each job seen on screen), and what draws the scout's
+  badge (SC, record 65), which `ConvertStaff` never picks.
 - What entry 0 of each `GP_ICON<n>.CSP` holds in detail.
 - Which screens draw the number badge (type 0), what the squares of
   group 0 (records 0 to 6) and their `+4` values mean on screen, and
