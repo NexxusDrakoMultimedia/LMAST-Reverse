@@ -430,7 +430,7 @@ So values 206 and up all draw entry 212, adidas. Only the 18 rows the
 match asks for are loaded from `adt_texcmn.pac`, one at a time, so a
 longer pack costs no memory in a match.
 
-The LMASTER Mod's `nexxus-sponsors` (PAL only) appends entries 419 and
+The LMASTER Mod's `nexxus-sponsors` appends entries 419 and
 420, the boards of the Easter egg sponsors 233 and 234, and rewrites 11
 words of the function (`0x1d31bc`–`0x1d31e0` and `0x1d31f8`) so that
 values 233 and 234 take entries 419 and 420, with *a* = 0 for the second
@@ -441,7 +441,10 @@ refuses 233 and 234, so no ground's row holds them: they show only at
 your own ground, from your sponsors
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)). The Japanese
 release's function (`0x1d2508`) is shorter, clamps to 204 and has 417
-entries; the switch leaves it alone.
+entries: there the switch adds entries 417 and 418 and makes 4 words
+of the function call a routine in the code segment (`0xef200`), which
+gives 233 and 234 those entries and every other value the retail
+clamp (emulated the same way: `nexxussponsors.py selftest DAT_JP`).
 
 ## Crowds
 

@@ -265,7 +265,7 @@ You can build the mod in three editions from named switches
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [x] LMASTER max: the harder economy and the balance switches
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
-- [x] `--mod modern-font` (Roboto Condensed for the main text, PAL only),
+- [x] `--mod modern-font` (Roboto Condensed for the main text),
       `--mod title-banner` (the mod's name on the title screen) and
       `--mod random-sponsors` (a sponsor and supplier on every kit)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
@@ -717,6 +717,22 @@ You can build the mod in three editions from named switches
       in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players),
       [`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-editors-steps))
+- [x] `--mod nexxus-sponsors` on the Japanese release, with the same
+      ids 233 and 234 (Nexxus's choice): the records and words placed
+      through `gamever.py`, the names in 10000 only, the logos after
+      the packs' own entries, the boards at `ADT_TEXCMN` 417 and 418
+      through a routine the shorter board function calls, and your
+      ground's hook at its own address. `nexxussponsors.py selftest
+      DAT_JP` runs every PAL test on the Japanese files. Not yet seen
+      in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [x] `--mod modern-font` on the Japanese release: `FONT_ASCII` and
+      `FONT_KANJI` redrawn cell by cell, Latin in Roboto Condensed and
+      the kana and kanji in Noto Sans JP (Nexxus's choice, `--font-jp`),
+      with the cells' blank ring kept and both planes of `FONT_KANJI`
+      written through their two palettes. `fontmod.py info` reads them
+      back. Not yet seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 
 ## The end point
 

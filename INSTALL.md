@@ -187,7 +187,7 @@ Each group holds the switches of one feature:
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | whatever VPF Import is set to in the game settings, the year start offers to make an edit player in the game's own editor, as in the Japanese release: No to loading a Virtua Pro Football player builds one from scratch; and a loaded Virtua Pro Football player whose name, nation and position match a legend's becomes that legend |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
-| `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania (PAL release; [details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
+| `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania ([details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, and a new club starting last in the world ranking |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
@@ -201,6 +201,9 @@ Some switches need files that are not in this repository:
   (which also turns on `modern-font`), or the patcher finds
   it in a LMASTER-Mod clone's `fonts` folder beside this project or in
   your system's fonts.
+- **The Noto Sans JP font** (`NotoSansJP[wght].ttf`) for `modern-font`
+  on the Japanese release (the kana and kanji): `--font-jp <file>`, or
+  the patcher finds it in the same places.
 - **The LMAST Realism pack** for `realism` (group `graphics`): a clone
   at `../LMAST-Realism`, or `--realism <folder>`.
 - **The Nexxus logos** for `nexxus-sponsors` (group `easter-eggs`):

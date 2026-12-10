@@ -1811,10 +1811,29 @@ the switch is in full and max, whose careers save to their own
 folders, and not in lite or classic (Nexxus's rule,
 [above](#the-lmaster-seed)).
 
-**The Japanese release** is left alone (the plan writes nothing and
-gives a note): its packs already hold 233 logos, entry 232 being its
-own `sup_901`, so its ids need a design of their own
-([`TODO.md`](../TODO.md#the-lmaster-mod)).
+**The Japanese release** (built 2026-12-11; the same ids, Nexxus's
+choice, 2026-12-10) gets the same sponsors, records and words, each
+placed through `gamever.py` (`nexxussponsors.Release`). Its 212
+records, the two templates and Oceania's discount categories read as
+PAL's (**empirical**: 212 of the 212 records are equal). What differs:
+
+| What | PAL | Japanese |
+|---|---|---|
+| the names | categories 10000 and 110000 | 10000 only (there is no 110000) |
+| the descriptions, 950 slots 2 to 5 | French, German, Italian, Spanish | `dummy`, as every retail one there |
+| the logo packs' retail entries | 232, 232, 232 | 233, 231, 233; the new entries follow them, and the tables keep rows 0 to 231 (the `_M` table's row 231 a copy of row 0, the entry the game draws past the count) |
+| the board entries | `ADT_TEXCMN` 419 and 420 | 417 and 418 |
+| the board function | rewritten in place (`GAMEPRG.REL 0x1d31bc`–`0x1d31f8`) | `0x1d2508` clamps to 204 and is too short: 4 words at `0x1d250c` call a 16-word routine at `0xef200`, which picks 417 or 418 for 233 and 234 and runs the retail clamp for the rest |
+| your ground's boards | `$s5 + 0x79`, hook at `0x213688` | `$s5 + 0x78`, hook at `0x213e90` (`b 0x213f2c`), which `gamever` can't place alone |
+| `MES.PAC` | the messages fit | `950_0` outgrows its slot without `sponsor-eras`, so the archive gains a sector and moves |
+
+The Japanese packs end with two entries of their own that no record
+reaches, `sup_900` (a circled "1") and `sup_901` (Fosty Misty): ids 232
+and 233 fail `plSponsor_GetDb` there as on PAL (**inferred** from the
+accessor, which serves 1 to 212). The Japanese descriptions in slot 0
+are the ones every build carries. `nexxussponsors.py selftest DAT_JP`
+runs every PAL test on the Japanese files, with the same results, and
+`regress.py` runs it as `jp_nexxussponsors_selftest`.
 
 **Still unknown:** everything in the game: whether they are offered
 as the table says, how the logos look on the kit and screens, the
@@ -1830,7 +1849,7 @@ The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf400` bytes
 executable's first segment (`0x57d58` of them from the segment's start
 to `0x4c20a8`, on the PAL and the Japanese file alike). The program
 header loads `0xc500` bytes (`CAVE_LOAD`), and all `0xf400` only in a
-build with `nexxus-sponsors` on the PAL release (`cave_load`), so every
+build with `nexxus-sponsors` (`cave_load`), so every
 other build's executable keeps its bytes and its PCSX2 CRC. It was at
 `0xf8000` until 2026-11-19: it moved down for room, as RAM from `0x94000` to `0x100000` is zero in every
 PCSX2 state read (2026-11-19) and the executable starts at `0x100000`.
@@ -1862,7 +1881,7 @@ offset is meant.
 | `+0xc500` | `0xec500` | the Nexxus sponsors' accessors (`NEXXUS_DB`): `plSponsor_GetDb`'s at `+0xc500` (19 words), the pointer accessor's at `+0xc54c` (10 words) ([`nexxus-sponsors`](#nexxus-sponsors)) |
 | `+0xc580` | `0xec580` | records 233 and 234 (`NEXXUS_RECORDS`), `0x48` bytes each |
 | `+0xc620` | `0xec620` | the sponsor logo packs' index tables (`NEXXUS_TABLES`), types 5, 6 and 7, 234 rows of 16 bytes each, at `+0xc620`, `+0xd4c0` and `+0xe360` |
-| `+0xf200` | `0xef200` | unused, zero (a discount hook of `nexxus-sponsors` until 2026-12-06) |
+| `+0xf200` | `0xef200` | the Japanese release's board routine (`NEXXUS_JP_BOARD`), 16 words, which its `GAMEPRG.REL 0x1d250c` calls ([`nexxus-sponsors`](#nexxus-sponsors)); unused on PAL (a discount hook of `nexxus-sponsors` until 2026-12-06) |
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
 | `+0xf300` | `0xef300` | the test builds' starter (`NEXXUS_STARTER`), 28 words, `--test-build` only |
 
@@ -2515,16 +2534,55 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   modern-badges is ticked. The
   face's own file says "Licensed under the Apache License, Version 2.0"
   (version 3.008); only drawn pictures, not the file, go into a disc.
-- **PAL only for now.** The Japanese release draws language 0 from
-  other fonts (`FONT_ASCII` and `FONT_KANJI`, fixed cells with no
-  per-glyph widths, [`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)),
-  so the switch does nothing there and says so; it doesn't stop
-  `lmaster-full` from building. It is to work there too before LMASTER
-  1.0.0 (Nexxus's choice, 2026-12-10; it was PAL only by Nexxus's
-  choice of 2026-11-13). Roboto Condensed has no Japanese glyphs: no
-  hiragana, katakana, kanji or full-width forms (checked 2026-12-10 by
-  drawing them with Pillow), so the kana and kanji need a second,
-  Japanese face.
+- **On the Japanese release** (2026-12-11; Nexxus's choices of
+  2026-12-10) the text of language 0 comes from other fonts:
+  `FONT_ASCII` and `FONT_KANJI`, fixed cells with no records and no
+  per-glyph widths
+  ([`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)).
+  The switch redraws every cell of both pictures in place and changes
+  nothing in the executable. Roboto Condensed has no Japanese glyphs (no
+  hiragana, katakana, kanji or full-width forms, checked 2026-12-10 by
+  drawing them with Pillow), so Latin, Greek and Cyrillic letters are
+  drawn in Roboto Condensed and everything else in Noto Sans JP
+  (`NotoSansJP[wght].ttf`, weight 450, the SIL Open Font Licence).
+  `--font-jp <file>` names that file; without it the switch looks in
+  the same places as for Roboto Condensed (and
+  `/usr/share/fonts/opentype/noto`). An edition leaves the switch out on
+  the Japanese release with a note when there is no file; naming
+  `--mod modern-font` without one is an error there.
+  - **How the faces are fitted** (`fontmod.py build_jp`): every retail
+    cell inks only rows 1 to 24 and the columns inside its edge
+    columns, so the cells keep that one-pixel blank ring (the same
+    bilinear margin as on PAL, below). Noto Sans JP is placed by its
+    own em box: the median ink box of a sample of kanji goes on the
+    retail kanji's (columns 1 to 19, rows 1 to 25), and the half-width
+    katakana's on columns 1 to 10 at the same height; a glyph that
+    still overflows the ring is shrunk. A Latin letter is drawn at the
+    PAL size and baseline and centred in its cell (a full-width one is
+    its ASCII letter centred in 20 pixels). A voiced half-width
+    katakana is one cell: its letter at 80% of its width and the mark
+    small in the top right corner, as the retail cells draw them.
+    `FONT_ASCII` takes the picture's 16 alpha levels; `FONT_KANJI` is
+    quantised to four levels per plane, and each pair of levels is
+    written as the index the picture's palette and the B palette give
+    it.
+  - **Cells drawn as other characters:** the dakuten cells `0x814a` and
+    `0x814b` hold the euro and pound signs in the retail art (as do
+    half-width cells 156 and 157), and the three cells `0x87a0` to
+    `0x87a2` (not valid cp932) hold ∵ ∩ ∪; they get those signs. Three
+    cells keep the game's art: `0x8192` (a pound sign drawn white on a
+    block) and `0x81e0` and `0x8790` (≒, which Noto Sans JP lacks).
+    Plane B's 76 cells past its table stay as they are.
+  - **What it writes:** `0SYSTEM/FONT_ASCII.SVR` and
+    `0SYSTEM/FONT_KANJI.SVR`, the same size, palette and layout; 3,658
+    cells (208 in Roboto Condensed, 3,445 in Noto Sans JP, 3 kept, 2
+    blank). `fontmod.py info` on the Japanese executable writes both
+    pictures to a scratch folder, reads them back through `font.py`'s
+    checks of the 2-byte fonts (every table cell inked, no ink outside
+    the grid), compares every pixel, and counts the cells with ink in
+    their ring (none). Built on the Redump image with
+    `--mod modern-font`: 2 writes, the table of contents untouched. Not
+    yet seen in the game ([`TESTING.md`](../TESTING.md)).
 - **What it writes:** `0SYSTEM/FONT_20_A.SVR` (the same size and palette,
   new pixels) and the glyph records of font 0 at `SLES_541.51 0x563990`
   (2,168 of their 4,280 bytes change). The two 8x8 pixel fonts stay.
@@ -2669,7 +2727,7 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   editor's Build disc window passes its Font file box when modern-font
   or modern-badges is ticked. `--font` itself still adds modern-font,
   so a build with `--font` and modern-badges alone also has modern-font
-  (PAL; the Japanese release skips modern-font with a note).
+  (on the Japanese release only with the Japanese face as well).
 - **Checked:** `posbadges.py info` over both releases' 14 packs (no
   pixel outside the redrawn cells, the same palette and lengths, every
   new digit inside its retail digit's ink box), `posbadges.py selftest`

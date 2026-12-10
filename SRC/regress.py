@@ -261,12 +261,23 @@ def checks():
                            "RobotoCondensed[wght].ttf"),
               "/usr/share/fonts/truetype/roboto/RobotoCondensed[wght].ttf") if os.path.isfile(p)),
               None)] if face
+          for cjk in [next((p for p in (
+              os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", "NotoSansJP[wght].ttf"),
+              os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "Windows", "Fonts",
+                           "NotoSansJP[wght].ttf"),
+              "/usr/share/fonts/opentype/noto/NotoSansJP[wght].ttf") if os.path.isfile(p)), None)]
           for check in (("fontmod", ["fontmod.py", "info", "ISO/SLES_541.51", "DAT/0SYSTEM", face],
                          ["ISO/SLES_541.51", "DAT/0SYSTEM", face]),
                         # The title screen's version banner (titlebanner.py).
                         ("titlebanner", ["titlebanner.py", "info", "DAT/CSE/SC_TITLEBG1.CSP", face,
                                          "--version", "0.5.0", "--edition", "Full"],
                          ["DAT/CSE/SC_TITLEBG1.CSP", face]),
+                        # The Japanese release's FONT_ASCII and FONT_KANJI, with Noto Sans JP
+                        # for the kana and kanji (left out without a copy installed).
+                        *([("fontmod_jp", ["fontmod.py", "info", "ISO_JP/SLPM_663.16", "DAT_JP/0SYSTEM",
+                                           face, "--cjk", cjk],
+                            ["ISO_JP/SLPM_663.16", "DAT_JP/0SYSTEM", face, cjk])]
+                          if os.path.isdir(os.path.join(ROOT, "DAT_JP")) and cjk else []),
                         # ... and on the Japanese release's one title pack (its stadium photograph).
                         *([("titlebanner_jp", ["titlebanner.py", "info", "DAT_JP/CSE/SC_TITLEBG.CSP", face,
                                                "--version", "0.5.0", "--edition", "Full"],
@@ -324,7 +335,9 @@ def checks():
         ("posbadges_selftest", ["posbadges.py", "selftest", "ISO/SLES_541.51"],
          ["ISO/SLES_541.51", "DAT/PARAM/PBDATA_EU.PAC", "DAT/PARAM/PBDATA_JP.PAC"]),
         # Without --logos the selftest draws stand-in logos, so its output is the same on
-        # every machine (LMASTER-Mod's logos are not in this repository).
+        # every machine (LMASTER-Mod's logos are not in this repository). The Japanese
+        # ones (jp_nexxussponsors_*) run on DAT_JP and ISO_JP, finding addresses through
+        # the PAL files.
         ("nexxussponsors_info", ["nexxussponsors.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("nexxussponsors_selftest", ["nexxussponsors.py", "selftest", "DAT"],
          ["DAT", "ISO/DLL/SIMPRG.REL"]),
@@ -425,12 +438,11 @@ def _jp(arg):
 # The Japanese PLRESOURCESIM.PAC has no free-agent list (entry 15), and its
 # GAMEPRG.REL has the parameter getter at another address. Its MES.PAC
 # slots 1-6 are placeholders, which the European fonts don't draw. The
-# modern font and the title banner are PAL switches (European fonts and
-# title pictures).
+# modern font and the title banner have Japanese checks of their own
+# (fontmod_jp and titlebanner_jp: other fonts and another title pack).
 JP_SKIP = {"plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
            "p2state_selftest",
-           "callnames", "callnames_list",   # PAL only: the Japanese PBDATA_EU.PAC is empty
-           "nexxussponsors_info", "nexxussponsors_selftest"}   # nexxus-sponsors is a PAL switch
+           "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
 
 
 def jp_checks(pal):

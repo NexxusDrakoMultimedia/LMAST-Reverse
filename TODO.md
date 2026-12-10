@@ -42,10 +42,10 @@ assumes they are being done.
    firm requirement for LMASTER 1.0.0. `python SRC/gamever.py check
    ISO_JP` finds every address the tools use (115, 2026-12-10), and
    `intro`, `credits` and `modern-badges` have their Japanese paths, and
-   LMASTER lite, classic, full and max build there (2026-12-10). Left:
-   `nexxus-sponsors` and `modern-font`, which leave the Japanese release
-   alone today and must work there too (Nexxus's choice, 2026-12-10),
-   and a Japanese career played past the tutorial's playoffs
+   LMASTER lite, classic, full and max build there (2026-12-10), with
+   `nexxus-sponsors` and `modern-font` since 2026-12-11 (built and
+   read back, not yet seen in the game). Left: a Japanese career played
+   past the tutorial's playoffs
    ([the task](#the-lmaster-mod),
    [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
 2. **The LMASTER Mod: the text the switches add in English only**,
@@ -247,7 +247,8 @@ and 438 Japanese packs rebuild byte for byte). LMAST Realism's crests and
 match pictures and its `Fixes` and `Leagues` folders are on a disc
 through `--mod realism`, tested in PCSX2 (its `Adboards` folder stays
 off the disc since 2026-12-05).
-`--mod modern-font` draws the main text in a new face (PAL).
+`--mod modern-font` draws the main text in a new face (both releases;
+Noto Sans JP for the Japanese release's kana and kanji).
 
 **Done when:** every texture file can be written back and the pack's
 chosen folders are seen on a disc in the game.
@@ -359,17 +360,19 @@ switch tested in PCSX2 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels) lists them, and
 most are tested in PCSX2. LMASTER 0.8.0 (2026-12-08) shipped lite,
 classic, full and max. Every switch builds on the Japanese release but
-`nexxus-sponsors`, which leaves it alone, and `import-legends`, which
-has nothing to change there (no VPF import); `modern-font` and
-`title-banner` draw with a font file (`--font`).
+`import-legends`, which has nothing to change there (no VPF import);
+`modern-font` and `title-banner` draw with a font file (`--font`, and
+on the Japanese release `--font-jp` for `modern-font`'s kana and
+kanji).
 
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
 - [ ] **distribute** The Japanese editions in LMASTER-Mod (Nexxus's
       choice, 2026-12-10): LMASTER lite, classic, full and max for the
-      Japanese disc (SLPM-66316) beside the PAL ones, released once
-      `nexxus-sponsors` and `modern-font` work there (not as a preview).
+      Japanese disc (SLPM-66316) beside the PAL ones (not as a preview;
+      `nexxus-sponsors` and `modern-font` work there since 2026-12-11,
+      not yet seen in the game).
       The katakana real names (`real-names`, Claude's draft, unchecked)
       go in labelled as a preview in the release notes, until a reader of
       Japanese checks them (Nexxus's choice, 2026-12-10).
@@ -415,24 +418,6 @@ aside, and every switch works on the Japanese release.
       checked by emulation. Left: everything in the game, on
       `LMAST-test-max3.iso` ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
-- [ ] **write** The Nexxus sponsors on the Japanese release: its
-      packs already hold 233 logos (entry 232 is its own `sup_901`),
-      so its ids and logo entries need a design of their own; the
-      switch leaves the Japanese release alone today, and must work
-      there before LMASTER 1.0.0 (Nexxus's choice, 2026-12-10)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
-- [ ] **write** `modern-font` on the Japanese release, before LMASTER
-      1.0.0 (Nexxus's choice, 2026-12-10). The Japanese text (language
-      0) draws from `FONT_ASCII` (half-width letters and katakana, 11x26
-      cells) and `FONT_KANJI` (full-width kana and kanji, 20x26 cells,
-      two 2-bit planes), not from `FONT_20_A`, and its cells have no
-      per-glyph widths. Roboto Condensed has no Japanese glyphs (no kana,
-      kanji or full-width forms, checked 2026-12-10), so the Latin cells
-      can take Roboto Condensed and the kana and kanji need a Japanese
-      face beside it: Noto Sans JP (Nexxus's choice, 2026-12-10). Needs a writer
-      for the two pictures in their cell layout
-      ([`FONT_FORMAT.md`](DOC/FONT_FORMAT.md#the-japanese-builds-fonts-language-0),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] **write** Sponsor offers by the LMASTER tiers and eras
       (Nexxus's wish, 2026-12-03; Nexxus's choice, 2026-12-05): the
       offers your club gets follow the sponsor tiers (your club's live

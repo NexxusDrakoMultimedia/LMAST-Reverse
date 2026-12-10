@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nexxus Drako Multimedia
-"""A modern face for the game's main font (PAL, European languages).
+"""A modern face for the game's main font (both releases).
 
 The game draws all text of the languages 1-6 from FONT_20_A, a 256x256
 picture, through glyph records in the executable (font 0: rectangle,
@@ -33,10 +33,21 @@ What it does, glyph by glyph:
     placeholders keep the game's own pictures (the face has no such
     shapes); the 17 empty records all point at one blank cell.
 
+The Japanese release (an <exe> of the Japanese build, its 0SYSTEM folder) draws its
+text from fixed cells with no records: FONT_ASCII (11 x 26, advance 10) and FONT_KANJI
+(20 x 26, two planes of four levels in one 4-bit picture; DOC/FONT_FORMAT.md). There
+every cell is redrawn in place: Latin, Greek and Cyrillic in <font.ttf>, everything else
+in the Japanese face (--cjk, Noto Sans JP), its em box fitted to the retail kanji's ink
+box; a voiced half-width katakana keeps its letter and sets its mark small in the top
+right corner; the cells the game drew as other signs (the euro and pound signs in the
+dakuten cells) take those signs, and the boxed pound sign and the two cells of a sign the
+Japanese face lacks keep the game's art. Every cell's ring (row 0, row 25, its edge
+columns) stays blank.
+
 Usage:
-    python fontmod.py info    <exe> <0SYSTEM dir> <font.ttf> [options]
-    python fontmod.py preview <exe> <0SYSTEM dir> <font.ttf> <out.png> [options]
-    python fontmod.py render  <exe> <0SYSTEM dir> <font.ttf> <out dir> [options]
+    python fontmod.py info    <exe> <0SYSTEM dir> <font.ttf> [options] [--cjk <font.ttf>]
+    python fontmod.py preview <exe> <0SYSTEM dir> <font.ttf> <out.png> [options] [--cjk <font.ttf>]
+    python fontmod.py render  <exe> <0SYSTEM dir> <font.ttf> <out dir> [options] [--cjk <font.ttf>]
 
 Options (each takes a value): --size N (default 24, the face's pixel
 size), --weight N (default 450, for a variable face's weight axis),
@@ -46,7 +57,9 @@ alpha ** G), --tracking T (default 0.0, pixels added to every advance).
 `info` builds the new picture and records and checks them; `preview`
 saves the old and new pictures and sample lines as the game scales them;
 `render` writes FONT_20_A.SVR and records.bin (the 214 new records, for
-the executable at the font's table) into <out dir>.
+the executable at the font's table) into <out dir>, or for the Japanese
+release FONT_ASCII.SVR and FONT_KANJI.SVR (--cjk is needed there, and
+--size, --weight and --baseline apply to the Latin face).
 """
 import os
 import struct
@@ -409,6 +422,473 @@ def verify(result, exe_path, zero_dir):
     return out
 
 
+# --- the Japanese release (language 0): FONT_ASCII and FONT_KANJI -----------------------------
+# The Japanese text is drawn from fixed cells, with no records to rewrite
+# (DOC/FONT_FORMAT.md#the-japanese-builds-fonts-language-0): FONT_ASCII's 11 x 26 cells
+# (cell n draws T0[n], advance 10) and FONT_KANJI's 20 x 26 cells, two planes of four
+# levels each in one 4-bit picture. Every retail cell inks only rows 1-24 and columns
+# 1 to width - 2 (empirical, all 3,658 inked cells), and the cells touch, so that ring
+# stays blank here too (the game filters bilinearly; see FIRST and LAST above).
+# Latin, Greek and Cyrillic are drawn in the Latin face (Roboto Condensed), the rest in
+# the Japanese one (Noto Sans JP; Nexxus's choice, 2026-12-10).
+JP_FACE_NAME = "NotoSansJP[wght].ttf"
+JP_FIRST, JP_LAST = 1, 24       # rows a cell may ink
+JP_WEIGHT = 450                 # the Japanese face's weight axis, as the Latin face's
+JP_ASCII, JP_KANJI = "FONT_ASCII", "FONT_KANJI"
+JP_SIZES = 0x3a7260             # u8 {width, height} of FONT_ASCII; +8 FONT_KANJI (font.CELL_SIZES)
+# Cells the game drew as something else than their code (empirical, the cells read
+# against Noto Sans JP's own glyphs): the dakuten marks hold the euro and pound signs
+# (half-width cells 156 and 157 alike), and 0x87a0-0x87a2, which aren't cp932, repeat
+# NEC's 0x879a-0x879c.
+JP_CHARS = {0x814A: "€", 0x814B: "£", 0x87A0: "∵", 0x87A1: "∩", 0x87A2: "∪"}
+# Cells that keep the game's art: ￡ drawn white on a block (a highlight of the game's
+# own), and ≒ (both codes), which Noto Sans JP lacks.
+JP_KEEP = {0x8192, 0x81E0, 0x8790}
+# The half-width cells' shapes, where the code isn't a full-width form of one: the
+# quotes, the yen sign and the overline as the retail cells show them.
+JP_HALF = {"　": " ", "”": '"', "’": "'", "‘": "`", "￥": "¥",
+           "￣": "¯", "€": "€", "£": "£"}
+
+
+def jp_char(code):
+    """The character cell `code` draws."""
+    if code in JP_CHARS:
+        return JP_CHARS[code]
+    return bytes((code >> 8, code & 0xFF)).decode("cp932")
+
+
+def _halfwidth_table():
+    import unicodedata
+    out = {}
+    for c in range(0xFF61, 0xFFA0):
+        out[unicodedata.normalize("NFKC", chr(c))] = chr(c)
+    return out
+
+
+def jp_half(ch, table=None):
+    """The half-width string the half-width cell of full-width `ch` shows: ASCII for the
+    full-width ASCII forms, the half-width katakana (a voiced one as its letter and mark)."""
+    import unicodedata
+    table = table or _halfwidth_table()
+    if ch in JP_HALF:
+        return JP_HALF[ch]
+    if 0xFF01 <= ord(ch) <= 0xFF5E:
+        return chr(ord(ch) - 0xFEE0)
+    if ch in table:
+        return table[ch]
+    nfd = unicodedata.normalize("NFD", ch)
+    if len(nfd) == 2 and nfd[0] in table and nfd[1] in "゙゚":
+        return table[nfd[0]] + ("ﾞ" if nfd[1] == "゙" else "ﾟ")
+    raise ValueError("no half-width form for %r" % ch)
+
+
+def jp_latin(text):
+    """True when `text` is drawn in the Latin face: Latin, Greek and Cyrillic letters,
+    digits, and in a half-width cell any ASCII sign."""
+    import unicodedata
+    for ch in text:
+        if ord(ch) < 0x80 or ch in "€£¥¯":
+            continue
+        name = unicodedata.name(ch, "")
+        if not any(w in name for w in ("LATIN", "GREEK", "CYRILLIC", "FULLWIDTH DIGIT")):
+            return False
+        if "ANGSTROM" in name:
+            return False
+    return True
+
+
+class CjkFace:
+    """The Japanese face, drawn by its em square: Noto Sans JP's ideographic em box runs
+    from 0.88 em above the baseline to 0.12 below it (the face's design; its kanji sit
+    inside it)."""
+    SIZE = 160                  # pixels per em while drawing
+    TOP, BOTTOM = 0.88, 0.12
+
+    def __init__(self, path, weight=JP_WEIGHT):
+        from PIL import ImageFont
+        self.path, self.weight = path, weight
+        self.big = ImageFont.truetype(path, self.SIZE, layout_engine=ImageFont.Layout.BASIC)
+        try:
+            self.big.set_variation_by_axes([weight])
+        except (OSError, AttributeError):
+            pass
+        self.notdef = self._raw("")
+
+    def _raw(self, text):
+        from PIL import Image, ImageDraw
+        e = self.SIZE
+        adv = self.big.getlength(text)
+        img = Image.new("L", (int(adv) + e, 2 * e), 0)
+        ImageDraw.Draw(img).text((e // 2, e + round(self.TOP * e)), text, font=self.big,
+                                 fill=255, anchor="ls")
+        return img, adv
+
+    def has(self, text):
+        img, _ = self._raw(text)
+        return all(ch.isspace() for ch in text) or img.tobytes() != self.notdef[0].tobytes() \
+            or img.size != self.notdef[0].size
+
+    def em(self, text):
+        """(the string drawn in its em boxes: its advance wide and one em tall, advance in em)."""
+        img, adv = self._raw(text)
+        e = self.SIZE
+        x0, y0 = e // 2, e
+        return img.crop((x0, y0, x0 + round(adv), y0 + e)), adv / e
+
+
+def _fit_window(img, window):
+    """`img` (supersampled) with its ink moved and, only when it doesn't fit, shrunk into
+    `window` (x0, y0, x1, y1), keeping the ink's centre where it was as far as it can."""
+    from PIL import Image
+    box = img.getbbox()
+    if not box:
+        return img
+    wx0, wy0, wx1, wy1 = window
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    sx = min(1.0, (wx1 - wx0) / bw)
+    sy = min(1.0, (wy1 - wy0) / bh)
+    if sx == 1.0 and sy == 1.0 and box[0] >= wx0 and box[1] >= wy0 and box[2] <= wx1 and box[3] <= wy1:
+        return img
+    ink = img.crop(box)
+    if sx < 1.0 or sy < 1.0:
+        ink = ink.resize((max(1, round(bw * sx)), max(1, round(bh * sy))), Image.BOX)
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    x = min(max(round(cx - ink.width / 2), wx0), wx1 - ink.width)
+    y = min(max(round(cy - ink.height / 2), wy0), wy1 - ink.height)
+    out = Image.new("L", img.size, 0)
+    out.paste(ink, (x, y))
+    return out
+
+
+def jp_cell_latin(face, text, cw, baseline):
+    """A cell `cw` wide (supersampled) holding `text` in the Latin face: its ink centred
+    in columns 1 to cw - 2, narrowed only when wider than that, the baseline at
+    `baseline` and anything past rows JP_FIRST-JP_LAST squeezed."""
+    from PIL import Image
+    s = PIXEL_SCALE
+    img, _ = face.draw(text, baseline)
+    img = squeeze(img, baseline * s, (baseline - JP_FIRST) * s, (JP_LAST + 1 - baseline) * s)
+    out = Image.new("L", (cw * s, ROWS * s), 0)
+    box = img.getbbox()
+    if not box:
+        return out
+    ink = img.crop((box[0], 0, box[2], img.height))
+    room = (cw - 2) * s
+    if ink.width > room:
+        ink = ink.resize((room, ink.height), Image.BOX)
+    out.paste(ink, (s + (room - ink.width) // 2, 0))
+    return out
+
+
+class JpMap:
+    """Where the Japanese face's em boxes go in a cell, from the face itself: the median
+    ink box of a sample of kanji (full-width) and of the half-width katakana is put on the
+    retail cells' median ink box, columns 1-19 and rows 1-25 for the kanji, columns 1-10
+    for the half-width katakana (empirical, the retail cells: kanji 18 x 24 from (1, 1),
+    half-width katakana 9 wide from column 1)."""
+    KANJI = "亜愛悪握圧扱安暗案以位依偉囲委威尉意慰易異移維緯胃衣違遺医井域育一壱逸稲芋印員因引"
+    HALF = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ"
+
+    def __init__(self, cjk):
+        import statistics
+
+        def median_box(text):
+            boxes = []
+            for ch in text:
+                img, adv = cjk.em(ch)
+                b = img.getbbox()
+                if b:
+                    w, h = img.size
+                    boxes.append((b[0] / w * adv, b[1] / h, b[2] / w * adv, b[3] / h))
+            return [statistics.median(b[i] for b in boxes) for i in range(4)]
+        k = median_box(self.KANJI)
+        h = median_box(self.HALF)
+        # Pixel = a + b * (em units), per axis.
+        self.fy = self._line(k[1], k[3], 1, 25)
+        self.full_x = self._line(k[0], k[2], 1, 19)
+        self.half_x = self._line(h[0], h[2], 1, 10)
+
+    @staticmethod
+    def _line(e0, e1, p0, p1):
+        b = (p1 - p0) / (e1 - e0)
+        return p0 - b * e0, b
+
+
+JP_MARK_ROWS = 7                # a voiced half-width cell's mark: its height in rows
+JP_VOICED_WIDTH = 0.8           # and the letter's share of the cell's width beside it
+
+
+def jp_cell_cjk(cjk, jmap, text, cw):
+    """A cell `cw` wide (supersampled) holding `text` in the Japanese face, its em boxes
+    placed by `jmap`. A voiced half-width katakana (a letter and its mark) keeps its letter
+    at JP_VOICED_WIDTH of the width and sets the mark, made small, in the cell's top right
+    corner, as the retail cells do."""
+    from PIL import Image, ImageChops
+    s = PIXEL_SCALE
+    if cw <= 11 and len(text) == 2 and text[1] in "\uff9e\uff9f":
+        letter = jp_cell_cjk(cjk, jmap, text[0], cw)
+        box = letter.getbbox()
+        if box:
+            ink = letter.crop(box)
+            ink = ink.resize((max(1, round(ink.width * JP_VOICED_WIDTH)), ink.height), Image.BOX)
+            letter = Image.new("L", letter.size, 0)
+            letter.paste(ink, (box[0], box[1]))
+        mark = jp_cell_cjk(cjk, jmap, text[1], cw)
+        mb = mark.getbbox()
+        if mb:
+            ink = mark.crop(mb)
+            h = JP_MARK_ROWS * s
+            ink = ink.resize((max(1, round(ink.width * h / ink.height)), h), Image.BOX)
+            mark = Image.new("L", letter.size, 0)
+            mark.paste(ink, ((cw - 1) * s - ink.width, JP_FIRST * s))
+            letter = ImageChops.lighter(letter, mark)
+        return letter
+    img, adv = cjk.em(text)
+    ax, bx = jmap.full_x if cw > 11 else jmap.half_x
+    ay, by = jmap.fy
+    width = max(1, round(bx * adv * s))
+    height = max(1, round(by * s))
+    em = img.resize((width, height), Image.BOX)
+    out = Image.new("L", (cw * s, ROWS * s), 0)
+    out.paste(em, (round(ax * s), round(ay * s)))
+    return _fit_window(out, (s, JP_FIRST * s, (cw - 1) * s, (JP_LAST + 1) * s))
+
+
+def _nibbles(tex):
+    w, h = tex.width, tex.height
+    raw = tex.split()[1][0]
+    idx = bytearray(w * h)
+    idx[0::2] = bytes(b & 15 for b in raw)
+    idx[1::2] = bytes(b >> 4 for b in raw)
+    return idx
+
+
+def _levels(alphas):
+    """{alpha: level} for a palette's distinct alphas, faintest first, and the levels'
+    share of full (0 to 1)."""
+    vals = sorted(set(alphas))
+    return {a: k for k, a in enumerate(vals)}, [a / vals[-1] for a in vals]
+
+
+def _quantise(cov, shares):
+    """The level whose share of full is nearest to coverage `cov` (0-255)."""
+    c = cov / 255
+    return min(range(len(shares)), key=lambda k: abs(shares[k] - c))
+
+
+def build_jp(exe_path, zero_dir, latin_ttf, cjk_ttf, size=DEFAULT_SIZE, weight=DEFAULT_WEIGHT,
+             baseline=None):
+    """The Japanese release's new FONT_ASCII and FONT_KANJI: a dict with `ascii` and
+    `kanji` (each {tex, pixels: palette indices}), `lines` and `problems`."""
+    from PIL import Image
+    exe = font.Exe(exe_path)
+    d = exe.data
+    sizes = exe.here(JP_SIZES, 0x10)
+    t0, t1, t2 = (font.read_codes(exe, a, n) for a, n in zip(font.CODE_TABLES, font.ZEN_COUNTS))
+    face = Face(latin_ttf, size, weight)
+    cjk = CjkFace(cjk_ttf)
+    jmap = JpMap(cjk)
+    s = PIXEL_SCALE
+    if baseline is None:
+        baseline = LAST + 1 - DESCENT
+    problems, counts = [], {"latin": 0, "japanese": 0, "kept": 0, "blank": 0}
+    half = _halfwidth_table()
+
+    def draw(code, cw, half_cell):
+        """(coverage rows (cw x 26, 0-255), how) for one cell, or (None, 'kept')."""
+        if code in JP_KEEP:
+            return None, "kept"
+        ch = jp_char(code)
+        text = jp_half(ch, half) if half_cell else ch
+        if text.isspace():
+            return Image.new("L", (cw, ROWS), 0), "blank"
+        if jp_latin(text):
+            # The Latin face has no full-width forms: their ASCII letters, centred.
+            text = "".join(chr(ord(c) - 0xFEE0) if 0xFF01 <= ord(c) <= 0xFF5E else c for c in text)
+            big = jp_cell_latin(face, text, cw, baseline)
+            how = "latin"
+        else:
+            if not cjk.has(text):
+                problems.append("%#06x %r: not in %s; the game's art kept" % (code, text,
+                                                                            os.path.basename(cjk_ttf)))
+                return None, "kept"
+            big = jp_cell_cjk(cjk, jmap, text, cw)
+            how = "japanese"
+        return big.resize((cw, ROWS), Image.BOX), how
+
+    # FONT_ASCII: 16 alpha levels, as the European picture.
+    tex = font.load_texture(zero_dir, JP_ASCII)
+    cw, ch = d[sizes], d[sizes + 1]
+    cols = tex.width // cw
+    table = levels(tex)
+    old = _nibbles(tex)
+    new = bytearray(old)
+    for n, code in enumerate(t0):
+        cell, how = draw(code, cw, True)
+        counts[how] += 1
+        if cell is None:
+            continue
+        x0, y0 = (n % cols) * cw, (n // cols) * ch
+        px = cell.load()
+        for y in range(ch):
+            for x in range(cw):
+                new[(y0 + y) * tex.width + x0 + x] = to_index(table, px[x, y])
+    ascii_part = {"tex": tex, "pixels": new, "old": old, "cell": (cw, ch), "codes": t0}
+
+    # FONT_KANJI: plane A (T1) through the picture's palette, plane B (T2) through
+    # CLUT_B; every index is a pair of levels, one per plane.
+    tex = font.load_texture(zero_dir, JP_KANJI)
+    cw, ch = d[sizes + 8], d[sizes + 9]
+    cols = tex.width // cw
+    alpha_a = [p[3] for p in tex.palette()]
+    clut = exe.here(font.CLUT_B)
+    alpha_b = [d[clut + 4 * k + 3] for k in range(16)]
+    lv_a, share_a = _levels(alpha_a)
+    lv_b, share_b = _levels(alpha_b)
+    pair_index = {(lv_a[alpha_a[i]], lv_b[alpha_b[i]]): i for i in range(16)}
+    if len(pair_index) != len(share_a) * len(share_b):
+        raise ValueError("FONT_KANJI: the 16 indices don't cover every pair of levels")
+    old = _nibbles(tex)
+    W = tex.width
+    level_a = bytearray(lv_a[alpha_a[i]] for i in old)
+    level_b = bytearray(lv_b[alpha_b[i]] for i in old)
+    for plane, codes, levels_out, shares in (("A", t1, level_a, share_a), ("B", t2, level_b, share_b)):
+        for n, code in enumerate(codes):
+            cell, how = draw(code, cw, False)
+            counts[how] += 1
+            if cell is None:
+                continue
+            x0, y0 = (n % cols) * cw, (n // cols) * ch
+            px = cell.load()
+            for y in range(ch):
+                for x in range(cw):
+                    levels_out[(y0 + y) * W + x0 + x] = _quantise(px[x, y], shares)
+    new = bytearray(pair_index[(a, b)] for a, b in zip(level_a, level_b))
+    kanji_part = {"tex": tex, "pixels": new, "old": old, "cell": (cw, ch), "codes": (t1, t2),
+                  "alpha": (alpha_a, alpha_b)}
+    lines = ["%d cells: %d in %s, %d in %s, %d kept, %d blank" % (
+        sum(counts.values()), counts["latin"], os.path.basename(latin_ttf), counts["japanese"],
+        os.path.basename(cjk_ttf), counts["kept"], counts["blank"])]
+    return {"ascii": ascii_part, "kanji": kanji_part, "lines": lines, "problems": problems,
+            "face": face, "cjk": cjk, "baseline": baseline, "jp": True}
+
+
+def jp_svr_bytes(part):
+    """FONT_ASCII.SVR or FONT_KANJI.SVR with `part`'s indices as its pixels."""
+    tex = part["tex"]
+    palette, _, pads, tail = tex.split()
+    body = tex.join(palette, [svr.pack_indices(list(part["pixels"]), 4)], pads, tail)
+    return svr.encode_svr(tex, body)
+
+
+def verify_jp(result, exe_path):
+    """Lines that check the new pictures: written to a scratch folder and read back
+    through font.py's checks of the 2-byte fonts, then every pixel compared with what
+    was drawn, and every cell's ring (row 0, row 25, its first and last column) blank."""
+    import tempfile
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for key, name in (("ascii", JP_ASCII), ("kanji", JP_KANJI)):
+            with open(os.path.join(tmp, name + ".SVR"), "wb") as g:
+                g.write(jp_svr_bytes(result[key]))
+        exe = font.Exe(exe_path)
+        out += font.check_zen(exe, tmp)
+        for key, name in (("ascii", JP_ASCII), ("kanji", JP_KANJI)):
+            back = _nibbles(font.load_texture(tmp, name))
+            if back != result[key]["pixels"]:
+                out.append("  !! %s: the pixels read back differ" % name)
+    # The ring of every cell.
+    for key in ("ascii", "kanji"):
+        part = result[key]
+        tex = part["tex"]
+        W = tex.width
+        cw, ch = part["cell"]
+        cols, rows = W // cw, tex.height // ch
+        if key == "ascii":
+            table = {i: a for a, i in levels(tex)}
+            ink = [table[i] > 0 for i in part["pixels"]]
+        else:
+            aa, ab = part["alpha"]
+            ink = [aa[i] > 0 or ab[i] > 0 for i in part["pixels"]]
+        bad = 0
+        for n in range(cols * rows):
+            x0, y0 = (n % cols) * cw, (n // cols) * ch
+            ring = [(x0 + x, y0) for x in range(cw)] + [(x0 + x, y0 + ch - 1) for x in range(cw)] + \
+                [(x0, y0 + y) for y in range(ch)] + [(x0 + cw - 1, y0 + y) for y in range(ch)]
+            if any(ink[y * W + x] for x, y in ring):
+                bad += 1
+        out.append("%s: %d cells with ink in their ring" % (JP_ASCII if key == "ascii" else JP_KANJI, bad)
+                   + ("  !! the game's filter would show it beside the neighbours" if bad else ""))
+    return out
+
+
+def jp_planes(result, which="new"):
+    """{name: L image of the coverage} for FONT_ASCII, FONT_KANJI plane A and plane B."""
+    from PIL import Image
+    out = {}
+    part = result["ascii"]
+    tex = part["tex"]
+    alphas = {i: a for a, i in levels(tex)}
+    img = Image.new("L", (tex.width, tex.height))
+    img.putdata([alphas[i] for i in part["pixels" if which == "new" else "old"]])
+    out["FONT_ASCII"] = img
+    part = result["kanji"]
+    tex = part["tex"]
+    aa, ab = part["alpha"]
+    top_b = max(ab)
+    for label, al in (("A", aa), ("B", [min(255, a * 255 // top_b) for a in ab])):
+        img = Image.new("L", (tex.width, tex.height))
+        img.putdata([al[i] for i in part["pixels" if which == "new" else "old"]])
+        out["FONT_KANJI " + label] = img
+    return out
+
+
+def jp_sample(result, text, which="new", zoom=20 / 26, ground=(40, 40, 90)):
+    """Japanese `text` laid out as sbZenFontPrint does (a half-width cell advances 10,
+    a full-width one 20) and scaled by `zoom` with bilinear sampling from the whole
+    picture, as a PIL image."""
+    from PIL import Image
+    planes = jp_planes(result, which)
+    t0 = result["ascii"]["codes"]
+    t1, t2 = result["kanji"]["codes"]
+    half = _halfwidth_table()
+    rev0 = {}
+    for n, code in enumerate(t0):
+        rev0.setdefault(jp_half(jp_char(code), half), n)
+    rev1 = {jp_char(c): n for n, c in enumerate(t1) if c not in JP_CHARS or c in (0x814A, 0x814B)}
+    rev2 = {jp_char(c): n for n, c in enumerate(t2)}
+    x = 2.0
+    out = Image.new("RGB", (int(len(text) * 20 * zoom) + 8, int(ROWS * zoom) + 4), ground)
+    tokens, i = [], 0
+    while i < len(text):              # a half-width letter and its mark are one cell
+        n = 2 if text[i:i + 2] in rev0 and len(text[i:i + 2]) == 2 else 1
+        tokens.append(text[i:i + n])
+        i += n
+    for c in tokens:
+        if c in rev0 and (len(c) == 2 or ord(c) < 0x80 or 0xFF61 <= ord(c) <= 0xFF9F):
+            pic, n, cw, adv = planes["FONT_ASCII"], rev0[c], 11, 10
+        elif c in rev1:
+            pic, n, cw, adv = planes["FONT_KANJI A"], rev1[c], 20, 20
+        elif c in rev2:
+            pic, n, cw, adv = planes["FONT_KANJI B"], rev2[c], 20, 20
+        else:
+            x += 10 * zoom
+            continue
+        cols = pic.width // cw
+        x0, y0 = (n % cols) * cw, (n // cols) * ROWS
+        gw, gh = max(1, round(cw * zoom)), round(ROWS * zoom)
+        scaled = pic.transform((gw, gh), Image.AFFINE, (1 / zoom, 0, x0, 0, 1 / zoom, y0), Image.BILINEAR)
+        out.paste(Image.new("RGB", (gw, gh), (255, 255, 255)), (int(round(x)), 2), scaled)
+        x += adv * zoom
+    return out
+
+
+JP_SAMPLES = ["マンチェスター・ユナイテッド　３－１　レアル・マドリード",
+              "クラブを作ろう！ 監督の采配で試合が決まる。",
+              "Manchester United 3-1 Real Madrid ﾏﾝﾁｪｽﾀｰ ｶﾞｷﾞｸﾞ",
+              "資金：£1,250,000　€100　（１２／３４）　①②③　㈱"]
+
+
 def picture(result, which="new"):
     """A PIL image (white text on a dark blue ground) of the old or new picture."""
     from PIL import Image
@@ -472,8 +952,41 @@ SAMPLES = ["Manchester United 3-1 Real Madrid", "Zinedine Zidane   Ronaldinho   
            "The quick brown fox jumps over the lazy dog. 0123456789"]
 
 
+def cmd_preview_jp(exe, zero, ttf, out, opts):
+    """The old and new FONT_ASCII and FONT_KANJI plane A (its first 14 rows of cells), and
+    JP_SAMPLES as the game scales them, old above new."""
+    from PIL import Image
+    r = _build_jp(exe, zero, ttf, opts)
+    print("\n".join(r["lines"]))
+    for p in r["problems"]:
+        print("  !! " + p)
+    parts = []
+    for which in ("old", "new"):
+        pl = jp_planes(r, which)
+        parts.append((pl["FONT_ASCII"].crop((0, 0, 253, 234)).resize((506, 468), Image.NEAREST),
+                      pl["FONT_KANJI A"].crop((0, 0, 1020, 26 * 14))))
+    lines = [jp_sample(r, t, which, zoom) for zoom in (20 / 26, 1.0) for t in JP_SAMPLES
+             for which in ("old", "new")]
+    sheet_w = max(1020, 2 * 506 + 8, max(l.width for l in lines))
+    h = 468 + 2 * (26 * 14 + 4) + sum(l.height + 2 for l in lines) + 8
+    sheet = Image.new("RGB", (sheet_w, h), (40, 40, 90))
+    sheet.paste(parts[0][0], (0, 0))
+    sheet.paste(parts[1][0], (514, 0))
+    y = 472
+    for k in (0, 1):
+        sheet.paste(parts[k][1], (0, y))
+        y += 26 * 14 + 4
+    for l in lines:
+        sheet.paste(l, (0, y))
+        y += l.height + 2
+    sheet.save(out)
+    print("wrote", out)
+
+
 def cmd_preview(exe, zero, ttf, out, opts):
     from PIL import Image
+    if _japanese(exe, opts):
+        return cmd_preview_jp(exe, zero, ttf, out, opts)
     r = build(exe, zero, ttf, **opts)
     print("\n".join(r["lines"]))
     for p in r["problems"]:
@@ -513,12 +1026,45 @@ def parse_opts(args):
             opts["gamma"] = float(next(it))
         elif a == "--tracking":
             opts["tracking"] = float(next(it))
+        elif a == "--cjk":
+            opts["cjk"] = next(it)
         else:
             rest.append(a)
     return rest, opts
 
 
+def _japanese(exe, opts):
+    """True for an executable of the Japanese build, which then needs --cjk."""
+    import gamever
+    jp = gamever.build_of(exe) != "PAL"
+    if jp and "cjk" not in opts:
+        raise SystemExit("%s is the Japanese release's: give --cjk <%s> (the kana and kanji face)"
+                         % (exe, JP_FACE_NAME))
+    if not jp and "cjk" in opts:
+        raise SystemExit("--cjk is for the Japanese release's executable")
+    return jp
+
+
+def _build_jp(exe, zero, ttf, opts):
+    o = {k: v for k, v in opts.items() if k in ("size", "weight", "baseline")}
+    return build_jp(exe, zero, ttf, opts["cjk"], **o)
+
+
+def cmd_info_jp(exe, zero, ttf, opts):
+    r = _build_jp(exe, zero, ttf, opts)
+    print("faces %s (size %s, weight %s, baseline row %d) and %s (weight %d)" % (
+        os.path.basename(ttf), r["face"].size, r["face"].weight, r["baseline"],
+        os.path.basename(opts["cjk"]), r["cjk"].weight))
+    print(r["lines"][0])
+    for p in r["problems"]:
+        print("  !! " + p)
+    for line in verify_jp(r, exe):
+        print(line)
+
+
 def cmd_info(exe, zero, ttf, opts):
+    if _japanese(exe, opts):
+        return cmd_info_jp(exe, zero, ttf, opts)
     r = build(exe, zero, ttf, **opts)
     print("face %s, size %s, weight %s, baseline row %d" % (
         os.path.basename(ttf), r["face"].size, r["face"].weight, r["baseline"]))
@@ -528,6 +1074,15 @@ def cmd_info(exe, zero, ttf, opts):
 
 
 def cmd_render(exe, zero, ttf, out_dir, opts):
+    if _japanese(exe, opts):
+        r = _build_jp(exe, zero, ttf, opts)
+        os.makedirs(out_dir, exist_ok=True)
+        for key, name in (("ascii", JP_ASCII), ("kanji", JP_KANJI)):
+            with open(os.path.join(out_dir, name + ".SVR"), "wb") as g:
+                g.write(jp_svr_bytes(r[key]))
+        print(r["lines"][0])
+        print("wrote %s.SVR and %s.SVR" % (JP_ASCII, JP_KANJI))
+        return
     r = build(exe, zero, ttf, **opts)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, r["euro"].name + ".SVR"), "wb") as g:

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nexxus Drako Multimedia
 """Nexxus sponsors: the data behind `patch_disc.py --mod nexxus-sponsors`
-(LMASTER full and max, the easter-eggs group; PAL release only), for Let's
+(LMASTER full and max, the easter-eggs group; both releases), for Let's
 Make a Soccer Team! (PS2). Nexxus's idea and choices, 2026-12-04/06
 (DOC/LMASTER_MOD.md#nexxus-sponsors).
 
@@ -70,8 +70,11 @@ Usage:
     python nexxussponsors.py selftest <DAT> [--logos <folder>]   # run its code on an interpreter,
                                                                  # build the packs and the text; !! on a problem
 
-<DAT> is DAT/; the executable and the overlays are read from ISO/ beside it. Both
-commands refuse the Japanese release (DAT_JP/ with ISO_JP/): the switch is PAL only.
+<DAT> is DAT/; the executable and the overlays are read from ISO/ beside it. With
+DAT_JP/ (and ISO_JP/) both commands read the Japanese release, its addresses found
+through gamever from the PAL files in ISO/ (Release: the names in 10000 only, the logo
+packs' own counts, the boards at ADT_TEXCMN 417 and 418 through the routine at
+JP_BOARD_CODE that GAMEPRG.REL 0x1d2508 calls, your ground's hook at 0x213e90).
 """
 import os
 import random
@@ -137,9 +140,65 @@ BUSINESS = {MULTIMEDIA: PUBLICATION, GAMING: GAME}
 BUSINESS_WORDS = {GAME: "Game", PUBLICATION: "Publication"}
 
 
-def discount_category(sid, exe):
+class Release:
+    """What the switch finds differently on the two releases (DOC/LMASTER_MOD.md#nexxus-
+    sponsors). PAL's own values, or with `exe` and `rel` (the paths of the Japanese
+    executable and SIMPRG.REL) the Japanese ones: each PAL address through gamever. The
+    sponsor records, their templates and the ids are the same on both (empirical: 212 of
+    the 212 records, and Oceania's discount categories, read alike)."""
+
+    def __init__(self, exe=None, rel=None):
+        self.japanese = exe is not None
+        self._exe, self._rel = exe, rel
+        # The logo packs' retail entries (0x519918[5..7]). The Japanese packs end with two
+        # entries of their own, sup_900 (a circled 1) and sup_901 (Fosty Misty), that no
+        # record reaches (ids 232 and 233 fail plSponsor_GetDb); its _M pack stops at 230.
+        self.logo_counts = {5: 233, 6: 231, 7: 233} if self.japanese else {5: 232, 6: 232, 7: 232}
+        self.adt_count = 417 if self.japanese else 419        # ADT_TEXCMN.PAC's boards
+        # 110000 is PAL's second copy of the sponsors' names; the Japanese MES.PAC has none.
+        self.name_categories = (10000,) if self.japanese else (10000, 110000)
+        # The Japanese 950_2 to 950_5 hold "dummy" for every sponsor's description (its
+        # French, German, Italian and Spanish slots, never filled); the switch's go in alike.
+        self.dummy_langs = (2, 3, 4, 5) if self.japanese else ()
+        # The Japanese 950_0 has 30,720 bytes of room, too few for 233's and 234's
+        # descriptions without sponsor-eras' cut: the archive then grows by a sector, and
+        # patch_disc moves it (as it moves any file that grows).
+        self.mes_may_grow = self.japanese
+        # InitStadium's 12 boards of your ground ($s5 + this; SLES 0x21362c, Japanese 0x213e34).
+        self.board_offset = 0x78 if self.japanese else 0x79
+        self.board_entries = {sid: self.adt_count + k for k, sid in enumerate(IDS)}
+        # InitStadium's "your own home game" word on its stack (SLES 0x213618, Japanese 0x213e20).
+        self.home_flag = 0x294 if self.japanese else 0x2F4
+        # The hook's `b` (0x26 words to 0x213f2c here, 0x2c on PAL).
+        self.hook_skip = 0x26 if self.japanese else 0x2C
+
+    # InitStadium's loop end, which gamever can't place (its words match nothing alone):
+    # the Japanese function is PAL's 0x808 on here (read side by side, 0x213618-0x213690).
+    UNPLACED = {0x213684: 0x213E8C, 0x213688: 0x213E90}
+
+    def at(self, pal):
+        """This build's executable address for the PAL one."""
+        if not self.japanese:
+            return pal
+        if pal in self.UNPLACED:
+            return self.UNPLACED[pal]
+        import gamever
+        return gamever.at(self._exe, pal)
+
+    def rel_at(self, pal):
+        """This build's SIMPRG.REL offset for the PAL one."""
+        if not self.japanese:
+            return pal
+        import gamever
+        return gamever.at(self._rel, pal)
+
+
+PAL = Release()
+
+
+def discount_category(sid, exe, rel=PAL):
     """The category record `sid` gives its discount in."""
-    return AUDIO_ROOM if sid == MULTIMEDIA else oceania_categories(exe)[0]
+    return AUDIO_ROOM if sid == MULTIMEDIA else oceania_categories(exe, rel)[0]
 
 
 def u32(b, o):
@@ -165,26 +224,27 @@ def exe_word(exe, addr):
     return u32(exe, exe_offset(exe, addr))
 
 
-def record_of(rel, n):
-    return bytes(rel[REC_TABLE + n * REC_SIZE:REC_TABLE + (n + 1) * REC_SIZE])
+def record_of(rel, n, release=PAL):
+    table = release.rel_at(REC_TABLE)
+    return bytes(rel[table + n * REC_SIZE:table + (n + 1) * REC_SIZE])
 
 
-def oceania_categories(exe):
+def oceania_categories(exe, rel=PAL):
     """(set-up, investment, upkeep): Oceania's discount categories, from the executable."""
-    return (exe_word(exe, EXE_SETUP_CATS + 4 * OCEANIA),
-            struct.unpack_from("<H", exe, exe_offset(exe, EXE_INVEST_CATS + 2 * OCEANIA, 2))[0],
-            struct.unpack_from("<H", exe, exe_offset(exe, EXE_UPKEEP_CATS + 2 * OCEANIA, 2))[0])
+    return (exe_word(exe, rel.at(EXE_SETUP_CATS) + 4 * OCEANIA),
+            struct.unpack_from("<H", exe, exe_offset(exe, rel.at(EXE_INVEST_CATS) + 2 * OCEANIA, 2))[0],
+            struct.unpack_from("<H", exe, exe_offset(exe, rel.at(EXE_UPKEEP_CATS) + 2 * OCEANIA, 2))[0])
 
 
-def record_changes(rel, exe, cut=None):
+def record_changes(rel, exe, cut=None, release=PAL):
     """{id: [(offset, size, old, new, why)]}: what each record changes from its template.
     `cut` is sponsor-fees' rule (patch_disc.income_cut), for the fees at +0x14 and +0x18."""
-    what = {AUDIO_ROOM: "installing an audio room", oceania_categories(exe)[0]:
+    what = {AUDIO_ROOM: "installing an audio room", oceania_categories(exe, release)[0]:
             "setting up a club base in Oceania"}
     names = {0x10: "fee +0x10", 0x14: "main-sponsor fee", 0x18: "sub-sponsor fee"}
     out = {}
     for new_id, tmpl in TEMPLATES.items():
-        t = record_of(rel, tmpl)
+        t = record_of(rel, tmpl, release)
         ch = [(0x0, 4, u32(t, 0), new_id, "the id")]
         biz = BUSINESS[new_id]
         ch += [(off, 1, t[off], biz, "business %d, %s (950:%d)" % (
@@ -199,7 +259,7 @@ def record_changes(rel, exe, cut=None):
                 ch.append((off, 4, u32(t, off), cut(fee), "%s %d, after sponsor-fees' cut" % (names[off], fee)))
             else:
                 ch.append((off, 4, u32(t, off), fee, names[off]))
-        cat = discount_category(new_id, exe)
+        cat = discount_category(new_id, exe, release)
         ch += [(0x32, 1, t[0x32], cat, "main-sponsor discount: category %d, %s" % (cat, what[cat])),
                (0x33, 1, t[0x33], MAIN_PERCENT, "its percent"),
                (0x34, 1, t[0x34], cat, "sub-sponsor discount: the same category"),
@@ -208,11 +268,11 @@ def record_changes(rel, exe, cut=None):
     return out
 
 
-def records(rel, exe, cut=None):
+def records(rel, exe, cut=None, release=PAL):
     """The 0x90 bytes at RECORDS: record 233, then 234."""
     out = b""
-    for new_id, changes in record_changes(rel, exe, cut).items():
-        b = bytearray(record_of(rel, TEMPLATES[new_id]))
+    for new_id, changes in record_changes(rel, exe, cut, release).items():
+        b = bytearray(record_of(rel, TEMPLATES[new_id], release))
         for off, size, old, new, why in changes:
             b[off:off + size] = new.to_bytes(size, "little")
         out += bytes(b)
@@ -221,7 +281,6 @@ def records(rel, exe, cut=None):
 
 # --- MESSAGE/MES.PAC: the names and descriptions --------------------------------------
 MES_FILE = "MESSAGE/MES.PAC"
-NAME_CATEGORIES = (10000, 110000)
 DESC_CATEGORY, DESC_BASE = 950, 1000
 LANGS = range(7)        # 0 Japanese, 1 English, 2 French, 3 German, 4 Italian, 5 Spanish, 6 English's copy
 
@@ -280,12 +339,17 @@ def descriptions(stripped=False):
             for sid, texts in DESCRIPTIONS.items()}
 
 
-def text_records(stripped=False):
+DUMMY = "dummy"                  # the Japanese placeholder description (Release.dummy_langs)
+
+
+def text_records(stripped=False, release=PAL):
     """[(category, language, id, text)] of every message the switch adds; `stripped` with
     sponsor-eras in the build."""
     desc = descriptions(stripped)
-    out = [(cat, lang, sid, NAMES[sid]) for cat in NAME_CATEGORIES for lang in LANGS for sid in IDS]
-    out += [(DESC_CATEGORY, lang, DESC_BASE + sid, desc[sid][lang]) for sid in IDS for lang in LANGS]
+    out = [(cat, lang, sid, NAMES[sid]) for cat in release.name_categories for lang in LANGS
+           for sid in IDS]
+    out += [(DESC_CATEGORY, lang, DESC_BASE + sid,
+             DUMMY if lang in release.dummy_langs else desc[sid][lang]) for sid in IDS for lang in LANGS]
     return out
 
 
@@ -297,14 +361,14 @@ def open_mes(data):
         return mbb.MesPack(path)
 
 
-def apply_text(data, stripped=False):
+def apply_text(data, stripped=False, release=PAL):
     """(MES.PAC bytes with the messages, report lines, sectors the archive grew); `stripped`
     with sponsor-eras in the build. Unchanged when every message is there already;
     ValueError when an id holds other text (another mod's sponsor 233 or 234) or a file is
     missing."""
     pack = open_mes(data)
     added, errors = 0, []
-    for cat, lang, rid, text in text_records(stripped):
+    for cat, lang, rid, text in text_records(stripped, release):
         try:
             if pack.add(cat, lang, rid, text):
                 added += 1
@@ -329,8 +393,9 @@ PACKS = (TEX_FILE, TEX_M_FILE, TEX_S_FILE)
 PACK_TYPE = {TEX_FILE: 5, TEX_M_FILE: 6, TEX_S_FILE: 7}
 PACK_FORMAT = {TEX_FILE: ("direct", 128, 64), TEX_M_FILE: ("8bpp clut16", 128, 32),
                TEX_S_FILE: ("direct", 64, 64)}
-LOGO_COUNT, NEW_LOGO_COUNT = 232, 234       # entry = id - 1; 0x519918[5..7]
-LOGO_TEMPLATE = 231                         # the entry each new one copies the format of
+LOGO_COUNT, NEW_LOGO_COUNT = 232, 234       # rows 0-231 kept; row = id - 1; 0x519918[5..7]
+LOGO_TEMPLATE = 231                         # the last entry at or before it of the pack's format is
+                                            # the one each new one copies (PAL 231, Japanese 230)
 ROW = 0x10                                  # {offset, size, 0, 0}
 TYPE_POINTERS, TYPE_COUNTS = 0x34D3D8, 0x519918
 RETAIL_TABLES = {5: 0x34A858, 6: 0x34B6D8, 7: 0x34C558}
@@ -413,23 +478,31 @@ def _pixels(im):
     return list(flat() if flat else im.getdata())
 
 
+def logo_template(data, p):
+    """The index of the entry the new logos of pack `p` copy: the last one up to
+    LOGO_TEMPLATE in the pack's own format (PAL 231; Japanese 230, as its 231 is sup_900, a
+    smaller picture). ValueError when none of the last ten is."""
+    h, blobs = pac.binpac_blobs(data)
+    for i in range(min(LOGO_TEMPLATE, h.count - 1), LOGO_TEMPLATE - 10, -1):
+        try:
+            tex = svr.parse_svr(blobs[i])
+        except (ValueError, struct.error):
+            continue
+        if (tex.fmt_name, tex.width, tex.height) == PACK_FORMAT[p]:
+            return i
+    raise ValueError("%s: no entry near %d is %s %dx%d" % (p, LOGO_TEMPLATE, *PACK_FORMAT[p]))
+
+
 def make_logos(folder, packs):
-    """{pack file: [.svr for entry 232, for entry 233]}: copies of each pack's entry 231
-    (the format of every logo beside them) with the pictures put in by svr.py's writer.
-    `packs` maps each pack file (any of the three) to its bytes."""
+    """{pack file: [.svr for id 233, for id 234]}: copies of each pack's template entry
+    (logo_template: the format of every logo beside it) with the pictures put in by svr.py's
+    writer. `packs` maps each pack file (any of the three) to its bytes."""
     pics = pictures(folder)
     out = {}
     for p in packs:
         h, blobs = pac.binpac_blobs(packs[p])
-        if h.count < LOGO_COUNT:
-            raise ValueError("%s has %d entries, fewer than %d" % (p, h.count, LOGO_COUNT))
-        template = blobs[LOGO_TEMPLATE]
-        tex = svr.parse_svr(template)
-        if (tex.fmt_name, tex.width, tex.height) != PACK_FORMAT[p]:
-            raise ValueError("%s entry %d is %s %dx%d, not %s %dx%d" % (
-                p, LOGO_TEMPLATE, tex.fmt_name, tex.width, tex.height, *PACK_FORMAT[p]))
-        out[p] = [svr.replace_pictures(template, {0: px}, h.entries[LOGO_TEMPLATE][2])
-                  for px in pics[p]]
+        k = logo_template(packs[p], p)
+        out[p] = [svr.replace_pictures(blobs[k], {0: px}, h.entries[k][2]) for px in pics[p]]
     return out
 
 
@@ -439,21 +512,22 @@ def _entry_name(name, index):
     return "%s%03d%s%s" % (stem.rstrip("0123456789"), index, dot, ext)
 
 
-def append_pack(data, blobs):
-    """A logo pack with `blobs` appended as entries 232 and 233 (the header grown in its
-    own room, the names following the last entry's, every existing entry kept in place).
-    A pack of 234 entries comes back unchanged; any count but 232 or 234 is refused (the
-    Japanese packs hold 233)."""
+def append_pack(data, blobs, retail=LOGO_COUNT):
+    """A logo pack of `retail` entries with `blobs` appended (ids 233 and 234), the header
+    grown in its own room, every existing entry kept in place. The new entries are named
+    for their logo row, id - 1 (sup_232.svr, sup_233.svr), as the retail names follow the
+    rows. A pack that already has them comes back unchanged; any other count is refused."""
     h, old = pac.binpac_blobs(data)
-    if h.count == NEW_LOGO_COUNT:
+    added = NEW_LOGO_COUNT - LOGO_COUNT
+    if h.count == retail + added:
         return data
-    if h.count != LOGO_COUNT or len(blobs) != NEW_LOGO_COUNT - LOGO_COUNT:
-        raise ValueError("a logo pack of %d entries: expected %d (PAL retail) or %d" % (
-            h.count, LOGO_COUNT, NEW_LOGO_COUNT))
-    hdr = bytearray(pac.grow_binpac_header(data[:h.header_size], NEW_LOGO_COUNT))
-    for i in range(h.count, NEW_LOGO_COUNT):
-        o = 0x20 + i * h.stride + 8
-        name = _entry_name(h.entries[-1][2], i).encode("latin1")
+    if h.count != retail or len(blobs) != added:
+        raise ValueError("a logo pack of %d entries: expected %d (retail) or %d" % (
+            h.count, retail, retail + added))
+    hdr = bytearray(pac.grow_binpac_header(data[:h.header_size], retail + added))
+    for k in range(added):
+        o = 0x20 + (retail + k) * h.stride + 8
+        name = _entry_name(h.entries[-1][2], LOGO_COUNT + k).encode("latin1")
         hdr[o:o + h.name_len] = name + bytes(h.name_len - len(name))
     out = pac.build_binpac(bytes(hdr), old + list(blobs))
     g = pac.BinPac(out)
@@ -473,21 +547,38 @@ def index_rows(data):
     return rows
 
 
-def table_changes(exe, packs):
-    """([(address, 234 rows)], [(address, old, new, why)]): the three index tables for the
-    code segment and the executable's words that point at them and count their rows, from
-    the final logo packs `packs` ({pack file: bytes}). Rows 0-231 must equal the retail
-    tables (nothing else rewrites them, and LMAST Realism keeps every entry's size). On an
-    executable that already has the switch (the table in the code segment and 234 rows),
-    the rows there must equal the packs' and the same changes come back, already made."""
+def table_rows(data, retail):
+    """The 234 rows of the switch's index table for a logo pack that had `retail` entries
+    and has the two new ones after them: rows 0-231 as retail, then the new entries' rows
+    (row = id - 1). A pack of more than 232 retail entries (the Japanese 5 and 7: sup_900 and
+    sup_901) keeps its row 231; the one past 232 is left out, as no record reaches it. A pack
+    of fewer (the Japanese _M, 231) gets row 0 for the rows it lacks, the entry the game
+    draws for any index at or past the count (0x105e88)."""
+    rows = index_rows(data)
+    if len(rows) != (retail + NEW_LOGO_COUNT - LOGO_COUNT) * ROW:
+        raise ValueError("%d rows, not %d retail and the %d new" % (
+            len(rows) // ROW, retail, NEW_LOGO_COUNT - LOGO_COUNT))
+    kept = rows[:min(retail, LOGO_COUNT) * ROW] + rows[:ROW] * max(0, LOGO_COUNT - retail)
+    return kept + rows[retail * ROW:]
+
+
+def table_changes(exe, packs, release=PAL):
+    """([(address, 234 rows)], [(PAL address, old, new, why)]): the three index tables for
+    the code segment and the executable's words that point at them and count their rows,
+    from the final logo packs `packs` ({pack file: bytes}). The retail rows must equal the
+    retail tables (nothing else rewrites them, and LMAST Realism keeps every entry's size).
+    On an executable that already has the switch (the table in the code segment and 234
+    rows), the rows there must equal the packs' and the same changes come back, already
+    made. The words' old values are this build's own."""
     regions, words = [], []
     for p in PACKS:
         t = PACK_TYPE[p]
-        rows = index_rows(packs[p])
-        if len(rows) != NEW_LOGO_COUNT * ROW:
-            raise ValueError("%s has %d entries, not %d" % (p, len(rows) // ROW, NEW_LOGO_COUNT))
+        retail_count = release.logo_counts[t]
+        retail_table = release.at(RETAIL_TABLES[t])
+        rows = table_rows(packs[p], retail_count)
         ptr_at, count_at = TYPE_POINTERS + 4 * t, TYPE_COUNTS + 4 * t
-        ptr, count = exe_word(exe, ptr_at), exe_word(exe, count_at)
+        ptr = exe_word(exe, release.at(TYPE_POINTERS) + 4 * t)
+        count = exe_word(exe, release.at(TYPE_COUNTS) + 4 * t)
         if (ptr, count) == (TABLES[t], NEW_LOGO_COUNT):
             try:
                 held = exe[exe_offset(exe, ptr, len(rows)):][:len(rows)]
@@ -496,15 +587,15 @@ def table_changes(exe, packs):
             if held != rows:
                 raise ValueError("logo type %d: the code segment's table at %#x doesn't match "
                                  "%s" % (t, ptr, p))
-            ptr, count = RETAIL_TABLES[t], LOGO_COUNT
-        elif (ptr, count) != (RETAIL_TABLES[t], LOGO_COUNT):
+            ptr, count = retail_table, retail_count
+        elif (ptr, count) != (retail_table, retail_count):
             raise ValueError("logo type %d: table %#x and count %d, not the retail %#x and %d "
-                             "or the switch's %#x and %d" % (t, ptr, count, RETAIL_TABLES[t],
-                                                             LOGO_COUNT, TABLES[t], NEW_LOGO_COUNT))
-        if exe[exe_offset(exe, RETAIL_TABLES[t], LOGO_COUNT * ROW):][:LOGO_COUNT * ROW] != \
-                rows[:LOGO_COUNT * ROW]:
-            raise ValueError("%s: entries 0-231 don't match the executable's table at %#x"
-                             % (p, RETAIL_TABLES[t]))
+                             "or the switch's %#x and %d" % (t, ptr, count, retail_table,
+                                                             retail_count, TABLES[t], NEW_LOGO_COUNT))
+        size = retail_count * ROW
+        if exe[exe_offset(exe, retail_table, size):][:size] != index_rows(packs[p])[:size]:
+            raise ValueError("%s: entries 0-%d don't match the executable's table at %#x"
+                             % (p, retail_count - 1, retail_table))
         regions.append((TABLES[t], rows, "logo type %d's index table, %d rows" % (t, NEW_LOGO_COUNT)))
         words.append((ptr_at, ptr, TABLES[t], "logo type %d's index table, in the code segment" % t))
         words.append((count_at, count, NEW_LOGO_COUNT, "logo type %d's entry count" % t))
@@ -532,16 +623,17 @@ def board_entry(template_blob, png):
     return pac.prsh_wrap(svr.replace_pictures(raw, {0: pixels}))
 
 
-def append_boards(data, folder):
-    """ADT_TEXCMN.PAC with entries 419 (233's board) and 420 (234's) appended from the
-    adboard pictures in `folder`. A pack of 421 entries comes back unchanged; any count but
-    419 or 421 is refused (the Japanese pack has 417)."""
+def append_boards(data, folder, release=PAL):
+    """ADT_TEXCMN.PAC with 233's and 234's boards appended from the adboard pictures in
+    `folder`: PAL entries 419 and 420, Japanese 417 and 418 (release.board_entries). A pack
+    that already has them comes back unchanged; any other count is refused."""
     h, blobs = pac.binpac_blobs(data)
-    if h.count == ADT_COUNT + len(IDS):
+    retail = release.adt_count
+    if h.count == retail + len(IDS):
         return data
-    if h.count != ADT_COUNT:
-        raise ValueError("%s has %d entries, not %d (PAL retail) or %d" % (
-            ADT_FILE, h.count, ADT_COUNT, ADT_COUNT + len(IDS)))
+    if h.count != retail:
+        raise ValueError("%s has %d entries, not %d (retail) or %d" % (
+            ADT_FILE, h.count, retail, retail + len(IDS)))
     new = [board_entry(blobs[BOARD_TEMPLATE], os.path.join(folder, ADBOARD % PREFIXES[sid]))
            for sid in IDS]
     return pac.build_binpac(pac.grow_binpac_header(data[:h.header_size], h.count + len(new)), blobs + new)
@@ -579,6 +671,46 @@ BOARD_WORDS = (     # (offset, retail word, new word, what)
 )
 BOARD_KEPT = ((0x1D31B8, 0x0080402D), (0x1D31E4, 0x240200CD), (0x1D31E8, 0x0043300A),
               (0x1D31EC, 0x24070014), (0x1D31F4, 0x01271018), (0x1D3210, 0x24C300D5))
+
+# The Japanese GAMEPRG.REL's board leaf (0x1d2508, PAL's 0x1d31b8; one caller, the 12-board
+# loop) has no case for PAL's value 232 (adidas' "+10"): a2 = clamp(value - 1, 0, 204),
+# primary a2 + 7 (0x1d2538), second frame a2 + 0xd4. It is three words shorter than PAL's,
+# too short to rewrite in place, so its words 0x1d250c-0x1d2518 call a routine in the code
+# segment (JP_BOARD_CODE, CAVE + 0xf200, the room PAL leaves zero), keeping $ra in $t3: the
+# routine sets a2 and t2 (417 or 418 for values 233 and 234 with a2 = 0, else 7 and the
+# retail clamp) and returns with $ra restored; 0x1d251c branches on to 0x1d252c, and
+# 0x1d2538 adds t2. No relocation site and no outside branch is in 0x1d250c-0x1d2538, and
+# the leaf reads neither $t2 nor $t3 (empirical, ISO_JP/DLL/GAMEPRG.REL).
+JP_BOARD_FUNC, JP_BOARD_FROM = 0x1D2508, 0x1D250C
+JP_BOARD_CODE = CAVE + 0xF200
+T3, RA = 11, 31
+JP_BOARD_RETAIL = (0x24C6FFFF, 0x04C10003, 0x00A0482D, 0x10000004, 0x0000302D, 0x28C300CD,
+                   0x240200CC, 0x0043300A, 0x24070014, 0x25050280, 0x01271018, 0x24C30007)
+
+
+def _move(rd, rs):
+    return _r(rs, 0, rd, 0x2D)
+
+
+def jp_board_code_words(release):
+    """The code segment's routine the Japanese board leaf calls (a2 the board value)."""
+    first = release.board_entries[MULTIMEDIA]
+    return (_i(0x09, A2, V0, -MULTIMEDIA), _i(0x0B, V0, V1, 2),     # v1: 233 or 234
+            _i(0x04, V1, 0, 4), _i(0x09, V0, T2, first),            # beqz v1, retail; t2 = 417 or 418
+            _move(A2, 0), _r(RA, 0, 0, 8), _move(RA, T3),           # a2 = 0; jr ra; ra = t3
+            _i(0x09, A2, A2, -1), _i(0x01, A2, 1, 2),               # retail: a2 = value - 1; bgez
+            _i(0x09, 0, T2, 7), _move(A2, 0),                       # t2 = 7; a2 = 0 below 0
+            _i(0x0A, A2, V1, 0xCD), _i(0x09, 0, V0, 0xCC),          # at most 204, as retail
+            _r(V0, V1, A2, 0x0A), _r(RA, 0, 0, 8), _move(RA, T3))
+
+
+def jp_board_words():
+    """(old, new): the Japanese leaf's 12 words from 0x1d250c."""
+    new = list(JP_BOARD_RETAIL)
+    new[0:5] = [_move(T3, RA), 0x0C000000 | JP_BOARD_CODE >> 2, _move(T1, A1),
+                _i(0x04, 0, 0, 4), 0]                               # b 0x1d252c; nop
+    new[11] = _r(A2, T2, V1, 0x21)                                  # addu v1,a2,t2: the primary
+    return tuple(JP_BOARD_RETAIL), tuple(new)
 
 
 # --- a small R5900 interpreter ---------------------------------------------------------------
@@ -788,15 +920,16 @@ SIM_STACK, SIM_BUF, SIM_SLOTS, MEMSET_STUB = 0x1F00000, 0x1E00000, 0x1D00000, 0x
 GETDB, GETPTR, GET_DISCOUNT, SLOT_GETTER = 0x160DC0, 0x160E98, 0x16C5E0, 0x168B38
 
 
-def sim_cpu(rel_path, pd, patched, regions):
+def sim_cpu(rel_path, pd, patched, regions, release=PAL):
     """SIMPRG.REL at SIM_BASE with its local relocations applied (memset sent to a stub),
-    and the code segment with `regions` when `patched`."""
+    and the code segment with `regions` when `patched`; `release` places the switch's
+    words and the slot getter in this build's SIMPRG.REL."""
     import snr2
     m = snr2.Snr2(rel_path)
     img = bytearray(m.data)
     if patched:
         for off, old, new, why in pd.nexxus_simprg_changes():
-            struct.pack_into("<I", img, off, new)
+            struct.pack_into("<I", img, release.rel_at(off), new)
     tg = m.targets()
     for site, kind in m.local:
         if site + 4 > len(img):
@@ -826,7 +959,7 @@ def sim_cpu(rel_path, pd, patched, regions):
 
     def slot_getter(c):
         c.r[2] = SIM_SLOTS + 0x14 * (c.r[4] & M32)
-    cpu.stubs = {MEMSET_STUB: memset, SIM_BASE + SLOT_GETTER: slot_getter}
+    cpu.stubs = {MEMSET_STUB: memset, SIM_BASE + release.rel_at(SLOT_GETTER): slot_getter}
     return cpu
 
 
@@ -841,31 +974,34 @@ def sim_call(cpu, func, args):
     return list(cpu.r), {k for k in range(1, 32) if cpu.r[k] != (before[k] & M64)}
 
 
-def selftest_records(iso, pd, exe, regions):
+def selftest_records(iso, pd, exe, regions, release=PAL):
     rel_path = os.path.join(iso, SIMPRG)
     with open(rel_path, "rb") as g:
         rel = g.read()
-    new = records(rel, exe)
+    at = release.rel_at
+    getdb, getptr, get_discount = at(GETDB), at(GETPTR), at(GET_DISCOUNT)
+    rec_table, discount_word = at(REC_TABLE), at(0x16C680)
+    new = records(rel, exe, None, release)
     new = {MULTIMEDIA: new[:REC_SIZE], GAMING: new[REC_SIZE:]}
-    bad = ["SIMPRG.REL " + p for p in pd.nexxus_simprg_problems(rel_path)]
-    setup, invest, upkeep = oceania_categories(exe)
+    bad = ["SIMPRG.REL " + p for p in pd.nexxus_simprg_problems(rel_path, at)]
+    setup, invest, upkeep = oceania_categories(exe, release)
     if (setup, invest, upkeep) != (41, 54, 67):
         bad.append("Oceania's discount categories are %r, not (41, 54, 67)" % ((setup, invest, upkeep),))
     runs = 0
     ids = (0, 1, 2, 37, 150, 184, 200, 201, 205, 206, 212, 213, 214, 231, 232, 233, 234, 235, 236,
            255, 0x10000, M32)
     for patched in (False, True):
-        cpu = sim_cpu(rel_path, pd, patched, regions)
+        cpu = sim_cpu(rel_path, pd, patched, regions, release)
         for sid in ids:
             for misalign in (0, 1, 3, 5):
                 buf = SIM_BUF + misalign
                 cpu.mem[buf - 0x10:buf + 0x58] = b"\xaa" * 0x68
-                out, changed = sim_call(cpu, GETDB, {4: buf, 5: sid})
+                out, changed = sim_call(cpu, getdb, {4: buf, 5: sid})
                 runs += 1
                 got = bytes(cpu.mem[buf:buf + REC_SIZE])
                 guard = bytes(cpu.mem[buf - 0x10:buf]) + bytes(cpu.mem[buf + REC_SIZE:buf + REC_SIZE + 0x10])
                 if 1 <= sid <= RETAIL_RECORDS:
-                    want = 0, record_of(rel, sid)
+                    want = 0, record_of(rel, sid, release)
                 elif patched and sid in IDS:
                     want = 0, new[sid]
                 else:
@@ -877,10 +1013,10 @@ def selftest_records(iso, pd, exe, regions):
                 allowed = {2, 3, 4, 5, 6, 7, 8} if patched or 1 <= sid <= RETAIL_RECORDS else {2, 6}
                 if not changed <= allowed:
                     bad.append("GetDb(%#x) changes registers %s" % (sid, sorted(changed - allowed)))
-            out, changed = sim_call(cpu, GETPTR, {4: sid})
+            out, changed = sim_call(cpu, getptr, {4: sid})
             runs += 1
             if 1 <= sid <= RETAIL_RECORDS:
-                want = SIM_BASE + REC_TABLE + sid * REC_SIZE
+                want = SIM_BASE + rec_table + sid * REC_SIZE
             elif patched and sid in IDS:
                 want = RECORDS + (sid - MULTIMEDIA) * REC_SIZE
             else:
@@ -888,7 +1024,7 @@ def selftest_records(iso, pd, exe, regions):
             if out[2] != want:
                 bad.append("the pointer to %#x: %#x, not %#x" % (sid, out[2], want))
             elif want and bytes(cpu.mem[want:want + REC_SIZE]) != (
-                    record_of(rel, sid) if sid <= RETAIL_RECORDS else new[sid]):
+                    record_of(rel, sid, release) if sid <= RETAIL_RECORDS else new[sid]):
                 bad.append("the pointer to %#x: the wrong record there" % sid)
             if not changed <= {2, 3}:
                 bad.append("the pointer to %#x changes registers %s" % (sid, sorted(changed - {2, 3})))
@@ -899,7 +1035,7 @@ def selftest_records(iso, pd, exe, regions):
         bad.append("sponsor-fees cuts %s, not %s" % (pd.INCOME_TABLES["sponsor-fees"][4], CUT_FIELDS))
     lines = []
     for label, c in (("", None), (" with sponsor-fees", cut)):
-        block = records(rel, exe, c)
+        block = records(rel, exe, c, release)
         for k, sid in enumerate(IDS):
             got = struct.unpack_from("<3I", block, k * REC_SIZE + 0x10)
             want = tuple(cut(f) if c and off in CUT_FIELDS else f for off, f in zip(FEE_FIELDS, FEES[sid]))
@@ -910,14 +1046,14 @@ def selftest_records(iso, pd, exe, regions):
                 block[k * REC_SIZE + o] != new[sid][o] for k, sid in enumerate(IDS)
                 for o in range(REC_SIZE) if not 0x10 <= o < 0x1C):
             bad.append("the fee cut changes more than the fees")
-    if records(rel, exe, cut)[REC_SIZE + 0x10:REC_SIZE + 0x1C] != new[GAMING][0x10:0x1C]:
+    if records(rel, exe, cut, release)[REC_SIZE + 0x10:REC_SIZE + 0x1C] != new[GAMING][0x10:0x1C]:
         bad.append("sponsor-fees' cut changes 234's fees")
     if cut(FEES[MULTIMEDIA][1]) != 525000 or cut(FEES[MULTIMEDIA][2]) != FEES[MULTIMEDIA][2]:
         bad.append("sponsor-fees' cut of 233: %d and %d, not 525000 and %d" % (
             cut(FEES[MULTIMEDIA][1]), cut(FEES[MULTIMEDIA][2]), FEES[MULTIMEDIA][2]))
     tops = {}
     for n in range(1, 201):
-        r = record_of(rel, n)
+        r = record_of(rel, n, release)
         t = tops.setdefault(r[8], [0, 0])
         t[0] = max(t[0], u32(r, 0x14))
         if u32(r, 0x18) != u32(r, 0x14):     # 26 and 27 hold one fee for both kinds
@@ -931,12 +1067,13 @@ def selftest_records(iso, pd, exe, regions):
 
     # The discount: retail pwkSponsor_GetDiscount (0x16c5e0, its code unchanged) reads the
     # records' own pairs, so a slot holding 233 or 234 changes its category only.
-    if u32(rel, 0x16C680) != 0x16000004:
-        bad.append("SIMPRG.REL 0x16c680 holds %08x, not the retail 16000004" % u32(rel, 0x16C680))
+    if u32(rel, discount_word) != 0x16000004:
+        bad.append("SIMPRG.REL %#x holds %08x, not the retail 16000004" % (
+            discount_word, u32(rel, discount_word)))
     if any(off <= 0x16C680 < off + 4 for off, *_ in pd.nexxus_simprg_changes()) or any(
             GET_DISCOUNT <= off < 0x16C6E0 for off, *_ in pd.nexxus_simprg_changes()):
         bad.append("the switch changes pwkSponsor_GetDiscount's code")
-    cats = {sid: discount_category(sid, exe) for sid in IDS}
+    cats = {sid: discount_category(sid, exe, release) for sid in IDS}
     if cats != {MULTIMEDIA: 10, GAMING: 41}:
         bad.append("the discount categories are %r, not 10 and 41" % cats)
 
@@ -947,7 +1084,7 @@ def selftest_records(iso, pd, exe, regions):
             if sid >= 0x80000000:
                 continue
             if 1 <= sid <= RETAIL_RECORDS:
-                r = record_of(rel, sid)
+                r = record_of(rel, sid, release)
             elif patched and sid in IDS:
                 r = new[sid]
             else:
@@ -965,13 +1102,14 @@ def selftest_records(iso, pd, exe, regions):
             cpu.st(SIM_SLOTS + 0x14 * n + 0x11, 0, 1)
         table = []
         for cat in range(0x44):
-            out, changed = sim_call(cpu, GET_DISCOUNT, {4: cat})
+            out, changed = sim_call(cpu, get_discount, {4: cat})
             table.append(out[2])
             if changed & SAVED - {29}:
                 bad.append("GetDiscount changes saved registers %s" % sorted(changed & SAVED))
         return table
 
-    retail, patched = sim_cpu(rel_path, pd, False, regions), sim_cpu(rel_path, pd, True, regions)
+    retail, patched = (sim_cpu(rel_path, pd, False, regions, release),
+                       sim_cpu(rel_path, pd, True, regions, release))
     E = M32
     for sid in IDS:
         for n, pct in ((0, MAIN_PERCENT), (1, SUB_PERCENT), (7, SUB_PERCENT), (12, SUB_PERCENT)):
@@ -986,7 +1124,7 @@ def selftest_records(iso, pd, exe, regions):
                 lines.append("GetDiscount, %d in slot %d: category %d at %d%%, no other category" % (
                     sid, n, cats[sid], got[cats[sid]]))
     rng = random.Random(233234)
-    givers = [n for n in range(1, 201) if record_of(rel, n)[0x32] in cats.values()]
+    givers = [n for n in range(1, 201) if record_of(rel, n, release)[0x32] in cats.values()]
     scenarios = [[E] * 14, [GAMING] + [E] * 13, [MULTIMEDIA] + [0] * 13,
                  [givers[0], E, E, E, E, MULTIMEDIA] + [E] * 8,
                  [GAMING, MULTIMEDIA] + [E] * 11 + [212],
@@ -1022,12 +1160,13 @@ def homeboard_model(slots, patched):
     return boards
 
 
-def homeboard_cpu(exe, patched, pd, regions):
+def homeboard_cpu(exe, patched, pd, regions, release=PAL):
     cpu = Cpu()
     for vaddr, data in exe_segments(exe):
         cpu.load(vaddr, data)
     if patched:
-        for addr, old, new, why in pd.nexxus_homeboard_changes():
+        for pal, old, new, why in pd.nexxus_homeboard_changes(release.japanese):
+            addr = release.at(pal)
             if cpu.ld(addr, 4) != old:
                 raise ValueError("SLES %#x holds %08x, not %08x" % (addr, cpu.ld(addr, 4), old))
             cpu.st(addr, new, 4)
@@ -1043,7 +1182,7 @@ def homeboard_cpu(exe, patched, pd, regions):
     return cpu
 
 
-def homeboard_run(cpu, slots, seed):
+def homeboard_run(cpu, slots, seed, release=PAL):
     rnd = random.Random(seed)
     cpu.slots = slots
     for n in range(1, 32):
@@ -1054,27 +1193,33 @@ def homeboard_run(cpu, slots, seed):
     cpu.mem[HB_S5:HB_S5 + 0x100] = bytes(rnd.getrandbits(8) for _ in range(0x100))
     cpu.st(HB_S5, 57, 4)
     before = bytes(cpu.mem[HB_S5:HB_S5 + 0x100])
-    cpu.st(HB_SP + 0x2F4, 1, 4)                      # your own home game
-    cpu.run(HB_START, HB_BACK)
+    cpu.st(HB_SP + release.home_flag, 1, 4)          # your own home game
+    cpu.run(release.at(HB_START), release.at(HB_BACK))
     after = bytes(cpu.mem[HB_S5:HB_S5 + 0x100])
-    outside = [k for k in range(0x100) if not 0x79 <= k < 0x85 and before[k] != after[k]]
-    return list(after[0x79:0x85]), list(cpu.r), outside
+    b = release.board_offset
+    outside = [k for k in range(0x100) if not b <= k < b + 12 and before[k] != after[k]]
+    return list(after[b:b + 12]), list(cpu.r), outside
 
 
-def selftest_homeboard(exe, pd, regions):
+def selftest_homeboard(exe, pd, regions, release=PAL):
     bad = []
-    expect = {0x213688: 0x1000002C, 0x21368C: 0x8EA20000, 0x213624: 0x0C000000, 0x213628: 0x0000982D,
-              0x21362C: 0x26B20079, 0x21363C: 0x27A400B4, 0x213660: 0x0C084BCE, 0x213678: 0xA0620000,
-              0x213684: 0x0004880A, 0x212F48: 0x0C000000, 0x212F74: 0x90620000}
-    bad += ["SLES %#x holds %08x, not %08x" % (a, exe_word(exe, a), w)
-            for a, w in expect.items() if exe_word(exe, a) != w]
+    at = release.at
+    nth = at(NTH_SUB)
+    expect = {0x213688: 0x10000000 | release.hook_skip, 0x21368C: 0x8EA20000, 0x213624: 0x0C000000,
+              0x213628: 0x0000982D, 0x21362C: 0x26B20000 | release.board_offset, 0x21363C: 0x27A400B4,
+              0x213660: 0x0C000000 | nth >> 2, 0x213678: 0xA0620000, 0x213684: 0x0004880A,
+              0x212F48: 0x0C000000, 0x212F74: 0x90620000, HB_START: 0x8FA50000 | release.home_flag}
+    bad += ["executable %#x holds %08x, not %08x" % (at(a), exe_word(exe, at(a)), w)
+            for a, w in expect.items() if exe_word(exe, at(a)) != w]
     first, data = exe_segments(exe)[0]
-    calls = [first + k for k in range(0, len(data) - 3, 4) if u32(data, k) == 0x0C000000 | NTH_SUB >> 2]
-    if calls != [0x213660]:
-        bad.append("0x212f38 is called from %s, not only 0x213660" % ", ".join("%#x" % c for c in calls))
+    calls = [first + k for k in range(0, len(data) - 3, 4) if u32(data, k) == 0x0C000000 | nth >> 2]
+    if calls != [at(0x213660)]:
+        bad.append("%#x is called from %s, not only %#x" % (
+            nth, ", ".join("%#x" % c for c in calls), at(0x213660)))
     if bad:
         return [], bad
-    retail, patched = homeboard_cpu(exe, False, pd, regions), homeboard_cpu(exe, True, pd, regions)
+    retail, patched = (homeboard_cpu(exe, False, pd, regions, release),
+                       homeboard_cpu(exe, True, pd, regions, release))
 
     def slots_of(main, subs, gaps=()):
         s = [-1] * 14
@@ -1097,8 +1242,8 @@ def selftest_homeboard(exe, pd, regions):
     keep = (16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30, 31, 2)
     lines = []
     for n, slots in enumerate(cases):
-        rb, rr, ro = homeboard_run(retail, slots, n)
-        pb, pr, po = homeboard_run(patched, slots, n)
+        rb, rr, ro = homeboard_run(retail, slots, n, release)
+        pb, pr, po = homeboard_run(patched, slots, n, release)
         ok = rb == homeboard_model(slots, False) and pb == homeboard_model(slots, True) and \
             not ro and not po and all(rr[k] == pr[k] for k in keep)
         if slots[0] not in IDS:
@@ -1115,18 +1260,20 @@ def selftest_homeboard(exe, pd, regions):
 START_COPY, TEAM_POINTER, SET_LOGO, START_TABLE, SLOT0 = 0x257200, 0x257148, 0x26E3B0, 0x3994A8, 0x11CC4
 
 
-def selftest_starter(exe, pd, fee, sub_fee):
+def selftest_starter(exe, pd, fee, sub_fee, release=PAL):
     bad = []
+    at = release.at
+    start_copy, team_pointer, set_logo = at(START_COPY), at(TEAM_POINTER), at(SET_LOGO)
     # 0x257200 copies its six start records (0x3994a8 to +0x78) into slot 0 (byte 6 0xff),
     # slots 1-4 (0xfe, in turn) and slot 13 (0xfc), so the sub slot the starter fills is free.
-    kinds = [exe[exe_offset(exe, START_TABLE + 0x14 * i, 0x14) + 6] for i in range(6)]
+    kinds = [exe[exe_offset(exe, at(START_TABLE) + 0x14 * i, 0x14) + 6] for i in range(6)]
     if kinds != [0xFF, 0xFE, 0xFE, 0xFE, 0xFE, 0xFC] or pd.NEXXUS_STARTER_SUB != 5:
         bad.append("the start records fill slots %s, not 0-4 and 13" % kinds)
-    for addr, want in ((0x257338, 0x0C000000 | START_COPY >> 2), (0x25733C, 0), (START_COPY, 0x27BDFF60),
-                       (TEAM_POINTER, 0x27BDFFF0), (SET_LOGO, 0x27BDFFD0)):
+    for addr, want in ((at(0x257338), 0x0C000000 | start_copy >> 2), (at(0x257338) + 4, 0),
+                       (start_copy, 0x27BDFF60), (team_pointer, 0x27BDFFF0), (set_logo, 0x27BDFFD0)):
         if exe_word(exe, addr) != want:
-            bad.append("SLES %#x holds %08x, not %08x" % (addr, exe_word(exe, addr), want))
-    start = exe[exe_offset(exe, START_TABLE, 0x14):][:0x14]
+            bad.append("executable %#x holds %08x, not %08x" % (addr, exe_word(exe, addr), want))
+    start = exe[exe_offset(exe, at(START_TABLE), 0x14):][:0x14]
     if u32(start, 0) != 193 or start[6] != 0xFF:
         bad.append("start record 0 isn't 193 in the main slot: %s" % start.hex())
     if bad:
@@ -1135,7 +1282,7 @@ def selftest_starter(exe, pd, fee, sub_fee):
     for null in (False, True):
         cpu = Cpu()
         block = 0x1000000
-        cpu.load(CAVE, cave_bytes(pd, [(STARTER_CODE, pd.words(*pd.nexxus_starter_words()), "")]))
+        cpu.load(CAVE, cave_bytes(pd, [(STARTER_CODE, pd.words(*pd.nexxus_starter_words(at)), "")]))
         cpu.st(RECORDS + REC_SIZE + 0x14, fee, 4)
         cpu.st(RECORDS + 0x18, sub_fee, 4)
         calls = []
@@ -1159,7 +1306,7 @@ def selftest_starter(exe, pd, fee, sub_fee):
         def logo(c):
             calls.append((c.r[4] & M32, c.r[5] & M32))
             clobber(c)
-        cpu.stubs = {START_COPY: copy, TEAM_POINTER: pointer, SET_LOGO: logo}
+        cpu.stubs = {start_copy: copy, team_pointer: pointer, set_logo: logo}
         cpu.r[29], cpu.r[31], cpu.r[16], cpu.rq[16] = 0x1F00000, STOP, 0x5A5A5A5A, 0x1234
         cpu.run(STARTER_CODE, STOP)
         if (cpu.r[29], cpu.r[16], cpu.rq[16]) != (0x1F00000, 0x5A5A5A5A, 0x1234):
@@ -1259,6 +1406,62 @@ def selftest_boards(iso):
     return ["board textures: 256 values x 12 places, %d board words" % len(BOARD_WORDS)], bad
 
 
+def selftest_boards_jp(iso, release):
+    """The Japanese leaf with jp_board_words and the code segment's routine, emulated for
+    every board value in every place against the retail leaf."""
+    import snr2
+    m = snr2.Snr2(os.path.join(iso, GAMEPRG))
+    rel = m.data
+    bad = []
+    old, new = jp_board_words()
+    span = range(JP_BOARD_FROM, JP_BOARD_FROM + 4 * len(old), 4)
+    sites = {o for o, _ in m.local} | {e[0] for e in m.ext}
+    if sites & set(span):
+        bad.append("GAMEPRG.REL relocation sites among the board words: %s" % sorted(sites & set(span)))
+    end = m.h["ext_rel_off"] & ~3
+    calls = [o for o in range(0, end, 4) if u32(rel, o) == 0x0C000000 | JP_BOARD_FUNC >> 2]
+    if len(calls) != 1:
+        bad.append("GAMEPRG.REL %#x is called from %s" % (JP_BOARD_FUNC, [hex(c) for c in calls]))
+    for o in range(0, end, 4):
+        w = u32(rel, o)
+        if w >> 26 in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (w >> 26 == 1 and w >> 16 & 31 < 4):
+            t = o + 4 + ((w & 0xFFFF) - (0x10000 if w & 0x8000 else 0) << 2)
+            if span[0] < t <= span[-1] and not JP_BOARD_FUNC <= o <= span[-1]:
+                bad.append("GAMEPRG.REL %#x branches into the board words" % o)
+    held = struct.unpack_from("<%dI" % len(old), rel, JP_BOARD_FROM)
+    if held != old:
+        bad.append("GAMEPRG.REL %#x doesn't hold the retail leaf" % JP_BOARD_FROM)
+    patched = bytearray(rel)
+    struct.pack_into("<%dI" % len(new), patched, JP_BOARD_FROM, *new)
+    obj = 0x1C00000
+
+    def result(cpu, value, slot):
+        cpu.mem[obj:obj + 0x400] = bytes(0x400)
+        cpu.r[4], cpu.r[5], cpu.r[6], cpu.r[31] = obj, slot, value, STOP
+        cpu.run(JP_BOARD_FUNC, STOP)
+        return bytes(cpu.mem[obj:obj + 0x400])
+    retail, mod = Cpu(), Cpu()
+    retail.load(0, rel)
+    mod.load(0, bytes(patched))
+    # The overlay is emulated at 0, so the routine's copy overlies GAMEPRG.REL's own bytes
+    # there, which the leaf never reads.
+    mod.load(JP_BOARD_CODE, struct.pack("<%dI" % 16, *jp_board_code_words(release)))
+    wrong = 0
+    for value in range(256):
+        for slot in range(1, 13):
+            a, b = result(retail, value, slot), result(mod, value, slot)
+            if value in IDS:
+                want = bytearray(result(retail, 1, slot))
+                struct.pack_into("<I", want, 0x280 + slot * 20, release.board_entries[value])
+                wrong += b != bytes(want)
+            else:
+                wrong += a != b
+    if wrong:
+        bad.append("the board textures: %d of 3072 values and places wrong" % wrong)
+    return ["board textures (Japanese): 256 values x 12 places, %d words and a %d-word routine"
+            % (len(old), len(jp_board_code_words(release)))], bad
+
+
 # --- selftest: the packs and the text -----------------------------------------------------------
 def stand_in_logos(folder):
     """Draw stand-ins for the six pictures in `folder` (the real ones are Nexxus's own,
@@ -1283,50 +1486,68 @@ def read_dat(dat, file):
         return g.read()
 
 
-def selftest_packs(dat, exe, folder):
+def cave_file_offset(exe):
+    """The file offset of CAVE in `exe`: 0x74 past its first segment's file end, where
+    PAL 0x46a2dc becomes 0x46a350 (the bytes there are zero on both releases)."""
+    off, = struct.unpack_from("<I", exe, 0x34 + 4)
+    size, = struct.unpack_from("<I", exe, 0x34 + 16)
+    return off + size + 0x74
+
+
+def selftest_packs(dat, exe, folder, release=PAL):
     lines, bad, final = [], [], {}
     packs = {p: read_dat(dat, p) for p in PACKS}
     for p in PACKS:
         t = PACK_TYPE[p]
-        held = exe[exe_offset(exe, RETAIL_TABLES[t], LOGO_COUNT * ROW):][:LOGO_COUNT * ROW]
+        n = release.logo_counts[t]
+        table = release.at(RETAIL_TABLES[t])
+        held = exe[exe_offset(exe, table, n * ROW):][:n * ROW]
         if held != index_rows(packs[p]):
-            bad.append("%s: the executable's table %#x differs from the pack's rows" % (p, RETAIL_TABLES[t]))
+            bad.append("%s: the executable's table %#x differs from the pack's rows" % (p, table))
     blobs = make_logos(folder, packs)
     for p in PACKS:
-        new = append_pack(packs[p], blobs[p])
+        n = release.logo_counts[PACK_TYPE[p]]
+        new = append_pack(packs[p], blobs[p], n)
         final[p] = new
         h, got = pac.binpac_blobs(new)
         old = pac.BinPac(packs[p])
-        if append_pack(new, blobs[p]) != new:
+        if append_pack(new, blobs[p], n) != new:
             bad.append("%s: appending is not idempotent" % p)
-        if [e[:2] for e in h.entries[:LOGO_COUNT]] != [e[:2] for e in old.entries]:
+        if [e[:2] for e in h.entries[:n]] != [e[:2] for e in old.entries]:
             bad.append("%s: an existing entry moved" % p)
-        for i in (232, 233):
+        template = logo_template(packs[p], p)
+        for i in (n, n + 1):
             tex = svr.parse_svr(got[i])
             if (tex.fmt_name, tex.width, tex.height) != PACK_FORMAT[p] or \
-                    len(got[i]) != old.entries[LOGO_TEMPLATE][1]:
+                    len(got[i]) != old.entries[template][1]:
                 bad.append("%s entry %d: %s %dx%d, %d bytes" % (p, i, tex.fmt_name, tex.width,
                                                                 tex.height, len(got[i])))
-        lines.append("%s: %d -> %d entries, %d -> %d sectors, new %s and %s" % (
+        rows = table_rows(new, n)
+        for sid in IDS:
+            if rows[(sid - 1) * ROW:sid * ROW] != index_rows(new)[(n + sid - MULTIMEDIA) * ROW:][:ROW]:
+                bad.append("%s: the table's row %d isn't entry %d" % (p, sid - 1, n + sid - MULTIMEDIA))
+        lines.append("%s: %d -> %d entries, %d -> %d sectors, new %s and %s (from entry %d)" % (
             p, old.count, h.count, -(-len(packs[p]) // 0x800), -(-len(new) // 0x800),
-            h.entries[232][2], h.entries[233][2]))
-    regions, words = table_changes(exe, final)
+            h.entries[n][2], h.entries[n + 1][2], template))
+    regions, words = table_changes(exe, final, release)
     for addr, rows, what in regions:
-        held = exe[0x46A350 + addr - CAVE:][:len(rows)]
+        held = exe[cave_file_offset(exe) + addr - CAVE:][:len(rows)]
         if any(held):
             bad.append("the executable's file isn't zero where %s goes" % what)
     lines.append("logo tables: %d regions, %d words" % (len(regions), len(words)))
     adt = read_dat(dat, ADT_FILE)
-    new = append_boards(adt, folder)
+    new = append_boards(adt, folder, release)
     h0, b0 = pac.binpac_blobs(adt)
     h, b = pac.binpac_blobs(new)
-    if append_boards(new, folder) != new:
+    if h0.count != release.adt_count:
+        bad.append("ADT_TEXCMN: %d entries, not %d" % (h0.count, release.adt_count))
+    if append_boards(new, folder, release) != new:
         bad.append("ADT_TEXCMN: appending is not idempotent")
     if h.header_size != h0.header_size or any(b[i] != b0[i] for i in range(h0.count)) or \
             [e[:2] for e in h.entries[:h0.count]] != [e[:2] for e in h0.entries]:
         bad.append("ADT_TEXCMN: an existing entry changed")
     t7 = svr.parse_svr(pac.prsh_expand(b0[BOARD_TEMPLATE]))
-    for i in BOARD_ENTRIES.values():
+    for i in release.board_entries.values():
         t = svr.parse_svr(pac.prsh_expand(b[i]))
         if (t.pf, t.df, t.width, t.height, len(t.body)) != (t7.pf, t7.df, t7.width, t7.height, len(t7.body)):
             bad.append("ADT_TEXCMN entry %d isn't laid out like entry 7" % i)
@@ -1337,7 +1558,7 @@ def selftest_packs(dat, exe, folder):
     return lines, bad
 
 
-def selftest_text(dat):
+def selftest_text(dat, release=PAL):
     """Both variants: as built without sponsor-eras (the operation sentence kept) and with
     it (stripped as sponsor-eras strips 1-200's)."""
     import sponsoreras
@@ -1346,17 +1567,19 @@ def selftest_text(dat):
     old = open_mes(data)
     for stripped in (False, True):
         variant = "with sponsor-eras" if stripped else "without sponsor-eras"
-        out, report, moved = apply_text(data, stripped)
-        if apply_text(out, stripped)[0] != out:
+        out, report, moved = apply_text(data, stripped, release)
+        if apply_text(out, stripped, release)[0] != out:
             bad.append("MES.PAC (%s): adding the text is not idempotent" % variant)
-        if moved:
+        if moved and not release.mes_may_grow:
             bad.append("MES.PAC (%s) grew by %d sectors (a file passed its slot)" % (variant, moved))
+        elif moved:
+            lines.append("MES.PAC (%s) grows by %d sectors (patch_disc moves it)" % (variant, moved))
         new = open_mes(out)
         for key, (_, _, _, _, m) in old.files.items():
             n = new.files[key][4]
             if n.records[:len(m.records)] != m.records:
                 bad.append("%s (%s): existing messages changed" % (m.name, variant))
-        for cat, lang, rid, text in text_records(stripped):
+        for cat, lang, rid, text in text_records(stripped, release):
             if new.text(cat, lang, rid) != text:
                 bad.append("%d_%d id %d (%s) reads back differently" % (cat, lang, rid, variant))
         for lang in LANGS:
@@ -1368,6 +1591,8 @@ def selftest_text(dat):
         desc = descriptions(stripped)
         for sid in IDS:
             for lang in LANGS:
+                if lang in release.dummy_langs:
+                    continue              # "dummy", as every retail one there (text_records)
                 text = desc[sid][lang]
                 longest = max(len(old.text(DESC_CATEGORY, lang, DESC_BASE + n)) for n in range(1, 201))
                 if lang == 0:
@@ -1390,8 +1615,15 @@ def selftest_text(dat):
                 if code == "en":
                     lines.append("950_1 id %d (%s): %s" % (DESC_BASE + sid, variant, text))
         lines.append("MES.PAC (%s): %d messages, %d bytes -> %d" % (
-            variant, len(text_records(stripped)), len(data), len(out)))
+            variant, len(text_records(stripped, release)), len(data), len(out)))
+    # The discount categories' own lines, which name what each discounts. The Japanese
+    # 950_1 holds them untranslated, so there they are listed from 950_0 unchecked (the
+    # categories themselves are the records' bytes, which the records test reads alike).
     for cat, words in DISCOUNT_WORDS.items():
+        if release.japanese:
+            text = old.text(DESC_CATEGORY, 0, DISCOUNT_TEXT + cat)
+            lines.append("950_0 id %d: %s" % (DISCOUNT_TEXT + cat, " ".join(text.split())))
+            continue
         text = old.text(DESC_CATEGORY, 1, DISCOUNT_TEXT + cat)
         if words not in " ".join(text.split()):
             bad.append("950_1 id %d (discount category %d) reads %r, not about %s" % (
@@ -1407,20 +1639,21 @@ def selftest_text(dat):
 
 
 def _iso_of(dat):
-    """The ISO folder beside `dat` (DAT_JP's is ISO_JP); SystemExit unless it is the PAL
-    release's, which is the only one the switch is for."""
+    """(the ISO folder beside `dat` (DAT_JP's is ISO_JP), its executable's path, its
+    Release). The Japanese release's addresses come from the PAL files in ISO/ through
+    gamever."""
     import gamever
     name = os.path.basename(os.path.normpath(os.path.abspath(dat)))
     suffix = name[3:] if name.upper().startswith("DAT") else ""
     iso = os.path.join(os.path.dirname(os.path.abspath(dat)), "ISO" + suffix)
     try:
         build = gamever.build_of(iso)
+        exe = gamever.exe_path(iso)
     except ValueError as e:
         raise SystemExit(str(e))
-    if build != "PAL":
-        raise SystemExit("%s is the Japanese release's: nexxus-sponsors is for the PAL "
-                         "release only" % iso)
-    return iso
+    if build == "PAL":
+        return iso, exe, PAL
+    return iso, exe, Release(exe, os.path.join(iso, SIMPRG))
 
 
 def _logos_or_stand_ins(folder, tmp):
@@ -1434,23 +1667,26 @@ def _logos_or_stand_ins(folder, tmp):
 
 def cmd_selftest(dat, folder=None):
     import patch_disc as pd
-    iso = _iso_of(dat)
-    with open(os.path.join(iso, EXE), "rb") as g:
+    iso, exe_file, release = _iso_of(dat)
+    with open(exe_file, "rb") as g:
         exe = g.read()
     with open(os.path.join(iso, SIMPRG), "rb") as g:
         rel = g.read()
-    regions = pd.nexxus_code_regions(exe, rel)
+    regions = pd.nexxus_code_regions(exe, rel, None, release)
+    fees = records(rel, exe, None, release)
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         folder, what = _logos_or_stand_ins(folder, tmp)
         print("pictures: %s" % what)
-        for name, run in (("records", lambda: selftest_records(iso, pd, exe, regions)),
-                          ("homeboard", lambda: selftest_homeboard(exe, pd, regions)),
-                          ("starter", lambda: selftest_starter(exe, pd, u32(records(rel, exe), REC_SIZE + 0x14),
-                                                               u32(records(rel, exe), 0x18))),
-                          ("boards", lambda: selftest_boards(iso)),
-                          ("packs", lambda: selftest_packs(dat, exe, folder)),
-                          ("text", lambda: selftest_text(dat))):
+        boards = (lambda: selftest_boards_jp(iso, release)) if release.japanese else \
+            (lambda: selftest_boards(iso))
+        for name, run in (("records", lambda: selftest_records(iso, pd, exe, regions, release)),
+                          ("homeboard", lambda: selftest_homeboard(exe, pd, regions, release)),
+                          ("starter", lambda: selftest_starter(exe, pd, u32(fees, REC_SIZE + 0x14),
+                                                               u32(fees, 0x18), release)),
+                          ("boards", boards),
+                          ("packs", lambda: selftest_packs(dat, exe, folder, release)),
+                          ("text", lambda: selftest_text(dat, release))):
             lines, problems = run()
             for line in lines:
                 print(line)
@@ -1465,8 +1701,9 @@ def cmd_selftest(dat, folder=None):
 
 def cmd_info(dat, folder=None):
     import patch_disc as pd
-    iso = _iso_of(dat)
-    with open(os.path.join(iso, EXE), "rb") as g:
+    iso, exe_file, release = _iso_of(dat)
+    at, rel_at = release.at, release.rel_at
+    with open(exe_file, "rb") as g:
         exe = g.read()
     with open(os.path.join(iso, SIMPRG), "rb") as g:
         rel = g.read()
@@ -1474,11 +1711,11 @@ def cmd_info(dat, folder=None):
         game = g.read()
     problems = 0
     try:
-        setup, invest, upkeep = oceania_categories(exe)
+        setup, invest, upkeep = oceania_categories(exe, release)
         print("Oceania's discount categories: set-up %d, investment %d, upkeep %d"
               % (setup, invest, upkeep))
-        block = records(rel, exe)
-        for k, (sid, changes) in enumerate(record_changes(rel, exe).items()):
+        block = records(rel, exe, None, release)
+        for k, (sid, changes) in enumerate(record_changes(rel, exe, None, release).items()):
             print("record %d %s (a copy of %d), at %#x: %s" % (
                 sid, NAMES[sid], TEMPLATES[sid], RECORDS + k * REC_SIZE,
                 block[k * REC_SIZE:(k + 1) * REC_SIZE].hex()))
@@ -1488,29 +1725,41 @@ def cmd_info(dat, folder=None):
         problems += 1
         print("records  !! %s" % e)
     print("SIMPRG.REL words:")
-    for off, old, new, why in pd.nexxus_simprg_changes():
+    for pal, old, new, why in pd.nexxus_simprg_changes():
+        off = rel_at(pal)
         held = u32(rel, off)
         flag = "" if held == old else "  !! holds %08x" % held
         problems += bool(flag)
         print("  %#x %08x -> %08x  %s%s" % (off, old, new, why, flag))
-    print("SLES_541.51 words:")
-    for addr, old, new, why in pd.nexxus_homeboard_changes() + pd.nexxus_starter_changes():
+    print("%s words:" % os.path.basename(exe_file))
+    starter = [(pal, old, new, why) for pal, old, new, why in pd.nexxus_starter_changes()]
+    if release.japanese:          # the jal's target is this build's own 0x257200
+        starter = [(pal, 0x0C000000 | at(pd.NEXXUS_START_COPY) >> 2, new, why)
+                   for pal, old, new, why in starter]
+    for pal, old, new, why in pd.nexxus_homeboard_changes(release.japanese) + starter:
+        addr = at(pal)
         held = exe_word(exe, addr)
         flag = "" if held == old else "  !! holds %08x" % held
         problems += bool(flag)
         print("  %#x %08x -> %08x  %s%s" % (addr, old, new, why, flag))
     for t in sorted(TABLES):
-        for addr, new in ((TYPE_POINTERS + 4 * t, TABLES[t]), (TYPE_COUNTS + 4 * t, NEW_LOGO_COUNT)):
+        for addr, new in ((at(TYPE_POINTERS) + 4 * t, TABLES[t]), (at(TYPE_COUNTS) + 4 * t, NEW_LOGO_COUNT)):
             print("  %#x %08x -> %08x  logo type %d's %s" % (addr, exe_word(exe, addr), new, t,
-                                                            "table" if addr < TYPE_COUNTS else "count"))
+                                                            "table" if addr < at(TYPE_COUNTS) else "count"))
     print("GAMEPRG.REL words:")
-    for off, old, new, why in BOARD_WORDS:
+    if release.japanese:
+        old_words, new_words = jp_board_words()
+        board_words = [(JP_BOARD_FROM + 4 * k, o, n, "the board leaf calls the routine at %#x"
+                        % JP_BOARD_CODE) for k, (o, n) in enumerate(zip(old_words, new_words)) if o != n]
+    else:
+        board_words = BOARD_WORDS
+    for off, old, new, why in board_words:
         held = u32(game, off)
         flag = "" if held == old else "  !! holds %08x" % held
         problems += bool(flag)
         print("  %#x %08x -> %08x  %s%s" % (off, old, new, why, flag))
     print("code segment:")
-    for addr, data, what in pd.nexxus_code_regions(exe, rel) + [
+    for addr, data, what in pd.nexxus_code_regions(exe, rel, None, release) + [
             (TABLES[t], bytes(NEW_LOGO_COUNT * ROW), "logo type %d's index table" % t) for t in sorted(TABLES)]:
         print("  %#x-%#x  %s" % (addr, addr + len(data), what))
     for p in PACKS + (ADT_FILE,):
@@ -1520,14 +1769,14 @@ def cmd_info(dat, folder=None):
             problems += 1
             print("%s  !! %s" % (p, e))
             continue
-        want = ADT_COUNT if p == ADT_FILE else LOGO_COUNT
+        want = release.adt_count if p == ADT_FILE else release.logo_counts[PACK_TYPE[p]]
         flag = "" if h.count == want else "  !! not %d" % want
         problems += bool(flag)
         print("%s: %d entries, the switch adds %d%s" % (p, h.count, len(IDS), flag))
-    for cat, lang, rid, text in text_records():
+    for cat, lang, rid, text in text_records(False, release):
         if cat == DESC_CATEGORY or lang == 1:
             print("%d_%d id %d: %s" % (cat, lang, rid, text.replace("\n", "{lf}")))
-    for cat, lang, rid, text in text_records(stripped=True):
+    for cat, lang, rid, text in text_records(True, release):
         if cat == DESC_CATEGORY and lang == 1:
             print("%d_%d id %d with sponsor-eras: %s" % (cat, lang, rid, text))
     print("info: %s" % ("no problems" if not problems else "!! %d problems" % problems))

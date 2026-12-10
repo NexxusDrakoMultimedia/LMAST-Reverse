@@ -36,7 +36,7 @@ its name, or "header"), e.g. MESSAGE/MES.PAC#7 or PRELOAD/SIMFILE0.PAC#Regulatio
 Usage:
     python patch_disc.py locate <image> <path> ...                        # where each file's bytes are
     python patch_disc.py copies <DAT> <target> ...                        # other places holding the same bytes
-    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--logos <folder>] [--version <x.y.z>] [--test-build]
+    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--font-jp <font.ttf>] [--logos <folder>] [--version <x.y.z>] [--test-build]
     python patch_disc.py patch  <image> --in-place <target>=<file> ... [--copies] [--dat DAT] [--mod <switch>,...]
     python patch_disc.py verify <image> <path>=<file> ...                 # does the image hold these bytes?
     python patch_disc.py switches                                         # the editions, groups and switches
@@ -80,8 +80,8 @@ addresses of the same code. A few switches do nothing there, and say so
 in a note: sponsor-negotiation (the release negotiates already),
 vpf-positions (it has no Virtua Pro Football import), player-editor
 (it offers its editor already), drill-names (the
-names are already in place), and retail-text and modern-font (they
-are made for PAL's text and fonts). mod-saves renames BISLPM-66316-G/C, and fanbase scales the
+names are already in place), and retail-text (it is made for PAL's
+text). mod-saves renames BISLPM-66316-G/C, and fanbase scales the
 Japanese merchandise table, which holds half the PAL bases. See
 DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc.
 
@@ -128,7 +128,9 @@ or the copy found in a LMASTER-Mod clone's fonts folder beside this
 repository or in the system's fonts (an edition without one leaves them
 out); --version gives the banner its version (else ../LMASTER-Mod/VERSION);
 --test-build makes it read TEST BUILD instead, for a disc that is not a release.
-modern-font is PAL only (the Japanese release skips it with a note); title-banner
+On the Japanese release modern-font also needs the kana and kanji face,
+--font-jp <NotoSansJP[wght].ttf> (or the copy found in the same places; an
+edition without one leaves it out there with a note); title-banner
 stamps the Japanese release's one title pack, on its stadium photograph.
 modern-badges (the badges of the icon sheet in Roboto Condensed and the detail
 page's detailed position badge, SRC/posbadges.py) draws with the same file and
@@ -140,8 +142,8 @@ nexxus-sponsors (two Easter egg main sponsors, ids 233 and 234,
 SRC/nexxussponsors.py) draws their logos and boards from the six pictures in
 --logos <folder> (which turns the switch on, as --realism and --font do theirs),
 or LMASTER-Mod's logos folder beside this repository (an edition without them
-leaves the switch out); it is PAL only (the Japanese
-release skips it with a note), and with --test-build a new career starts
+leaves the switch out); on the Japanese release its records and words go
+to that build's addresses (nexxussponsors.Release), and with --test-build a new career starts
 with Nexxus Drako Gaming as its main sponsor.
 third-tier turns on mod-saves and needs --copies and --dat; real-names,
 realism, nexxus-sponsors and modern-badges need them too. Each switch
@@ -6260,7 +6262,7 @@ def plan_sponsor_eras(f, img, adopted=()):
 # 2026-12-04/06; nexxussponsors.py, DOC/LMASTER_MOD.md#nexxus-sponsors): two main sponsors
 # after every existing id, 233 Nexxus Drako Multimedia (size 1, 50% off an audio room as
 # your main sponsor, 30% as a sub) and 234 Nexxus Drako Gaming (size 6, the same off a club
-# base's set-up in Oceania), offered as the others are. PAL release only. The discounts are
+# base's set-up in Oceania), offered as the others are. The discounts are
 # the records' own pairs (+0x32/+0x33, +0x34/+0x35), which pwkSponsor_GetDiscount
 # (SIMPRG.REL 0x16c5e0) reads as it does every record's, so its code is left retail.
 # Their records are in the code segment (CAVE + 0xc580), and the SIMPRG.REL accessors reach
@@ -6272,7 +6274,8 @@ def plan_sponsor_eras(f, img, adopted=()):
 # (0x169818) reaches them (213-232 fail GetDb and are skipped at 0x169880); the taken
 # table (0x169448/0x169458) is sized from the word 0x23d9b8, 235 bytes so index 234 is in
 # bounds, and 0x16c300's id loop, which calls the pointer accessor with no NULL check, keeps
-# to 1-212. CAVE + 0xf200-0xf270 is left zero (an earlier discount hook's room). The three
+# to 1-212. CAVE + 0xf200-0xf270 is left zero on PAL (an earlier discount hook's room); the
+# Japanese release's board routine sits there (below). The three
 # sponsor logo packs gain
 # entries 232 and 233, so the executable's index tables (0x34d3d8[5..7]) move to the code
 # segment with 234 rows (CAVE + 0xc620) and its counts (0x519918[5..7]) become 234;
@@ -6287,8 +6290,16 @@ def plan_sponsor_eras(f, img, adopted=()):
 # NEXXUS_STARTER_TERM seasons from 2006-07.
 # With sponsor-eras in the build, the two descriptions lose their operation sentence by
 # that switch's own rule (nexxussponsors.descriptions, through sponsoreras.strip).
+# The Japanese release (nexxussponsors.Release, Nexxus's choice, 2026-12-10): the same ids,
+# records and SIMPRG.REL words, placed by gamever. Its names go in category 10000 only (it
+# has no 110000); its logo packs hold 233, 231 and 233 entries, so the tables keep rows
+# 0-231 (the _M pack's row 231 a copy of row 0) and add the two new ones; its boards are
+# ADT_TEXCMN 417 and 418, drawn through a routine at NEXXUS_JP_BOARD that GAMEPRG.REL
+# 0x1d2508 calls (nexxussponsors.jp_board_words); your ground's boards are at $s5 + 0x78;
+# the hook in InitStadium is its `b 0x213f2c` at 0x213e90, and the calls are this build's.
 NEXXUS_DB, NEXXUS_RECORDS, NEXXUS_TABLES = CAVE + 0xC500, CAVE + 0xC580, CAVE + 0xC620
 NEXXUS_HOMEBOARD, NEXXUS_STARTER = CAVE + 0xF270, CAVE + 0xF300
+NEXXUS_JP_BOARD = CAVE + 0xF200   # the Japanese release's board routine
 assert SPONSOR_ERA_MAP + 0x18 <= NEXXUS_DB and NEXXUS_DB + 0x80 == NEXXUS_RECORDS
 assert NEXXUS_RECORDS + 2 * 0x48 <= NEXXUS_TABLES and NEXXUS_TABLES + 3 * 234 * 0x10 <= NEXXUS_HOMEBOARD
 assert NEXXUS_STARTER + 0x100 == CAVE + CAVE_SIZE
@@ -6296,6 +6307,11 @@ NEXXUS_FIRST = 233
 NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE, NEXXUS_PIN = 0x160DBC, 0x23D9B8, 0x16C470    # SIMPRG.REL
 NEXXUS_DB_FAIL, NEXXUS_PTR_FAIL = 0x160DD0, 0x160EBC
 NEXXUS_HOMEBOARD_AT, NEXXUS_HOMEBOARD_BACK = 0x213688, 0x21373C                     # SLES_541.51
+# The hook's retail word, `b` to the loop's end: PAL 0x2c words on, Japanese (0x213e90 to
+# 0x213f2c) 0x26; gamever has no counterpart for 0x213688, so Port.expect finds the
+# Japanese word in InitStadium, where it occurs once.
+NEXXUS_HOMEBOARD_SKIP = {False: 0x2C, True: 0x26}
+nexxus_release = None             # set by file_nexxus_sponsors: nexxussponsors.Release of the image
 NEXXUS_STARTER_AT, NEXXUS_START_COPY = 0x257338, 0x257200
 NEXXUS_TEAM_POINTER, NEXXUS_SET_LOGO, NEXXUS_SLOTS = 0x257148, 0x26E3B0, 0x11CC4
 NEXXUS_STARTER_TERM = 3          # seasons, 2006-07 to 2008-09 (main terms run 1 to 5)
@@ -6367,17 +6383,17 @@ def nexxus_ptr_words():
         jr(RA), NOP])
 
 
-def nexxus_homeboard_words():
+def nexxus_homeboard_words(back=NEXXUS_HOMEBOARD_BACK, boards=0x79):
     """InitStadium from the `j` at 0x213688 (its delay slot's `lw $v0, 0($s5)` has run): when
-    slot 0 (sp + 0xa0) holds 233 or 234, your ground's 12 boards ($s5 + 0x79) become the
-    cycle of the first k = min($s3, 11) sub-sponsors and the main sponsor, rewritten in
-    place (board[i] = board[i mod (k + 1)], or the main one at k); then back to 0x21373c.
-    Writes only $t0-$t9; $v0 as retail."""
+    slot 0 (sp + 0xa0) holds 233 or 234, your ground's 12 boards ($s5 + `boards`, the
+    Japanese 0x78) become the cycle of the first k = min($s3, 11) sub-sponsors and the main
+    sponsor, rewritten in place (board[i] = board[i mod (k + 1)], or the main one at k);
+    then back to `back` (0x21373c; this build's). Writes only $t0-$t9; $v0 as retail."""
     return _asm(NEXXUS_HOMEBOARD, [
         lw(T0, 0xA0, SP), addiu(T1, T0, -NEXXUS_FIRST), sltiu(T1, T1, 2),
         ("beqz", T1, "out"), slti(T2, S3, 12),
         addiu(T3, ZERO, 11), movn(T3, S3, T2),               # k = min($s3, 11): the main sponsor's place
-        addiu(T4, S5, 0x79), move(T5, ZERO), move(T6, ZERO),  # the boards, i, j = i mod (k + 1)
+        addiu(T4, S5, boards), move(T5, ZERO), move(T6, ZERO),  # the boards, i, j = i mod (k + 1)
         ("label", "loop"),
         addu(T7, T4, T6), lbu(T8, 0, T7),
         xor(T9, T6, T3), movz(T8, T0, T9),                   # j == k: the main sponsor
@@ -6386,24 +6402,25 @@ def nexxus_homeboard_words():
         addiu(T5, T5, 1), slti(T9, T5, 12),
         ("bnez", T9, "loop"), NOP,
         ("label", "out"),
-        j(NEXXUS_HOMEBOARD_BACK), lw(V0, 0, S5)])
+        j(back), lw(V0, 0, S5)])
 
 
-def nexxus_starter_words():
+def nexxus_starter_words(at=lambda a: a):
     """pwkSponsor_Initialize's call at 0x257338: 0x257200 (the start records) as before, then
     slot 0 of the club block (getPwkTeamPointer + 0x11cc4) holds 234, served 0 and length
     NEXXUS_STARTER_TERM + 1 (the opening playoffs' two year starts leave it as a week-1
     signing), +7 = 1 as signing leaves it, record 234's fee (+0x14), and
     pwkTeam_SetLogoUnif(0, 234) puts its logo on your kit. Slot NEXXUS_STARTER_SUB (the
     first one the start records leave empty) holds 233 as a sub-sponsor the same way, with
-    its slot index at +6 as 0x257200 writes it and record 233's sub fee (+0x18)."""
+    its slot index at +6 as 0x257200 writes it and record 233's sub fee (+0x18). `at` gives
+    this build's address of each function it calls."""
     hi, lo = _hilo(NEXXUS_RECORDS + 0x48 + 0x14)
     shi, slo = _hilo(NEXXUS_RECORDS + 0x18)
     sub = (NEXXUS_SLOTS & 0xFFFF) + 0x14 * NEXXUS_STARTER_SUB
     out = _asm(NEXXUS_STARTER, [
         addiu(SP, SP, -0x20), sd(RA, 0, SP), sq(S0, 0x10, SP),
-        jal(NEXXUS_START_COPY), NOP,
-        jal(NEXXUS_TEAM_POINTER), NOP,
+        jal(at(NEXXUS_START_COPY)), NOP,
+        jal(at(NEXXUS_TEAM_POINTER)), NOP,
         ("beqz", V0, "done"),
         lui(V1, NEXXUS_SLOTS >> 16),
         addu(S0, V0, V1),
@@ -6419,7 +6436,7 @@ def nexxus_starter_words():
         addiu(V0, ZERO, NEXXUS_STARTER_SUB), sb(V0, sub + 6, S0),
         addiu(V0, ZERO, 1), sb(V0, sub + 7, S0),
         lui(T0, shi), lw(V0, slo, T0), sw(V0, sub + 0xC, S0),
-        move(A0, ZERO), jal(NEXXUS_SET_LOGO), addiu(A1, ZERO, NEXXUS_FIRST + 1),
+        move(A0, ZERO), jal(at(NEXXUS_SET_LOGO)), addiu(A1, ZERO, NEXXUS_FIRST + 1),
         ("label", "done"),
         ld(RA, 0, SP), lq(S0, 0x10, SP), jr(RA), addiu(SP, SP, 0x20)])
     if NEXXUS_STARTER + 4 * len(out) > CAVE + CAVE_SIZE:
@@ -6439,30 +6456,32 @@ def nexxus_simprg_changes():
     return out
 
 
-def nexxus_simprg_problems(rel_path):
+def nexxus_simprg_problems(rel_path, at=lambda o: o):
     """Problems with nexxus_simprg_changes() in the SIMPRG.REL at `rel_path`: an old word
-    that differs, a word that is a relocation site or a delay slot."""
+    that differs, a word that is a relocation site or a delay slot. `at` gives this build's
+    offset of each PAL one (nexxussponsors.Release.rel_at)."""
     import snr2
     m = snr2.Snr2(rel_path)
     sites = set(m.ext_by_site()) | {site for site, _ in m.local}
     bad = []
-    for off, old, new, why in nexxus_simprg_changes():
+    for pal, old, new, why in nexxus_simprg_changes():
+        off = at(pal)
         held = struct.unpack_from("<I", m.data, off)[0]
         if held != old:
             bad.append("%#x holds %08x, not %08x" % (off, held, old))
         if off in sites:
             bad.append("%#x is a relocation site" % off)
         prev = struct.unpack_from("<I", m.data, off - 4)[0]
-        if off not in (NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE) and (
+        if pal not in (NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE) and (
                 prev >> 26 in (1, 2, 3, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or
                 (prev >> 26 == 0 and prev & 0x3F in (8, 9))):
             bad.append("%#x is a delay slot" % off)
     return bad
 
 
-def nexxus_homeboard_changes():
+def nexxus_homeboard_changes(japanese=False):
     """[(SLES address, old, new, why)]."""
-    return [(NEXXUS_HOMEBOARD_AT, beqz(ZERO, 0x2C), j(NEXXUS_HOMEBOARD),
+    return [(NEXXUS_HOMEBOARD_AT, beqz(ZERO, NEXXUS_HOMEBOARD_SKIP[japanese]), j(NEXXUS_HOMEBOARD),
              "InitStadium: your ground's boards take your main sponsor when it is 233 or 234")]
 
 
@@ -6473,12 +6492,14 @@ def nexxus_starter_changes():
              "a sub-sponsor (test build)")]
 
 
-def nexxus_code_regions(exe, rel, cut=None):
+def nexxus_code_regions(exe, rel, cut=None, release=None):
     """[(address, bytes, what)] in the code segment, but the logo tables (from the final
     packs) and the test builds' starter: the accessors, the records (copies of the image's
     own SIMPRG.REL records with their own fees and discounts; `cut` sponsor-fees' rule for
-    the fees it cuts) and the boards' code."""
+    the fees it cuts) and the boards' code; on the Japanese release (`release`, a
+    nexxussponsors.Release) also the board routine GAMEPRG.REL calls."""
     import nexxussponsors as ns
+    release = release or ns.PAL
     if (ns.CAVE, ns.DB_CODE, ns.RECORDS, ns.HOMEBOARD_CODE, ns.STARTER_CODE,
             ns.CAVE_END, ns.TABLES[5]) != (CAVE, NEXXUS_DB, NEXXUS_RECORDS,
                                            NEXXUS_HOMEBOARD, NEXXUS_STARTER, CAVE + CAVE_SIZE,
@@ -6487,9 +6508,19 @@ def nexxus_code_regions(exe, rel, cut=None):
     code = words(*nexxus_db_words(), *nexxus_ptr_words())
     if NEXXUS_DB + len(code) > NEXXUS_RECORDS:
         raise ValueError("nexxus-sponsors' accessors outgrow their space")
-    return [(NEXXUS_DB, code, "the accessors of records 233 and 234"),
-            (NEXXUS_RECORDS, ns.records(rel, exe, cut), "records 233 and 234"),
-            (NEXXUS_HOMEBOARD, words(*nexxus_homeboard_words()), "your ground's main-sponsor board")]
+    if ns.JP_BOARD_CODE != NEXXUS_JP_BOARD:
+        raise ValueError("nexxussponsors.py's board routine address differs from patch_disc.py's")
+    out = [(NEXXUS_DB, code, "the accessors of records 233 and 234"),
+           (NEXXUS_RECORDS, ns.records(rel, exe, cut, release), "records 233 and 234"),
+           (NEXXUS_HOMEBOARD, words(*nexxus_homeboard_words(release.at(NEXXUS_HOMEBOARD_BACK),
+                                                            release.board_offset)),
+            "your ground's main-sponsor board")]
+    if release.japanese:
+        code = words(*ns.jp_board_code_words(release))
+        if NEXXUS_JP_BOARD + len(code) > NEXXUS_HOMEBOARD:
+            raise ValueError("nexxus-sponsors' board routine outgrows its space")
+        out.append((NEXXUS_JP_BOARD, code, "the boards of 233 and 234 (GAMEPRG.REL's leaf calls it)"))
+    return out
 
 
 def target_nexxus_sponsors(file, data):
@@ -6497,28 +6528,37 @@ def target_nexxus_sponsors(file, data):
     their logos (kept for the plan's index tables), ADT_TEXCMN with their boards."""
     import nexxussponsors as ns
     file = norm(file)
+    release = nexxus_release or ns.PAL
     if file == norm(MES_FILE):
-        return ns.apply_text(data, nexxus_strip)[0]
+        return ns.apply_text(data, nexxus_strip, release)[0]
     folder = nexxus_logos_found()
     if file in {norm(p) for p in NEXXUS_FILES} and folder is None:
         raise ValueError("--mod nexxus-sponsors needs --logos <LMASTER-Mod's logos folder>")
     if file == norm(ns.ADT_FILE):
-        return ns.append_boards(data, folder)
+        return ns.append_boards(data, folder, release)
     for p in ns.PACKS:
         if file == norm(p):
             if p not in nexxus_blobs:
                 nexxus_blobs.update(ns.make_logos(folder, {p: data}))
-            new = ns.append_pack(data, nexxus_blobs[p])
+            new = ns.append_pack(data, nexxus_blobs[p], release.logo_counts[ns.PACK_TYPE[p]])
             nexxus_packs[file] = new
             return new
     return data
 
 
+def nexxus_release_of(img):
+    """The nexxussponsors.Release of the image: PAL's, or the Japanese one."""
+    import nexxussponsors as ns
+    if img.port is None:
+        return ns.PAL
+    return ns.Release(img.port.copy(JP_EXE_FILE), img.port.copy(NEGO_FILE))
+
+
 def file_nexxus_sponsors(f, img, dat):
     """[(target, data)] for --mod nexxus-sponsors: MES.PAC and the four texture packs as the
-    disc has them, for target_nexxus_sponsors; none on the Japanese release."""
-    if img.port is not None:
-        return []
+    disc has them, for target_nexxus_sponsors (which reads the image's release)."""
+    global nexxus_release
+    nexxus_release = nexxus_release_of(img)
     return [(t, read_file(f, img, t)[1]) for t in [MES_FILE] + NEXXUS_FILES]
 
 
@@ -6527,9 +6567,7 @@ def plan_nexxus_sponsors(f, img, adopted=()):
     it, and the words of SIMPRG.REL, the executable and GAMEPRG.REL that reach them. The
     text and the packs are whole files (file_nexxus_sponsors, target_nexxus_sponsors)."""
     import nexxussponsors as ns
-    if img.port is not None:
-        return [], ["note: nexxus-sponsors is for the PAL release for now (the Japanese packs "
-                    "already hold 233 logos, entry 232 its own sup_901): left out"]
+    release = nexxus_release_of(img)
     if cave_load != CAVE_SIZE:
         # Its code and records sit past CAVE_LOAD: without the whole segment loaded, the
         # accessors would jump into RAM the program header leaves zero.
@@ -6542,17 +6580,26 @@ def plan_nexxus_sponsors(f, img, adopted=()):
         raise ValueError("nexxus-sponsors: the logo packs weren't built (its target hook didn't run)")
     _, exe = read_file(f, img, SLES_FILE)
     _, rel = read_file(f, img, NEGO_FILE)
-    tables, table_words = ns.table_changes(exe, packs)
-    regions = nexxus_code_regions(exe, rel, income_cut if nexxus_fee_cut else None) + tables
-    sles = table_words + nexxus_homeboard_changes()
+    tables, table_words = ns.table_changes(exe, packs, release)
+    regions = nexxus_code_regions(exe, rel, income_cut if nexxus_fee_cut else None, release) + tables
+    sles = table_words + nexxus_homeboard_changes(release.japanese)
     if test_build:
-        regions.append((NEXXUS_STARTER, words(*nexxus_starter_words()), "the test build's starter"))
+        regions.append((NEXXUS_STARTER, words(*nexxus_starter_words(release.at)),
+                        "the test build's starter"))
         sles += nexxus_starter_changes()
     changes = list(code_segment_words(f, img)) + _region_jobs(f, img, regions)
     changes += [simprg_word(off, old, new, why) for off, old, new, why in nexxus_simprg_changes()]
     changes += [sles_word(addr, old, new, why) for addr, old, new, why in sles]
-    changes += [(GAME_FILE, off, struct.pack("<I", old), struct.pack("<I", new),
-                 "%s 0x%x (board %s)" % (GAME_FILE, off, why)) for off, old, new, why in ns.BOARD_WORDS]
+    if release.japanese:
+        # Given at PAL's 0x1d31bc, which Port places at the Japanese 0x1d250c.
+        old, new = ns.jp_board_words()
+        changes.append((GAME_FILE, ns.BOARD_WORDS[0][0], struct.pack("<%dI" % len(old), *old),
+                        struct.pack("<%dI" % len(new), *new),
+                        "%s 0x%x (the board leaf calls the code segment's routine)"
+                        % (GAME_FILE, ns.BOARD_WORDS[0][0])))
+    else:
+        changes += [(GAME_FILE, off, struct.pack("<I", old), struct.pack("<I", new),
+                     "%s 0x%x (board %s)" % (GAME_FILE, off, why)) for off, old, new, why in ns.BOARD_WORDS]
     jobs, notes = word_jobs(f, img, "nexxus-sponsors", changes)
     notes += ["note: nexxus-sponsors: put the names and descriptions of 233 and 234 in %s, their "
               "logos in the three sponsor logo packs and their boards in %s" % (MES_FILE, ns.ADT_FILE)]
@@ -7934,10 +7981,16 @@ def plan_realism(f, img, adopted=()):
 # modern-font: the game's main text drawn in Roboto Condensed (LMASTER
 # classic, full and max; fontmod.py, DOC/LMASTER_MOD.md#modern-font). The face is not in
 # the repo (its file is the player's own), so --font <file.ttf> names it;
-# an edition that holds the switch skips it without one. European
-# languages (the PAL release) only: the Japanese release draws language 0
-# from other fonts (DOC/FONT_FORMAT.md).
+# an edition that holds the switch skips it without one. On PAL it redraws
+# FONT_20_A and font 0's glyph records. The Japanese release draws language 0
+# from fixed cells with no records (DOC/FONT_FORMAT.md), FONT_ASCII and
+# FONT_KANJI, which it redraws whole: Latin in Roboto Condensed, the rest in
+# Noto Sans JP (--font-jp; Nexxus's choice, 2026-12-10).
 FONT_FILE = "0SYSTEM/FONT_20_A.SVR"
+FONT_JP_FILES = ["0SYSTEM/FONT_ASCII.SVR", "0SYSTEM/FONT_KANJI.SVR"]
+FONT_JP_NAME = "NotoSansJP[wght].ttf"
+font_face_jp = None                      # set by main from --font-jp
+font_named = False                       # set by main: modern-font named, not only in an edition
 FONT_RECORDS = 0x563990                  # font 0's glyph records (fontmod.py, FONT_FORMAT.md)
 FONT_FACE_NAME = "RobotoCondensed[wght].ttf"
 font_face = None                         # set by main from --font
@@ -7950,6 +8003,8 @@ FONT_SUGGESTED = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(_
                                FONT_FACE_NAME),
                   "/usr/share/fonts/truetype/roboto/" + FONT_FACE_NAME,
                   "/usr/share/fonts/truetype/google-fonts/" + FONT_FACE_NAME]
+FONT_JP_SUGGESTED = [p.replace(FONT_FACE_NAME, FONT_JP_NAME) for p in FONT_SUGGESTED[:3]] + \
+    ["/usr/share/fonts/opentype/noto/" + FONT_JP_NAME, "/usr/share/fonts/truetype/noto/" + FONT_JP_NAME]
 font_built = {}                          # one build per run: the plan and the file share it
 
 
@@ -7960,14 +8015,38 @@ def font_found():
     return next((p for p in FONT_SUGGESTED if os.path.isfile(p)), None)
 
 
+def font_jp_found():
+    """The Japanese face's file: --font-jp, else the first suggested place."""
+    if font_face_jp:
+        return font_face_jp if os.path.isfile(font_face_jp) else None
+    return next((p for p in FONT_JP_SUGGESTED if os.path.isfile(p)), None)
+
+
 def font_build(f, img):
-    """fontmod.build over the image's own executable and FONT_20_A."""
+    """fontmod.build over the image's own executable and FONT_20_A; on the Japanese
+    release fontmod.build_jp over its FONT_ASCII and FONT_KANJI (None without the
+    Japanese face)."""
     import tempfile
     import fontmod
     path = font_found()
     if not path:
         raise ValueError("--mod modern-font needs --font <%s> (or a copy of it in a LMASTER-Mod "
                          "clone's fonts folder beside this repository)" % FONT_FACE_NAME)
+    if img.port is not None:
+        jp = font_jp_found()
+        if not jp:
+            return None
+        key = (path, jp)
+        if key not in font_built:
+            with tempfile.TemporaryDirectory() as tmp:
+                exe = os.path.join(tmp, "SLPM_663.16")
+                with open(exe, "wb") as g:
+                    g.write(read_file(f, img, SLES_FILE)[1])
+                for name in FONT_JP_FILES:
+                    with open(os.path.join(tmp, os.path.basename(name)), "wb") as g:
+                        g.write(read_file(f, img, name)[1])
+                font_built[key] = fontmod.build_jp(exe, tmp, path, jp)
+        return font_built[key]
     if path not in font_built:
         with tempfile.TemporaryDirectory() as tmp:
             exe = os.path.join(tmp, "SLES_541.51")
@@ -7980,22 +8059,35 @@ def font_build(f, img):
 
 
 def file_modern_font(f, img, dat):
-    """[(target, data)] for --mod modern-font: FONT_20_A with the new face."""
-    if img.port is not None:
-        return []
+    """[(target, data)] for --mod modern-font: FONT_20_A with the new face; on the
+    Japanese release FONT_ASCII and FONT_KANJI."""
     import fontmod
-    return [(FONT_FILE, fontmod.svr_bytes(font_build(f, img)))]
+    result = font_build(f, img)
+    if img.port is not None:
+        if result is None:
+            return []
+        return [(name, fontmod.jp_svr_bytes(result[key]))
+                for name, key in zip(FONT_JP_FILES, ("ascii", "kanji"))]
+    return [(FONT_FILE, fontmod.svr_bytes(result))]
 
 
 def plan_modern_font(f, img, adopted=()):
     """Jobs for --mod modern-font: font 0's glyph records rewritten to the
     new picture's rectangles and widths (the picture is written whole by
     file_modern_font)."""
-    if img.port is not None:
-        return [], ["note: modern-font is for the European languages (the PAL release); "
-                    "the Japanese release draws its text from other fonts: skipped"]
     import fontmod
     result = font_build(f, img)
+    if img.port is not None:
+        if result is None:
+            if font_named:
+                raise ValueError("--mod modern-font on the Japanese release needs --font-jp <%s> "
+                                 "(the kana and kanji face)" % FONT_JP_NAME)
+            return [], ["note: modern-font skipped on the Japanese release (give --font-jp <%s>)"
+                        % FONT_JP_NAME]
+        notes = ["note: modern-font: the kana and kanji in %s%s" % (os.path.normpath(font_jp_found()),
+                 "" if font_face_jp else " (--font-jp picks another)"),
+                 "note: modern-font: FONT_ASCII and FONT_KANJI redrawn (%s)" % result["lines"][0]]
+        return [], notes + ["note: modern-font: " + p for p in result["problems"]]
     new = fontmod.records_bytes(result)
     off = FONT_RECORDS - 0xff000
     words = [(SLES_FILE, off, read_at(f, img, SLES_FILE, off, len(new)), new,
@@ -8630,13 +8722,15 @@ SWITCHES = (
      "Easter egg: two new main sponsors, Nexxus Drako Multimedia (233) and Nexxus Drako "
      "Gaming (234), with their logos, boards at your own ground and a discount (50% as your "
      "main sponsor, 30% as a sub) on an audio room (233) or a club base's set-up in Oceania (234) "
-     "(PAL release; needs --logos <LMASTER-Mod's logos folder>, --copies and --dat)"),
+     "(PAL and Japanese release; needs --logos <LMASTER-Mod's logos folder>, --copies and --dat)"),
     ("realism", plan_realism, REALISM_FILES,
      "Graphics: LMAST Realism's crests and match pictures in the texture packs, and a "
      "2 px transparent edge on the licensed crests; needs --realism <pack folder>, "
      "--copies and --dat"),
-    ("modern-font", plan_modern_font, [SLES_FILE, FONT_FILE],
-     "Graphics: the game's main text in Roboto Condensed (PAL release; needs --font <file>)"),
+    ("modern-font", plan_modern_font, [SLES_FILE, FONT_FILE] + FONT_JP_FILES,
+     "Graphics: the game's main text in Roboto Condensed, and on the Japanese release the "
+     "kana and kanji in Noto Sans JP (needs --font <file>; the Japanese release also "
+     "--font-jp <file>)"),
     ("modern-badges", plan_modern_badges, [SLES_FILE] + BADGE_PACKS,
      "Graphics: the position, staff, captain and set-piece badges in Roboto Condensed, "
      "and the player's detail page showing his database main position "
@@ -8705,7 +8799,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-sponsors")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
@@ -9058,9 +9152,9 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
     img = Image(image)
     global save_letter, board_fees, cave_load
     save_letter = edition_letter(mods)
-    # The whole code segment only with nexxus-sponsors on the PAL release: every other
-    # build's executable keeps the size it had before the segment grew.
-    cave_load = CAVE_SIZE if "nexxus-sponsors" in mods and img.port is None else CAVE_LOAD
+    # The whole code segment only with nexxus-sponsors: every other build's executable
+    # keeps the size it had before the segment grew.
+    cave_load = CAVE_SIZE if "nexxus-sponsors" in mods else CAVE_LOAD
     if "sponsor-boards" in mods:
         with open(image, "rb") as g:
             board_fees = read_board_fees(g, img)     # the target hook has no image of its own
@@ -9365,6 +9459,10 @@ def main(argv):
     font_face = _opt(args, "--font", None)
     if font_face:
         values.append("modern-font")
+    global font_face_jp, font_named
+    font_face_jp = _opt(args, "--font-jp", None)
+    if font_face_jp and not os.path.isfile(font_face_jp):
+        raise SystemExit("--font-jp %s: no such file" % font_face_jp)
     global nexxus_logos
     nexxus_logos = _opt(args, "--logos", None)
     if nexxus_logos:
@@ -9376,6 +9474,7 @@ def main(argv):
     if "--test-build" in args:
         args.remove("--test-build")
         banner_test, banner_edition = True, "Test Build"      # the banner reads TEST BUILD
+    font_named = any(n == "modern-font" for v in values for n in v.lower().split(","))
     for switch in ("modern-font", "title-banner", "modern-badges", "intro"):
         named_here = any(n == switch for v in values for n in v.lower().split(","))
         if switch in mods and not font_found():

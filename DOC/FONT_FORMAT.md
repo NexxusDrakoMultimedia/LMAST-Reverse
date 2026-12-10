@@ -300,7 +300,16 @@ pairs at `0x3a7260` and `0x3a7268`; the table sizes are the immediates in
   unused continuation of the level-2 kanji that no table reaches).
   **empirical** (`font.py info`)
 - Three T1 codes (`0x87a0`–`0x87a2`) aren't valid cp932; their cells hold
-  the game's own symbols. **empirical**
+  ∵ ∩ ∪, the shapes of NEC's `0x879a`–`0x879c`. **empirical** (each
+  cell read against Noto Sans JP's glyphs)
+- Some cells draw another character than their code: the dakuten marks
+  `0x814a` and `0x814b` hold the euro and pound signs, as half-width
+  cells 156 and 157 do; `0x8192` (￡) is a pound sign drawn white on a
+  filled block. **empirical** (the same comparison)
+- Every inked cell of both pictures (3,658) inks only rows 1–24 and the
+  columns inside its two edge columns: a blank ring around each cell, as
+  `FONT_20_A` keeps around its rectangles. **empirical**
+  (`fontmod.py info` on the Japanese build checks a new picture for it)
 
 ## What a replacement face must keep
 
@@ -355,8 +364,9 @@ build's font 0 and 1 tables differ from PAL's.
   letters (the messages don't), and whether any visible text uses
   `FONT_8_A`'s repeated bytes.
 - In the game: that editing the character list (as opposed to the records
-  and the picture, which work) changes the drawn text, and a font patch on
-  the Japanese build (none exists; `modern-font` is PAL only).
+  and the picture, which work) changes the drawn text, and the redrawn
+  `FONT_ASCII` and `FONT_KANJI` of `modern-font` on the Japanese build
+  (built and read back, not yet seen).
 - Japanese: whether code `0x9087` (the first plane-B kanji) really goes
   to the plane-A font (the comparison at the Japanese build's `0x311188`
   reads as "greater than"); what a failed lookup draws; which characters
@@ -378,6 +388,7 @@ python SRC/font.py coverage ISO/SLES_541.51 DAT/MESSAGE/MES.PAC
 python SRC/font.py dump ISO/SLES_541.51 0 glyphs0.csv      # write the CSV and PNG outside the repo
 python SRC/font.py png ISO/SLES_541.51 DAT/0SYSTEM 0 rects0.png
 python SRC/fontmod.py info ISO/SLES_541.51 DAT/0SYSTEM "RobotoCondensed[wght].ttf"   # the new face, read back through font.py's checks
+python SRC/fontmod.py info ISO_JP/SLPM_663.16 DAT_JP/0SYSTEM "RobotoCondensed[wght].ttf" --cjk "NotoSansJP[wght].ttf"
 ```
 
 `info` checks every record against its picture and prints `!!` for a

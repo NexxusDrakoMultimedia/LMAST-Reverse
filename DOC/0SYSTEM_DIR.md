@@ -159,11 +159,12 @@ release has 233 entries in types 5 and 7 (entry 232 is its own
 `sup_901` / `BG_IP_ADT_901`) and 231 in type 6
 ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md)).
 
-The LMASTER Mod's `nexxus-sponsors` (PAL only) appends entries 232 and
-233 (sponsors 233 and 234) to all three packs, copies the three tables
+The LMASTER Mod's `nexxus-sponsors` appends entries 232 and 233
+(sponsors 233 and 234) to all three packs, copies the three tables
 with 234 rows into the LMASTER code segment (`0xec620`, `0xed4c0`,
 `0xee360`), points `0x34d3ec`–`0x34d3f4` at them and sets the three
-counts to 234. Existing entries keep their offsets, as the header has
+counts to 234. On the Japanese release the new entries follow its own
+(233, 231 and 233), and the tables keep rows 0–231. Existing entries keep their offsets, as the header has
 room for the new rows; each pack grows and moves to the end of
 `DATA.ISO` ([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)).
 

@@ -574,6 +574,28 @@ results go into
       no garbling or cut-off text (you needn't read them: they are
       unchecked, Nexxus's choice, 2026-12-03)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
+- [ ] *Short.* A Japanese disc with `--mod nexxus-sponsors` and
+      `--test-build` (ported 2026-12-11; built and read back, not seen in
+      the game): build it with `python SRC/patch_disc.py patch "<the
+      Japanese image>" out.iso --mod nexxus-sponsors --copies --dat DAT_JP
+      --logos ../LMASTER-Mod/logos --test-build`, start a new career, and
+      look at the Sponsor screen: Nexxus Drako Gaming as the main sponsor
+      and Nexxus Drako Multimedia as a sub-sponsor, with their logos in the
+      list and on the kit, and both names in Latin letters. Then
+      play a home match: your ground's boards should show the two logos,
+      and no other board should change
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
+      2026-12-11; built and read back, not seen in the game): build it
+      with `python SRC/patch_disc.py patch "<the Japanese image>" out.iso
+      --mod modern-font` (it finds Roboto Condensed and Noto Sans JP in
+      a LMASTER-Mod clone's `fonts` folder or the system's fonts), and
+      look at the title menu, a few menus of a career and a match: the
+      kana and kanji in the new, thinner face, the half-width letters
+      and numbers in Roboto Condensed, nothing cut off at a cell's edge
+      and no stray dots beside the letters. Note any sign that looks
+      wrong (the euro and pound signs, the voiced half-width katakana)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 
 ### The third tier's rules text in Japanese (in need of a checker)
 
