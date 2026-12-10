@@ -358,6 +358,46 @@ shows the constant each call passes in `$a1`. See
 [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#who-reads-each-parameter) for its
 use on the match's parameter getter.
 
+## Reading an overlay in Ghidra
+
+`snr2.py dis` uses Capstone, which has no R5900 mode: `lq`/`sq`, the MMI
+set and the VU0 macro-mode instructions come out as other MIPS
+extensions or as raw words, and it cannot decompile. Ghidra with the
+Emotion Engine extension reads them (language `r5900:LE:32:default`).
+`python SRC/snr2.py ghidra` prepares an overlay for it:
+
+| File | Holds |
+|---|---|
+| `<name>.img` | the linked image (the file up to the external relocation table, base 0), with every external relocation applied against a stub block after it (64 KiB aligned, one `jr $ra; nop` of 16 bytes per symbol), so a call to an import goes to a stub named for the import |
+| `<name>.tsv` | the names to apply, one per line: `stub` (an import, with its `SLES_541.51` address when `--sles` is given), `func` (a vtable method as `Class::vfnN`, or a type-info function), `label` (an export or a vtable) |
+
+The local relocations need nothing, because the image is linked at base
+0, so a local call already points at its target. For `GAMEPRG.REL` the
+export applies all 9,533 external relocations (**empirical**: 4,497
+calls, 3,634 data words, 609 `HI16` and 793 `LO16`) and names 1,134
+imports, 413 labels and 5,080 methods.
+`SRC/ghidra/ApplySnr2.java` applies the table. Ghidra 12.2 with
+ghidra-emotionengine-reloaded 2.1.39 is the tested pair:
+
+`analyzeHeadless` (`analyzeHeadless.bat` on Windows) is in the
+`support` folder of the Ghidra install. Put that folder on your PATH, or
+type the full path to it in the command below. The tools never run
+Ghidra themselves and hold no install path.
+
+```bash
+python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51
+analyzeHeadless <project dir> <project> -import out/GAMEPRG.img \
+    -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default \
+    -scriptPath SRC/ghidra -preScript ApplySnr2.java out/GAMEPRG.tsv
+```
+
+Leave out `-noanalysis` to let Ghidra analyse (the functions the script
+creates seed it), or add it to name only. Keep the project outside the
+repo: it holds game code. Ghidra's reading of VU0 code and its
+decompiler output are inferred, like any decompile, and a finding taken
+from it is labelled so ([`MATCH_AI.md`](MATCH_AI.md) uses it for
+`0xf7e00`).
+
 ## Checking the claims
 
 ```bash
@@ -369,6 +409,7 @@ python SRC/snr2.py xref   ISO/DLL/GAMEPRG.REL g_pFileManager       # ... or an i
 python SRC/snr2.py dis    ISO/DLL/GAMEPRG.REL 9bd0 30 --sles ISO/SLES_541.51
 python SRC/snr2.py classes ISO/DLL/GAMEPRG.REL Intention           # classes, vtables, methods
 python SRC/snr2.py callers ISO/DLL/GAMEPRG.REL 9bdb8 fb            # each call, its $a1, the fb:: class
+python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51   # image and names for Ghidra
 python SRC/sles_disasm.py ISO/SLES_541.51 relocs pSetup            # the module setup functions and their overlays
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 10babc 20           # the overlay-table lookup
 ```

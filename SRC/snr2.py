@@ -16,6 +16,7 @@ Usage:
     python snr2.py dis    <REL> <hex_addr> [n] [--sles SLES]  # annotated disassembly
     python snr2.py classes <REL> [substr ...]            # C++ classes: vtable and methods
     python snr2.py callers <REL> <hex_addr> [namespace]  # each call, its constant $a1, the class making it
+    python snr2.py ghidra <REL> <outdir> [--sles SLES]   # a Ghidra-ready image and name table
 
 --sles resolves imports to their address in SLES_541.51 through its
 export table (names match; hashes are the same 16-bit value). Imports that
@@ -478,6 +479,82 @@ def cmd_dis(m, addr, count, sles):
                                          ("  ; " + note) if note else ""))
 
 
+def cmd_ghidra(m, outdir, sles):
+    """Write a Ghidra-ready copy of the overlay: <name>.img and <name>.tsv.
+
+    The image is the linked image (the file up to the external relocation
+    table, base 0) with each external relocation applied against a stub
+    block placed after it, one 16-byte stub (jr $ra; nop) per imported
+    symbol, so Ghidra shows a call as a call to the import's name. Local
+    relocations need nothing: the image is linked at base 0. The .tsv
+    lists the names to apply, one per line (kind, hex address, name,
+    note); SRC/ghidra/ApplySnr2.java reads it. See DOC/SNR2_FORMAT.md."""
+    import os
+    end = m.h["ext_rel_off"]
+    img = bytearray(m.data[:end])
+    base = (end + 0xFFFF) & ~0xFFFF              # stubs: 64 KiB aligned, so HI16 is exact
+    img.extend(b"\0" * (base + 16 * len(m.syms) - end))
+    stub = lambda i: base + 16 * i
+    for i in range(len(m.syms)):
+        struct.pack_into("<II", img, stub(i), 0x03E00008, 0)
+
+    def target(sym, add):
+        value = m.syms[sym][1]
+        return ((value if value else stub(sym)) + add) & 0xFFFFFFFF
+
+    patched = 0
+    for site, typ, sym, add in m.ext:
+        if site + 4 > end or sym >= len(m.syms):
+            continue
+        t, (w,) = target(sym, add), struct.unpack_from("<I", img, site)
+        if typ == 4:                              # R_MIPS_26
+            w = (w & 0xFC000000) | ((t >> 2) & 0x03FFFFFF)
+        elif typ == 5:                            # R_MIPS_HI16
+            w = (w & 0xFFFF0000) | (((t + 0x8000) >> 16) & 0xFFFF)
+        elif typ == 6:                            # R_MIPS_LO16
+            w = (w & 0xFFFF0000) | (t & 0xFFFF)
+        elif typ == 2:                            # R_MIPS_32
+            w = t
+        else:
+            continue
+        struct.pack_into("<I", img, site, w)
+        patched += 1
+
+    exp = sles_exports(sles) if sles else {}
+    rows = []
+    for i, (name, value, _h, kind) in enumerate(m.syms):
+        if not name:
+            continue
+        if value == 0:
+            note = "SLES %#x" % exp[name] if name in exp else ""
+            rows.append(("stub", stub(i), name, note))
+        else:
+            rows.append(("label", value, name, ""))
+    try:
+        c = Classes(m)
+    except (ValueError, struct.error, KeyError):   # an overlay with no calls to read
+        c = None
+    if c:
+        for cls, ms in c.methods.items():
+            rows.append(("label", c.vtables[cls], cls + "::vtable", ""))
+            for k, f in enumerate(ms):
+                rows.append(("func", f, "%s::vfn%d" % (cls, k), "vtable slot %d" % k))
+        for f, cls in c.typeinfo.items():
+            rows.append(("func", f, cls + "::__tf", "type-info function"))
+
+    stem = os.path.splitext(os.path.basename(m.path))[0]
+    os.makedirs(outdir, exist_ok=True)
+    with open(os.path.join(outdir, stem + ".img"), "wb") as f:
+        f.write(img)
+    with open(os.path.join(outdir, stem + ".tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("# %s: image %#x bytes, stubs at %#x\n" % (stem, end, base))
+        for kind, addr, name, note in sorted(rows, key=lambda r: (r[1], r[0])):
+            f.write("%s\t%#x\t%s\t%s\n" % (kind, addr, name, note))
+    print("%s: image %#x bytes + %d stubs at %#x, %d relocations applied, %d names"
+          % (stem, end, len(m.syms), base, patched, len(rows)))
+    print("import with: -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default")
+
+
 def main(argv):
     args = list(argv[1:])
     sles = None
@@ -505,6 +582,8 @@ def main(argv):
         cmd_callers(m, int(rest[0], 16), rest[1] if len(rest) > 1 else "")
     elif cmd == "dis" and rest:
         cmd_dis(m, int(rest[0], 16), int(rest[1]) if len(rest) > 1 else 64, sles)
+    elif cmd == "ghidra" and rest:
+        cmd_ghidra(m, rest[0], sles)
     else:
         print(__doc__)
         return 1
