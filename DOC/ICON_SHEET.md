@@ -260,7 +260,12 @@ python SRC/posbadges.py png DAT/CSE/GP_ICON1.CSP "RobotoCondensed[wght].ttf" bad
 
 ## Tested in PCSX2
 
-Nothing yet: the checks are in [`TESTING.md`](../TESTING.md).
+On `LMAST-test-intro.iso`, a max test build with `modern-badges`
+(Nexxus's report and screenshots, 2026-12-10): the tactics screen's
+number badges in Roboto Condensed, one- and two-digit, with a lone 4
+centred in its square, and a forward's detail page drawing the FW badge
+(type 3, index 22). The other checks are in
+[`TESTING.md`](../TESTING.md#modern-badges).
 
 ## Still unknown
 

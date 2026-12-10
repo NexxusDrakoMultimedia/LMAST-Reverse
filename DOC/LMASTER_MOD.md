@@ -2584,7 +2584,10 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   and each digit centred on its own in its cell (a lone 4 sat right of
   centre with the font's own spacing; Nexxus's report, 2026-12-10).
   The cells keep their background and the navy ink's opacity ramp
-  ([`ICON_SHEET.md`](ICON_SHEET.md#the-number-badge)).
+  ([`ICON_SHEET.md`](ICON_SHEET.md#the-number-badge)). **Tested in
+  PCSX2** on `LMAST-test-intro.iso` (Nexxus's report and screenshots,
+  2026-12-10): the tactics screen's one- and two-digit numbers, with
+  the lone 4 centred.
 - **The forward stays FW.** A forward's detail page shows the FW
   badge, and the grey blank cell under GK stays as it is. The game's
   text calls the position FW throughout (Nexxus's choice, 2026-12-10;
@@ -2608,6 +2611,10 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   | AM | AM | 1,957 | 1,990 |
   | LWG or RWG alone, both sides | LWG, RWG, WG | 658, 670, 483 | 669, 668, 480 |
   | FW | FW | 4,369 | 4,431 |
+
+  **Tested in PCSX2** on `LMAST-test-intro.iso` (Nexxus's report and
+  screenshot, 2026-12-10): a forward's detail page (H. Rasheed, Union
+  Berlin) shows FW.
   | none (13) or out of range | GK, as retail | 0 | 0 |
 
   Only the detail page changes which badge it draws. Every other
@@ -2824,8 +2831,9 @@ The build needs the font (`--font`, as `title-banner`) and the logos
 folder (`--logos`, else a LMASTER-Mod clone beside this repository); an
 edition without either leaves the switch out with a note. `preview`
 draws the retail and the LMASTER screens side by side, the LMASTER
-ones decoded back from the built textures. **Not yet seen in the game**
-([`TESTING.md`](../TESTING.md#newer-switches)).
+ones decoded back from the built textures. **Tested in PCSX2** on
+`LMAST-test-intro.iso`, a max test build (Nexxus's report, 2026-12-10):
+the intro works.
 
 ## The player editor
 

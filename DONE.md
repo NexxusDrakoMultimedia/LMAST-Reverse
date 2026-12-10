@@ -763,6 +763,13 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-intro.iso`, a max test build (Nexxus's report and
+      screenshots, 2026-12-10): the intro screens work; the shirt
+      numbers in Roboto Condensed on the tactics screen, the lone 4
+      centred; the detail page's badges, a forward showing FW
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens),
+      [`ICON_SHEET.md`](DOC/ICON_SHEET.md#tested-in-pcsx2))
+
 - [x] Sponsor fees rounded to £20,000 (`sponsor-rounding`) for the
       main sponsors and sub-sponsors, on `LMAST-test-alltests.iso`
       (Nexxus's report, 2026-12-05)

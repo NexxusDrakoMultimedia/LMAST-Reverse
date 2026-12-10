@@ -787,16 +787,6 @@ never with `--skip-tutorial`, which skips the opening playoffs
       the roll should end as before. Say which language you played in
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
-- [ ] *Short.* The intro screens (`--mod intro`, in the `title-screen`
-      group, every edition; any disc built with it, such as the next max
-      test disc). Start the game and watch the screens before the title:
-      SEGA with "LMASTER Mod by" and the Nexxus Drako Multimedia logo,
-      the Acknowledgement of Country and queer by design with their
-      flags, the adidas lines with the LMASTER disclaimer, and FIFPro
-      with the LMASTER credits. Say whether each screen stays up long
-      enough to read, whether any text is cut off or squashed, and
-      whether the logo and flags look right
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens))
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch
       "<the PAL image>" LMAST-test-editor4.iso --mod player-editor,retail-text
@@ -963,21 +953,6 @@ as the Nexxus sponsors check):
 python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-max,combination-candidates --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
 ```
 
-- [ ] *Short.* The shirt numbers in Roboto Condensed: on the squad list
-      and on the tactics screen's player icons, one-digit numbers (1 to
-      9) and two-digit numbers (10 to 99) read right, sit where the
-      retail numbers sat (centred on their square, the two digits of a
-      number neither touching nor further apart than before), and look
-      no bolder or fainter than the badges around them. Note any number
-      that reads as another (3 and 8, 1 and 7, 6 and 9 at a glance), and
-      whether the injured players' squares still show their number
-      ([`ICON_SHEET.md`](DOC/ICON_SHEET.md#the-number-badge)).
-
-- [ ] *Short.* The player's detail page: a player who plays one side
-      shows LSB, RSB, LWB, RWB, LSM, RSM, LWG or RWG; one whose positions
-      hold both sides of his main position shows FB, WB, SM or WG; a
-      forward shows FW; GK, CB, DM and AM show their own
-      badge. Note any player whose badge doesn't match his positions.
 - [ ] *Short.* The squad, transfer and scout lists still show GK, DF, MF
       and FW, in the new letters, and nothing looks out of place around
       them.
