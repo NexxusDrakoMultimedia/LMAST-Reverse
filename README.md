@@ -59,15 +59,17 @@ finished.
 | Path | Holds | In git |
 |---|---|---|
 | [`DOC/`](DOC) | the notes: one doc per file format, folder and system (the [index](#documentation-index)) | yes |
-| [`SRC/`](SRC) | the Python tools (the [tables](#tools)), and the CSV tables some of them read: `realnames.csv`, `realnames_phrases.csv`, `grounds.csv`, `kits.csv`, and `realnames_ja_draft.csv` (the Japanese real names `realnames.py apply` writes on the Japanese release; a draft, still to be checked by a reader of Japanese) | yes |
+| [`SRC/`](SRC) | the Python tools (the [tables](#tools)), and the CSV tables some of them read: `realnames.csv`, `realnames_phrases.csv`, `grounds.csv`, `kits.csv`, and `realnames_ja_draft.csv` (the Japanese real names `realnames.py apply` writes on the Japanese release; a draft, still to be checked by a reader of Japanese), `text_fixes.csv` and `editor_labels.csv` (the other languages' text of `retail-text` and `player-editor`, read by `patch_disc.py`); the two flag SVGs `intro.py` and `docsite.py` draw; and `ghidra/ApplySnr2.java`, the Ghidra script that applies `snr2.py ghidra`'s names ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)) | yes |
 | [`PNACH/`](PNACH) | the PCSX2 widescreen patch ([`WIDESCREEN.md`](DOC/WIDESCREEN.md)) | yes |
-| top folder `.md` files and `LICENSE` | the guides: [`INSTALL.md`](INSTALL.md) for players, [`USAGE.md`](USAGE.md) for the editors, [`GOALS.md`](GOALS.md), [`TODO.md`](TODO.md), [`DONE.md`](DONE.md), [`TESTING.md`](TESTING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONTRIBUTORS.md`](CONTRIBUTORS.md) and [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` points Claude Code at it) | yes |
+| top folder `.md` files and `LICENSE` | the guides: [`INSTALL.md`](INSTALL.md) for players, [`USAGE.md`](USAGE.md) for the editors, [`GOALS.md`](GOALS.md), [`TODO.md`](TODO.md), [`DONE.md`](DONE.md), [`TESTING.md`](TESTING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONTRIBUTORS.md`](CONTRIBUTORS.md), [`SPONSORS.md`](SPONSORS.md) (the Ko-fi supporters `credits.py` adds to the credits roll) and [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` points Claude Code at it) | yes |
+| `wrangler.jsonc` | the docs site's Cloudflare Workers settings: it uploads `site/`, which `docsite.py build site` writes | yes |
 | `ISO/`, `DAT/` | your disc: its files in `ISO/` (`SLES_541.51`, `DLL/`, `AUDIO/`, `DATA.CVM`) and the decrypted `DATA.ISO`, and the contents of `DATA.ISO` in `DAT/`, which is what most tools read | no: game data, never committed |
 | `ISO_JP/`, `DAT_JP/` | the same for the Japanese release (optional) | no: game data |
 | `mod/` | the editor's default mod folder: the edited game files | no: game data |
 | `.regress/` | `regress.py`'s baselines, which list file names and counts from your disc | no |
 | `.cache/` | `save.py`'s recorded field list and `gamever.py`'s address results | no |
 | `names/` | the name tables `mbb.py names` writes for you to fill in | no |
+| `site/` | the docs site `docsite.py build site` writes | no |
 | `*.iso`, `*.cso`, `*.zso`, `*.chd`, `*.xdelta` in the top folder | disc images (the Redump dump, built test discs) and patches | no |
 
 ## Disclaimer
@@ -491,7 +493,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `gamever.py` | `sles_disasm.py`, `snr2.py`; and every tool that reads the executable or an overlay uses it to find PAL addresses in another build |
 | `extract_disc.py` | `rofs_decrypt.py` |
 | `svr.py` | `pac.py`; for `roundtrip`'s walk of the packs also `csp.py`, `acrobata.py` and `packdata.py` (imported when needed, they import `svr.py` in turn) |
-| `texmap.py` | `svr.py`, which opens every pack the textures sit in; `csp.py` and `pac.py` to write them back; `uniform.py` and `gamever.py` for the executable's licence table (`--licensed-border`) |
+| `texmap.py` | `svr.py`, which opens every pack the textures sit in; `csp.py` and `pac.py` to write them back; `uniform.py` and `gamever.py` for the executable's licence table (`--licensed-border`); `acrobata.py` for the pictures that sit in scenes |
 | `csp.py` | `svr.py` for the textures inside CSP packs |
 | `font.py` | `svr.py` for the pictures, `sles_disasm.py` and `gamever.py` for the executable (either build); `coverage` also `mbb.py` for `MES.PAC` |
 | `titlebanner.py` | `csp.py` and `svr.py` for the title picture; Pillow and the same TrueType face as `fontmod.py`; `patch_disc.py` calls it for `title-banner` |
@@ -509,7 +511,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `emblem.py`, `news.py` | `pac.py`, `tbb.py`, `svr.py` |
 | `callnames.py` | `pbdata.py`, `sounddat.py` |
 | `mbb.py` | `pac.py` for `MES.PAC`; `sles_disasm.py`, `snr2.py`, `gamever.py` for `vars` |
-| `realnames.py` | `mbb.py` for `MES.PAC` |
+| `realnames.py` | `mbb.py` for `MES.PAC`; `pbdata.py` for the keeper's name in the player database |
 | `sqb.py` | `pac.py`, `packdata.py` for `COMBINATION2.CSB`, `pbdata.py` for field and ability names |
 | `pbdata.py` | `pac.py`, `tbb.py`, `initteam.py` (club names), `mbb.py` (Japanese names), `sles_disasm.py` and `gamever.py` (`--sles`) |
 | `initteam.py` | `pac.py`, `tbb.py`, `pbdata.py` and `mbb.py` for names; `stadium.py` for `--mod real-grounds`' stadium rows |
@@ -522,7 +524,7 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `tour.py` | `tbb.py`, and `camp.py` and `initteam.py` for club names |
 | `clubrank.py` | `tbb.py`, and `camp.py` for the competitions' names |
 | `leaguesize.py` | `schedule.py`, `initteam.py`, `regulation.py`, `clubresult.py`, `clubrank.py` |
-| `uniform.py` | `pac.py`, `tbb.py`, `packdata.py` and `svr.py` (licensed kits), `sles_disasm.py` and `gamever.py` (the executable's copy), `initteam.py` (club names) |
+| `uniform.py` | `pac.py`, `tbb.py`, `packdata.py` and `svr.py` (licensed kits), `sles_disasm.py` and `gamever.py` (the executable's copy), `initteam.py` (club names); `kiteras.py` and `lmseed.py` for `club-kits`' generated kits and keeper kits |
 | `clubevent.py` | `sles_disasm.py` and `gamever.py` for the tables, `camp.py` for the names |
 | `natcal.py` | `tbb.py`, and `schedule.py` for the national cups' turns |
 | `ramcheck.py` | nothing from `SRC/`: it reads the four `DOC/RAM_*.md` tables, a running PCSX2 over PINE or a memory dump, and `ISO/SLES_541.51` to compare the code |
@@ -530,20 +532,20 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `sounddat.py` | `sles_disasm.py` and `gamever.py` for `music` |
 | `preload.py` | `pac.py`, and `sles_disasm.py` and `gamever.py` for the load lists |
 | `lbi.py` | `pac.py` |
-| `lmseed.py` | nothing (`selftest` imports `patch_disc.py`) |
+| `lmseed.py` | nothing (`selftest` imports `patch_disc.py` and `cluberas.py`) |
 | `manifest.py` | `patch_disc.py` (the switch tables), `lmseed.py` |
 | `cluberas.py` | `lmseed.py`, `initteam.py`, `pbdata.py`, `tbb.py`, `teaminit.py`, `pac.py`; `selftest` also imports `patch_disc.py` |
-| `kiteras.py` | `cluberas.py`, `lmseed.py`, `uniform.py`, `initteam.py`; `selftest` also imports `patch_disc.py` |
+| `kiteras.py` | `cluberas.py`, `lmseed.py`, `uniform.py`, `initteam.py`; `selftest` also imports `patch_disc.py`, and the kit-standard test `sponsortiers.py` |
 | `sponsortiers.py` | `lmseed.py`, `gamever.py`, `kiteras.py`, `mbb.py`; `selftest` also imports `cluberas.py` and `patch_disc.py` |
 | `sponsoreras.py` | `lmseed.py`, `mbb.py`, `sponsortiers.py`, `gamever.py`; `selftest` also imports `cluberas.py` and `patch_disc.py` |
-| `nexxussponsors.py` | `mbb.py`, `pac.py`, `svr.py`, `texmap.py` (the boards), `snr2.py`, `gamever.py` and `patch_disc.py` (the code it builds); Pillow for the logos |
+| `nexxussponsors.py` | `mbb.py`, `pac.py`, `svr.py`, `texmap.py` (the boards), `snr2.py`, `gamever.py` and `patch_disc.py` (the code it builds), `sponsoreras.py` (the descriptions when `sponsor-eras` is in the build); Pillow for the logos |
 | `clubpresets.py` | `kiteras.py`, `uniform.py`, `snr2.py` |
 | `doclint.py` | `sles_disasm.py` and `gamever.py` for the `symbols` kind (skipped without `ISO/`); `git` for the file list |
 | `docsite.py` | `doclint.py` (the file list and the anchors); the Google Fonts the pages load (Orbitron, Exo 2) |
 | `p2state.py` | `patch_disc.py`, `kiteras.py`, `cluberas.py`, `pbdata.py`, `uniform.py`, `sqb.py` |
 | `combiwatch.py` | `p2state.py` (reading a state), `ramcheck.py` (PINE) |
-| `save.py` | `sles_disasm.py` and `snr2.py` to run the game's serializers; `pbdata.py`, `initteam.py`, `tbb.py` for field layouts, names and tables; `teaminit.py` for the salary limits; `gamever.py` |
-| `patch_disc.py` | `extract_disc.py` and `rofs_decrypt.py` (finding files, rewriting directory records), `cso.py` (a CSO, ZSO or CHD input), `pac.py` (rebuilding archives), `tbb.py`, `sles_disasm.py` and `gamever.py` (the executable, the Japanese build), `sqb.py` (`--skip-tutorial`), `schedule.py` (`national-cups`, `league-balance`, `third-tier`), `regulation.py`, `clubresult.py`, `initteam.py` and `pbdata.py` (`third-tier`), `camp.py` (the camp switches), `training.py` and `mbb.py` (`drill-names`, `injury-lines`), `plrcommon.py` (`facility-tiers`), `plrsim.py` (`overseas-bases`), `stadium.py` (the stadium switches), `uniform.py` (`club-kits`' sponsors and keeper kits), `cluberas.py` (`club-eras`), `kiteras.py` (`club-kits`' kit eras and standard, and the third tier's eras), `sponsortiers.py` (`club-kits`' sponsor tiers), `sponsoreras.py` (`sponsor-eras`), `nexxussponsors.py` (`nexxus-sponsors`), `clubpresets.py` (`club-kits`' club-creation presets), `realnames.py` (`real-names`), `texmap.py` (`realism`), `fontmod.py` (`modern-font`), `titlebanner.py` (`title-banner`), `credits.py` (`credits`), `intro.py` (`intro`), `posbadges.py` (`modern-badges`) |
+| `save.py` | `sles_disasm.py` and `snr2.py` to run the game's serializers; `pbdata.py`, `initteam.py`, `tbb.py` for field layouts, names and tables; `teaminit.py` for the salary limits; `gamever.py`; `patch_disc.py` to build the save code of a disc with `--mod third-tier` (the bigger save) |
+| `patch_disc.py` | `extract_disc.py` and `rofs_decrypt.py` (finding files, rewriting directory records), `cso.py` (a CSO, ZSO or CHD input), `pac.py` (rebuilding archives), `tbb.py`, `sles_disasm.py` and `gamever.py` (the executable, the Japanese build), `sqb.py` (`--skip-tutorial`), `schedule.py` (`national-cups`, `league-balance`, `third-tier`), `regulation.py`, `clubresult.py`, `initteam.py` and `pbdata.py` (`third-tier`), `camp.py` (the camp switches), `training.py` and `mbb.py` (`drill-names`, `injury-lines`), `plrcommon.py` (`facility-tiers`), `plrsim.py` (`overseas-bases`), `stadium.py` (the stadium switches), `uniform.py` (`club-kits`' sponsors and keeper kits), `cluberas.py` (`club-eras`), `kiteras.py` (`club-kits`' kit eras and standard, and the third tier's eras), `sponsortiers.py` (`club-kits`' sponsor tiers), `sponsoreras.py` (`sponsor-eras`), `nexxussponsors.py` (`nexxus-sponsors`), `clubpresets.py` (`club-kits`' club-creation presets), `realnames.py` (`real-names`), `texmap.py` (`realism`), `fontmod.py` (`modern-font`), `titlebanner.py` (`title-banner`), `credits.py` (`credits`), `intro.py` (`intro`), `posbadges.py` and `csp.py` (`modern-badges`), `callnames.py` (`player-editor`), `clubrank.py` (`third-tier`'s menu), `emblem.py` (`crest-layers`), `lmseed.py` (the seeded switches), `snr2.py` (`nexxus-sponsors`' checks of `SIMPRG.REL`) |
 | `editor.py` | the writers it edits through: `pbdata.py` (People), `initteam.py` (Clubs, Season), `leaguesize.py` (Season), `natcal.py` (National calendar), `teaminit.py` (New club), `plrsim.py` (Free agents, Player links, Overseas bases), `initteam.py` (Nations & stadiums), `stadium.py` (Stadiums), `regulation.py` and `clubresult.py` (Regulations), `clubrank.py` (Club ranking), `training.py` (Training), `camp.py` (Camps), `tour.py` (Tours), `plrcommon.py` (Facilities), `clubevent.py` (PR events), `formset.py` (Tactics), `uniform.py` (Kits), `emblem.py` (Crests, Player editor), `mbb.py` (Text), `sqb.py` (Comments); `extract_disc.py` and `patch_disc.py` for Build disc, `sles_disasm.py` and `pac.py` for the executable and pack headers |
 | `saveedit.py` | `save.py`, `editor.py` (widgets), `ps2mc.py` (card files), `pbdata.py` and `initteam.py` for names |
 | `pmplayer.py` | `save.py` (cipher, CRC, and career saves for `check`), `pbdata.py` for field names, `gamever.py` |
