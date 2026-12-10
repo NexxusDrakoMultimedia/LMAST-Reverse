@@ -3110,7 +3110,17 @@ hold them as tasks. The open questions behind the candidates:
   the coach's comments on drills and roles (`MES.PAC` 700:500-1407, 835
   messages such as "CenterAttack LV0", while the Japanese has real text),
   the "test" messages of categories 210-219, and the `DUMMY` lines of
-  700:381-400. Which code reads them is not traced
+  700:381-400. Searched on 2026-12-10, no reader found (**empirical**,
+  a search, not a proof): no data file holds a reference
+  (`category << 16 | id`, [`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md))
+  to 700:500-1407; the 18 places in `SIMPRG.REL` that open the message
+  window on category 700 use the ids 0, 4, 48, 55 and 8000 (the youth
+  screen), none of them in the block; and no table of the blocks' base
+  ids (500, 510, 520 ...) is in the executable or an overlay. The
+  neighbouring comment families (700:1800-5555, the training results and
+  the player's strengths) are real English, so this block looks like
+  coach text PAL never wired up. Reading `SIMPRG.REL` and `GAMEPRG.REL`
+  in Ghidra for the id arithmetic would settle it
   ([Retail text fixes](#retail-text-fixes)).
 - Why Renew Mobile Site was disabled
   ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#still-unknown)).

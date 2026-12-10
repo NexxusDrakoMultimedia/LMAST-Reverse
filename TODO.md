@@ -395,10 +395,11 @@ aside, and every switch works on the Japanese release.
       comments (700:500-1407, "PartnershipTraining 0" and so on), 876
       "test" messages (categories 210-219) and 14 `DUMMY` lines
       (700:381-400) are placeholders in every language while the
-      Japanese has real text. Find the code that reads them (the
-      comments sit in blocks of 8 levels), see in the game whether any
-      show, and if so **write** English and the four languages from the
-      Japanese. Also check the text the LMASTER switches add in
+      Japanese has real text. A search of the data and the code (2026-12-10)
+      found no reader and no table of the blocks' ids; read `SIMPRG.REL`
+      and `GAMEPRG.REL` in Ghidra for the id arithmetic (the comments sit
+      in blocks of 8 levels, 10 ids apart), and if any show, **write**
+      English and the four languages from the Japanese. Also check the text the LMASTER switches add in
       English only
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] **write** Legends for imported players (Nexxus's idea,
