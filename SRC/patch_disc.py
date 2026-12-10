@@ -3009,6 +3009,105 @@ def plan_player_editor(f, img, adopted=()):
     return word_jobs(f, img, "player-editor", words + callnames_jobs(f, img))
 
 
+# --- legends for imported players (DOC/PLAYER_EDITOR.md#the-editors-steps) ---
+# A Virtua Pro Football player loaded in the editor goes from step 8
+# (YRSTPRG.REL 0x2af0) straight to step 15, past the legend check that the
+# build from scratch runs in step 12. Both paths fill the same PlEditWork,
+# the work's +0x1a4; the check and the template reach it through the helper
+# object at 0x24790, which only the build's step 9 sets up (0x2c60:
+# 0x1a8c0 with the record, the EDIT_PLAYER.TBB tables of resource 1, the
+# text of resource 0 and the club's rank). When step 8 is done, it now calls
+# a routine that sets step 15 as before, makes the same set-up, runs the
+# check (0x1ac80) and on a match the template (0x1ba58) and the club-rank
+# factor (0x1cc08), as a built legend gets them (Nexxus's community poll,
+# option A, 2026-12-08). The routine sits in 0x9b8-0xb0f, a staff-contract
+# function no relocation, jal, pointer or branch reaches; its words
+# 0xa78-0xb57 hold no relocation site. The overlay is relocated when it
+# loads, so the routine reaches the overlay's functions with bal and the
+# helper object from $ra (0x2b1c, where step 8's bal returns); the
+# executable's functions, which don't move, with jal.
+IMPORT_LEGENDS_FILE = DISC + "DLL/YRSTPRG.REL"
+IMPORT_LEGENDS_HOOK = 0x2B10                 # step 8: addiu $v0, 15; sw $v0, 0x190($s0)
+IMPORT_LEGENDS_HOOK_OLD = (0x2402000F, 0xAE020190)
+IMPORT_LEGENDS_RETURN = 0x2B1C               # $ra after the hook's bal
+IMPORT_LEGENDS_AT = 0xA78                    # the routine
+IMPORT_LEGENDS_END = 0xB58
+IMPORT_LEGENDS_RETAIL_CRC = 0x19062516       # the retail words at 0xa78-0xb57
+IMPORT_LEGENDS_HELPER = 0x24790              # the helper object's pointer
+IMPORT_LEGENDS_SETUP, IMPORT_LEGENDS_CHECK = 0x1A8C0, 0x1AC80
+IMPORT_LEGENDS_TEMPLATE, IMPORT_LEGENDS_RANK = 0x1BA58, 0x1CC08
+GET_RESOURCE_HANDLE = 0x1052F8               # FC_EURO_COMMON::CFcEuro_Common::GetResourceHandle
+PWK_OTEAM_GET_RANK = 0x24BEC8                # Param::pwkOteam_GetRank
+
+
+def bal(off): return _i(0x01, 0, 0x11, off)           # bgezal $zero: off in words from the delay slot
+def jalr(rs): return _r(rs, 0, RA, 0x09)
+
+
+def import_legends_words():
+    """(hook words, routine words) for --mod import-legends."""
+    base = IMPORT_LEGENDS_AT
+
+    def call(i, target):                                 # bal at routine word i
+        return bal((target - (base + 4 * i + 4)) // 4)
+    delta = IMPORT_LEGENDS_HELPER - IMPORT_LEGENDS_RETURN
+    code = [
+        addiu(SP, SP, -0x60), sq(S0, 0x10, SP), sq(S1, 0x20, SP), sq(S2, 0x30, SP),
+        sq(S3, 0x40, SP), sd(RA, 0, SP),
+        move(S0, A0),                                    # the module
+        lui(AT, delta >> 16), ori(AT, AT, delta & 0xFFFF),
+        addu(S3, RA, AT),                                # &helper, where the overlay sits
+        addiu(V0, ZERO, 0xF), sw(V0, 0x190, S0),         # step 15, as before
+        addiu(S1, S0, 0x18),
+        move(A0, S1), jal(GET_RESOURCE_HANDLE), addiu(A1, ZERO, 1),
+        move(S2, V0),                                    # resource 1
+        move(A0, S1), jal(GET_RESOURCE_HANDLE), move(A1, ZERO),
+        lw(V1, 0x14, V0), lh(A0, 0x58, V1), lw(T9, 0x5C, V1),
+        jalr(T9), addu(A0, V0, A0),
+        move(S1, V0),                                    # the editor's text
+        lw(V1, 0x14, S2), lh(A0, 0x58, V1), lw(T9, 0x5C, V1),
+        jalr(T9), addu(A0, S2, A0),
+        move(S2, V0),                                    # the EDIT_PLAYER.TBB tables
+        jal(PWK_OTEAM_GET_RANK), addiu(A0, ZERO, 1),
+        move(T0, V0),                                    # the club's rank
+        lw(A0, 0, S3), addiu(A1, S0, 0x1A4), move(A2, S2),
+        None, move(A3, S1),                              # 38: bal setup
+        None, lw(A0, 0, S3),                             # 40: bal check
+        lw(A0, 0, S3),
+        beqz(V0, 5), sw(V0, 0x58, A0),                   # +0x58: legend or not, as the build sets it
+        None, lw(A0, 0, S3),                             # 45: bal template
+        None, lw(A0, 0, S3),                             # 47: bal club-rank factor
+        ld(RA, 0, SP), lq(S0, 0x10, SP), lq(S1, 0x20, SP), lq(S2, 0x30, SP),
+        lq(S3, 0x40, SP), jr(RA), addiu(SP, SP, 0x60)]
+    for i, target in ((38, IMPORT_LEGENDS_SETUP), (40, IMPORT_LEGENDS_CHECK),
+                      (45, IMPORT_LEGENDS_TEMPLATE), (47, IMPORT_LEGENDS_RANK)):
+        assert code[i] is None
+        code[i] = call(i, target)
+    assert code[43] == beqz(V0, 5) and base + 4 * len(code) == IMPORT_LEGENDS_END
+    hook = (move(A0, S0), bal((base - (IMPORT_LEGENDS_HOOK + 8)) // 4))
+    return hook, tuple(code)
+
+
+def plan_import_legends(f, img):
+    """Jobs for --mod import-legends."""
+    import zlib
+    if img.port is not None:
+        return [], ["note: import-legends: the Japanese release has no Virtua Pro Football "
+                    "import, only its own player editor (DOC/PMPLAYER_FORMAT.md)"]
+    hook, code = import_legends_words()
+    new = struct.pack("<%dI" % len(code), *code)
+    held = read_at(f, img, IMPORT_LEGENDS_FILE, IMPORT_LEGENDS_AT, len(new))
+    old = held if zlib.crc32(held) == IMPORT_LEGENDS_RETAIL_CRC else b"\xff" * len(new)
+    words = [(IMPORT_LEGENDS_FILE, IMPORT_LEGENDS_HOOK,
+              struct.pack("<2I", *IMPORT_LEGENDS_HOOK_OLD), struct.pack("<2I", *hook),
+              "%s 0x%x (Player Edit step 8: a loaded VPF player goes through the legend check)"
+              % (IMPORT_LEGENDS_FILE, IMPORT_LEGENDS_HOOK)),
+             (IMPORT_LEGENDS_FILE, IMPORT_LEGENDS_AT, old, new,
+              "%s 0x%x (the legend check for a loaded VPF player, in an unused "
+              "staff-contract function)" % (IMPORT_LEGENDS_FILE, IMPORT_LEGENDS_AT))]
+    return word_jobs(f, img, "import-legends", words)
+
+
 # --- the press tendency's team cap (DOC/PBDATA_FORMAT.md#the-tendencies) -------
 
 # The press readers (GAMEPRG.REL 0x9a418, 0x9a4c8) clamp a player's press
@@ -8406,6 +8505,9 @@ SWITCHES = (
      "edit player in the game's own editor, and No to loading a VPF player builds one "
      "from scratch, as in the Japanese release; the commentary calls him by a "
      "name chosen from the 2,077 it speaks; needs --copies"),
+    ("import-legends", plan_import_legends, [IMPORT_LEGENDS_FILE],
+     "Player editor: a Virtua Pro Football player whose name, nation and position "
+     "match a legend's becomes that legend, as a player built from scratch does"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),
@@ -8667,7 +8769,7 @@ GROUPS = (       # (name, title, switches)
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
-    ("players", "Edit players", ("player-editor",)),
+    ("players", "Edit players", ("player-editor", "import-legends")),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),
     ("saves", "Separate saves", ("mod-saves",)),

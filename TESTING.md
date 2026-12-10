@@ -817,6 +817,19 @@ never with `--skip-tutorial`, which skips the opening playoffs
       name the commentator says differently is worth reporting
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
+- [ ] Legends for imported players (`--mod import-legends`, in the
+      `players` group; build the usual test disc, LMASTER max). You
+      need a *Virtua Pro Football* save on the memory card with an edit
+      player named as a legend (for example "beckenbauer"), of the
+      legend's nation (0xff rows, the *Captain Tsubasa* ones, take any)
+      and in his position group ([`LEGEND_LIST.md`](DOC/LEGEND_LIST.md)).
+      At a year start with no edit player in the club, take the offer,
+      answer Yes to loading a VPF player and load him. He should join
+      with the legend's abilities, height, weight and skills, not his
+      VPF stats, and keep his VPF name and looks. Load a player who
+      matches no legend too, and see that he comes in as before. Say
+      which player you loaded and what his page showed
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players))
 - [ ] Computer clubs' sponsors, suppliers and the unlicensed kits
       (the sponsors part of `--mod club-kits`, the disc is `LMAST-test-sponsors4.iso`,
       built 2026-11-10; PCSX2 treats it as a new game, with its own

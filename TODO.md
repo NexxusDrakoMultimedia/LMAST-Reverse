@@ -53,31 +53,14 @@ assumes they are being done.
    checks that need Nexxus's save states, the wrong-side receiver and
    the run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-2. **The LMASTER Mod: the placeholder text in every language**, needed
-   before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): the French,
-   German, Italian and Spanish text is done (2026-12-10: the editor,
-   and the few other English leftovers). What the scan found left is
-   text that is a placeholder in English too, mostly the coach's
-   comments (835 messages, `MES.PAC` 700:500-1407). Trace which code
-   reads them and whether they ever show, then write English and the
-   four languages from the Japanese if they do
-   ([the task](#the-lmaster-mod),
-   [`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages)).
-3. **The LMASTER Mod: legends for imported players**: the choice is
-   made (option A, Nexxus's report, 2026-12-08), so an imported Virtua
-   Pro Football player whose name, nation and position match a legend's
-   takes the legend's template in place of the VPF stats. The trace is
-   done, so it can be written and checked by tool; the PCSX2 check can
-   follow ([the task](#the-lmaster-mod),
-   [`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends)).
-4. **The LMASTER Mod: the new switches on the Japanese release**, the
+2. **The LMASTER Mod: the new switches on the Japanese release**, the
    one firm requirement for LMASTER 1.0.0: build the four editions on
    `ISO_JP` and run `python SRC/gamever.py check ISO_JP` to find which
    of `intro`, `credits`, `modern-badges` and `nexxus-sponsors` fail
    there. `nexxus-sponsors` is known to need a design of its own
    ([the task](#the-lmaster-mod),
    [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
-5. **Tidy this file after 0.8.0**: move the classic release tasks to
+3. **Tidy this file after 0.8.0**: move the classic release tasks to
    `DONE.md`, drop "in lite from 0.8.0" as a future event, and add the
    `credits` and `intro` switches to "The LMASTER Mod". Do it once the
    session that is committing them has finished, as both edit
@@ -388,39 +371,11 @@ aside, and every switch works on the Japanese release.
       (the edition is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
       its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
-- [ ] **understand** The placeholder text in every language, English
-      included, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):
-      the scan of all categories (2026-12-10) found no more untranslated
-      prose in French, German, Italian or Spanish, but 835 coach
-      comments (700:500-1407, "PartnershipTraining 0" and so on), 876
-      "test" messages (categories 210-219) and 14 `DUMMY` lines
-      (700:381-400) are placeholders in every language while the
-      Japanese has real text. A search of the data and the code (2026-12-10)
-      found no reader and no table of the blocks' ids, and Ghidra's
-      decompile of the 43 `SIMPRG.REL` functions that set a message
-      window's message finds no arithmetic reaching them, and the three id
-      fields the training screens show (`+0x14b8`, `+0x428`, `+0x908`)
-      hold 4, 55 and up, and 8000 and up. So the block is unused and
-      stays untranslated; only a sighting of one of these messages in the
-      game would reopen it (nothing to test now). Also check the text the LMASTER switches add in
-      English only
+- [ ] **write** The text the LMASTER switches add in English only,
+      before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): check which
+      switches write English text without French, German, Italian and
+      Spanish, and give it them
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
-- [ ] **write** Legends for imported players (Nexxus's idea,
-      2026-12-03): a Virtua Pro Football player loaded in the editor
-      skips the legend check (traced 2026-12-05: the import goes from
-      step 8 straight to 15, past the build's steps 9 to 14), so let an
-      imported player whose name, nation and position match become that
-      legend. Chosen by a poll of the LMASTER community on Discord
-      (option A, 3 votes to 1; Nexxus's report, 2026-12-08): when an
-      imported VPF player's name, nation and position match a legend's,
-      the legend's template replaces the VPF stats (the other option:
-      the template only fills what VPF doesn't carry over). Both paths
-      fill the same `PlEditWork`, so the patch runs, after the import's
-      step 8, the helper set-up the build makes in step 9, the legend
-      check, and on a match the template and the club-rank factor; it
-      needs room in `YRSTPRG.REL` for the new code
-      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-editors-steps))
-      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
       `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and

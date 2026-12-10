@@ -24,6 +24,7 @@ builds on stay in their own docs, and are linked, not repeated:
 | The 100 legends, with their English and Japanese names | [`LEGEND_LIST.md`](LEGEND_LIST.md) |
 | When the game offers the editor (the year start) | [`GAME_FLOW.md`](GAME_FLOW.md#the-edit-player-invitation) |
 | `--mod player-editor`, which opens the editor on PAL | [`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor) |
+| `--mod import-legends`, legends for imported VPF players | [`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players) |
 | The legends' spelling fixes (`--mod retail-text`) | [`LMASTER_MOD.md`](LMASTER_MOD.md#retail-text-fixes) |
 | A *Virtua Pro Football* edit player and its import | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md), [`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football) |
 
@@ -124,7 +125,9 @@ The legend check is called once, in the build from scratch
 (`YRSTPRG.REL 0x3010`). A *Virtua Pro Football* player loaded in the
 editor never reaches it (**confirmed**, [The editor's
 steps](#the-editors-steps)), so an imported player whose name is a
-legend's stays the player he was in VPF.
+legend's stays the player he was in VPF. `--mod import-legends` runs
+the check for him too
+([`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players)).
 
 ### The editor's steps
 
@@ -163,7 +166,9 @@ call, the legend check `0x1ac80`, and on a match the template
 `0x1ba58`, then the club-rank factor `0x1cc08` that the build applies
 to every player. The player keeps his VPF name and nation, as a built
 legend keeps his own, and his looks are set before the template, as in
-the build (step 9 sets them before step 12).
+the build (step 9 sets them before step 12). `--mod import-legends`
+does this
+([`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players)).
 
 ### Who the legends are
 

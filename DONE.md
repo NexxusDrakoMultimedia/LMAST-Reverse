@@ -699,6 +699,23 @@ You can build the mod in three editions from named switches
       the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens),
       [`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#the-intro-screens-fc_euro_logo))
+- [x] The placeholder text in every language: the scan of all
+      categories found no more untranslated prose in French, German,
+      Italian or Spanish. The coach comments (700:500-1407), the "test"
+      messages (210-219) and the `DUMMY` lines (700:381-400) are
+      placeholders in every language, and no code reads the coach
+      comments (Ghidra's reading of `SIMPRG.REL`), so they stay as they
+      are ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
+- [x] `--mod import-legends` (group `players`, classic, full and max;
+      PAL release): a *Virtua Pro Football* player loaded in the editor
+      whose name, nation and position match a legend's becomes that
+      legend, as the community's poll chose (option A). Both paths fill
+      the same record; step 8 now calls a routine in an unused
+      staff-contract function that makes the build's set-up and runs
+      the check, the template and the club-rank factor. Not yet seen
+      in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players),
+      [`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-editors-steps))
 
 ## The end point
 

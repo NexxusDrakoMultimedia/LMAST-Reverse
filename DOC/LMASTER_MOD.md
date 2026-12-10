@@ -48,7 +48,7 @@ level:
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
 | `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
-| `players` (title "Edit players") | player-editor ([below](#the-player-editor)) | – | yes | yes | yes |
+| `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
@@ -2973,6 +2973,48 @@ Not yet seen: the offer with VPF Import on
 name fits its clip, whether the translated labels fit their boxes, and
 whether the comments block's shift (above) is the game's own reading
 (the order of the Japanese lines says so, **empirical**).
+
+### Legends for imported players
+
+`--mod import-legends` (group `players`, LMASTER classic, full and max;
+built 2026-12-10; whole disc image only; PAL release) lets a *Virtua
+Pro Football* player loaded in the editor become a legend, as a player
+built from scratch does. It is Nexxus's idea (2026-12-03), and the
+LMASTER community chose how by a poll on Discord (option A, 3 votes to
+1; Nexxus's report, 2026-12-08): when the loaded player's name, nation
+and position match a legend's, the legend's template replaces his VPF
+stats. He keeps his VPF name, nation and looks, as a built legend keeps
+his own.
+
+The retail editor runs the legend check only in the build from scratch:
+a loaded player goes from step 8 straight to step 15. Both paths fill
+the same record, so the switch makes step 8 call a short routine
+instead of setting step 15 itself
+([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-editors-steps)). The
+routine sets step 15, makes the helper set-up the build makes in step 9
+(`YRSTPRG.REL 0x1a8c0`), runs the check (`0x1ac80`) and, on a match,
+the template (`0x1ba58`) and the club-rank factor (`0x1cc08`), which
+the build applies to every player. It sets the helper's legend flag
+(`+0x58`) as the build does. A loaded player who matches no legend
+keeps his VPF stats, as before.
+
+Two places change in `YRSTPRG.REL`: step 8's two words at `0x2b10`
+(`move $a0, $s0` and a `bal` to the routine) and 56 words at
+`0xa78`-`0xb57`, inside a staff-contract function (`0x9b8`) that no
+relocation, `jal`, pointer or branch reaches (**empirical**: every
+reference in the overlay checked). The overlay is relocated when it
+loads, so the routine reaches the overlay's functions with `bal` and
+the helper object from the return address, and the executable's
+`GetResourceHandle` and `pwkOteam_GetRank` with `jal`; none of its
+words is a relocation site. The build is refused if those words hold
+neither the retail code nor the routine. The Japanese release has no
+VPF import, so there the switch does nothing and says so.
+
+Checked by tool (2026-12-10): a patched `YRSTPRG.REL` disassembles as
+written, every `bal` lands on its function and the hook on the
+routine; the PAL build writes the two places and keeps the retail
+PCSX2 CRC; applying it again changes nothing. Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Combination candidates
 
