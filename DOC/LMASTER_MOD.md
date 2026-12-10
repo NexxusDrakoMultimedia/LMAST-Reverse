@@ -3124,11 +3124,13 @@ hold them as tasks. The open questions behind the candidates:
   `SetCategory` (2026-12-10, **inferred**) agrees: they set literal ids
   (0 to 0x4f, 200, 300 + n, 8000 and up for the youth screen, 0x1f60)
   or ids held in a screen's fields, and none does arithmetic that
-  reaches 500-1407. Three training screens take their id from a field
-  (`CTrainingSettingPlate` `+0x14b8`, `CTrainingContentsList` `+0x428`
-  and a list, `CTrainingYouthSetting` `+0x908`) and were not followed to
-  where the field is filled; the other overlays' loads of 700 are
-  resource ids and a distance constant, not message windows
+  reaches 500-1407. Three training screens take their id from a field,
+  and each field was followed to its stores: `CTrainingContentsList`
+  `+0x428` is 55 plus a menu index, `CTrainingSettingPlate` `+0x14b8` is
+  4, and `CTrainingYouthSetting` `+0x908` is 8000 and up. The other
+  overlays' loads of 700 are resource ids and a distance constant, not
+  message windows. So no code reads the block: it is unused text, so it
+  stays untranslated (**inferred**, never tested in the game)
   ([Retail text fixes](#retail-text-fixes)).
 - Why Renew Mobile Site was disabled
   ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#still-unknown)).

@@ -398,11 +398,11 @@ aside, and every switch works on the Japanese release.
       Japanese has real text. A search of the data and the code (2026-12-10)
       found no reader and no table of the blocks' ids, and Ghidra's
       decompile of the 43 `SIMPRG.REL` functions that set a message
-      window's message finds no arithmetic reaching them. What is left is
-      where three training screens fill the id fields they show
-      (`+0x14b8`, `+0x428`, `+0x908`); if none does, the block is dead
-      and stays untranslated. If any show, **write** English and the four
-      languages from the Japanese. Also check the text the LMASTER switches add in
+      window's message finds no arithmetic reaching them, and the three id
+      fields the training screens show (`+0x14b8`, `+0x428`, `+0x908`)
+      hold 4, 55 and up, and 8000 and up. So the block is unused and
+      stays untranslated; only a sighting of one of these messages in the
+      game would reopen it (nothing to test now). Also check the text the LMASTER switches add in
       English only
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] **write** Legends for imported players (Nexxus's idea,
