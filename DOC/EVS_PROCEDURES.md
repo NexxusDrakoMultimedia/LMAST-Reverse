@@ -388,6 +388,10 @@ code.
   (`0x6b5f8`), 22 and 28. They're `WS::CPlateWindow` dialogs created through
   tables, so the usual symbol and caller searches don't name them.
 - How the scouting procedure 9 chooses between 10 and 12.
+- Which values a youth candidate's two comment lines read (the six
+  floats at `+0x8b8`, and where the second line's kind comes from),
+  and the screen's name in the game
+  ([above](#youth-candidates-comments-partly-confirmed)).
 
 ## Checking the claims
 
