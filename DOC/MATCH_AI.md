@@ -333,8 +333,8 @@ with `0x115768` and returns 1. For any other duty it ends the play
 (`0x1186b0`). So every role starts `PlayFollowBall` the same way, and
 the duty alone decides it: duty 2 is not the only one, duty 3 starts it
 too. The duty function assigns 3 instead of 2 in one branch (decompile
-line 578), the one taken when a local equal to 2 (**inferred**: the
-mode 2 of the table below, a pass in flight): if the ball's target is a
+line 578), the one taken when a local equal to 2 (**inferred**: mode 2,
+described [below](#the-mode-word)): if the ball's target is a
 player and a reach-time comparison with a game constant (`0xa8578`
 index `0x5a8`) holds, he gets 2, otherwise 3. The duty array is
 zeroed at the start of every call and written whole to `+0x16dc`, and
@@ -350,6 +350,56 @@ The one swap left in that branch: when the collector is the claimant
 (`0x423c8`). The 17 roles own only a few
 plays between them (`0x24` and `0x25` for most, `6`, `0x22`, `0x12`,
 `0x13`, `0x14`), none of them `0x26`, which they all take over from.
+
+### The mode word
+
+The mode at MatchManager `+0x104d4` is worked out by `0x44708`, which
+first copies the old value to `+0x104d8`. Read in Ghidra's decompile
+(**inferred**: not run in the game), in this order:
+
+| Mode | When |
+|---|---|
+| 0 | a player holds the ball (header `+0xc`) |
+| 2 | the kick record's counter at `+0xfdc8` is above 0 and bit 0 of `+0xfe14` is clear, and either the mode was already 2, or a side's table player (`0x423c8`) has duty 3 cached in his record at `+0x271`, or `0x32ea8` is true for him |
+| 3 | the ball is headed at the receiver, by angle and distance tests against game constants (`0xa8578` index `0x5a9`, `0xa8588` indexes `0x5aa` and `0x5ab`) that are not decoded; it stays 3 while `+0xfdc8` is above 0 |
+| 4 | the kick kind's flags (the byte at `+0xfde6` indexes 12-byte rows at `0x29f688`) or the missing player target say the ball is not aimed at a team-mate: flag bit 11, 8, 5, 4 or 3 is set, the kicker or the target is not a player |
+| 1 | every other kick: a plain aimed pass |
+
+`0x32ea8` reads the ball's predicted path at the frame the player would
+reach it (his record `+0x340`) and is true when the ball is climbing or
+falling there at more than about 19 degrees (vertical speed squared over
+horizontal speed squared above 0.1156, the constant at `0x29f4f4`), or
+dropping straight down. So mode 2 is a high ball, or one a player has
+already been told to take: the earlier label "a pass in flight" was too
+wide, and a ground pass is mode 1, 3 or 4.
+
+What each mode gives the duty function (`0xb42f0`, decompile again):
+
+| Mode, receiver on this side | Duties |
+|---|---|
+| 0 | none: the function ends |
+| 1 and 4 | the collector gets 2 with no test |
+| 2 | the collector gets 2 or 3 by his reach time against the opponents' first player |
+| 3 | the collector gets 2, and each other player of the side gets 5 when his reach time is within a window of the collector's, or when he is already in play `0x26`, `0x1a`, `0x29` or `0x2e` |
+
+With the receiver on the other side, mode 1 also gives duty 2 to other
+players who would reach the ball in time, and mode 3 turns every player
+of the side who held duty 2, 3 or 5 into duty 4. Duty 6 goes to the
+player `0x35f58` returns for the side, but only when two reach-time
+tests pass (before the mode 2 block); they were not decoded.
+
+So whichever mode the pass is in, only the collector gets duty 2 or 3
+when the receiver is on this side, and `chase-nearest` leaves the
+receiver without a chase duty (**inferred**). Two ways to chase remain.
+Duty 4 starts the chase in a role that passes bit 1 in its flags word,
+and duty 5 in one that passes bit 0. Eight roles pass flags
+(`RoleBallCarrierMarker`, `RoleMarker`, `RoleMarkAssist`,
+`RoleSpaceMarker`, `RoleSpaceMarkCover`, `RoleSAAttacker`,
+`RoleFakeAttacker`, `RoleSPMarker`) and nine pass none. In the decompile
+the words are 0 or 2 (bit 1: duty 4 chases, with a time window from the
+marked player's record `+0x2a8`), except `RoleFakeAttacker`, which
+stores 1 at `0x123b8c` (the disassembly), so duty 5 chases in it alone.
+A receiver in that role in mode 3 would keep running.
 
 The duty bytes themselves have one writer. The array at team `+0x16dc`
 (one byte per player, index × 4) is stored to only by the duty function
@@ -410,6 +460,8 @@ itself (`0x128a14`), and the rest of the plays and roles were not read.
 | `0xb4dc4`–`0xb4e6c` | – | mode 2: the receiver's reach time against the opponents' first player only |
 | `0x41d68`, `0x381b0`, `0x422f0` | – | each player's reach time (`+0x26c`) and each side's list sorted by it |
 | `0x44708`, `0x44d30` | – | the mode at MatchManager `+0x104d4`, from the kick |
+| `0x32ea8` | – | true when the ball is steeply climbing or falling where a player would reach it (mode 2) |
+| `0x123b8c` | `fb::RoleFakeAttacker::vfn3` | stores flags 1 before the call to `0x116ee8`: duty 5 chases in this role |
 | `0x163fb0`, `0x8e984`, `0x7b97c` | `match::MatchManager` slot 18 | who asks to claim the ball: a player in a trap motion, or the holder |
 | `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
 | `0xb4550`–`0xb4598` | – | the collector's side and index are read from `$s5` alone, after every path |
@@ -614,11 +666,11 @@ below was checked by a second reader (**empirical**).
 - What writes the header's named receiver (`+0x14`) and its fallback
   `+0x18` (a register-tracked search found no store to either through
   the header pointer, and the 28-byte records at `0x45928` to `0x459c0`
-  are not the header); what duties 3 to 6 mean (duty 3 starts
-  `PlayFollowBall` like duty 2, and 6 looks like the goalkeeper's); what
-  the branch of the duty function that picks 3 instead of 2 tests; what
-  the cases of the switch in `0x118700` test; the other plays that the
-  roles start (each role's own `0x115768` calls).
+  are not the header); what duties 5 and 6 mean (duty 3 starts
+  `PlayFollowBall` like duty 2, 4 and 5 do in roles that ask for it, and
+  6 looks like the goalkeeper's); the two reach-time tests that give
+  duty 6; what the cases of the switch in `0x118700` test; the other
+  plays that the roles start (each role's own `0x115768` calls).
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
   on the wrong side for a switch of play (not re-checked).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
@@ -627,11 +679,15 @@ below was checked by a second reader (**empirical**).
   runs during a pass is not traced. What the sites of the header's named
   receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
   that were read only at the surface do (the markers, `FreeRunning`,
-  `SideChange`, the other plays and roles). In the duty function, mode 2
-  gives duty 2 or 3 only to the collector, so nothing there keeps the
-  receiver running after `chase-nearest` sends a team-mate (read in
-  Ghidra, not seen in the game); modes 1, 3 and 4 give duties to more
-  players and were not read for what they do with the receiver. Other
+  `SideChange`, the other plays and roles). In the duty function no mode
+  gives duty 2 or 3 to anyone but the collector when the receiver is on
+  this side, so nothing there keeps the receiver running after
+  `chase-nearest` sends a team-mate, except duty 5 for a
+  `RoleFakeAttacker` in mode 3 (read in Ghidra, not seen in the game).
+  What the angle and distance tests for mode 3 are, what the bits of
+  the kick-kind flags at `0x29f688` mean, what `+0xfdc8` and `+0xfe14`
+  are, and whether mode 2 really means a high ball (the label rests on
+  `0x32ea8`'s slope test). Other
   code loads `0x26` as a play id or a role id (the free-kick and corner
   plays, `SideAttack` and others) and was not sorted. What
   the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
@@ -673,6 +729,9 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1187b8 120 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118d20 60 --sles ISO/SLES_541.51
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118a78
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118d20
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x32ea8 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x123b70 14 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x116ee8
 ```
 
 The view cones, the vision radius, the backward rule and the pitch

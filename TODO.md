@@ -47,10 +47,10 @@ assumes they are being done.
    `MATCH_AI.md`; the likeliest to clash are read and none does, and
    the duty bytes have one writer, the duty function, and every role
    starts `PlayFollowBall` through one shared helper (`0x116ee8`) for
-   duty 2 or 3, and in a pass in flight only the collector gets either,
-   so `chase-nearest` leaves the receiver without a chase duty; next,
-   the duty function's other modes and the roles and plays not yet
-   read. Start with the static reading (Ghidra reads the R5900 code,
+   duty 2 or 3, and in every mode only the collector gets either when
+   the receiver is on his side, so `chase-nearest` leaves the receiver
+   without a chase duty (one role aside); next, the roles and plays not
+   yet read. Start with the static reading (Ghidra reads the R5900 code,
    `snr2.py ghidra`); the
    wrong-side receiver and the run-back bug need Nexxus's save states
    ([the task](#the-lmaster-mod),
@@ -533,8 +533,8 @@ are menu and data problems; the match bugs come after them.
       `match-fixes`) sends the team-mate who reaches a pass in flight
       0.3 s sooner than its receiver; watch passes that run on on
       `LMAST-test-max3.iso`. The code says the receiver should then
-      stand: in a pass in flight only the collector gets a chase duty,
-      so a state where he still runs is the one to save
+      stand: only the collector gets a chase duty, so a state where he
+      still runs is the one to save
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
@@ -578,17 +578,18 @@ are menu and data problems; the match bugs come after them.
       which `chase-nearest` leaves set: the 75 readers are listed and
       the likeliest to clash are read (2026-12-10) and the duty bytes
       have one writer and every role starts `PlayFollowBall` for duty 2
-      or 3 through one helper, and in a pass in flight only the collector
-      gets either; left is the duty function's other modes, what the
-      other readers do with the receiver, and who writes it
+      or 3 through one helper, and in every mode only the collector gets
+      either when the receiver is on his side; left is what the other
+      readers do with the receiver, and who writes it
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 - [ ] **understand** What is left of the match AI review. Read the
       R5900 code in Ghidra (`python SRC/snr2.py ghidra`,
       [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
-      not with `snr2.py dis`: the duty function's modes 1, 3 and 4 (which
-      duties they give the receiver and the other players); the plays
-      each role starts through its own `0x115768` calls (74 callers);
+      not with `snr2.py dis`: the plays each role starts through its own
+      `0x115768` calls (74 callers); the mode word's open tests (mode 3's
+      angles, the kick-kind flag bits, `+0xfdc8`, `+0xfe14`) and the two
+      tests that give duty 6;
       the places that load `0x26` for the free kicks, corners and
       `SideAttack`, not yet sorted into play ids and role ids; what the
       ball state word `+0x4b98` is; and who writes the header's `+0x14`.
