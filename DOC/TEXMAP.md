@@ -159,8 +159,9 @@ the rest make 799 disc textures to write, counting the crest copies in
 
 Left out, and counted in the output: the 1,182 kit pictures (palette
 differs; see [Palettes](#palettes)), the pack's `Intro`, `Rival` and
-`Adboards` folders (**Nexxus's scope, 2026-11-12**: LMASTER will have
-intros of its own, and `Rival` is an AI upscale made from mipmaps,
+`Adboards` folders (**Nexxus's scope, 2026-11-12**: LMASTER has
+intros of its own, the `intro` switch
+([`LMASTER_MOD.md`](LMASTER_MOD.md#intro-screens)), and `Rival` is an AI upscale made from mipmaps,
 largely incompatible; **Nexxus's choice, 2026-12-05**: `Adboards`, the
 NDM board over adidas, stays off the disc, where `nexxus-sponsors`
 gives the NDM logo a board of its own and adidas keeps its own;

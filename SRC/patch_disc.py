@@ -109,7 +109,7 @@ sponsor-rounding), match-fixes
 strong-tactics, through-balls, dribble-touchline, chase-nearest,
 pattern-repeats, vpf-styles, vpf-positions),
 text-fixes (retail-text),
-title-screen (title-banner, credits),
+title-screen (title-banner, credits, intro),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
@@ -132,7 +132,10 @@ modern-font is PAL only (the Japanese release skips it with a note); title-banne
 stamps the Japanese release's one title pack, on its stadium photograph.
 modern-badges (the badges of the icon sheet in Roboto Condensed and the detail
 page's detailed position badge, SRC/posbadges.py) draws with the same file and
-works on both releases.
+works on both releases. intro (the screens before the title, SRC/intro.py) draws
+with it too, and with the NDM logo of the --logos folder (else a LMASTER-Mod
+clone's logos folder beside this repository); an edition without either leaves
+it out.
 nexxus-sponsors (two Easter egg main sponsors, ids 233 and 234,
 SRC/nexxussponsors.py) draws their logos and boards from the six pictures in
 --logos <folder> (which turns the switch on, as --realism and --font do theirs),
@@ -7528,6 +7531,52 @@ def plan_credits(f, img, adopted=()):
                                          "supporters in the credits roll"), []
 
 
+# intro (every LMASTER edition, the title-screen group; Nexxus's idea and choices,
+# 2026-12-08; intro.py, DOC/LMASTER_MOD.md#intro-screens): the four screens before the title
+# (the FC_EURO_LOGO scenes' textures in the ACROBATA pack) redrawn in the style of LMAST
+# Realism's: SEGA with "LMASTER Mod by" and the NDM logo, the Acknowledgement of Country and
+# queer by design with their flags, the adidas lines with the LMASTER disclaimer, and FIFPro
+# with the LMASTER credits. Same-size textures, so the pack keeps its layout (the executable
+# holds a copy of its header, EXE_INDEXED). Drawn with the --font face and the NDM logo of
+# the --logos folder; an edition without either leaves the switch out with a note.
+def intro_logos():
+    """The logos folder with the NDM logo intro.py draws, or None."""
+    import intro
+    folder = nexxus_logos or NEXXUS_LOGOS_SUGGESTED
+    return folder if os.path.isfile(os.path.join(folder, intro.LOGO)) else None
+
+
+def add_intro(data):
+    """ACROBATA pack bytes with the LMASTER intro screens; ValueError on a problem."""
+    import credits
+    import intro
+    font, logos = font_found(), intro_logos()
+    if not font or not logos:
+        raise ValueError("--mod intro needs --font <%s> and --logos <LMASTER-Mod's logos folder>"
+                         % FONT_FACE_NAME)
+    with open(credits.CONTRIBUTORS_FILE, encoding="utf-8") as g:
+        contributors = g.read()
+    new = intro.build(data, font, logos, contributors)
+    if len(new) != len(data):
+        raise ValueError("intro: %s changed length (%d, was %d)" % (ACROBATA_FILE, len(new), len(data)))
+    return new
+
+
+def target_intro(file, data):
+    """An ACROBATA pack target (realism's, say) with the intro screens in its own bytes."""
+    return add_intro(data) if norm(file) == norm(ACROBATA_FILE) else data
+
+
+def plan_intro(f, img, adopted=()):
+    """Jobs for --mod intro: the ACROBATA pack's changed bytes (or a pack target, `adopted`,
+    that has them)."""
+    if norm(ACROBATA_FILE) in adopted:
+        return [], ["note: intro: drew the intro screens into the target's %s" % ACROBATA_FILE]
+    path, data = read_file(f, img, ACROBATA_FILE)
+    new = add_intro(data)
+    return diff_jobs(path, 0, data, new, "intro: the LMASTER intro screens"), []
+
+
 def plan_retail_text(f, img, adopted=()):
     """Jobs for --mod retail-text: MES.PAC's changed bytes, and the
     STATIONMES copies of the name lists it changes (or a MES.PAC target,
@@ -8414,6 +8463,10 @@ SWITCHES = (
     ("credits", plan_credits, [MES_FILE],
      "Credits: the roll after an ending names LMAST Reverse's contributors (CONTRIBUTORS.md) "
      "and Ko-fi supporters (SPONSORS.md) after the retail credits (PAL and Japanese release)"),
+    ("intro", plan_intro, [ACROBATA_FILE],
+     "Intro: the screens before the title name the LMASTER Mod, carry the Acknowledgement of "
+     "Country, queer by design, the disclaimer and the credits (PAL and Japanese release; "
+     "needs --font <file> and the NDM logo of --logos)"),
     ("launcher", plan_launcher, [LAUNCHER[0]],
      "Debug menu: boot into the developers' launcher of test modules and viewers"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
@@ -8442,6 +8495,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 # The retail fixes before the tier's text, which finds them in
                 # place; the real names last, over the tier's sentences too.
                 "credits": (target_credits, [MES_FILE], []),
+                "intro": (target_intro, [ACROBATA_FILE], []),
                 "retail-text": (target_retail_text, [MES_FILE],
                                 STATIONMES + sum(CHARISMA_COPIES.values(), [])),
                 "third-tier": (target_tier_text, [MES_FILE], []),
@@ -8529,7 +8583,7 @@ GROUPS = (       # (name, title, switches)
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
-    ("title-screen", "Title screen", ("title-banner", "credits")),
+    ("title-screen", "Title screen", ("title-banner", "credits", "intro")),
     ("saves", "Separate saves", ("mod-saves",)),
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
@@ -9134,7 +9188,7 @@ def main(argv):
     if "--test-build" in args:
         args.remove("--test-build")
         banner_test, banner_edition = True, "Test Build"      # the banner reads TEST BUILD
-    for switch in ("modern-font", "title-banner", "modern-badges"):
+    for switch in ("modern-font", "title-banner", "modern-badges", "intro"):
         named_here = any(n == switch for v in values for n in v.lower().split(","))
         if switch in mods and not font_found():
             if named_here:
@@ -9169,6 +9223,13 @@ def main(argv):
     elif "nexxus-sponsors" in mods and not nexxus_logos:
         print("note: nexxus-sponsors: using %s (--logos picks another)"
               % os.path.normpath(NEXXUS_LOGOS_SUGGESTED))
+    if "intro" in mods and not intro_logos():
+        if any(n == "intro" for v in values for n in v.lower().split(",")):
+            raise SystemExit("--mod intro needs --logos <LMASTER-Mod's logos folder> (with the "
+                             "NDM logo, nxd-banner-clear-red-text.png)")
+        mods.discard("intro")             # an edition or group without the logo: left out
+        print("note: intro skipped (give --logos <LMASTER-Mod's logos folder>, or clone "
+              "LMASTER-Mod beside this repository)")
     dat =_opt(args, "--dat", "DAT" if os.path.isdir("DAT") else None)
     offset = _opt(args, "--eras-offset", None)
     if offset is not None:

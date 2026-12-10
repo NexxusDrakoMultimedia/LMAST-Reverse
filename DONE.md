@@ -684,6 +684,15 @@ You can build the mod in three editions from named switches
       Not yet seen in the game
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
+- [x] `--mod intro` (every edition, both releases): the four screens
+      before the title redrawn in the style of LMAST Realism's intro,
+      with the LMASTER Mod's name and logo, the Acknowledgement of
+      Country and queer by design with their flags, the disclaimer and
+      AI usage line, and the credits; the retail notices Realism kept
+      stay as they were drawn. `intro.py` draws them. Not yet seen in
+      the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens),
+      [`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#the-intro-screens-fc_euro_logo))
 
 ## The end point
 

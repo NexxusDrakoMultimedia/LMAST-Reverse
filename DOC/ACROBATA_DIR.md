@@ -152,6 +152,25 @@ The names group the scenes (**empirical**, entry counts):
 The three largest entries are `BG_MY_LV01_02_test0`–`test2` (4.5–4.6 MB
 each), test versions of a room background.
 
+### The intro screens (`FC_EURO_LOGO`)
+
+The four screens before the title, SEGA's and the licence notices, are
+the four 512x512 textures of the `FC_EURO_LOGO` scene, one scene per
+language slot (`FC_EURO_LOGO_jp` to `_du`). Each is an opaque white
+picture with black text (**empirical**, every slot):
+
+| Offset | Format | What it shows | Slots |
+|---|---|---|---|
+| `+0x1cc0` | 4bpp | "Presented by" and the SEGA logo (rows 192 to 316) | the Japanese slot's logo is another blue |
+| `+0x21d30` | 8bpp | the LFP, Eredivisie and Gouden Gids licences, with their logos | all seven alike |
+| `+0x61f60` | 4bpp | the adidas trade marks (five lines, rows 201 to 312) | the Japanese slot words them in three lines (rows 226 to 288) |
+| `+0x81fd0` | 4bpp | FIFPro (rows 99 to 135), A.C. Milan, Inter, Juventus and AS Roma (155 to 357), "all other company names" (380 to 415) | all seven alike |
+
+The entry also holds a 64x64 4bpp PVMH at `+0x1440`. In what order the
+scene shows the four, and for how long, is not traced. `intro.py`
+redraws them for the LMASTER Mod's `intro` switch
+([`LMASTER_MOD.md`](LMASTER_MOD.md#intro-screens)).
+
 ## Writing
 
 `acrobata.py` writes a texture back into a scene (2026-11-22): a texture
@@ -185,6 +204,8 @@ bytes.
   root scripts' arguments (0–5, 7–17) into scenes.
 - Why `W_BG_WALK_007` has no scene id (the other six `W_BG_WALK` scenes
   have ids 713–718).
+- The order of the four `FC_EURO_LOGO` screens, and how long each
+  stays up.
 
 ## Checking the claims
 
@@ -194,4 +215,5 @@ python SRC/acrobata.py scenes DAT/ACROBATA ISO    # the executable's index and s
 python SRC/acrobata.py textures DAT/ACROBATA      # every texture resource, by entry and offset
 python SRC/acrobata.py roundtrip DAT/ACROBATA     # every texture back from its own picture; !! on a difference
 python SRC/pac.py list DAT/ACROBATA/ACROBATAPACKFILE.PAC   # the 875 entries and their sizes
+python SRC/intro.py info DAT                      # the FC_EURO_LOGO screens' text rows, every slot
 ```

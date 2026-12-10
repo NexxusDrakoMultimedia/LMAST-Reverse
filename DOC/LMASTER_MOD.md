@@ -41,7 +41,7 @@ level:
 | `club-fixes` | season-status, pr-cycle, overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers, sponsor-rounding | yes | yes | yes | yes |
 | `match-fixes` | rival-manager, press-tendency, computer-subs, match-policy, strong-tactics, through-balls, dribble-touchline, chase-nearest ([below](#throw-ins-and-chases)), pattern-repeats, vpf-styles, vpf-positions | yes | yes | yes | yes |
 | `text-fixes` | retail-text ([below](#retail-text-fixes)) | yes | yes | yes | yes |
-| `title-screen` | title-banner ([below](#title-banner)), credits ([below](#credits)) | yes | yes | yes | yes |
+| `title-screen` | title-banner ([below](#title-banner)), credits ([below](#credits)), intro ([below](#intro-screens)) | yes | yes | yes | yes |
 | `leagues` | league-balance, national-cups, third-tier | – | – | yes | yes |
 | `names` | real-names, own-stadium ([below](#real-names)) | – | yes | yes | yes |
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
@@ -2778,6 +2778,55 @@ checked by `patch_disc.py verify`: the disc's `MES.PAC` equals the one
 `credits.py` makes (2026-12-08). **Not yet seen in the game**
 ([`TESTING.md`](../TESTING.md#newer-switches)).
 
+## Intro screens
+
+`--mod intro` (group `title-screen`, in every edition, Nexxus's idea and
+choices, 2026-12-08) redraws the four screens the game shows before the
+title, in the style of LMAST Realism's intro (white screens, centred
+text) but with the LMASTER Mod's own content, in Roboto Condensed:
+
+| Screen | Retail | LMASTER |
+|---|---|---|
+| 1 | Presented by SEGA | SEGA's lines kept, then "LMASTER Mod by" and the Nexxus Drako Multimedia logo |
+| 2 | the LFP, Eredivisie and Gouden Gids licences | the Acknowledgement of Country (long form) and queer by design, each with its flag |
+| 3 | the adidas trade marks | the adidas lines kept, then the LMASTER disclaimer and the AI usage line |
+| 4 | FIFPro, four clubs and "all other company names" | FIFPro and "all other company names" kept, then the LMASTER credits and special thanks |
+
+The retail lines kept are moved as they are (whole rows of the
+picture), so they keep the game's own lettering. The ones LMAST Realism
+dropped stay dropped: the LFP, Eredivisie and Gouden Gids licences and
+the A.C. Milan, Inter, Juventus and AS Roma lines (Nexxus's choice,
+2026-12-08). The two statements are word for word the docs site's
+(`docsite.py`, from the design system); the flags are drawn from the
+official SVGs in `SRC/`, from their own coordinates. The credits screen
+names only the Maintainer and Code and documentation sections of
+[`CONTRIBUTORS.md`](../CONTRIBUTORS.md) (Pyra Drake and Claude
+(Anthropic)) and the special thanks; Research and Art are named in the
+roll after an ending ([below](#credits); Nexxus's choice, 2026-12-08).
+The NDM logo is `nxd-banner-clear-red-text.png` of LMASTER-Mod's
+`logos` folder.
+
+The screens are the four textures of the `FC_EURO_LOGO` scenes in
+`ACROBATA/ACROBATAPACKFILE.PAC`
+([`ACROBATA_DIR.md`](ACROBATA_DIR.md#the-intro-screens-fc_euro_logo)),
+written in all seven language slots, each from its own retail screens,
+so the Japanese slot keeps its own SEGA logo and adidas wording. The
+textures keep their size and the pack its layout. With `realism`, which
+writes the same pack, the screens go into realism's copy.
+
+```bash
+python SRC/intro.py info DAT                       # the retail screens' rows, every slot
+python SRC/intro.py preview DAT "RobotoCondensed[wght].ttf" ../LMASTER-Mod/logos out.png
+python SRC/patch_disc.py patch <retail iso> out.iso --mod intro --dat DAT
+```
+
+The build needs the font (`--font`, as `title-banner`) and the logos
+folder (`--logos`, else a LMASTER-Mod clone beside this repository); an
+edition without either leaves the switch out with a note. `preview`
+draws the retail and the LMASTER screens side by side, the LMASTER
+ones decoded back from the built textures. **Not yet seen in the game**
+([`TESTING.md`](../TESTING.md#newer-switches)).
+
 ## The player editor
 
 `--mod player-editor` (group `players`, LMASTER classic, full and max; built
@@ -3045,6 +3094,7 @@ python SRC/preload.py info DAT                     # the room in the PRELOAD cop
 python SRC/fontmod.py info ISO/SLES_541.51 DAT/0SYSTEM "RobotoCondensed[wght].ttf"
 python SRC/titlebanner.py info DAT/CSE/SC_TITLEBG1.CSP "RobotoCondensed[wght].ttf"
 python SRC/credits.py info DAT                    # the lines the credits roll gets
+python SRC/intro.py info DAT                      # the intro screens' retail rows
 python SRC/posbadges.py info DAT/CSE "RobotoCondensed[wght].ttf"
 python SRC/posbadges.py selftest ISO/SLES_541.51
 ```

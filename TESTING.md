@@ -787,6 +787,16 @@ never with `--skip-tutorial`, which skips the opening playoffs
       the roll should end as before. Say which language you played in
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
+- [ ] *Short.* The intro screens (`--mod intro`, in the `title-screen`
+      group, every edition; any disc built with it, such as the next max
+      test disc). Start the game and watch the screens before the title:
+      SEGA with "LMASTER Mod by" and the Nexxus Drako Multimedia logo,
+      the Acknowledgement of Country and queer by design with their
+      flags, the adidas lines with the LMASTER disclaimer, and FIFPro
+      with the LMASTER credits. Say whether each screen stays up long
+      enough to read, whether any text is cut off or squashed, and
+      whether the logo and flags look right
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens))
 - [ ] The player editor (`--mod player-editor`; the test disc is
       `LMAST-test-editor4.iso`, built with `python SRC/patch_disc.py patch
       "<the PAL image>" LMAST-test-editor4.iso --mod player-editor,retail-text

@@ -332,6 +332,7 @@ def checks():
         # SPONSORS.md: a new contributor or supporter changes it, as it changes the disc.
         ("credits_info", ["credits.py", "info", "DAT"],
          ["DAT/MESSAGE/MES.PAC", "CONTRIBUTORS.md", "SPONSORS.md"]),
+        ("intro_info", ["intro.py", "info", "DAT"], ["DAT/ACROBATA/ACROBATAPACKFILE.PAC"]),
         # The PCSX2 state checker's own test (a synthetic memory image; no state file needed).
         ("p2state_selftest", ["p2state.py", "selftest"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         # The combination watcher's reads and watch logic, on a synthetic memory image.

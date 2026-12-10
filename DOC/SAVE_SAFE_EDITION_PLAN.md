@@ -89,6 +89,7 @@ then on.
 | mobile-site | both ways | **confirmed** (2026-12-05): a booked event is its number in the saved calendar, and the day runs it through `plClubEvent_Execute` without the list the retail disc keeps it off, so a Renew Mobile Site booked on a lite disc runs on the retail disc too ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#the-offer-record-32-bytes)) |
 | title-banner | both ways | display |
 | credits | both ways | display (message text only) |
+| intro | both ways | display (the intro screens' pictures) |
 
 ### Full only
 
