@@ -205,7 +205,7 @@ with, for example, `python SRC/tbb.py info DAT | grep '!!'`.
 | Tool | Reads | Does |
 |---|---|---|
 | [`sles_disasm.py`](SRC/sles_disasm.py) | `ISO/SLES_541.51` | recovers about 12,600 symbol names from the `.sndata` export table and disassembles with labels, naming the 323 sites that call or reference overlay code (`relocs`), and lists the developers' field table: the source names, ranges and offsets of about 170 structures' members (`fields`) |
-| [`snr2.py`](SRC/snr2.py) | `ISO/DLL/*.REL` | parses the SN Systems overlays: header, symbols, relocations, xrefs, annotated disassembly; C++ classes from their type information (`classes`) and which class makes each call to a function (`callers`) |
+| [`snr2.py`](SRC/snr2.py) | `ISO/DLL/*.REL` | parses the SN Systems overlays: header, symbols, relocations, xrefs, annotated disassembly; C++ classes from their type information (`classes`) and which class makes each call to a function (`callers`); an image with its relocations applied and a name table for Ghidra (`ghidra`) |
 | [`gamever.py`](SRC/gamever.py) | `ISO/`, `ISO_JP/` | tells the builds apart and finds a PAL address or constant in another build's executable or overlay; `check` lists every address the tools use |
 
 ```bash
@@ -217,8 +217,10 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 12e000 40 --sles ISO/SLES_541.51
 `--sles` resolves an overlay's imports to their addresses in the main
 executable.
 
-Capstone has no R5900 mode, so a few EE-only opcodes (`lq`/`sq`, MMI)
-disassemble as unrelated MIPS instructions.
+Capstone has no R5900 mode, so a few EE-only opcodes (`lq`/`sq`, MMI,
+VU0 macro mode) disassemble as unrelated MIPS instructions. For code that
+uses them, `snr2.py ghidra` prepares an overlay for Ghidra with the Emotion
+Engine extension ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)).
 
 ### Archives and tables
 

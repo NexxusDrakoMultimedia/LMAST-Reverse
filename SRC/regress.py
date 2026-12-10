@@ -404,12 +404,18 @@ def checks():
                 ["ISO/DLL/GAMEPRG.REL"]))
     out.append(("snr2_callers_gameprg_param", ["snr2.py", "callers", "ISO/DLL/GAMEPRG.REL",
                                                "9bdb8", "fb"], ["ISO/DLL/GAMEPRG.REL"]))
+    # The image and name table for Ghidra (DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra);
+    # the files go to the ignored .cache/, the printed counts are the baseline.
+    out.append(("snr2_ghidra_gameprg", ["snr2.py", "ghidra", "ISO/DLL/GAMEPRG.REL",
+                                        ".cache/ghidra"], ["ISO/DLL/GAMEPRG.REL"]))
     return out + jp_checks(out)
 
 
 def _jp(arg):
     """A PAL path as the Japanese release's: ISO_JP/, DAT_JP/, SLPM_663.16."""
     arg = arg.replace("ISO/SLES_541.51", "ISO_JP/SLPM_663.16")
+    if arg == ".cache/ghidra":                  # snr2.py ghidra's output folder
+        return ".cache/ghidra_jp"
     for pal, jp in (("DAT", "DAT_JP"), ("ISO", "ISO_JP")):
         if arg == pal or arg.startswith(pal + "/"):
             return jp + arg[len(pal):]
