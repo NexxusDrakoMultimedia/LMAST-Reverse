@@ -53,12 +53,15 @@ assumes they are being done.
    checks that need Nexxus's save states, the wrong-side receiver and
    the run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-2. **The LMASTER Mod: the untranslated text in French, German, Italian
-   and Spanish**, needed before LMASTER 1.0.0 (Nexxus's choice,
-   2026-12-03): the player editor's labels are done (2026-12-10); what
-   is left is every other "dummy", empty or English message, listed
-   with `python SRC/mbb.py csv`. It needs no game
-   ([the rest of the text](#the-lmaster-mod),
+2. **The LMASTER Mod: the placeholder text in every language**, needed
+   before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): the French,
+   German, Italian and Spanish text is done (2026-12-10: the editor,
+   and the few other English leftovers). What the scan found left is
+   text that is a placeholder in English too, mostly the coach's
+   comments (835 messages, `MES.PAC` 700:500-1407). Trace which code
+   reads them and whether they ever show, then write English and the
+   four languages from the Japanese if they do
+   ([the task](#the-lmaster-mod),
    [`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages)).
 3. **The LMASTER Mod: legends for imported players**: the choice is
    made (option A, Nexxus's report, 2026-12-08), so an imported Virtua
@@ -385,15 +388,19 @@ aside, and every switch works on the Japanese release.
       (the edition is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
       its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
-- [ ] **write** The rest of the untranslated text in French, German,
-      Italian and Spanish, before LMASTER 1.0.0 (Nexxus's choice,
-      2026-12-03): list every message of `MES.PAC` that is "dummy",
-      empty or missing in one of those languages, or still holds the
-      English text, where English has real text (`python SRC/mbb.py
-      csv`), and the text the LMASTER switches add in English only;
-      then translate what the game shows
-      ([`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md))
+- [ ] **understand** The placeholder text in every language, English
+      included, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):
+      the scan of all categories (2026-12-10) found no more untranslated
+      prose in French, German, Italian or Spanish, but 835 coach
+      comments (700:500-1407, "PartnershipTraining 0" and so on), 876
+      "test" messages (categories 210-219) and 14 `DUMMY` lines
+      (700:381-400) are placeholders in every language while the
+      Japanese has real text. Find the code that reads them (the
+      comments sit in blocks of 8 levels), see in the game whether any
+      show, and if so **write** English and the four languages from the
+      Japanese. Also check the text the LMASTER switches add in
+      English only
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] **write** Legends for imported players (Nexxus's idea,
       2026-12-03): a Virtua Pro Football player loaded in the editor
       skips the legend check (traced 2026-12-05: the import goes from

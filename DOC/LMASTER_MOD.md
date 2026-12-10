@@ -780,6 +780,25 @@ Al-Sadd. The Japanese release is left alone.
 Other retail typos seen while making the name table, not fixed:
 "Repulic of Ireland" (category 3) and "Motherwwell" (category 100003).
 
+The switch also translates the few messages PAL left in English in one
+of the four other European languages (`SRC/text_fixes.csv`, Claude's
+draft, unchecked by a native reader): the German names of the Golden
+Club Cup, the World Club Cup, the Asia-Oceania Club Cup and the
+American Club Cup (9:10039-10042, 11:1082-1083); the 16 custom
+competition formats in all four languages (11:1148-1163, "4-Team H&A
+League" and so on, kept short with "A/R", "Hin/Rück" and "ida/vuelta");
+and three Spanish lines of the sponsor negotiation (35007:5-6, 35009:6).
+A message must be missing or still the English text, or the build is
+refused. The scan of all 534 categories found no other message in these
+languages that is "dummy", missing or English and is real prose. What is
+left is placeholder text in every language, English included, and is
+listed in [Still unknown](#still-unknown): the coach's comments on a
+player's drills and roles (700:500-1407, 835 messages that read
+"PartnershipTraining 0" and the like), the debug and credit tables
+(categories 5, 8, 493, 494, 833) and 876 messages in
+categories 210-219 that read "test" (the Japanese has real text). Names that are the same in every language
+(places, people, clubs) are not untranslated.
+
 ## Club kits
 
 `--mod club-kits` (LMASTER classic, full and max) is one switch made of the four
@@ -2932,7 +2951,7 @@ retail labels the game showed badly (Nexxus's report, 2026-12-03):
 (Nexxus's choice, after LMASTER 0.7.0). The French,
 German, Italian and Spanish editor was "dummy" or missing throughout
 (293 messages of category 2000 below id 7000 in at least one language);
-the switch now writes 202 translated messages into each of them from
+the switch now writes 210 translated messages into each of them from
 `SRC/editor_labels.csv` (the titles, the labels 1000-1153, 2002-2015,
 the help lines and prompts from 3000, the fishnet tights' name and
 description). They are translations of the Japanese and the English,
@@ -3087,6 +3106,12 @@ hold them as tasks. The open questions behind the candidates:
   in the crest editor ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#still-unknown)).
 - Which code picks the advisor's intro and the Game Over texts that the
   third tier rewrites ([The text](#the-text)).
+- Whether the placeholder text in every language, English included, is ever shown:
+  the coach's comments on drills and roles (`MES.PAC` 700:500-1407, 835
+  messages such as "CenterAttack LV0", while the Japanese has real text),
+  the "test" messages of categories 210-219, and the `DUMMY` lines of
+  700:381-400. Which code reads them is not traced
+  ([Retail text fixes](#retail-text-fixes)).
 - Why Renew Mobile Site was disabled
   ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#still-unknown)).
 - Whether the header and the other money screens fit 12 digits of

@@ -7462,6 +7462,24 @@ LEGEND_FIXES = (
     (9295, "patrick everett "), (9297, "johnny mason "), (9298, "mark lenders ")))
 
 
+TEXT_FIXES_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "text_fixes.csv")
+
+
+def retail_translations():
+    """[(category, id, language, text)] from SRC/text_fixes.csv: messages
+    PAL left in English in one of French, German, Italian or Spanish
+    (a blank cell leaves that language alone)."""
+    import csv
+    out = []
+    with open(TEXT_FIXES_CSV, encoding="utf-8", newline="") as g:
+        for row in csv.DictReader(g):
+            for lang, col in ((2, "fr"), (3, "de"), (4, "it"), (5, "es")):
+                if row[col]:
+                    out.append((int(row["category"]), int(row["id"]), lang, row[col]))
+    return out
+
+
 def retail_text_edits():
     """[(category, id, language, edit)] in tier_text_edit's terms."""
     edits = [(487, rid, lang, ("block", "{lf}2.", "{lf}3.", text))
@@ -7498,6 +7516,19 @@ def fix_retail_text(data):
             pack.set(cat, lang, rid, 0, tier_text_edit(text, lang, edit))
         except ValueError as e:
             errors.append("%d:%d language %d: %s" % (cat, rid, lang, e))
+    for cat, rid, lang, new in retail_translations():
+        try:
+            text = pack.text(cat, lang, rid)
+        except ValueError:
+            text = None
+        if text == new:
+            continue
+        english = pack.text(cat, 1, rid)
+        if text is None or text == english:
+            if not pack.add(cat, lang, rid, new):
+                pack.set(cat, lang, rid, 0, new)
+        else:
+            errors.append("%d:%d language %d is not the retail text" % (cat, rid, lang))
     for lang, (old, new) in CHARISMA.items():
         texts = [pack.text(700, lang, rid) for rid in CHARISMA_IDS]
         if [t.rstrip() for t in texts] == list(new):

@@ -9,14 +9,20 @@ id,fr,de,it,es
 1000,Infos de base,Grunddaten,Dati di base,Datos básicos
 1001,Tête,Kopf,Testa,Cabeza
 1002,Corps,Körper,Corpo,Cuerpo
+1003,OK,OK,OK,OK
 1004,Nom,Name,Nome,Nombre
 1005,Nationalité,Nationalität,Nazionalità,Nacionalidad
 1006,Pied fort,Starker Fuß,Piede forte,Pie hábil
 1007,Poste,Position,Ruolo,Posición
+1008,OK,OK,OK,OK
 1009,Nom du joueur,Spielername,Nome giocatore,Nombre jugador
 1010,Commentaire,Kommentar,Telecronaca,Comentario
 1011,Droit,Rechts,Destro,Derecho
 1012,Gauche,Links,Sinistro,Izquierdo
+1013,GB,TW,PT,POR
+1014,DF,AW,DF,DEF
+1015,MT,MF,CC,MED
+1016,AT,AG,AT,DEL
 1017,Visage,Gesicht,Viso,Rostro
 1018,Sourcils,Augenbrauen,Sopracciglia,Cejas
 1019,Yeux,Augen,Occhi,Ojos
@@ -24,6 +30,7 @@ id,fr,de,it,es
 1021,Bouche,Mund,Bocca,Boca
 1022,Cheveux,Haare,Capelli,Pelo
 1023,Barbe,Bart,Barba,Barba
+1024,OK,OK,OK,OK
 1025,Teint,Hautfarbe,Carnagione,Color de piel
 1026,Rides,Falten,Rughe,Arrugas
 1027,Larg. mâchoire,Kieferbreite,Larg. mascella,Ancho mandíbula
@@ -72,6 +79,7 @@ id,fr,de,it,es
 1070,Tenue,Trikotsitz,Vestibilità,Vestimenta
 1071,Tenue gardien,Torwart-Look,Tenuta portiere,Ropa portero
 1072,Carrure,Statur,Corporatura,Complexión
+1073,OK,OK,OK,OK
 1074,Manches,Ärmel,Maniche,Mangas
 1075,Gants,Handschuhe,Guanti,Guantes
 1076,Poignet,Armband,Polsino,Muñequera
