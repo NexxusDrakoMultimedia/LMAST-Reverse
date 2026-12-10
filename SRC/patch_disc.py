@@ -4459,7 +4459,7 @@ def _kit_edit(f, img, tmp):
 
 
 def plan_random_sponsors(f, img, adopted=()):
-    """Jobs for --mod random-sponsors: the code segment (shared with the
+    """Jobs for random-sponsors, part of --mod club-kits: the code segment (shared with the
     third tier), the sponsors' code in it, the two words of pwkTeam_GetUnif
     that call it, and UNIFORM_LIST.TBB with the licensed clubs' generated
     kits (and its SIMFILE copies)."""
@@ -5152,7 +5152,7 @@ FEE_RETAIL_TOP = 73.5
 
 
 def plan_fee_tiers(f, img):
-    """Jobs for --mod fee-tiers. The new table is the retail one times the
+    """Jobs for fee-tiers, part of --mod transfer-fees. The new table is the retail one times the
     tiers, so the retail table is read from the disc; a table that is
     neither the retail one nor the tiered one is refused by word_jobs."""
     size = 4 * FEE_RANKS * FEE_BANDS
@@ -6780,8 +6780,8 @@ def _region_jobs(f, img, regions):
 
 
 def plan_kit_eras(f, img, adopted=()):
-    """Jobs for --mod kit-eras: the code segment, the kit routine and its table in it. The
-    sponsors' code already calls the routine (random-sponsors, which this switch needs)."""
+    """Jobs for kit-eras, part of --mod club-kits: the code segment, the kit routine and its
+    table in it. The sponsors' code already calls the routine (random-sponsors, built with it)."""
     import kiteras
     plan = _kit_plan(f, img, "kit-eras")
     table = kiteras.table_bytes(plan)
@@ -6797,8 +6797,8 @@ CEDIT_FILE = DISC + "DLL/CEDITPRG.REL"
 
 
 def plan_kit_standards(f, img, adopted=()):
-    """Jobs for --mod kit-standards: the standards' routine and table. The kit code (kit-eras,
-    which this switch needs) jumps on to the routine at its end."""
+    """Jobs for kit-standards, part of --mod club-kits: the standards' routine and table. The
+    kit code (kit-eras, built with it) jumps on to the routine at its end."""
     import kiteras
     import clubpresets
     plan = _kit_plan(f, img, "kit-standards")
@@ -6825,8 +6825,8 @@ def plan_kit_standards(f, img, adopted=()):
 
 
 def plan_sponsor_tiers(f, img, adopted=()):
-    """Jobs for --mod sponsor-tiers: the routine and its tables. The sponsors' code (random-sponsors, which
-    this switch needs) calls the routine where it hashes the sponsor."""
+    """Jobs for sponsor-tiers, part of --mod club-kits: the routine and its tables. The sponsors'
+    code (random-sponsors, built with it) calls the routine where it hashes the sponsor."""
     import sponsortiers
     import tempfile
     last = 459 if tier3_eras else 441

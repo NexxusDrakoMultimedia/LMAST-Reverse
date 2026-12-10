@@ -63,7 +63,7 @@ import uniform
 
 TEAM_FIRST, TEAM_LAST = 3, 441
 CLUBS = TEAM_LAST - TEAM_FIRST + 1
-TEAM_LAST_TIER3 = cluberas.TEAM_LAST_TIER3        # with --mod tier3-eras: the third tier's clubs too
+TEAM_LAST_TIER3 = cluberas.TEAM_LAST_TIER3        # with third-tier, club-eras and club-kits on: the third tier's clubs too
 CLUBS_TIER3 = TEAM_LAST_TIER3 - TEAM_FIRST + 1
 VARIANTS = 6
 ROW = 4                                   # bytes per club and variant
@@ -301,7 +301,7 @@ def build(dat, rel=None, last=TEAM_LAST):
     return plan
 
 
-# --- kit-standards (--mod kit-standards, Nexxus's idea and choices, 2026-11-19) --------------
+# --- kit-standards (part of --mod club-kits, Nexxus's idea and choices, 2026-11-19) ---------
 # Every computer club's kits follow a standard, in every era: the front number on, the shorts
 # number on, an emblem on the shirt and the shorts (emblem types 1 and 2, never 3), and the
 # number colours and the captain's band chosen to show on the colours they sit on. From era 1 the
