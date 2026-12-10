@@ -336,8 +336,18 @@ too. The duty function assigns 3 instead of 2 in one branch (decompile
 line 578), the one taken when a local equal to 2 (**inferred**: the
 mode 2 of the table below, a pass in flight): if the ball's target is a
 player and a reach-time comparison with a game constant (`0xa8578`
-index `0x5a8`) holds, he gets 2, otherwise 3. So a receiver in mode 2
-can be sent after the ball with duty 3 as well as 2. The 17 roles own only a few
+index `0x5a8`) holds, he gets 2, otherwise 3. The duty array is
+zeroed at the start of every call and written whole to `+0x16dc`, and
+the mode is loaded from `MatchManager + 0x104d4` (**confirmed** in the
+decompile), so no duty carries over from the last call. In mode 2 the
+value 2 or 3 is stored once, at the collector's index (`0xb565c`, or
+`goto` the end after the 3), and nothing else in that mode gives a
+duty 2 or 3. So after `chase-nearest` makes a team-mate the collector,
+the receiver has no chase duty in mode 2 unless he is that team-mate
+(**inferred**: Ghidra's decompile of `0xb42f0`, not run in the game).
+The one swap left in that branch: when the collector is the claimant
+(`+0x103fc`'s player), he is replaced by the side's table player
+(`0x423c8`). The 17 roles own only a few
 plays between them (`0x24` and `0x25` for most, `6`, `0x22`, `0x12`,
 `0x13`, `0x14`), none of them `0x26`, which they all take over from.
 
@@ -617,12 +627,13 @@ below was checked by a second reader (**empirical**).
   runs during a pass is not traced. What the sites of the header's named
   receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
   that were read only at the surface do (the markers, `FreeRunning`,
-  `SideChange`, the other plays and roles), and whether anything keeps
-  the receiver running after `chase-nearest` sends a team-mate: duty 3
-  also starts `PlayFollowBall`, so the check is whether the receiver can
-  be given duty 3 once a team-mate has duty 2. Other code loads `0x26`
-  as a play id or a role id (the free-kick and corner plays, `SideAttack`
-  and others) and was not sorted. What
+  `SideChange`, the other plays and roles). In the duty function, mode 2
+  gives duty 2 or 3 only to the collector, so nothing there keeps the
+  receiver running after `chase-nearest` sends a team-mate (read in
+  Ghidra, not seen in the game); modes 1, 3 and 4 give duties to more
+  players and were not read for what they do with the receiver. Other
+  code loads `0x26` as a play id or a role id (the free-kick and corner
+  plays, `SideAttack` and others) and was not sorted. What
   the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
 
 ## Checking the claims
