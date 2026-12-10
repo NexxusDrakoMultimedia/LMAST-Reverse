@@ -192,6 +192,69 @@ player to kick the ball. No comparison of a side frame with world
 coordinates was found in this code, so the wrong-side chase follows
 from the duty rule alone.
 
+### Who else reads the named receiver
+
+The duty function is not the only reader. Searching the whole
+disassembly of `GAMEPRG.REL` for loads from the header (the word at
+`GAMEPRG + 0x249058`) and following the register, then keeping the
+reads of `+0x14` that go on to the player test (`sltiu 0xb`), finds 75
+sites in 71 functions (**empirical**: the search follows registers in a
+straight line and ignores branches; the two helpers and three sites
+named below were read in full, **confirmed**). The class names are the
+nearest earlier method of a vtable, so they are approximate.
+
+Most sites are copies of one accessor, "the player the ball is going
+to": the holder at `+0xc` when that is a player, else the named
+receiver at `+0x14` when that is a player, else `+0x18` (**confirmed**
+at the helpers `0x118ed0`, which returns 1 when that player differs
+from the one passed in (and 0 when `0xa9e20` says so, not read), and
+the start of `0x118f78`). 65 sites check
+the holder first. The other 10 take the named receiver first:
+
+| Site | Where |
+|---|---|
+| `0xb4390` | the duty function, the one `chase-nearest` changes |
+| `0xf58c0` | the case of a jump table on the mode at `+0x104d4` in `0xf5728` (a phase function) |
+| `0x1057a0`, `0x105f34` | `PlayCKKick`, `PlayFKKick` |
+| `0x106e78`, `0x107284`, `0x107394`, `0x1086ac`, `0x108928` | the set-piece attack and its receivers |
+| `0x128a14` | `RoleCombination` |
+
+All 75 sites by group:
+
+| Group | Sites |
+|---|---|
+| `PlayerAI`, the duty and assignment code (16) | `0x9af80`, `0xa258c`, `0xa82c8`, `0xaaedc`, `0xabb98`, `0xadb54`, `0xae9a8`, `0xaefc8`, `0xb048c`, `0xb0dd0`, `0xb1bb8`, `0xb1f74`, `0xb2048`, `0xb2c48`, `0xb4390`, `0xbb498` |
+| Phases (2) | `0xf58c0`, `0xf6be0` |
+| Plays (13) | `0xf8348`, `0xf8acc`, `0xfe8c4` (`PlayMarkAssist`), `0x10439c` (`PlayPerformance`), the seven set-piece sites above, `0x10a2c0` (`CPlayBookData`), `0x10d62c` (`PlayEffector`) |
+| Roles (19) | `0x1158e8`, `0x115a10` (`Role`), `0x118f24`, `0x118ff4` (the two helpers), `0x11cb7c` (ball-carrier marker), `0x11d6f0`, `0x11db88` (`RoleSupporter`), `0x11f1e0`, `0x11f3cc`, `0x11fe74`, `0x11fec0`, `0x1202cc` (`RoleMarker`), `0x120fe0` (space marking), `0x1227ec` (goalkeeper kicker), `0x122f54`, `0x123404` (the SA and SC attackers), `0x124390` (dribble cover), `0x124e14` (`RolePassAndGo`), `0x128a14` (`RoleCombination`) |
+| Team movement (14) | `FreeRunning` `0x132f88`, `0x134768`, `0x13533c`, `0x135420`; `SideAttack` `0x135f90`, `0x1361cc`, `0x136384`, `0x13646c`, `0x136d00`, `0x136fa0`, `0x1370d0`, `0x138404`; `SideChange` `0x139a90`, `0x139c2c` |
+| Not decisions in play (11) | `0x45ccc` (a catch-up check), `0x15231c` (`CameraTask`), `0x171420` (`PlayerManipulator`), `0x17c7f8`, `0x18380c`, `0x183898`, `0x183914`, `0x185fe4` (`SoundTask`), `0x1af6e4` (`TeamTask`), `0x1f686c` (`GM::CPlayerName`), `0x21de4c` (`CBallMotionSetData`) |
+
+What the two receiver-first sites outside the duty function do
+(**inferred**, read as far as the first branches):
+
+- `0xf58c0` takes the named receiver, else `+0x18`. When he is on
+  the other side from this player, it swaps in a player from a
+  per-side table (`0x423c8`). It then tests that player's position and
+  reach time (`0x41da8`, `0x41a28`) against the game's thresholds. This
+  reads like a team-level "who will get the ball" check for a phase
+  change, so after `chase-nearest` it still judges the receiver, not the
+  team-mate who goes for the ball.
+- `0x128a14` (`RoleCombination`, method at `0x128990`) has no holder
+  check. When the named receiver is this role's own player it runs a
+  timing test from `0x128a3c`. The combination's participant therefore
+  still acts as the receiver on his own, as the `chase-nearest`
+  description says.
+
+What it means for `chase-nearest`: while a pass is in flight there is no
+holder, so the 65 holder-first sites also resolve to the named receiver.
+That is consistent: they treat him as the intended target, not as the
+chaser. The sites that could clash are the ones that ask "am I the
+player the ball is going to" and then act on it, such as `PlayerAI`
+`0xb048c`, `0xb0dd0` and `0xb1bb8`, `RoleSupporter`, `SideAttack`,
+`PlayMarkAssist` and the helper `0x118ed0`. None of them was read for
+what the answer changes.
+
 ## Confirmed from the game code
 
 | Address | Symbol | What it shows |
@@ -219,6 +282,8 @@ from the duty rule alone.
 | `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
 | `0xb4550`–`0xb4598` | – | the collector's side and index are read from `$s5` alone, after every path |
 | `0x103ca8` | `PlayFollowBall` Think | steers to the ball's interception point |
+| `0x118ed0`, `0x118f78` | – | the "ball's target player" accessor: holder `+0xc`, else the named receiver `+0x14`, else `+0x18` |
+| `0xf58c0`, `0x128a14` | – | receiver-first readers outside the duty function: a phase check and `RoleCombination` |
 
 ## Editing
 
@@ -287,9 +352,10 @@ collector with the opponents' first player only, a running
 combination's participant may still chase on its own (`RoleCombination`
 checks `PlayFollowBall` at `0x1287e8`), and the choice is made afresh
 each time the duty function runs, so two players with times about 0.3
-apart could swap back and forth. Whether any other code reads the
-header's named receiver, so that he still goes for the ball, is not
-checked. The test is in
+apart could swap back and forth. 70 other functions read the header's
+named receiver and still see the receiver
+([below](#who-else-reads-the-named-receiver)); which of them send him
+after the ball is not checked. The test is in
 [`TESTING.md`](../TESTING.md#parameters).
 
 The other candidates, each to be tested in the game before it joins an
@@ -414,7 +480,9 @@ below was checked by a second reader (**empirical**).
 - Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
   look-ahead length in units.
 - What writes the header's named receiver (`+0x14`) and its fallback
-  `+0x18`; what duties 3 to 6 mean (6 looks like the goalkeeper's); the
+  `+0x18` (a register-tracked search found no store to either through
+  the header pointer, and the 28-byte records at `0x45928` to `0x459c0`
+  are not the header); what duties 3 to 6 mean (6 looks like the goalkeeper's); the
   steps inside the roles' shared Think helper `0x118a78` from duty 2 to
   `PlayFollowBall`.
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
@@ -422,9 +490,11 @@ below was checked by a second reader (**empirical**).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
   the ball, that short passes still reach their receiver, and that no
   two players swap the duty back and forth. How often the duty function
-  runs during a pass is not traced, nor whether any code besides it
-  reads the header's named receiver (`+0x14`), which would keep the
-  receiver running too.
+  runs during a pass is not traced. Which of the other 70 functions
+  that read the header's named receiver (`+0x14`,
+  [the list](#who-else-reads-the-named-receiver)) act on "I am the
+  player the ball is going to", and whether any of them keeps the
+  receiver running after `chase-nearest` sends a team-mate.
 
 ## Checking the claims
 
@@ -436,6 +506,19 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4dc4 48 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x22f20 32 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4420 16 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4550 16 --sles ISO/SLES_541.51
+```
+
+The readers of the named receiver (the list comes from searching the
+whole disassembly, `python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0 700000
+--sles ISO/SLES_541.51`, for loads at `-0x6fa8(...)`, the address
+`0x249058`):
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118ed0 48 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118f78 36 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf5728 110 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf58c0 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x128990 70 --sles ISO/SLES_541.51
 ```
 
 The view cones, the vision radius, the backward rule and the pitch
