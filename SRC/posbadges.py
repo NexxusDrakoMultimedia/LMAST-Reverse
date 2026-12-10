@@ -15,9 +15,6 @@ built (nothing drawn is stored in this repository):
   - the 19 position badges (rows y 37 and 55, cells of 24x18 from x 1; the
     letters fill an 11-row tile, x0+1 to x0+22, y0+1 to y0+11) at a 10 px
     cap height, 1 px apart, squeezed sideways to fit 22 px;
-  - a striker badge in the grey blank cell under GK (row 2, cell 0): the
-    slot's label (ST; BU in French, PU in Italian, AR in Spanish) over a
-    copy of the FW cell's green bar;
   - the six staff badges (row y 139: M AC PC GC YM SC in English);
   - the captain badge (CPT, CAP or KPT) and the five set-piece badges (PK,
     LFK, SFK, LCK, RCK in English) at a 12 px cap height, each slot's own
@@ -29,7 +26,9 @@ built (nothing drawn is stored in this repository):
     each retail digit: the same 12 rows (y 22 to 33, the same baseline and
     figure height), every digit's ink within the columns of the retail
     digit's ink in its cell, one sideways squeeze a row (0.79 for the
-    two-digit row) and one pen position a row (tabular figures).
+    two-digit row), and each digit centred on its own: its optical centre
+    (halfway between its ink box's centre and its ink's weighted centre) on
+    the row's middle retail one.
 
 Every new pixel takes a palette index the cell already uses, on the ramp
 from its background to its ink (for the digits, the navy ink's opacity
@@ -41,7 +40,7 @@ the drawing Nexxus preferred. On the Japanese release all seven packs hold
 the Japanese sheet (slot 0's), and each is redrawn with its labels.
 
 The switch also shows a player's database main position in detail on his
-detail page (badge_words: a 28-word routine at 0xebc80 in the LMASTER code
+detail page (badge_words: a 25-word routine at 0xebc80 in the LMASTER code
 segment replaces ConvertPositionType0 there, and the page draws icon type 3
 instead of 1). See DOC/ICON_SHEET.md for the sheet, its UV table and the
 icon types.
@@ -98,7 +97,7 @@ PINFO_POSITIONS = 0x1B4         # PlPinfo +0x1b4, +0x1b8, +0x1bc: the three data
 # Type 3 (UV group 5, from record 36): index -> badge, as the routine picks it.
 TYPE3_NAMES = {1: "FB", 3: "WB", 5: "SM", 7: "WG", 10: "GK", 11: "LSB", 12: "RSB", 13: "CB",
                14: "LWB", 15: "RWB", 16: "DM", 17: "LSM", 18: "RSM", 19: "AM", 20: "LWG",
-               21: "RWG", 23: "ST"}
+               21: "RWG", 22: "FW"}
 
 # --- the sheet -------------------------------------------------------------------
 
@@ -107,10 +106,7 @@ ROWS_Y = (37, 55)               # the two position rows' top edges
 STAFF_Y = 139                   # the staff row's top edge
 TILE_W, TILE_H = 22, 11         # a badge's letter tile: x0+1..x0+22, y0+1..y0+11
 RING_H = 13                     # the frame around a tile: y0..y0+12, x0..x0+23
-BLANK = (1, 55)                 # row 2, cell 0: the grey blank cell, the striker's badge
-FW_BAR = (74, 50)               # the FW cell's green bar (22x4), copied to the striker's
-STRIKER_BAR = (2, 68)
-BAR_W, BAR_H = 22, 4
+BLANK = (1, 55)                 # row 2, cell 0: the grey blank cell, left as retail
 
 # The captain and set-piece badges: (key, repainted rectangle, letter tile, kept
 # triangle box) with rectangles as (x, y, w, h). A corner kick's triangle keeps
@@ -132,41 +128,42 @@ SUPER = 16
 CAP, CAP_Q, TRACK, TOP_PAD = 10, 9, 1, 1        # badges; a label with a tail (Q) at 9 px
 BIG, SMALL, SP_PAD = 12, 9, 1                   # captain and set pieces
 
-# Labels per slot: the two position rows (row 2, cell 0 the new striker badge),
-# the staff row, then the captain and set pieces. Retail letters as each sheet
-# draws them (Spanish repeats CCD and LI, kept); in the special badges a
-# lower-case letter is a small capital. BU, PU and AR are Nexxus's choice
-# (2026-12-06).
+# Labels per slot: the two position rows (row 2, cell 0, None, is the blank
+# cell, left as retail: the game's text calls the forward FW, so the detail
+# page draws the FW badge, Nexxus's choice, 2026-12-10), the staff row, then
+# the captain and set pieces. Retail letters as each sheet draws them (Spanish
+# repeats CCD and LI, kept); in the special badges a lower-case letter is a
+# small capital.
 _SPECIAL_EN = {"captain": "CPT", "sfk": "Sfk", "lck": "LCK", "pk": "Pk", "lfk": "Lfk", "rck": "RCK"}
 _JAPANESE = {
     "rows": (("GK", "DF", "MF", "FW", "SB", "LSB", "RSB", "CB", "WB", "LWB"),
-             ("ST", "RWB", "DM", "SM", "LSM", "RSM", "OM", "WG", "LWG", "RWG")),
+             (None, "RWB", "DM", "SM", "LSM", "RSM", "OM", "WG", "LWG", "RWG")),
     "staff": ("M", "AC", "PC", "GC", "YM", "SC"),
     "special": dict(_SPECIAL_EN, captain="CAP")}
 _ENGLISH = {
     "rows": (("GK", "DF", "MF", "FW", "FB", "LSB", "RSB", "CB", "WB", "LWB"),
-             ("ST", "RWB", "DM", "SM", "LSM", "RSM", "AM", "WG", "LWG", "RWG")),
+             (None, "RWB", "DM", "SM", "LSM", "RSM", "AM", "WG", "LWG", "RWG")),
     "staff": ("M", "AC", "PC", "GC", "YM", "SC"),
     "special": _SPECIAL_EN}
 LABELS = {
     0: _JAPANESE, 1: _ENGLISH, 6: _ENGLISH,
     2: {"rows": (("GB", "DF", "MT", "AT", "AR", "AG", "AD", "AC", "AL", "ALG"),
-                 ("BU", "ALD", "MD", "ML", "MLG", "MLD", "MO", "AI", "AIG", "AID")),
+                 (None, "ALD", "MD", "ML", "MLG", "MLD", "MO", "AI", "AIG", "AID")),
         "staff": ("M", "EA", "EP", "EG", "EJ", "RC"),
         "special": {"captain": "CPT", "sfk": "cfC", "lck": "TCG", "pk": "Py", "lfk": "cfL",
                     "rck": "TCD"}},
     3: {"rows": (("TW", "AW", "MF", "AG", "AV", "LAV", "RAV", "IV", "FV", "LFV"),
-                 ("ST", "RFV", "DM", "SM", "LM", "RM", "OM", "FS", "LFS", "RFS")),
+                 (None, "RFV", "DM", "SM", "LM", "RM", "OM", "FS", "LFS", "RFS")),
         "staff": ("M", "AT", "PT", "TT", "JT", "SC"),
         "special": {"captain": "KPT", "sfk": "Kfs", "lck": "LES", "pk": "Em", "lfk": "Dfs",
                     "rck": "RES"}},
     4: {"rows": (("POR", "DIF", "CEN", "ATT", "T", "TS", "TD", "DC", "ES", "LDS"),
-                 ("PU", "LDD", "CD", "CE", "CES", "CED", "TQ", "A", "AS", "AD")),
+                 (None, "LDD", "CD", "CE", "CES", "CED", "TQ", "A", "AS", "AD")),
         "staff": ("A", "VA", "F", "AP", "AG", "OS"),
         "special": {"captain": "CAP", "sfk": "pC", "lck": "CAS", "pk": "cR", "lfk": "pL",
                     "rck": "CAD"}},
     5: {"rows": (("POR", "DEF", "MED", "DEL", "DC", "DCI", "DCD", "CEN", "LI", "LII"),
-                 ("AR", "LID", "CCD", "CCL", "CCI", "CCD", "CCO", "L", "LI", "LD")),
+                 (None, "LID", "CCD", "CCL", "CCI", "CCD", "CCO", "L", "LI", "LD")),
         "staff": ("E", "A", "F", "EP", "EJ", "OJ"),
         "special": {"captain": "CAP", "sfk": "tlC", "lck": "CI", "pk": "Pen", "lfk": "Tll",
                     "rck": "CD"}},
@@ -184,7 +181,8 @@ def badge_cells(slot, jp=False):
     out = []
     for r, row in enumerate(lab["rows"]):
         for k, text in enumerate(row):
-            out.append((1 + CELL * k, ROWS_Y[r], text))
+            if text is not None:
+                out.append((1 + CELL * k, ROWS_Y[r], text))
     for k, text in enumerate(lab["staff"]):
         out.append((1 + CELL * k, STAFF_Y, text))
     return out
@@ -300,6 +298,31 @@ def ink_box(idx, pal, x0, y0, w, h):
             min(p[1] for p in pts), max(p[1] for p in pts))
 
 
+def optical_centre(idx, pal, x0, y0, w, h, box):
+    """Where a cell's ink looks centred, in pixels from the cell's left edge: halfway
+    between its ink box's centre and its opacity-weighted centre (a 4, its stem on the
+    right, looks right of its box's centre)."""
+    tot = mom = 0.0
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            a = pal[idx[y * SIZE + x]][3]
+            tot += a
+            mom += a * (x - x0 + 0.5)
+    return ((box[0] + box[1] + 1) / 2 - x0 + mom / tot) / 2
+
+
+def _coverage_centre(img):
+    """The optical centre of an 8-bit coverage picture, in its own pixels from its left
+    edge, by optical_centre's rule (the picture is the ink's box)."""
+    px = img.load()
+    tot = mom = 0.0
+    for y in range(img.height):
+        for x in range(img.width):
+            tot += px[x, y]
+            mom += px[x, y] * (x + 0.5)
+    return (img.width / 2 + (mom / tot if tot else img.width / 2)) / 2
+
+
 def _digit_glyph(face, weight, ch):
     """(image, left, top): the ink of digit `ch` at the font's size, `left`
     and `top` its offset from the pen at the baseline."""
@@ -316,19 +339,22 @@ def _digit_glyph(face, weight, ch):
 def render_digits(face, row, boxes):
     """{digit: (coverage, info)} for one row: each digit as an 8-bit coverage
     picture of its whole cell, `boxes` {digit: (x0, y0, w, h, ink box)} the
-    retail cells and their ink. The digits share one height (the retail
-    digits' rows), one baseline (under their lowest row) and one sideways
-    squeeze, the largest that keeps every digit within its retail ink's
-    columns; they share one pen position (the font's figures are tabular),
-    centred on the retail ink, and a digit that would still leave its retail
-    columns is moved inside them. Each then moves by under half a pixel to
-    where its stems land most squarely on pixel columns. `info` is (ink
-    width in pixels, squeeze, ink lost outside the retail rows in pixels)."""
+    retail cells, their ink and its optical centre. The digits share one
+    height (the retail digits' rows), one baseline (under their lowest row)
+    and one sideways squeeze, the largest that keeps every digit within its
+    retail ink's columns. Each digit is centred on its own: its optical
+    centre (optical_centre's rule) goes to the row's middle retail optical
+    centre, since a one-digit number stands alone in its badge and a font's
+    tabular pen position left Roboto's 4 a pixel and a half right (Nexxus's
+    report, 2026-12-10); a digit that would leave its retail columns is
+    moved inside them. Each then moves by under half a pixel to where its
+    stems land most squarely on pixel columns. `info` is (ink width in
+    pixels, squeeze, ink lost outside the retail rows in pixels)."""
     from PIL import Image
     S = SUPER
     weight = DIGIT_WEIGHT[row]
     any_box = next(iter(boxes.values()))
-    x_c, y_c = any_box[0], any_box[1]
+    y_c = any_box[1]
     top = min(b[4][2] for b in boxes.values()) - y_c
     bottom = max(b[4][3] for b in boxes.values()) - y_c + 1       # the baseline
     flat = _digit_glyph(face, weight, "7")                        # a flat top: the figure height
@@ -336,21 +362,16 @@ def render_digits(face, row, boxes):
     glyphs = {d: _digit_glyph(face, weight, str(d)) for d in boxes}
     widths = {d: g[0].width * scale for d, g in glyphs.items()}
     sx = min(1.0, min((b[4][1] - b[4][0] + 1) * S / widths[d] for d, b in boxes.items()))
-    # One pen position: the row's ink centred on the retail ink of the row.
-    lefts = {d: g[1] * scale * sx for d, g in glyphs.items()}
-    new_l = min(lefts.values())
-    new_r = max(lefts[d] + widths[d] * sx for d in boxes)
-    old_l = min(b[4][0] for b in boxes.values()) - x_c
-    old_r = max(b[4][1] for b in boxes.values()) - x_c + 1
-    pen = (old_l + old_r) * S / 2 - (new_l + new_r) / 2
+    centres = sorted(b[5] for b in boxes.values())
+    target = centres[len(centres) // 2] * S                       # the row's middle retail centre
     out = {}
-    for d, (x0, y0, w, h, ink) in boxes.items():
+    for d, (x0, y0, w, h, ink, _) in boxes.items():
         img, _, gtop = glyphs[d]
         gw = max(1, round(img.width * scale * sx))
         gh = max(1, round(img.height * scale))
         g = img.resize((gw, gh), Image.LANCZOS)
         lo, hi = (ink[0] - x0) * S, (ink[1] - x0 + 1) * S - gw
-        want = min(max(round(pen + lefts[d]), lo), max(lo, hi))
+        want = min(max(round(target - _coverage_centre(g)), lo), max(lo, hi))
         gy = bottom * S + round(gtop * scale)
         best = None
         for off in range(want - S // 2, want + S // 2 + 1):
@@ -404,9 +425,9 @@ def draw_digits(idx, old, pal, face, report):
                 box = ink_box(old, pal, x0, y0, w, h)
                 if box is None:
                     raise ValueError("the %s-digit cell of %d is empty" % (row, d))
-                boxes[d] = (x0, y0, w, h, box)
+                boxes[d] = (x0, y0, w, h, box, optical_centre(old, pal, x0, y0, w, h, box))
         drawn = render_digits(face, row, boxes)
-        for d, (x0, y0, w, h, box) in boxes.items():
+        for d, (x0, y0, w, h, box, _) in boxes.items():
             reg = _rect(x0, y0, w, h)
             bg = collections.Counter(old[y * SIZE + x] for x, y in reg).most_common(1)[0][0]
             ramp = _alpha_ramp(pal, old, regs, ink_rgb, bg)
@@ -455,14 +476,13 @@ def _paint(idx, cov, x0, y0, ramp):
 
 
 def changed_mask(slot, jp=False):
-    """Every pixel the redraw may change: the badges' tiles and frames, the
-    striker's bar and the special badges' rectangles (their triangles too,
+    """Every pixel the redraw may change: the badges' tiles and frames and
+    the special badges' rectangles (their triangles too,
     which keep their colours)."""
     m = set()
     for x0, y0, _ in badge_cells(slot, jp):
         m.update(_rect(x0 + 1, y0 + 1, TILE_W, TILE_H))
         m.update(_ring(x0, y0))
-    m.update(_rect(STRIKER_BAR[0], STRIKER_BAR[1], BAR_W, BAR_H))
     for _, r, _, _ in SPECIAL:
         m.update(_rect(*r))
     for _, _, x0, y0, w, h in digit_cells():
@@ -500,10 +520,6 @@ def draw_sheet(blob, slot, face, jp=False, report=None, digits=None):
         cov, sx, lost = render(face, text, TILE_W, TILE_H, cap, cap, TOP_PAD)
         _paint(idx, cov, x0 + 1, y0 + 1, ramp)
         report.append((text, sx, lost))
-    for y in range(BAR_H):                      # the striker's bar: the FW cell's
-        for x in range(BAR_W):
-            idx[(STRIKER_BAR[1] + y) * SIZE + STRIKER_BAR[0] + x] = \
-                old[(FW_BAR[1] + y) * SIZE + FW_BAR[0] + x]
 
     # The captain and the set pieces: each cell's own background, the ink of
     # its kind (yellow captain, green set pieces).
@@ -574,8 +590,8 @@ def badge_words(epos=APOS2EPOS, side=APOS2SIDE):
     ConvertPositionType0(IconData *a0, PlPinfo *a1): IconData +0 takes the
     type 3 index of the player's main position (+0x1b4): 1, 3, 5 or 7 (FB,
     WB, SM, WG) when the second or third position (+0x1b8, +0x1bc) is the
-    same kind on the other side, 23 (the striker) for FW, else the position
-    + 10 (GK 10 ... RWG 21; GK for 13 or anything out of range, as retail's
+    same kind on the other side, else the position + 10 (GK 10 ... RWG 21,
+    FW 22; GK for 13 or anything out of range, as retail's
     Apos2Pos). A leaf: it writes IconData +0 only and changes v0, v1 and a2.
     `epos` and `side` are the build's Apos2Epos and Apos2Side tables."""
     V0, V1, A0, A1, A2, RA = 2, 3, 4, 5, 6, 31
@@ -607,9 +623,6 @@ def badge_words(epos=APOS2EPOS, side=APOS2SIDE):
         "none",
         ("i", 0x09, 0, V0, 0),              # addiu v0, zero, 0: as GK
         "single",
-        ("i", 0x0E, V0, V1, 12),            # xori  v1, v0, 12
-        ("i", 0x0B, V1, V1, 1),             # sltiu v1, v1, 1
-        ("r", 0x21, V0, V1, V0),            # addu  v0, v0, v1: FW 12 -> 13
         ("i", 0x09, V0, V0, 10),            # addiu v0, v0, 10
         ("r", 0x08, RA, 0, 0),              # jr    ra
         ("i", 0x2B, A0, V0, 0),             # sw    v0, 0(a0)
@@ -648,7 +661,7 @@ def model(main, second, third, epos, side):
         other = main + 1 if side[main] == 1 else main - 1
         if other in (second, third):
             return epos[main]
-    return main + 10 + (main == 12)
+    return main + 10
 
 
 # --- commands -------------------------------------------------------------------

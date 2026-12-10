@@ -966,7 +966,7 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
 - [ ] *Short.* The player's detail page: a player who plays one side
       shows LSB, RSB, LWB, RWB, LSM, RSM, LWG or RWG; one whose positions
       hold both sides of his main position shows FB, WB, SM or WG; a
-      striker shows ST over a green bar; GK, CB, DM and AM show their own
+      forward shows FW; GK, CB, DM and AM show their own
       badge. Note any player whose badge doesn't match his positions.
 - [ ] *Short.* The squad, transfer and scout lists still show GK, DF, MF
       and FW, in the new letters, and nothing looks out of place around
@@ -980,11 +980,7 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
       badges' small triangles kept.
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
-      as TQ. Say whether BU (French), PU (Italian) and AR (Spanish) read
-      as a striker to a speaker.
-- [ ] No screen that showed the grey blank badge before now shows the
-      striker badge (it would mean records 35, 45 or 59 are drawn
-      somewhere else; [`ICON_SHEET.md`](DOC/ICON_SHEET.md#still-unknown)).
+      as TQ.
 - [ ] The tactics screen in a match (it reads the `PRELOAD` copies)
       shows the new letters.
 - [ ] *Short.* A Japanese disc: build it with `python SRC/patch_disc.py

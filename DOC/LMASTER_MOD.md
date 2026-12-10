@@ -2560,8 +2560,7 @@ Condensed, the face of
 modern-font, and shows a player's main position in detail on his
 detail page (Nexxus's idea and choices, 2026-12-06). The sheet, its
 cells and how the game picks a badge are in
-[`ICON_SHEET.md`](ICON_SHEET.md). It is one switch because the striker
-badge the detail page draws only exists on the redrawn sheet.
+[`ICON_SHEET.md`](ICON_SHEET.md).
 
 ```bash
 python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "RobotoCondensed[wght].ttf" --copies --dat DAT
@@ -2581,17 +2580,18 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   the number badge draws (the one-digit row and the two-digit row) in
   Roboto Condensed at weights 700 and 600, each strictly inside its
   retail digit: the same rows, baseline and figure height, ink no wider
-  than the retail digit's and within its columns, one squeeze and one
-  pen position a row (tabular figures), so the numbers keep their
-  spacing on screen. The cells keep their background and the navy ink's
+  than the retail digit's and within its columns, one squeeze a row,
+  and each digit centred on its own in its cell (a lone 4 sat right of
+  centre with the font's own spacing; Nexxus's report, 2026-12-10). The cells keep their background and the navy ink's
   opacity ramp
   ([`ICON_SHEET.md`](ICON_SHEET.md#the-number-badge)).
-- **The striker badge**: the grey blank cell under GK gets the slot's
-  striker label over a copy of the FW cell's green bar: ST in English,
-  German and Japanese, BU in French, PU in Italian, AR in Spanish
-  (Nexxus's choice, 2026-12-06). The broad FW badge stays FW.
+- **The forward stays FW.** A forward's detail page shows the FW
+  badge, and the grey blank cell under GK stays as it is. The game's
+  text calls the position FW throughout (Nexxus's choice, 2026-12-10;
+  until then the switch drew a striker badge, ST, BU, PU or AR, in
+  the blank cell).
 - **The detail page** draws the badge as icon type 3 instead of type 1,
-  filled by a 28-word routine at `0xebc80` (`CAVE + 0xBC80`, in place
+  filled by a 25-word routine at `0xebc80` (`CAVE + 0xBC80`, in place
   of `ConvertPositionType0`). From the player's three database positions
   (`PlPinfo +0x1b4`, `+0x1b8`, `+0x1bc`, Nexxus's choice: the main
   position, not the current role at `+4`):
@@ -2607,7 +2607,7 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-badges --font "
   | LSM or RSM alone, both sides | LSM, RSM, SM | 1,290, 1,274, 544 | 1,319, 1,305, 542 |
   | AM | AM | 1,957 | 1,990 |
   | LWG or RWG alone, both sides | LWG, RWG, WG | 658, 670, 483 | 669, 668, 480 |
-  | FW | the striker badge | 4,369 | 4,431 |
+  | FW | FW | 4,369 | 4,431 |
   | none (13) or out of range | GK, as retail | 0 | 0 |
 
   Only the detail page changes which badge it draws. Every other

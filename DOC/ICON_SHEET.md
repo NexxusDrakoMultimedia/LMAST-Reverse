@@ -151,17 +151,17 @@ palette), and the Japanese sheets are slot 0's.
   and (232,140) (the corners, each with a small triangle in a corner of
   its cell).
 
-The labels each slot draws (row 2, cell 0 is the blank cell in retail;
-the striker label is what `modern-badges` draws there):
+The labels each slot draws (row 2, cell 0 is the blank cell, which
+`modern-badges` leaves as it is):
 
 | Slot | Row 1 | Row 2 | Staff | Captain, set pieces |
 |---|---|---|---|---|
-| 0 Japanese (every Japanese slot) | GK DF MF FW SB LSB RSB CB WB LWB | (ST) RWB DM SM LSM RSM OM WG LWG RWG | M AC PC GC YM SC | CAP, SFK LCK PK LFK RCK |
-| 1 English, 6 Dutch | GK DF MF FW FB LSB RSB CB WB LWB | (ST) RWB DM SM LSM RSM AM WG LWG RWG | M AC PC GC YM SC | CPT, SFK LCK PK LFK RCK |
-| 2 French | GB DF MT AT AR AG AD AC AL ALG | (BU) ALD MD ML MLG MLD MO AI AIG AID | M EA EP EG EJ RC | CPT, CFC TCG PY CFL TCD |
-| 3 German | TW AW MF AG AV LAV RAV IV FV LFV | (ST) RFV DM SM LM RM OM FS LFS RFS | M AT PT TT JT SC | KPT, KFS LES EM DFS RES |
-| 4 Italian | POR DIF CEN ATT T TS TD DC ES LDS | (PU) LDD CD CE CES CED TQ A AS AD | A VA F AP AG OS | CAP, PC CAS CR PL CAD |
-| 5 Spanish | POR DEF MED DEL DC DCI DCD CEN LI LII | (AR) LID CCD CCL CCI CCD CCO L LI LD | E A F EP EJ OJ | CAP, TLC CI PEN TLL CD |
+| 0 Japanese (every Japanese slot) | GK DF MF FW SB LSB RSB CB WB LWB | (blank) RWB DM SM LSM RSM OM WG LWG RWG | M AC PC GC YM SC | CAP, SFK LCK PK LFK RCK |
+| 1 English, 6 Dutch | GK DF MF FW FB LSB RSB CB WB LWB | (blank) RWB DM SM LSM RSM AM WG LWG RWG | M AC PC GC YM SC | CPT, SFK LCK PK LFK RCK |
+| 2 French | GB DF MT AT AR AG AD AC AL ALG | (blank) ALD MD ML MLG MLD MO AI AIG AID | M EA EP EG EJ RC | CPT, CFC TCG PY CFL TCD |
+| 3 German | TW AW MF AG AV LAV RAV IV FV LFV | (blank) RFV DM SM LM RM OM FS LFS RFS | M AT PT TT JT SC | KPT, KFS LES EM DFS RES |
+| 4 Italian | POR DIF CEN ATT T TS TD DC ES LDS | (blank) LDD CD CE CES CED TQ A AS AD | A VA F AP AG OS | CAP, PC CAS CR PL CAD |
+| 5 Spanish | POR DEF MED DEL DC DCI DCD CEN LI LII | (blank) LID CCD CCL CCI CCD CCO L LI LD | E A F EP EJ OJ | CAP, TLC CI PEN TLL CD |
 
 The set-piece labels are in the order SFK, LCK, PK, LFK, RCK of the
 English sheet. Some of their letters are small capitals (`Sfk`, `Pk`,
@@ -199,10 +199,8 @@ On the Japanese release `gamever.py` finds these at `0x28255c`
 the one writer. `posbadges.py` draws the sheets from a font file given
 when the disc is built (no drawn picture is in this repository):
 
-- It redraws the letters of the 19 position badges, the striker badge
-  in the blank cell (with a copy of the FW cell's green bar, x 74 to 95,
-  y 50 to 53, at x 2 to 23, y 68 to 71), the six staff badges, the
-  captain badge and the five set-piece badges, in Roboto Condensed at
+- It redraws the letters of the 19 position badges, the six staff
+  badges, the captain badge and the five set-piece badges, in Roboto Condensed at
   weight 800, supersampled 16 times. The badges have a 10 px cap height
   (9 px for a label with Q), 1 px between letters; the captain and the
   set pieces 12 px capitals and 9 px small capitals. A label is squeezed
@@ -227,14 +225,20 @@ when the disc is built (no drawn picture is in this repository):
   ink within the columns of the retail digit's ink in its cell, and no
   pixel outside the cell. A row shares one sideways squeeze (the largest
   that keeps every digit inside its retail columns: 1.00 for the
-  one-digit row, 0.79 for the two-digit row) and one pen position (the
-  font's figures are tabular), centred on the row's retail ink; a digit
-  that would still leave its retail columns moves inside them, then each
-  moves by under half a pixel to where its stems land most squarely on
-  pixel columns. The weights, 700 for the one-digit row and 600 for the
+  one-digit row, 0.79 for the two-digit row). Each digit is centred on
+  its own: its optical centre, halfway between its ink box's centre and
+  its ink's opacity-weighted centre, goes to the row's middle retail
+  optical centre. A one-digit number stands alone in its badge, and a
+  shared pen position (the font's tabular figures) left the 4, whose
+  stem is on the right, 1.7 px right of the cell's centre by weight
+  against retail's 0.6 (Nexxus's report, 2026-12-10, a 4 off centre on
+  the Tactics screen); centred on its own it is at 0.8. A digit that
+  would leave its retail columns moves inside them, then each moves by
+  under half a pixel to where its stems land most squarely on pixel
+  columns. The weights, 700 for the one-digit row and 600 for the
   two-digit row, keep the rows' total ink within 1% and 6% of retail's
   (500 matches the two-digit row's but reads thinner). New ink widths:
-  8 px (1: 5 px) against retail's 8 or 9, and 6 px (1: 4 px) against
+  8 px (1: 5 px; 4: 9 px) against retail's 8 or 9, and 6 px (1: 4 px) against
   retail's 6 and 4. A cell keeps its background index, and its ink takes
   the navy opacity ramp the digit cells already use, so there is no
   outline or shadow to keep.
@@ -260,19 +264,15 @@ Nothing yet: the checks are in [`TESTING.md`](../TESTING.md).
 
 ## Still unknown
 
-- Whether anything draws records 35, 45 or 59 (the blank cell, which
-  `modern-badges` turns into the striker badge) other than the detail
-  page's new badge. A scan of the code's icon calls found none: a scan,
-  not a proof. The one call left untraced is `GAMEPRG.REL 0x200620`,
-  which draws type 1 with an index read from an object (`+0xa8 + 8`);
-  virtual calls to the icon manager's `Entry` are not all enumerated
-  either.
+- Whether anything draws records 35, 45 or 59 (the blank cell). A
+  scan of the code's icon calls found none: a scan, not a proof. The
+  one call left untraced is `GAMEPRG.REL 0x200620`, which draws type 1
+  with an index read from an object (`+0xa8 + 8`); virtual calls to the
+  icon manager's `Entry` are not all enumerated either.
 - Which screens draw types 2 and 3, and which draw the captain and
   set-piece records.
 - Which staff job shows which staff badge on screen (`ConvertStaff`
   gives the index; the cell order comes from the UV table).
-- Whether BU, PU and AR read as the striker in French, Italian and
-  Spanish (Nexxus's choice, 2026-12-06, unchecked by a speaker).
 - What entry 0 of each `GP_ICON<n>.CSP` holds in detail.
 - Which screens draw the number badge (type 0), what the squares of
   group 0 (records 0 to 6) and their `+4` values mean on screen, and

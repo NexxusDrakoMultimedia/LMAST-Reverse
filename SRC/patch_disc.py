@@ -7834,8 +7834,8 @@ def plan_title_banner(f, img, adopted=()):
 # modern-badges (LMASTER classic, full and max, the graphics group; Nexxus's idea and choices,
 # 2026-12-06; posbadges.py, DOC/LMASTER_MOD.md#modern-badges, DOC/ICON_SHEET.md): the
 # position, staff, captain and set-piece badges of the icon sheet (CSE/GP_ICON<n>.CSP entry
-# 1, with PRELOAD copies, so --copies) redrawn in modern-font's face (--font), a striker
-# badge in the sheet's blank cell, and the player's detail page showing his database main
+# 1, with PRELOAD copies, so --copies) redrawn in modern-font's face (--font), and the
+# player's detail page showing his database main
 # position in detail: Detail_DrawPositionIconCB draws icon type 3 instead of 1, and
 # CDetailManager::ConvertPlayer calls the routine at BADGE_CAVE instead of
 # ConvertPositionType0. Both releases (the Japanese one through gamever).
@@ -8401,9 +8401,9 @@ SWITCHES = (
     ("modern-font", plan_modern_font, [SLES_FILE, FONT_FILE],
      "Graphics: the game's main text in Roboto Condensed (PAL release; needs --font <file>)"),
     ("modern-badges", plan_modern_badges, [SLES_FILE] + BADGE_PACKS,
-     "Graphics: the position, staff, captain and set-piece badges in Roboto Condensed, a "
-     "striker badge (ST), and the player's detail page showing his database main position "
-     "in detail (LSB, RWB ...; FB, WB, SM or WG when he plays both sides; ST for a forward) "
+     "Graphics: the position, staff, captain and set-piece badges in Roboto Condensed, "
+     "and the player's detail page showing his database main position "
+     "in detail (LSB, RWB ...; FB, WB, SM or WG when he plays both sides) "
      "(PAL and Japanese release; needs --font <file>, --copies and --dat)"),
     ("wide-money", plan_wide_money, [SLES_FILE],
      "Graphics: money shows up to 12 digits in euros and pounds (999,999,999,999, "
