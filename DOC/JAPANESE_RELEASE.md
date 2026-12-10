@@ -91,8 +91,9 @@ the Japanese disc):
 
 `patch_disc.py patch` takes the Japanese image, with every switch, so
 LMASTER lite, classic, full and max build for it (classic, full and max
-with `--copies --dat DAT_JP`; the modern font and the retail text fixes leave the release
-alone with a note). `third-tier` is ported, its rules text in need of a
+with `--copies --dat DAT_JP`; `modern-font`, `nexxus-sponsors`,
+`import-legends` and the retail text fixes leave the release alone with
+a note). `third-tier` is ported, its rules text in need of a
 checker ([below](#the-third-tier-on-the-japanese-disc)).
 Every switch must work here before LMASTER 1.0.0 (Nexxus's choice,
 2026-11-01; [`TODO.md`](../TODO.md#the-lmaster-mod)).
@@ -140,7 +141,9 @@ own with the switches it needs):
 | `title-banner` | ported (2026-11-21): the release has one title pack, `CSE/SC_TITLEBG.CSP`, whose scene draws a stadium photograph with the logo band over it; the banner is drawn on the photograph (entry 3), in the sky at the top left, after folding its 40 least-used palette colours into their neighbours to make room ([`LMASTER_MOD.md`](LMASTER_MOD.md#title-banner)). The pack read back from a built disc equals `titlebanner.py`'s; not yet seen in the game |
 | `credits` | ported (2026-12-08): the release's roll is slot 0 of category 493, with its `END` at id 281 and 108 spare lines, and gets the same lines as PAL's six languages ([`CREDITS.md`](CREDITS.md)). The built disc's `MES.PAC` equals the one `credits.py` makes; not yet seen in the game |
 | `intro` | ported (2026-12-08): the release has the same seven `FC_EURO_LOGO` scenes, and each is redrawn from its own retail screens, so the Japanese slot keeps its SEGA logo and its three-line adidas wording. The LMASTER text is in English ([`LMASTER_MOD.md`](LMASTER_MOD.md#intro-screens)). Not yet seen in the game |
-| `modern-font` | nothing done, by Nexxus's choice (2026-11-13): the release draws language 0 from `FONT_ASCII` and `FONT_KANJI` ([`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)), and `patch_disc.py` notes it and leaves the release alone |
+| `modern-font` | nothing done yet: the release draws language 0 from `FONT_ASCII` and `FONT_KANJI` ([`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)), and `patch_disc.py` notes it and leaves the release alone. It is to work here before LMASTER 1.0.0, with Noto Sans JP for the kana and kanji, which Roboto Condensed lacks (Nexxus's choices, 2026-12-10; [`LMASTER_MOD.md`](LMASTER_MOD.md#modern-font)) |
+| `nexxus-sponsors` | nothing done yet: the release's logo packs already hold 233 logos (entry 232 its own `sup_901`), so its ids need a design of their own; `patch_disc.py` notes it and leaves the release alone. It is to work here before LMASTER 1.0.0 (Nexxus's choice, 2026-12-10; [`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)) |
+| `import-legends` | nothing to do: the release has no Virtua Pro Football import ([`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players)) |
 | `retail-text` | nothing done: the fixes are to PAL's text |
 | the rest | the same bytes, at other addresses |
 
@@ -150,6 +153,17 @@ words, and the four below 14 are in `pwkUnkei_GetExpectSeat`, whose
 registers differ, and the merchandise table. A PAL disc patched with the
 same switches is byte for byte as before. No Japanese disc built with
 the other switches has been run in the game yet.
+
+The four editions build on the Redump image (2026-12-10, classic, full
+and max with `--copies --dat DAT_JP`), each without an error, the only
+switches skipped being `modern-font` and `nexxus-sponsors`:
+
+| Edition | Writes | Executable's PCSX2 CRC |
+|---|---|---|
+| lite | 3,084 | `7D5DFE9E` |
+| classic | 9,618 | `F9607D30` |
+| full | 13,088 (6 files moved to the end of `DATA.ISO`) | `37B5CA93` |
+| max | 14,205 (6 files moved) | `60F3DBD1` |
 
 The disc's UDF file system names the archive `Data.cvm` (PAL: `DATA.CVM`),
 so a patch that has to move files (a bigger `MES.PAC`) finds its UDF entry

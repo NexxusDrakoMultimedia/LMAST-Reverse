@@ -1972,7 +1972,9 @@ place (335 clubs and national teams, 8 nations, 36 stadiums). The
 game's own katakana for the unlicensed clubs, such as ﾊﾞｰﾐﾝｶﾞﾑ for
 Birmingham, is the model the draft follows. Nobody on the project
 reads Japanese, so the draft goes in as it is and stays until someone
-reports a mistake (Nexxus's choice, 2026-12-03): `realnames.py` reads it beside
+reports a mistake (Nexxus's choice, 2026-12-03); the Japanese editions'
+release notes will call the names a preview (Nexxus's choice,
+2026-12-10). `realnames.py` reads the draft beside
 `SRC/realnames.csv` and writes it into slot 0. A filled-in `correction`
 cell wins over the draft's name, and a row whose retail message no
 longer hashes to its `jah` (a name edited in the mod editor) is left as

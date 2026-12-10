@@ -41,11 +41,11 @@ assumes they are being done.
 1. **The LMASTER Mod: the switches on the Japanese release**, the one
    firm requirement for LMASTER 1.0.0. `python SRC/gamever.py check
    ISO_JP` finds every address the tools use (115, 2026-12-10), and
-   `intro`, `credits` and `modern-badges` have their Japanese paths.
-   Left: build LMASTER lite, classic, full and max on `ISO_JP` and read
-   what each switch does there; then `nexxus-sponsors` and
-   `modern-font`, which leave the Japanese release alone today and must
-   work there too (Nexxus's choice, 2026-12-10)
+   `intro`, `credits` and `modern-badges` have their Japanese paths, and
+   LMASTER lite, classic, full and max build there (2026-12-10). Left:
+   `nexxus-sponsors` and `modern-font`, which leave the Japanese release
+   alone today and must work there too (Nexxus's choice, 2026-12-10),
+   and a Japanese career played past the tutorial's playoffs
    ([the task](#the-lmaster-mod),
    [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
 2. **The LMASTER Mod: the text the switches add in English only**,
@@ -366,6 +366,21 @@ has nothing to change there (no VPF import); `modern-font` and
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release.
 
+- [ ] **distribute** The Japanese editions in LMASTER-Mod (Nexxus's
+      choice, 2026-12-10): LMASTER lite, classic, full and max for the
+      Japanese disc (SLPM-66316) beside the PAL ones, released once
+      `nexxus-sponsors` and `modern-font` work there (not as a preview).
+      The katakana real names (`real-names`, Claude's draft, unchecked)
+      go in labelled as a preview in the release notes, until a reader of
+      Japanese checks them (Nexxus's choice, 2026-12-10).
+      LMASTER-Mod's `release.toml` then names the Japanese disc and its
+      Redump hashes, `tools/build_release.py` builds and checks eight
+      patches (no widescreen patch for the Japanese disc, which
+      `PNACH/` doesn't have), and its README, CHANGELOG, `TESTING.md`
+      and `docs/RELEASING.md` cover both discs. All four editions build
+      on the Japanese disc (2026-12-10,
+      [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
+      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md))
 - [ ] **write** The text the LMASTER switches add in English only,
       before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): check which
       switches write English text without French, German, Italian and
