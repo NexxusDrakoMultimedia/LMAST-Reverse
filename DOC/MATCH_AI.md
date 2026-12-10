@@ -278,14 +278,36 @@ branch named, **inferred** for what it is for):
   is called from `0x122ffc` and `0x1230b8`, in `RoleSAAttacker`.
 - `PlayMarkAssist` `0xfe8c4` compares the target with a word it stored
   at play `+0x94` and sets a flag at `+0x98`; read only that far.
+- `RoleMarker` `0x11fe74` and `0x11fec0` (one site, holder first)
+  compare the target with the last kicker at header `+0x10`
+  (`0x11fedc`), which tells a receiver from the player who played the
+  ball. Read only that far.
+- `FreeRunning` `0x135420` acts only when the last kicker (`+0x10`) is
+  the player it was given, after a side test; `0x134768` and
+  `SideChange` `0x139a90` turn the target's position by side
+  (`0xa5b40`) as an input to the movement, and `0x139c2c` picks the
+  team's player list by side. Read at the surface.
+- `0x1287e8` (the check that `RoleCombination` runs on a participant) is
+  not a starter of the chase. It reads the play id in byte `+0x540` of
+  a player's record and answers 1 for `0x13`, `0x1a`, `0x26` to `0x28`
+  and `0x2a` to `0x2c`. That list includes `0x27`, which is
+  `PlayFollowBall` (**inferred**: the play table's set-up at `0x928f4`
+  registers vtable `0x255130`, the one after `PlayFollowBall`'s type
+  record, with id `0x27`).
 
-So none of the 13 sites read makes the named receiver go for the ball in
+The duty bytes themselves have one writer. The array at team `+0x16dc`
+(one byte per player, index × 4) is stored to only by the duty function
+(`0xb5adc`, the store at `0xb5afc`) and read through `0xb5c88`; the loop
+at `0xb5cb8` only reads it, for duty 5 (**confirmed**, from every
+reference to `+0x16dc` in the overlay). So no other reader of the named
+receiver can give a player duty 2, the duty that goes for the ball.
+
+So none of the sites read makes the named receiver go for the ball in
 open play against `chase-nearest`: they run for the other side, keep the
 team's shape around the receiver, or ignore him in ball state 0. What
-stays unchecked is the rest (the markers, `FreeRunning`, `SideChange`
-and the other plays and roles). The one known place that can still send
-the named receiver after the ball is the combination participant
-(`RoleCombination`, `0x1287e8`).
+stays unchecked is how plays other than the duty-2 follow are started:
+`RoleCombination`'s participant acts on being the named receiver by
+itself (`0x128a14`), and the rest of the plays and roles were not read.
 
 ## Confirmed from the game code
 
@@ -524,10 +546,11 @@ below was checked by a second reader (**empirical**).
   two players swap the duty back and forth. How often the duty function
   runs during a pass is not traced. What the sites of the header's named
   receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
-  that were not read do (the markers, `FreeRunning`, `SideChange`, the
-  other plays and roles), and whether any of them keeps the receiver
-  running after `chase-nearest` sends a team-mate. What ball state
-  word `+0x4b98` of the record at header `+0xb1f0` is.
+  that were read only at the surface do (the markers, `FreeRunning`,
+  `SideChange`, the other plays and roles), and how a play such as
+  `PlayFollowBall` is started apart from duty 2: whether anything keeps
+  the receiver running after `chase-nearest` sends a team-mate. What
+  the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
 
 ## Checking the claims
 
@@ -556,6 +579,9 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb0430 100 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x135f40 60 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1158b0 40 --sles ISO/SLES_541.51
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118ed0
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1287e8 22 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5c88 14 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5ad0 12 --sles ISO/SLES_541.51
 ```
 
 The view cones, the vision radius, the backward rule and the pitch
