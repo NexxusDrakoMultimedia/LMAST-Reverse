@@ -337,9 +337,17 @@ and `0x165540`. The last stores the result in byte `+0x271` of the
 player record (`0x165548`), and that copy is read by the duty function
 itself (it keeps the last duty), by `0x41da8`, `0x1173b0`, the
 ball-mode setter `0x44708` (at `0x449e4`), `0x441f8`, `0xf7e00` and
-`0x2406e8`. The code of `0xf7e00` after the duty test uses MMI and VU
-instructions that the disassembler gets wrong (no R5900 mode), so what
-a duty-2 player does there was not read.
+`0x2406e8`. `0xf7e00` uses VU0 macro-mode and 128-bit instructions
+that `snr2.py` (Capstone, no R5900 mode) gets wrong, so it was read in
+Ghidra 12.2 with the Emotion Engine extension (language
+`r5900:LE:32:default`, the overlay image loaded raw at base 0).
+**Inferred** from that decompile: it fills a small state record and
+sets one flag bit (bit `0x26` of the play's word at `+0x10`) that is
+true by default. Duty 5 leaves it set. Duties 3, 4 and 6 clear it. For
+duty 2 it clears it when the ball's target is a player and an opposing
+player (the other side) whose cached duty `+0x271` is 2 or more would
+reach the ball sooner, by the reach-time test, so it reads as "can an
+opponent get there first", not as something that starts a chase.
 
 So none of the sites read makes the named receiver go for the ball in
 open play against `chase-nearest`: they run for the other side, keep the
