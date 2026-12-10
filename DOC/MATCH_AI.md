@@ -249,11 +249,43 @@ What the two receiver-first sites outside the duty function do
 What it means for `chase-nearest`: while a pass is in flight there is no
 holder, so the 65 holder-first sites also resolve to the named receiver.
 That is consistent: they treat him as the intended target, not as the
-chaser. The sites that could clash are the ones that ask "am I the
-player the ball is going to" and then act on it, such as `PlayerAI`
-`0xb048c`, `0xb0dd0` and `0xb1bb8`, `RoleSupporter`, `SideAttack`,
-`PlayMarkAssist` and the helper `0x118ed0`. None of them was read for
-what the answer changes.
+chaser. The candidates for a clash were read (**confirmed** for each
+branch named, **inferred** for what it is for):
+
+- `PlayerAI` `0xb048c`, `0xb0dd0` and `0xb1bb8` leave at once when the
+  target is on this player's own side (the side halfword at `+2` of the
+  target word against `0xa9d58`, `beq` to the exit at `0xb04d8`,
+  `0xb0e1c` and `0xb1c00`). They run for the opposing side only, so
+  they deal with the receiver as an opponent, which `chase-nearest`
+  does not change.
+- `SideAttack` `0x135f90` and `0x13646c` are the reverse: they skip
+  unless the target is on this side (`bne` at `0x135fdc` and
+  `0x1364b8`), ask a team object (the object at `+0x1708`, method
+  slot `0x24`) for a state of 2 or 3, then judge the target's reach time
+  (`0x41ca8`) and position. The side attack keeps planning around the
+  named receiver, whoever goes for the ball.
+- `RoleSupporter` `0x11d6f0` acts when the player it supports (role
+  `+0x274`) is the target, and `0x11db88` takes the target's reach
+  time (`0x41ca8`). Supporters keep supporting the receiver.
+- The role guard at `0x1158b0` (read at `0x1158e8`) tests "is this
+  player the target" only when the ball's state word (`+0x4b98` of the
+  record at header `+0xb1f0`, taken to be the ball) is 1 or 3. In states
+  0 and 2 it is true for every player. A pass kick sets ball state 0
+  (`0x22d00`), so this guard does not depend on the receiver while a
+  pass is in flight.
+- The accessor helper `0x118ed0` has no reference in the code or in any
+  vtable (`snr2.py xref` finds none), so it may never run. `0x118f78`
+  is called from `0x122ffc` and `0x1230b8`, in `RoleSAAttacker`.
+- `PlayMarkAssist` `0xfe8c4` compares the target with a word it stored
+  at play `+0x94` and sets a flag at `+0x98`; read only that far.
+
+So none of the 13 sites read makes the named receiver go for the ball in
+open play against `chase-nearest`: they run for the other side, keep the
+team's shape around the receiver, or ignore him in ball state 0. What
+stays unchecked is the rest (the markers, `FreeRunning`, `SideChange`
+and the other plays and roles). The one known place that can still send
+the named receiver after the ball is the combination participant
+(`RoleCombination`, `0x1287e8`).
 
 ## Confirmed from the game code
 
@@ -490,11 +522,12 @@ below was checked by a second reader (**empirical**).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
   the ball, that short passes still reach their receiver, and that no
   two players swap the duty back and forth. How often the duty function
-  runs during a pass is not traced. Which of the other 70 functions
-  that read the header's named receiver (`+0x14`,
-  [the list](#who-else-reads-the-named-receiver)) act on "I am the
-  player the ball is going to", and whether any of them keeps the
-  receiver running after `chase-nearest` sends a team-mate.
+  runs during a pass is not traced. What the sites of the header's named
+  receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
+  that were not read do (the markers, `FreeRunning`, `SideChange`, the
+  other plays and roles), and whether any of them keeps the receiver
+  running after `chase-nearest` sends a team-mate. What ball state
+  word `+0x4b98` of the record at header `+0xb1f0` is.
 
 ## Checking the claims
 
@@ -519,6 +552,10 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118f78 36 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf5728 110 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xf58c0 40 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x128990 70 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb0430 100 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x135f40 60 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1158b0 40 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118ed0
 ```
 
 The view cones, the vision radius, the backward rule and the pitch

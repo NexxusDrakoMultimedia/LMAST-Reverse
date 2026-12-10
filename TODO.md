@@ -44,8 +44,9 @@ assumes they are being done.
    `chase-nearest`, `through-balls` and `dribble-touchline`, in lite
    from 0.8.0, are seen in context and don't clash. Started 2026-12-10:
    the header's receiver (`+0x14`) has 75 readers, listed in
-   `MATCH_AI.md`; next, read the ones that act on "I am the player the
-   ball is going to". Start with the static reading; the
+   `MATCH_AI.md`; the 13 likeliest to clash are read and none does;
+   next, the markers, `FreeRunning` and `SideChange`. Start with the
+   static reading; the
    wrong-side receiver and the run-back bug need Nexxus's save states
    ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
@@ -567,8 +568,10 @@ are menu and data problems; the match bugs come after them.
       Those switches are in lite from 0.8.0 (Nexxus's choice,
       2026-12-08); the review comes after that release.
       It includes who else reads the header's named receiver (`+0x14`),
-      which `chase-nearest` leaves set: the 75 readers are listed
-      (2026-12-10); left is what each does with it, and who writes it
+      which `chase-nearest` leaves set: the 75 readers are listed and
+      the 13 likeliest to clash are read (2026-12-10); left is what the
+      markers, `FreeRunning`, `SideChange` and the rest do with it,
+      and who writes it
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 
