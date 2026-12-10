@@ -143,6 +143,21 @@ So the import skips steps 9 to 14: no legend check, no items and no
 club-rank factor. The player comes into the club as his VPF record
 gives him.
 
+The template cannot simply be run after step 8, because it writes to a
+different record from the one the import fills (Ghidra's reading of
+`0x2318`, `0x1a758`, `0x1d4e8`–`0x1d4f8` and `0x2828`–`0x2af0`,
+2026-12-10, **inferred** from the decompile). The legend check and
+template work on an object the module builds at start (the global at
+`0x24790`, `0x6c` bytes, made by `0x1a758`). Its first word points at
+the record the build fills, and `0x1d4f8` returns that pointer plus 4,
+which is the `PlPbase` `0x1ba58` writes into. The import never sets
+that pointer in steps 4 to 8: `GetEditPlayerData` fills the work's own
+`0x100`-byte block at `+0x1a4` (zeroed at `0x2398`), the memory card's
+edit-player record. So a legend for an imported player needs either
+the match run on the name in that block and the template written into
+the record the club receives, or a conversion between the two
+formats, and neither is traced yet.
+
 ### Who the legends are
 
 Rows 0–77 are real players: 4 goalkeepers, 19 defenders, 32
@@ -260,6 +275,11 @@ The other 98 legends haven't each been tried.
 
 ## Still unknown
 
+- Where an imported player's record becomes the `PlPbase` the club
+  receives, and which fields of the `0x100`-byte edit-player block
+  (the work's `+0x1a4`) correspond to the template's. This decides how
+  a legend can replace an imported player's stats
+  ([The editor's steps](#the-editors-steps)).
 - What the third hundred of names (9200–9299) is for: for the real
   players it repeats the surname, for the *Captain Tsubasa* rows it
   holds a third spelling.
