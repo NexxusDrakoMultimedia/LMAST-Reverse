@@ -956,13 +956,12 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
 - [ ] *Short.* The squad, transfer and scout lists still show GK, DF, MF
       and FW, in the new letters, and nothing looks out of place around
       them.
-- [ ] *Short.* The staff badges (the tactics policy screen and the staff
-      list): M, AC, PC, GC, YM and SC in the new letters, with their bars.
-      Say which job shows which badge.
-- [ ] *Short.* The captain badge (CPT) and the set-piece badges (PK, the
-      two free kicks, the two corners) where the team's set-piece takers
-      are chosen: the new letters, inside their badges, and the corner
-      badges' small triangles kept.
+- [ ] *Short.* Which staff job shows which staff badge (M, AC, PC, GC,
+      YM, SC) on the tactics policy screen or the staff list; the badges
+      themselves look right (Nexxus's report, 2026-12-10).
+- [ ] *Short.* The captain badge (CPT) where the team's captain is
+      chosen: the new letters, inside the badge. The set-piece badges
+      look right (Nexxus's report, 2026-12-10).
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
       as TQ.
