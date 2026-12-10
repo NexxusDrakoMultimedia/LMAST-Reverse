@@ -273,7 +273,8 @@ and records 60 to 65 that would make jobs 0 to 2 assistant coaches, 3
 the physical coach, 4 the goalkeeper coach, 5 the manager and 6 the
 youth manager (**inferred**: the code's indices against Nexxus's
 meanings, not each job seen on screen); `ConvertStaff` never gives
-index 5, the scout. The captain badge is still to see; the other
+index 5, the scout. The captain badge (CPT) looks right too
+(Nexxus's report). The other
 checks are in
 [`TESTING.md`](../TESTING.md#modern-badges).
 
