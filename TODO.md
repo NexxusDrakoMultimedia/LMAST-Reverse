@@ -532,7 +532,9 @@ are menu and data problems; the match bugs come after them.
 - [ ] **test** Who chases a pass: `--mod chase-nearest` (lite, in
       `match-fixes`) sends the team-mate who reaches a pass in flight
       0.3 s sooner than its receiver; watch passes that run on on
-      `LMAST-test-max3.iso`
+      `LMAST-test-max3.iso`. The code says the receiver should then
+      stand: in a pass in flight only the collector gets a chase duty,
+      so a state where he still runs is the one to save
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
@@ -581,6 +583,17 @@ are menu and data problems; the match bugs come after them.
       other readers do with the receiver, and who writes it
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
+- [ ] **understand** What is left of the match AI review. Read the
+      R5900 code in Ghidra (`python SRC/snr2.py ghidra`,
+      [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
+      not with `snr2.py dis`: the duty function's modes 1, 3 and 4 (which
+      duties they give the receiver and the other players); the plays
+      each role starts through its own `0x115768` calls (74 callers);
+      the places that load `0x26` for the free kicks, corners and
+      `SideAttack`, not yet sorted into play ids and role ids; what the
+      ball state word `+0x4b98` is; and who writes the header's `+0x14`.
+      Each answer goes into `MATCH_AI.md`'s "Still unknown" first
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 
 ## The end point
 
@@ -598,6 +611,22 @@ and the Japanese release is extracted and read by the same tools through
 has no effect on the game, on both releases, and the editors work on the
 Japanese release as on PAL.
 
+- [ ] **read** Check the Japanese overlays in Ghidra: `snr2.py ghidra`
+      writes all ten without error and applies every relocation (the
+      `jp_snr2_ghidra_gameprg` check), but only the PAL `GAMEPRG.REL` has
+      been opened in Ghidra. Open the Japanese one, check that its
+      imports and `fb::` methods get their names, and note any
+      difference in [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)
+- [ ] **read** Decide `snr2.py`'s future now that Ghidra reads the R5900
+      code (Nexxus, 2026-12-10: use Ghidra for future reverse
+      engineering, or deprecate or enhance `snr2.py`). It stays for now:
+      `gamever.py` and the regression checks use it. Candidates to
+      enhance: load `SLES_541.51` into Ghidra with its 12,600 names, so
+      the import stubs resolve to code and not only a name; name local
+      functions beyond the vtable methods; a wrapper that runs
+      `analyzeHeadless` for a function list. Deprecate `dis` only once
+      Ghidra covers what `gamever.py` needs
+      ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
       once. It cuts across the one-script-per-tool rule, so do it only if

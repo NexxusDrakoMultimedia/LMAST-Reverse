@@ -245,6 +245,9 @@ match AI behaves.
          does a nearer team-mate go for it now, or does the receiver
          still chase it across the pitch? If the receiver still does,
          save a state while the ball is rolling and report the slot.
+         The code reading says he should not (in a pass in flight only
+         the collector gets a chase duty), so a receiver who still runs
+         would be a finding.
       2. Short passes to feet: do they still reach the player they were
          played to, without a team-mate stepping in?
       3. Two players near a loose ball: does one go for it, or do they
