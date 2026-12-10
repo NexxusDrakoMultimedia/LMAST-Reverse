@@ -49,8 +49,9 @@ assumes they are being done.
    starts `PlayFollowBall` through one shared helper (`0x116ee8`) for
    duty 2 or 3, and in every mode only the collector gets either when
    the receiver is on his side, so `chase-nearest` leaves the receiver
-   without a chase duty (one role aside), and only `RoleCombination`
-   starts the chase itself; next, the open tests of the mode word. Start with the static reading (Ghidra reads the R5900 code,
+   without a chase duty (two roles aside), and a combination's receiver
+   chases by script (`Combi11`, in 522 of 538 scripts) whatever the duty;
+   next, the open tests of the mode word. Start with the static reading (Ghidra reads the R5900 code,
    `snr2.py ghidra`); the
    wrong-side receiver and the run-back bug need Nexxus's save states
    ([the task](#the-lmaster-mod),
@@ -586,8 +587,7 @@ are menu and data problems; the match bugs come after them.
 - [ ] **understand** What is left of the match AI review. Read the
       R5900 code in Ghidra (`python SRC/snr2.py ghidra`,
       [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
-      not with `snr2.py dis`: what phase 3 of `RoleCombination` is and who
-      starts the plays no role loads; the mode word's open tests (mode 3's
+      not with `snr2.py dis`: who starts the plays no role loads; the mode word's open tests (mode 3's
       angles, the kick-kind flag bits, `+0xfdc8`, `+0xfe14`) and the two
       tests that give duty 6;
       the places that load `0x26` for the free kicks, corners and

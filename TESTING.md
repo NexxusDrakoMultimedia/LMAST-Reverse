@@ -252,6 +252,9 @@ match AI behaves.
          played to, without a team-mate stepping in?
       3. Two players near a loose ball: does one go for it, or do they
          take turns starting and stopping?
+      4. A one-two or other combination pass: the receiver chases by
+         script and a nearer team-mate may be sent too. Do two players
+         go for the same ball, and does it matter?
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
 - [ ] By eye: what the four dribble styles look like. Give players

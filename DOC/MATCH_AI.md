@@ -495,9 +495,17 @@ of its jump table at `0x27b890` (case `0x128c30`, entry 3) calls
 (the only other load of slot `+0x108` in the role code, `0x1293b8`;
 **confirmed** by a search for `lw ..., 0x108(` between `0x115000` and
 `0x12c000`). A player in that phase chases on his own, whatever his duty, which
-the combination check at `0x1287e8` already allows for. What phase 3
-is, and who is in it, is not read. So "no role owns `0x26`" was too wide:
-`RoleCombination` does.
+the combination check at `0x1287e8` already allows for. Phase 3 is the
+combination script command `Combi11` ([`BPB_FORMAT.md`](BPB_FORMAT.md#the-combination-commands)):
+the participant goes for the ball until his player holds it. The
+scripts of `COMBINATION2.CSB` use it in 522 of the 538 I decoded
+(`python SRC/sqb.py dis "DAT/GAME/COMBINATION2.CSB#<n>" combi`, scripts 1
+to 539), nearly always as the step where a pass reaches its receiver.
+So "no role owns `0x26`" was too wide: `RoleCombination` does, and in a
+running combination the receiver chases by script, not by duty.
+`chase-nearest` does not reach that chase: if a nearer team-mate is made
+the collector, the participant (the named receiver) and the collector
+both chase (**inferred**; nobody has looked for it in the game).
 
 No `0x115768` call in the roles loads plays 3 to 5, 7 to 9 or `0x1d`
 to `0x20` (`SP_TP` and the others): who starts them is not traced. The
@@ -738,9 +746,10 @@ below was checked by a second reader (**empirical**).
   are not the header); what duties 5 and 6 mean (duty 3 starts
   `PlayFollowBall` like duty 2, 4 and 5 do in roles that ask for it, and
   6 looks like the goalkeeper's); the two reach-time tests that give
-  duty 6; what the cases of the switch in `0x118700` test; what phase 3
-  of `RoleCombination` is (it starts `PlayFollowBall` with no duty test);
-  who starts the plays that no role's `0x115768` call loads (3 to 5, 7 to
+  duty 6; what the cases of the switch in `0x118700` test; whether a
+  combination's receiver and a `chase-nearest` collector really chase
+  the same ball at once (`Combi11` starts `PlayFollowBall` with no duty
+  test); who starts the plays that no role's `0x115768` call loads (3 to 5, 7 to
   9, `0x1d` to `0x20`); what the ball carrier's stored play at the role's
   `+0x3c` is for each choice.
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
