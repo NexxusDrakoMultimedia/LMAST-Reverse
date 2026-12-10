@@ -767,7 +767,8 @@ Confirmed in the game; each result is recorded in the doc linked.
       screenshots, 2026-12-10): the intro screens work; the shirt
       numbers in Roboto Condensed on the tactics screen, the lone 4
       centred; the detail page's badges, a forward showing FW; the
-      squad lists' GK, DF, MF and FW and the staff and set-piece badges
+      squad, transfer and scout lists' GK, DF, MF and FW and the staff
+      and set-piece badges
       in the new letters
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md#tested-in-pcsx2))
