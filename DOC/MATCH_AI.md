@@ -327,6 +327,20 @@ at `0xb5cb8` only reads it, for duty 5 (**confirmed**, from every
 reference to `+0x16dc` in the overlay). So no other reader of the named
 receiver can give a player duty 2, the duty that goes for the ball.
 
+Who reads the duty (**confirmed** for the immediates `0x271` and the
+calls of `0x93540`; offsets built in a register were not searched).
+`0x93540` is called from eight places: `0xf7e8c` (a `Play` base method,
+`0xf7e00`, which branches on duty 5, 3 or 4, 6 and 2 at `0xf7e94` to
+`0xf7ebc`), `0x100c80`, `0x115894` (the role helper `0x115838`),
+`0x116870`, `0x1177a4`, `0x118498`, `0x118770` (the switch `0x118700`)
+and `0x165540`. The last stores the result in byte `+0x271` of the
+player record (`0x165548`), and that copy is read by the duty function
+itself (it keeps the last duty), by `0x41da8`, `0x1173b0`, the
+ball-mode setter `0x44708` (at `0x449e4`), `0x441f8`, `0xf7e00` and
+`0x2406e8`. The code of `0xf7e00` after the duty test uses MMI and VU
+instructions that the disassembler gets wrong (no R5900 mode), so what
+a duty-2 player does there was not read.
+
 So none of the sites read makes the named receiver go for the ball in
 open play against `chase-nearest`: they run for the other side, keep the
 team's shape around the receiver, or ignore him in ball state 0. What
