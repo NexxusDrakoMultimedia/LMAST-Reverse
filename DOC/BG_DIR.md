@@ -13,15 +13,8 @@ pictures themselves are in `CSE/BG_xx_nn_00.CSP`
 ([`CSE_FORMAT.md`](CSE_FORMAT.md)).
 
 Every file parses with the existing tools. The only `!!` in the whole
-folder is the one `zbf.py` gives `BG_MN_00_00.zbf`, below the commands:
-
-```bash
-python SRC/pac.py info DAT/BG        # the 304 .MRG archives and 11 .HED headers
-python SRC/ninja.py info DAT/BG      # models, motions, cameras, lights
-python SRC/svr.py info DAT/BG        # textures and palettes
-python SRC/zbf.py info DAT/BG        # the 140 depth buffers
-python SRC/humanid.py info DAT       # HUMANID.BIN and its PRELOAD copies
-```
+folder is the one `zbf.py` gives `BG_MN_00_00.zbf`, below the commands
+([Checking the claims](#checking-the-claims)).
 
 `zbf.py` marks `BG_MN_00_00.zbf`, which is filled with `0x01000000`
 ([`ZBF_FORMAT.md`](ZBF_FORMAT.md#values)).
@@ -282,3 +275,13 @@ patterns above.
   is the highest id used + 1.
 - What `TRO_nnA` and `TRO_nnE` each are, and what number 41 was.
 - Who uses `HUMAN_HAND_SPECIAL`'s merge ID 5 and the people's slots 2–16.
+
+## Checking the claims
+
+```bash
+python SRC/pac.py info DAT/BG        # the 304 .MRG archives and 11 .HED headers
+python SRC/ninja.py info DAT/BG      # models, motions, cameras, lights
+python SRC/svr.py info DAT/BG        # textures and palettes
+python SRC/zbf.py info DAT/BG        # the 140 depth buffers
+python SRC/humanid.py info DAT       # HUMANID.BIN and its PRELOAD copies
+```

@@ -10,12 +10,8 @@ kits, and the data of the developer launcher's viewers. The retail game
 doesn't need any of it. Its CVS history stops in October 2005
 ([`CVS_DIR.md`](CVS_DIR.md)), months before the rest of the data.
 
-The existing tools read every file here, `SHADOWCOLLI.LBI` through
-`python SRC/lbi.py info DAT`, and none reports a problem:
-`python SRC/ninja.py info DAT/TEST3D` (models and
-motions), `python SRC/svr.py info DAT/TEST3D` (textures and palettes),
-`python SRC/pac.py info DAT/TEST3D` and `python SRC/tbb.py info
-DAT/TEST3D`.
+The existing tools read every file here, and none reports a problem
+([Checking the claims](#checking-the-claims)).
 
 | Kind | Files | Notes |
 |---|---|---|
@@ -118,3 +114,13 @@ It matches none of the 27 entries.
   `0x4b0634` (probably the 3D TEST module, launcher entry 72, which hangs).
 - Who calls `CPlayer::ChangeUniform` with the test kits.
 - `DATABASE_FILETABLE.TBB`'s `0x37`.
+
+## Checking the claims
+
+```bash
+python SRC/ninja.py info DAT/TEST3D   # models and motions
+python SRC/svr.py info DAT/TEST3D     # textures and palettes
+python SRC/pac.py info DAT/TEST3D     # the packs
+python SRC/tbb.py info DAT/TEST3D     # DATABASE_FILETABLE.TBB
+python SRC/lbi.py info DAT            # SHADOWCOLLI.LBI, with GAME/SHADOWCOLLI.PAC
+```

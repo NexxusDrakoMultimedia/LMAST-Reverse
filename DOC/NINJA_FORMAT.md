@@ -506,6 +506,33 @@ whose branch in `nnSetLight` (`0x17b330`) reads:
 | 0x30 | range (2 × f32) | `nnSetLightRange` |
 | 0x38 | falloff (2 × f32) | `nnSetLightFallOff` |
 
+## Tools
+
+```bash
+python SRC/ninja.py dump DAT/PLAYER/M_PLAYER.SNO
+python SRC/ninja.py obj  DAT/TEST3D/CAMERON.SNO out/cameron.obj   # + .mtl and PNG textures
+python SRC/ninja.py obj  "DAT/PLAYER/FC_EURO_FACEPACK_00.HED#0.0" out/face.obj   # a player's head
+python SRC/ninja.py gltf out/player.gltf DAT/PLAYER/M_PLAYER.SNO "DAT/GAME/PLAYERMOTION.PAC#68:snm"
+python SRC/ninja.py gltf out/human.gltf DAT/BG/HUMAN_1000.MRG       # a whole background human
+```
+
+`gltf` writes a skinned, animated glTF 2.0 (`.gltf`, `.bin` and PNG
+textures) that Blender and other tools open. Its inputs are files, labels
+or whole archives, sorted by content: the first model with nodes is the
+skeleton; other models are parts drawn with it (node-less `NSME` parts use
+the skeleton's matrix numbers, player parts attach through their node's
+skeleton index at `+0xa`); an `NSTL`-only file names the parts' textures;
+each motion becomes an animation. Every node is a joint; rigid meshes get
+weight 1 on the node that owns their matrix. A part that brings its own
+skeleton without skeleton indices (a face-pack head) is skipped and
+reported instead of being bound to the wrong bones.
+
+`obj` takes a file or any label that `info` prints for an archive entry:
+`ARCHIVE#entry:name` (BINPAC) or `ARCHIVE#entry.block` (a block inside a
+KC@P pack entry). Textures come from, in order: sibling blocks of the same
+pack entry, same-named entries of the same archive, or files next to a
+loose model.
+
 ## Still unknown
 
 - Material colours, GS register words and the layer flag bits.
@@ -531,31 +558,9 @@ whose branch in `nnSetLight` (`0x17b330`) reads:
   name through `NSNN`?). Knowing both would let `ninja.py` export a
   whole player in one go.
 
-## Tools
+## Checking the claims
 
 ```bash
 python SRC/ninja.py info DAT                    # 8,822 blobs, no problems
 python SRC/ninja.py info DAT --prs              # also the PRS-compressed ones
-python SRC/ninja.py dump DAT/PLAYER/M_PLAYER.SNO
-python SRC/ninja.py obj  DAT/TEST3D/CAMERON.SNO out/cameron.obj   # + .mtl and PNG textures
-python SRC/ninja.py obj  "DAT/PLAYER/FC_EURO_FACEPACK_00.HED#0.0" out/face.obj   # a player's head
-python SRC/ninja.py gltf out/player.gltf DAT/PLAYER/M_PLAYER.SNO "DAT/GAME/PLAYERMOTION.PAC#68:snm"
-python SRC/ninja.py gltf out/human.gltf DAT/BG/HUMAN_1000.MRG       # a whole background human
 ```
-
-`gltf` writes a skinned, animated glTF 2.0 (`.gltf`, `.bin` and PNG
-textures) that Blender and other tools open. Its inputs are files, labels
-or whole archives, sorted by content: the first model with nodes is the
-skeleton; other models are parts drawn with it (node-less `NSME` parts use
-the skeleton's matrix numbers, player parts attach through their node's
-skeleton index at `+0xa`); an `NSTL`-only file names the parts' textures;
-each motion becomes an animation. Every node is a joint; rigid meshes get
-weight 1 on the node that owns their matrix. A part that brings its own
-skeleton without skeleton indices (a face-pack head) is skipped and
-reported instead of being bound to the wrong bones.
-
-`obj` takes a file or any label that `info` prints for an archive entry:
-`ARCHIVE#entry:name` (BINPAC) or `ARCHIVE#entry.block` (a block inside a
-KC@P pack entry). Textures come from, in order: sibling blocks of the same
-pack entry, same-named entries of the same archive, or files next to a
-loose model.

@@ -10,8 +10,8 @@ screen module runs next, from the boot through the season to the match.
 Their format, the command sets and the global variables are documented in
 [`SQB_FORMAT.md`](SQB_FORMAT.md); this page is the folder overview.
 
-`python SRC/sqb.py info DAT/SEQ DAT/PARAM` checks every script, and
-`python SRC/sqb.py dis DAT/SEQ/ROOTMAINSEQ.SQB` lists one. The writers
+`sqb.py info` checks every script, and `sqb.py dis` lists one
+([Checking the claims](#checking-the-claims)). The writers
 are `sqb.py setcmd`, which swaps single commands, and `sqb.py settable`,
 which changes the cells of a PwkScript's data tables (here only
 `PINFOPOINT.SQB` has any); both are described in
@@ -107,3 +107,11 @@ The open questions about the command sets (the sets the two 2004 scripts
 `INFORMATION.SQB` and `CHECKCLUBEDIT.SQB` were written for, a few unnamed
 commands, `BranchIf`) are in
 [`SQB_FORMAT.md`](SQB_FORMAT.md#still-unknown).
+
+## Checking the claims
+
+```bash
+python SRC/sqb.py info DAT/SEQ DAT/PARAM          # every script, checked
+python SRC/sqb.py dis DAT/SEQ/ROOTMAINSEQ.SQB     # one script, listed
+python SRC/sqb.py names DAT/SEQ/SQBFILENAME.TBB   # the root scripts' ids
+```
