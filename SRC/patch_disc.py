@@ -2091,13 +2091,22 @@ STATION_FILE, STATION_ENTRY = "PRELOAD/STATIONFILE.PAC", "schedule_system.pac"
 
 def diff_jobs(file, base, old, new, why, gap=0x20):
     """One Job per stretch of differing bytes between old and new; changes
-    less than `gap` bytes apart share one."""
-    diff = [i for i in range(len(old)) if old[i] != new[i]]
+    less than `gap` bytes apart share one. Linear in the file's size: equal
+    blocks are skipped whole, so a 120 MB pack with millions of changed bytes
+    (intro's ACROBATA pack) takes seconds, not hours."""
+    block = 0x1000
+    diff = []
+    for b in range(0, len(old), block):
+        if old[b:b + block] != new[b:b + block]:
+            diff.extend(i for i in range(b, min(b + block, len(old))) if old[i] != new[i])
     jobs = []
-    while diff:
-        i = j = diff.pop(0)
-        while diff and diff[0] - j < gap:
-            j = diff.pop(0)
+    k = 0
+    while k < len(diff):
+        i = j = diff[k]
+        k += 1
+        while k < len(diff) and diff[k] - j < gap:
+            j = diff[k]
+            k += 1
         jobs.append(Job(file, base + i, new[i:j + 1], "%s 0x%x" % (file, base + i), why))
     return jobs
 
