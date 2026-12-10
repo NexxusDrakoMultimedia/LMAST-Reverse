@@ -290,10 +290,24 @@ branch named, **inferred** for what it is for):
 - `0x1287e8` (the check that `RoleCombination` runs on a participant) is
   not a starter of the chase. It reads the play id in byte `+0x540` of
   a player's record and answers 1 for `0x13`, `0x1a`, `0x26` to `0x28`
-  and `0x2a` to `0x2c`. That list includes `0x27`, which is
-  `PlayFollowBall` (**inferred**: the play table's set-up at `0x928f4`
-  registers vtable `0x255130`, the one after `PlayFollowBall`'s type
-  record, with id `0x27`).
+  and `0x2a` to `0x2c`. That list includes `0x26`, which is
+  `PlayFollowBall`, and `0x27` and `0x28`, `PlayPassAndGo` and
+  `PlayKeep` (**confirmed**: the play table's set-up at `0x92868` to
+  `0x92934` builds each play with `0xf7a80` and its id, then stores the
+  play's vtable at `+0x44`: id `0x24` `PlayRunToPoint`, `0x25`
+  `PlayRunOnPath`, `0x26` `PlayFollowBall`, `0x27` `PlayPassAndGo`,
+  `0x28` `PlayKeep`. The stored words are the vtable addresses of
+  `snr2.py classes` plus 8).
+
+How a play is started (**confirmed** for the calls, **inferred** for
+what they mean): the roles' shared Think helper `0x118a78` (17 callers,
+`0x11a240` to `0x12a7f4`) reads the player's duty through `0x93540`,
+which calls the duty getter `0xb5c88`, and his current play id through
+`0xf7b18` (the word at the play object's `+0`). When the play should
+change it calls `0x118700` (its only caller is `0x118c6c`), which
+switches on the current play id (41 entries, jump table `0x27a6d0`,
+reached at `0x1187b0`). So the roles choose a play from the duty and
+the current play, and the duty comes only from the duty function.
 
 The duty bytes themselves have one writer. The array at team `+0x16dc`
 (one byte per player, index × 4) is stored to only by the duty function
@@ -536,9 +550,10 @@ below was checked by a second reader (**empirical**).
 - What writes the header's named receiver (`+0x14`) and its fallback
   `+0x18` (a register-tracked search found no store to either through
   the header pointer, and the 28-byte records at `0x45928` to `0x459c0`
-  are not the header); what duties 3 to 6 mean (6 looks like the goalkeeper's); the
-  steps inside the roles' shared Think helper `0x118a78` from duty 2 to
-  `PlayFollowBall`.
+  are not the header); what duties 3 to 6 mean (6 looks like the
+  goalkeeper's); the destination play of each case of the switch in
+  `0x118700`, reached from the roles' shared Think helper `0x118a78`
+  ([above](#who-else-reads-the-named-receiver)).
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
   on the wrong side for a switch of play (not re-checked).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
@@ -547,9 +562,13 @@ below was checked by a second reader (**empirical**).
   runs during a pass is not traced. What the sites of the header's named
   receiver (`+0x14`, [the list](#who-else-reads-the-named-receiver))
   that were read only at the surface do (the markers, `FreeRunning`,
-  `SideChange`, the other plays and roles), and how a play such as
-  `PlayFollowBall` is started apart from duty 2: whether anything keeps
-  the receiver running after `chase-nearest` sends a team-mate. What
+  `SideChange`, the other plays and roles), and which play each case of
+  `0x118700`'s table starts for each duty, and whether any role starts
+  `PlayFollowBall` (id `0x26`) by another route (other code loads
+  `0x26`, as a play id or a role id; `0x12277c` is
+  `RoleGKKicker`'s constructor, and the rest were not sorted): whether
+  anything keeps the receiver running after `chase-nearest` sends a
+  team-mate. What
   the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
 
 ## Checking the claims
@@ -582,6 +601,10 @@ python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118ed0
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1287e8 22 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5c88 14 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5ad0 12 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x92860 80 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118a78 90 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118700 30 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118a78
 ```
 
 The view cones, the vision radius, the backward rule and the pitch
