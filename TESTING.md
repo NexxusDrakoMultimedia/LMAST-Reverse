@@ -500,6 +500,16 @@ results go into
 
 ### The Japanese release
 
+- [ ] *Long.* A Japanese LMASTER max disc played past the tutorial's
+      opening playoffs (every switch works on the Japanese release since
+      2026-12-11; a third-tier disc boots, starts a career and saves and
+      loads, Nexxus's reports 2026-11-12). Build it with `python
+      SRC/patch_disc.py patch "<the Japanese image>" out.iso --mod
+      lmaster-max --copies --dat DAT_JP --test-build`, start a career,
+      play through the playoffs into the first season and a few turns
+      of it, save and load. Report anything that freezes, garbles or
+      looks wrong, with a save state if you can
+      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] A Japanese disc with `--mod third-tier`, played to a season's end.
       Already seen (Nexxus's report, 2026-11-12): it boots, starts a
       career and reaches the tutorial's playoffs with the same teams as

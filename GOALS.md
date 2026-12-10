@@ -53,7 +53,9 @@ a heading of the same name.
    a third tier and a harder economy. *Done when* every candidate is
    built and tested in the game or set aside, and every switch works on
    the Japanese release (the firm requirement for LMASTER 1.0.0, Nexxus's
-   choice, 2026-11-01; the modern font may stay PAL only).
+   choice, 2026-11-01; met in the build since 2026-12-11, the modern
+   font included). 1.0.0 is released only once the PAL version is
+   stable (Nexxus's choice, 2026-12-11).
    See [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md).
 8. **The end point.** The reverse engineering is complete
    ([below](#when-the-reverse-engineering-is-complete)). *Done when*
@@ -176,6 +178,8 @@ not studied.
   comes later. It is still part of finishing
   ([below](#when-the-reverse-engineering-is-complete)), and LMASTER
   1.0.0 needs every switch to work on it (Nexxus's choice, 2026-11-01).
+  1.0.0 is released only once the PAL version is stable (Nexxus's
+  choice, 2026-12-11): the English disc comes first.
 
 ## When the reverse engineering is complete
 

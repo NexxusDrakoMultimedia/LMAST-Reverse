@@ -38,21 +38,18 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the switches on the Japanese release**, the one
-   firm requirement for LMASTER 1.0.0. `python SRC/gamever.py check
-   ISO_JP` finds every address the tools use (115, 2026-12-10), and
-   `intro`, `credits` and `modern-badges` have their Japanese paths, and
-   LMASTER lite, classic, full and max build there (2026-12-10), with
-   `nexxus-sponsors` and `modern-font` since 2026-12-11 (built and
-   read back, not yet seen in the game). Left: a Japanese career played
-   past the tutorial's playoffs
-   ([the task](#the-lmaster-mod),
-   [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc)).
-2. **The LMASTER Mod: the text the switches add in English only**,
+1. **The LMASTER Mod: the text the switches add in English only**,
    needed before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): find which
    switches write English text without French, German, Italian and
    Spanish, and give it them, as the player editor's text was
    (2026-12-10) ([the task](#the-lmaster-mod)).
+2. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**: every
+   switch works on the Japanese release since 2026-12-11, so the
+   release tooling can take the Japanese disc: its Redump hashes in
+   `release.toml`, eight patches from `tools/build_release.py`, and the
+   README, CHANGELOG and release guide for both discs. Releasing them
+   stays Nexxus's call, and 1.0.0 is released only once the PAL version
+   is stable (Nexxus's choice, 2026-12-11) ([the task](#the-lmaster-mod)).
 3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -65,6 +62,19 @@ assumes they are being done.
 4. **The LMASTER Mod: how the player editor's items work**: what the
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
+5. **The LMASTER Mod: sponsor offers by the tiers and eras** (Nexxus's
+   wish, 2026-12-03): where the tier replaces the status band's quota
+   rows in the offer draw, and what the eras change in the offers
+   ([the task](#the-lmaster-mod),
+   [`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which)).
+6. **The end point: the Japanese overlays in Ghidra**: open the
+   Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
+   names, so the Japanese code can be read the same way as PAL's
+   ([the task](#the-end-point)).
+7. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+   would trigger each in the event system and whether a career's save
+   stays retail with them, which decides lite or full
+   ([the task](#the-lmaster-mod)).
 
 ## The goals, and what each still needs
 
@@ -79,7 +89,7 @@ in the same order.
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
 | [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
-| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch builds on the Japanese release, the four editions included | the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
+| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the Japanese editions in LMASTER-Mod, the English-only text, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
 ## The starting season
@@ -366,7 +376,9 @@ on the Japanese release `--font-jp` for `modern-font`'s kana and
 kanji).
 
 **Done when:** every candidate is built and tested in the game or set
-aside, and every switch works on the Japanese release.
+aside, and every switch works on the Japanese release. LMASTER 1.0.0 is
+released only once the PAL version is stable (Nexxus's choice,
+2026-12-11).
 
 - [ ] **distribute** The Japanese editions in LMASTER-Mod (Nexxus's
       choice, 2026-12-10): LMASTER lite, classic, full and max for the
@@ -381,9 +393,8 @@ aside, and every switch works on the Japanese release.
       patches (no widescreen patch for the Japanese disc, which
       `PNACH/` doesn't have), and its README, CHANGELOG, `TESTING.md`
       and `docs/RELEASING.md` cover both discs. All four editions build
-      on the Japanese disc (2026-12-10,
-      [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
-      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md))
+      on the Japanese disc with every switch (2026-12-11)
+      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **write** The text the LMASTER switches add in English only,
       before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): check which
       switches write English text without French, German, Italian and
@@ -415,8 +426,10 @@ aside, and every switch works on the Japanese release.
       boards at your ground, fees just above the best of their company
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
-      checked by emulation. Left: everything in the game, on
-      `LMAST-test-max3.iso` ([`TESTING.md`](TESTING.md#newer-switches),
+      checked by emulation, on both releases. Left: everything in the
+      game, on `LMAST-test-max3.iso` and a Japanese disc
+      ([`TESTING.md`](TESTING.md#newer-switches),
+      [`TESTING.md`](TESTING.md#the-japanese-release),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] **write** Sponsor offers by the LMASTER tiers and eras
       (Nexxus's wish, 2026-12-03; Nexxus's choice, 2026-12-05): the
@@ -444,21 +457,6 @@ aside, and every switch works on the Japanese release.
       and 6 different away kits. Other designs would need a roll that
       overrides the table's choice, which the game never does
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
-- [ ] **rebuild** **Needed before LMASTER 1.0.0** (Nexxus's choice,
-      2026-11-01): every switch works on the Japanese release
-      (SLPM-66316), `modern-font` and `nexxus-sponsors` included
-      (Nexxus's choice, 2026-12-10; `modern-font` was to be PAL only,
-      2026-11-13). `import-legends` is the one exception: the Japanese
-      release has no VPF import to change. The release itself is Nexxus's call,
-      when testing, features and reverse engineering feel complete; this
-      is its one firm requirement. Every switch and LMASTER lite,
-      classic, full and max build on the Japanese disc. The Japanese text Claude wrote
-      ships unchecked until someone reports a mistake (Nexxus's choice, 2026-12-03;
-      [`TESTING.md`](TESTING.md#the-third-tiers-rules-text-in-japanese-in-need-of-a-checker)).
-      Left: a Japanese disc built with the switches needs playing in the
-      game beyond the tutorial's playoffs (a third-tier disc boots,
-      starts a career and saves and loads, Nexxus's reports 2026-11-12)
-      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-third-tier-on-the-japanese-disc))
 - [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
       (group `combination-candidates`, in no edition) let 38 of the 49
       distinct unused combination records load (27 alternatives and 11

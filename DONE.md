@@ -726,6 +726,15 @@ You can build the mod in three editions from named switches
       DAT_JP` runs every PAL test on the Japanese files. Not yet seen
       in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [x] Every switch works on the Japanese release (SLPM-66316), the one
+      firm requirement for LMASTER 1.0.0 (Nexxus's choice, 2026-11-01),
+      `modern-font` and `nexxus-sponsors` included (Nexxus's choice,
+      2026-12-10). `import-legends` is the one exception: the release
+      has no VPF import to change. LMASTER lite, classic, full and max
+      build there with every switch (2026-12-11). Playing a Japanese
+      career past the tutorial's playoffs is a check in
+      [`TESTING.md`](TESTING.md#the-japanese-release)
+      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [x] `--mod modern-font` on the Japanese release: `FONT_ASCII` and
       `FONT_KANJI` redrawn cell by cell, Latin in Roboto Condensed and
       the kana and kanji in Noto Sans JP (Nexxus's choice, `--font-jp`),
