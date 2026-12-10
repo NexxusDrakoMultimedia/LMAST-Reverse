@@ -808,7 +808,11 @@ never with `--skip-tutorial`, which skips the opening playoffs
       editor's first question loads a VPF player, and that No builds one.
       While there, see that no English label of the editor says "dummy"
       or runs past its box ("Commentary", the sleeves' "Auto", "Short" and
-      "Long"). 252 of the clips were checked by ear (Nexxus's listening,
+      "Long"), and the same in French, German, Italian and Spanish
+      (`SRC/editor_labels.csv`, Claude's draft translations: a label that
+      runs past its box or reads badly is worth reporting; the player's
+      comments, such as a weak short pass or a fast sprint, show in the
+      player's profile). 252 of the clips were checked by ear (Nexxus's listening,
       2026-12-03); the rest are named from the players who use them, so a
       name the commentator says differently is worth reporting
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),

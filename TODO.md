@@ -39,30 +39,26 @@ tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
 1. **The LMASTER Mod: a review of the match AI as a whole** (Nexxus's
-   request, 2026-12-05; LMASTER 0.8.0 is released, so it can start):
-   the roles, the duty function `0xb42f0` and the plays, so
-   `chase-nearest`, `through-balls` and `dribble-touchline`, in lite
-   from 0.8.0, are seen in context and don't clash. Started 2026-12-10:
-   the header's receiver (`+0x14`) has 75 readers, listed in
-   `MATCH_AI.md`; the likeliest to clash are read and none does, and
-   the duty bytes have one writer, the duty function, and every role
-   starts `PlayFollowBall` through one shared helper (`0x116ee8`) for
-   duty 2 or 3, and in every mode only the collector gets either when
-   the receiver is on his side, so `chase-nearest` leaves the receiver
-   without a chase duty (two roles aside), and a combination's receiver
-   chases by script (`Combi11`, in 522 of 538 scripts) whatever the duty;
-   next, the open tests of the mode word. Start with the static reading (Ghidra reads the R5900 code,
-   `snr2.py ghidra`); the
-   wrong-side receiver and the run-back bug need Nexxus's save states
-   ([the task](#the-lmaster-mod),
+   request, 2026-12-05; LMASTER 0.8.0 is released): the roles, the duty
+   function `0xb42f0` and the plays, so `chase-nearest`,
+   `through-balls` and `dribble-touchline`, in lite from 0.8.0, are seen
+   in context and don't clash. The static reading is done (2026-12-10,
+   Ghidra reads the R5900 code, `snr2.py ghidra`): the header's receiver
+   (`+0x14`) has 75 readers and none of the likeliest clashes; the duty
+   bytes have one writer; in every mode only the collector gets duty 2
+   or 3 when the receiver is on his side, so `chase-nearest` leaves the
+   receiver without a chase duty (two roles aside); and a combination's
+   receiver chases by script (`Combi11`, in 522 of 538 scripts) whatever
+   the duty. What is left: the mode word's open tests, and the two
+   checks that need Nexxus's save states, the wrong-side receiver and
+   the run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 2. **The LMASTER Mod: the untranslated text in French, German, Italian
    and Spanish**, needed before LMASTER 1.0.0 (Nexxus's choice,
-   2026-12-03): start with the player editor's labels (about 229
-   messages per language), after listing what is "dummy", empty or
-   still English with `python SRC/mbb.py csv`. It needs no game
-   ([the player editor's task](#the-lmaster-mod),
-   [the rest of the text](#the-lmaster-mod),
+   2026-12-03): the player editor's labels are done (2026-12-10); what
+   is left is every other "dummy", empty or English message, listed
+   with `python SRC/mbb.py csv`. It needs no game
+   ([the rest of the text](#the-lmaster-mod),
    [`MBB_FORMAT.md`](DOC/MBB_FORMAT.md#languages)).
 3. **The LMASTER Mod: legends for imported players**: the choice is
    made (option A, Nexxus's report, 2026-12-08), so an imported Virtua
@@ -389,17 +385,6 @@ aside, and every switch works on the Japanese release.
       (the edition is built, [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md);
       its save checks are in [`TESTING.md`](TESTING.md#lmaster-classics-saves))
 
-- [ ] **write** The player editor's text in French, German, Italian
-      and Spanish, before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03):
-      in PAL's category 2000 the whole editor is "dummy"
-      or missing in those languages (about 229 messages each outside
-      the call names: the labels 5-6, 1000-1153 and 2002-2015, the
-      prompts from 3000, the item 203); English has them since
-      `--mod player-editor`'s `PLAYER_EDITOR_LABELS`. Translate them
-      from the Japanese, and check whether the comments block
-      6000-6066 (67 Japanese, 64 per European language; English 6020
-      is "dummy" and 6021 holds the Japanese 6020's sense) is shifted
-      by one ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] **write** The rest of the untranslated text in French, German,
       Italian and Spanish, before LMASTER 1.0.0 (Nexxus's choice,
       2026-12-03): list every message of `MES.PAC` that is "dummy",

@@ -2930,7 +2930,20 @@ retail labels the game showed badly (Nexxus's report, 2026-12-03):
 "Long sleeve", too long for their box, "Short" and "Long", with
 "Season" beside them (sleeves that follow the season) as "Auto"
 (Nexxus's choice, after LMASTER 0.7.0). The French,
-German, Italian and Spanish editor is still "dummy" throughout.
+German, Italian and Spanish editor was "dummy" or missing throughout
+(293 messages of category 2000 below id 7000 in at least one language);
+the switch now writes 202 translated messages into each of them from
+`SRC/editor_labels.csv` (the titles, the labels 1000-1153, 2002-2015,
+the help lines and prompts from 3000, the fishnet tights' name and
+description). They are translations of the Japanese and the English,
+shortened to fit the boxes (Claude's draft; no native reader has
+checked them). A message must be missing, "dummy" or still the English
+text, or the build is refused. The comments block 6000-6066 is shifted
+in every language: PAL's English at 6021 is the shooting-technique line
+that belongs at 6020, and 6021 (the short pass) has none, so the switch
+moves the English line to 6020, writes a short-pass line at 6021 and
+gives all four languages both. 6038, 6048 and 6049 (the sprint and
+jump lines) had no text in any language and get one in all five.
 
 Tested in PCSX2 on `LMAST-test-editor3.iso` (Nexxus's report,
 2026-12-03): the ten groups show with their labels and all of them
@@ -2938,8 +2951,9 @@ open (Y lists its 10 names), and a player built as Ted Carter with the
 call name "Carter" is called "Carter" by the commentator in a match.
 Not yet seen: the offer with VPF Import on
 ([`TESTING.md`](../TESTING.md#newer-switches)). Open: whether every
-name fits its clip, the other languages' editor text, and whether the
-comments block 6000–6066 is a message out of step.
+name fits its clip, whether the translated labels fit their boxes, and
+whether the comments block's shift (above) is the game's own reading
+(the order of the Japanese lines says so, **empirical**).
 
 ## Combination candidates
 

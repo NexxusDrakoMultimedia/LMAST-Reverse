@@ -243,6 +243,11 @@ modded disc's saves apart.
 You can build the mod in three editions from named switches
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 
+- [x] The player editor's text in French, German, Italian and Spanish
+      (`SRC/editor_labels.csv`, 202 messages each, in `--mod
+      player-editor`), and the comments block's shift fixed in all
+      five languages
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [x] The switch levels: editions, groups and switches, in
       `patch_disc.py` and the Build disc window
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels))

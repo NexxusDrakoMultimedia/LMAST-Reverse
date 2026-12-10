@@ -1,0 +1,203 @@
+id,fr,de,it,es
+0,Éditeur de joueur,Spielereditor,Editor giocatore,Editor de jugador
+1,Infos de base,Grunddaten,Dati di base,Datos básicos
+2,Édition du visage,Gesicht bearbeiten,Modifica viso,Editar rostro
+3,Édition du corps,Körper bearbeiten,Modifica corpo,Editar cuerpo
+4,Résultat,Ergebnis,Risultato,Resultado
+5,Édition de l'apparence,Aussehen bearbeiten,Modifica aspetto,Editar aspecto
+6,Choix des objets,Gegenstandswahl,Scelta oggetti,Elegir objetos
+1000,Infos de base,Grunddaten,Dati di base,Datos básicos
+1001,Tête,Kopf,Testa,Cabeza
+1002,Corps,Körper,Corpo,Cuerpo
+1004,Nom,Name,Nome,Nombre
+1005,Nationalité,Nationalität,Nazionalità,Nacionalidad
+1006,Pied fort,Starker Fuß,Piede forte,Pie hábil
+1007,Poste,Position,Ruolo,Posición
+1009,Nom du joueur,Spielername,Nome giocatore,Nombre jugador
+1010,Commentaire,Kommentar,Telecronaca,Comentario
+1011,Droit,Rechts,Destro,Derecho
+1012,Gauche,Links,Sinistro,Izquierdo
+1017,Visage,Gesicht,Viso,Rostro
+1018,Sourcils,Augenbrauen,Sopracciglia,Cejas
+1019,Yeux,Augen,Occhi,Ojos
+1020,Nez,Nase,Naso,Nariz
+1021,Bouche,Mund,Bocca,Boca
+1022,Cheveux,Haare,Capelli,Pelo
+1023,Barbe,Bart,Barba,Barba
+1025,Teint,Hautfarbe,Carnagione,Color de piel
+1026,Rides,Falten,Rughe,Arrugas
+1027,Larg. mâchoire,Kieferbreite,Larg. mascella,Ancho mandíbula
+1028,Haut. mâchoire,Kieferhöhe,Alt. mascella,Alto mandíbula
+1029,Larg. menton,Kinnbreite,Larg. mento,Ancho mentón
+1030,Long. menton,Kinnlänge,Lung. mento,Largo mentón
+1031,Saillie menton,Kinnvorsprung,Sporg. mento,Salida mentón
+1032,Rondeur joues,Wangenfülle,Pienezza guance,Volumen mejillas
+1033,Taille,Größe,Dimensione,Tamaño
+1034,Équil. haut/bas,Höhenbalance,Equil. alto/basso,Equilibrio vert.
+1035,Couleur,Farbe,Colore,Color
+1036,Forme,Form,Forma,Forma
+1037,Avant/arrière,Vor/zurück,Avanti/indietro,Delante/atrás
+1038,Haut/bas,Höhe,Alto/basso,Arriba/abajo
+1039,Écart,Abstand,Distanza,Separación
+1040,Angle,Winkel,Angolo,Ángulo
+1041,Couleur,Farbe,Colore,Color
+1042,Forme,Form,Forma,Forma
+1043,Haut/bas,Höhe,Alto/basso,Arriba/abajo
+1044,Écart,Abstand,Distanza,Separación
+1045,Avant/arrière,Vor/zurück,Avanti/indietro,Delante/atrás
+1046,Taille,Größe,Dimensione,Tamaño
+1047,Hauteur,Höhe,Altezza,Alto
+1048,Angle,Winkel,Angolo,Ángulo
+1049,Lunettes,Brille,Occhiali,Gafas
+1050,Forme,Form,Forma,Forma
+1051,Position verticale,Gesamthöhe,Posiz. verticale,Posición vertical
+1052,Bout: haut/bas,Spitze: Höhe,Punta: altezza,Punta: altura
+1053,Taille,Größe,Dimensione,Tamaño
+1054,Bout: largeur,Spitze: Breite,Punta: larghezza,Punta: ancho
+1055,Arête: largeur,Rücken: Breite,Dorso: larghezza,Puente: ancho
+1056,Hauteur,Höhe,Altezza,Altura
+1057,Narines: largeur,Flügel: Breite,Narici: larghezza,Aletas: ancho
+1058,Narines: haut/bas,Flügel: Höhe,Narici: altezza,Aletas: altura
+1059,Forme,Form,Forma,Forma
+1060,Position verticale,Gesamthöhe,Posiz. verticale,Posición vertical
+1061,Coins: haut/bas,Winkel: Höhe,Angoli: altezza,Comisuras: altura
+1062,Largeur,Breite,Larghezza,Ancho
+1063,Avant/arrière,Vor/zurück,Avanti/indietro,Delante/atrás
+1064,Couleur,Farbe,Colore,Color
+1065,Forme,Form,Forma,Forma
+1066,Couleur moustache,Schnurrbartfarbe,Colore baffi,Color bigote
+1067,Forme moustache,Schnurrbartform,Forma baffi,Forma bigote
+1068,Couleur barbiche,Kinnbartfarbe,Colore pizzetto,Color perilla
+1069,Forme barbiche,Kinnbartform,Forma pizzetto,Forma perilla
+1070,Tenue,Trikotsitz,Vestibilità,Vestimenta
+1071,Tenue gardien,Torwart-Look,Tenuta portiere,Ropa portero
+1072,Carrure,Statur,Corporatura,Complexión
+1074,Manches,Ärmel,Maniche,Mangas
+1075,Gants,Handschuhe,Guanti,Guantes
+1076,Poignet,Armband,Polsino,Muñequera
+1077,Crampons,Stollen,Scarpini,Botas
+1078,Chapeau,Mütze,Cappello,Gorro
+1079,Short,Hose,Calzoncini,Pantalón
+1080,Gants,Handschuhe,Guanti,Guantes
+1081,Poignet,Armband,Polsino,Muñequera
+1082,Crampons,Stollen,Scarpini,Botas
+1083,Taille,Größe,Altezza,Altura
+1084,Poids,Gewicht,Peso,Peso
+1085,A(Tête),A(Kopf),A(Testa),A(Cabeza)
+1086,B(Visage),B(Gesicht),B(Viso),B(Cara)
+1087,C(Torse),C(Brust),C(Petto),C(Pecho)
+1088,D(Bras),D(Arme),D(Braccia),D(Brazos)
+1089,E(Mains),E(Hände),E(Mani),E(Manos)
+1090,F(Hanches),F(Hüfte),F(Vita),F(Cintura)
+1091,G(Cuisses),G(Bein oben),G(Cosce),G(Muslos)
+1092,H(Mollets),H(Bein unten),H(Polpacci),H(Piernas)
+1093,OK,OK,OK,OK
+1149,Auto,Auto,Auto,Auto
+1150,Courtes,Kurz,Corte,Cortas
+1151,Longues,Lang,Lunghe,Largas
+1152,OUI,JA,SÌ,SÍ
+1153,NON,NEIN,NO,NO
+2002,Objets équipés,Ausrüstung,Oggetti indossati,Objetos equipados
+2003,Description,Beschreibung,Descrizione,Descripción
+2013,Zones préférées,Lieblingszonen,Zone preferite,Zonas preferidas
+2014,Encore,Noch,Ancora,Quedan
+2015,fois,Mal,volte,veces
+3000,Modifiez les informations de base de votre joueur.,Bearbeite die Grunddaten deines Spielers.,Modifica i dati di base del tuo giocatore.,Edita los datos básicos de tu jugador.
+3003,Quitter.,Beenden.,Esci.,Salir.
+3004,Modifiez le nom du joueur et le nom cité par le commentateur.,Bearbeite den Spielernamen und den Namen für den Kommentator.,Modifica il nome del giocatore e quello usato dal telecronista.,Edita el nombre del jugador y el que usa el comentarista.
+3008,Quitter.,Beenden.,Esci.,Salir.
+3010,Choisissez le nom que le commentateur utilise pendant les matches.,"Wähle den Namen, den der Kommentator im Spiel verwendet.",Scegli il nome che il telecronista usa durante le partite.,Elige el nombre que el comentarista usa durante los partidos.
+3024,Quitter.,Beenden.,Esci.,Salir.
+3027,Réglez la largeur de la mâchoire.,Stelle die Kieferbreite ein.,Regola la larghezza della mascella.,Ajusta el ancho de la mandíbula.
+3028,Réglez la hauteur de la mâchoire.,Stelle die Kieferhöhe ein.,Regola l'altezza della mascella.,Ajusta la altura de la mandíbula.
+3033,Réglez la taille du visage.,Stelle die Gesichtsgröße ein.,Regola la dimensione del viso.,Ajusta el tamaño del rostro.
+3035,Choisissez la couleur des sourcils.,Wähle die Farbe der Augenbrauen.,Scegli il colore delle sopracciglia.,Elige el color de las cejas.
+3038,Réglez la hauteur des sourcils.,Stelle die Höhe der Augenbrauen ein.,Regola l'altezza delle sopracciglia.,Ajusta la altura de las cejas.
+3039,Réglez l'écart entre les sourcils.,Stelle den Abstand der Augenbrauen ein.,Regola la distanza tra le sopracciglia.,Ajusta la separación de las cejas.
+3040,Réglez l'angle des sourcils.,Stelle den Winkel der Augenbrauen ein.,Regola l'angolo delle sopracciglia.,Ajusta el ángulo de las cejas.
+3047,Réglez la hauteur des yeux.,Stelle die Höhe der Augen ein.,Regola l'altezza degli occhi.,Ajusta la altura de los ojos.
+3048,Réglez l'angle des yeux.,Stelle den Winkel der Augen ein.,Regola l'angolo degli occhi.,Ajusta el ángulo de los ojos.
+3057,Réglez la largeur des narines.,Stelle die Breite der Nasenflügel ein.,Regola la larghezza delle narici.,Ajusta el ancho de las aletas de la nariz.
+3058,Réglez la hauteur des narines.,Stelle die Höhe der Nasenflügel ein.,Regola l'altezza delle narici.,Ajusta la altura de las aletas de la nariz.
+3063,Réglez la profondeur de la bouche.,Stelle die Tiefe des Mundes ein.,Regola la profondità della bocca.,Ajusta la profundidad de la boca.
+3073,Quitter.,Beenden.,Esci.,Salir.
+3080,Choisissez les gants de gardien.,Wähle die Torwarthandschuhe.,Scegli i guanti da portiere.,Elige los guantes de portero.
+3085,Choisissez un objet à porter sur la tête.,Wähle einen Gegenstand für den Kopf.,Scegli un oggetto da indossare sulla testa.,Elige un objeto para la cabeza.
+3086,Choisissez un objet à porter sur le visage.,Wähle einen Gegenstand für das Gesicht.,Scegli un oggetto da indossare sul viso.,Elige un objeto para el rostro.
+3087,Choisissez un objet à porter sur le torse.,Wähle einen Gegenstand für die Brust.,Scegli un oggetto da indossare sul petto.,Elige un objeto para el pecho.
+3088,Choisissez un objet à porter sur le bras.,Wähle einen Gegenstand für den Arm.,Scegli un oggetto da indossare sul braccio.,Elige un objeto para el brazo.
+3089,Choisissez un objet à porter sur la main.,Wähle einen Gegenstand für die Hand.,Scegli un oggetto da indossare sulla mano.,Elige un objeto para la mano.
+3090,Choisissez un objet à porter sur les hanches.,Wähle einen Gegenstand für die Hüfte.,Scegli un oggetto da indossare in vita.,Elige un objeto para la cintura.
+3091,Choisissez un objet à porter sur le haut de la jambe.,Wähle einen Gegenstand für den Oberschenkel.,Scegli un oggetto da indossare sulla coscia.,Elige un objeto para el muslo.
+3092,Choisissez un objet à porter sur le bas de la jambe.,Wähle einen Gegenstand für den Unterschenkel.,Scegli un oggetto da indossare sul polpaccio.,Elige un objeto para la parte baja de la pierna.
+3093,Quitter.,Beenden.,Esci.,Salir.
+3094,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3095,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3096,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3097,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3098,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3099,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3100,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3101,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3102,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3103,Choisissez un groupe d'initiales.,Wähle eine Gruppe von Anfangsbuchstaben.,Scegli un gruppo di iniziali.,Elige un grupo de iniciales.
+3104,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3105,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3106,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3107,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3108,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3109,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3110,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3111,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3112,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3113,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3114,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3115,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3116,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3117,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3118,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3119,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3120,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3121,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3122,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3123,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3124,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3125,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3126,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3127,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3128,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3129,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3130,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3131,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3132,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3133,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3134,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3135,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3136,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3137,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3138,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3139,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3140,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3141,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3142,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3143,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3144,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3145,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3146,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3147,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3148,Choisissez une initiale.,Wähle einen Anfangsbuchstaben.,Scegli un'iniziale.,Elige una inicial.
+3154,Choisissez le nom que le commentateur utilise pour votre joueur.,"Wähle den Namen, mit dem der Kommentator deinen Spieler nennt.",Scegli il nome con cui il telecronista chiama il tuo giocatore.,Elige el nombre con el que el comentarista llama a tu jugador.
+3160,Quitter l'édition de l'apparence. Confirmer ?,Das Bearbeiten des Aussehens beenden. Fortfahren?,Uscire dalla modifica dell'aspetto. Confermi?,Salir de la edición del aspecto. ¿Continuar?
+3161,Quitter l'édition des infos de base. Confirmer ?,Das Bearbeiten der Grunddaten beenden. Fortfahren?,Uscire dalla modifica dei dati di base. Confermi?,Salir de la edición de los datos básicos. ¿Continuar?
+3162,Quitter l'édition du visage. Confirmer ?,Das Bearbeiten des Gesichts beenden. Fortfahren?,Uscire dalla modifica del viso. Confermi?,Salir de la edición del rostro. ¿Continuar?
+3163,Quitter l'édition du corps. Confirmer ?,Das Bearbeiten des Körpers beenden. Fortfahren?,Uscire dalla modifica del corpo. Confermi?,Salir de la edición del cuerpo. ¿Continuar?
+3164,Voici le nom cité par le commentateur. Confirmer ?,So nennt der Kommentator deinen Spieler. Fortfahren?,Questo è il nome usato dal telecronista. Confermi?,Este es el nombre que usa el comentarista. ¿Continuar?
+3165,Voici le nom du joueur. Confirmer ?,Das ist der Name deines Spielers. Fortfahren?,Questo è il nome del giocatore. Confermi?,Este es el nombre del jugador. ¿Continuar?
+3166,Voici la nationalité. Confirmer ?,Das ist die Nationalität. Fortfahren?,Questa è la nazionalità. Confermi?,Esta es la nacionalidad. ¿Continuar?
+4203,Collant résille,Netzstrumpfhose,Calze a rete,Medias de rejilla
+5203,"Collant résille pour femme. Sur un homme, c'est surtout bizarre, mais peut-être qu'il réveille un pouvoir spécial.","Netzstrumpfhose für Frauen. An einem Mann sieht sie einfach nur komisch aus, aber vielleicht weckt sie eine besondere Kraft.","Calze a rete da donna. Su un uomo fanno solo strano, ma forse risvegliano un potere speciale.","Medias de rejilla de mujer. En un hombre solo resultan raras, pero quizá despierten un poder especial."
+6020,"Cependant, sa technique de frappe est médiocre et il aura du mal à marquer sauf occasion en or.",Seine Schusstechnik ist jedoch schwach und er wird nur bei klaren Chancen treffen.,"Tuttavia, la sua tecnica di tiro è scarsa e segnerà con difficoltà se non ha un'occasione nitida.","De todos modos, su técnica de tiro es floja y le costará marcar salvo que la ocasión sea clara."
+6021,"Cependant, il est mauvais dans les passes courtes et se fait souvent intercepter.",Seine kurzen Pässe sind jedoch schwach und werden oft abgefangen.,"Tuttavia, non è bravo nei passaggi corti e viene spesso intercettato dagli avversari.","De todos modos, sus pases cortos son flojos y los rivales los interceptan a menudo."
+6038,"Un joueur au démarrage fulgurant, qui atteint sa vitesse maximale en un instant.","Ein Spieler mit furchteinflößendem Antritt, der im Nu Höchstgeschwindigkeit erreicht.","Un giocatore con uno scatto impressionante, che raggiunge la massima velocità in un attimo.","Un jugador con una arrancada temible, que alcanza la velocidad máxima en un abrir y cerrar de ojos."
+6048,"Cependant, son démarrage est lent et il met du temps à atteindre sa vitesse de pointe.","Sein Antritt ist jedoch schwach und er braucht lange, bis er auf Touren kommt.","Tuttavia, il suo scatto è debole e ci mette un po' a prendere velocità.","De todos modos, su arrancada es floja y tarda en alcanzar su velocidad máxima."
+6049,"Cependant, il saute très mal et ne gagnera presque jamais un duel aérien.",Sein Sprungvermögen ist jedoch sehr schwach und Kopfballduelle gewinnt er kaum.,"Tuttavia, salta molto male e non vincerà quasi mai un duello aereo.","De todos modos, salta muy mal y casi nunca ganará un duelo aéreo."

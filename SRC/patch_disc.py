@@ -2785,6 +2785,22 @@ PLAYER_EDITOR_LABELS = {
     4203: (None, "Fishnet tights"),
     5203: (None, "Women's fishnet tights. On a man they just look odd, "
                  "but perhaps they awaken some special power."),
+    # The comments block (the player's strengths and weaknesses) is shifted
+    # by one from 6021: PAL's English at 6021 is the shooting-technique
+    # line that belongs at 6020, and the short-pass line has no English.
+    # 6038, 6048 and 6049 have no text in any language.
+    6020: ("dummy", "He's terrible at shooting and will have a tough time "
+                    "scoring unless it's a clear cut chance."),
+    6021: ("He's terrible at shooting and will have a tough time scoring "
+           "unless it's a clear cut chance.",
+           "However, his short passing is poor, and the opposition will "
+           "often intercept it."),
+    6038: (None, "A player with fearsome acceleration, able to reach top "
+                 "speed in no time."),
+    6048: (None, "However, his acceleration is poor, and he takes a while "
+                 "to get up to speed."),
+    6049: (None, "However, his jumping is very poor, and he is unlikely to "
+                 "win any aerial duels."),
 }
 for _i, _old in enumerate(["a,b,c,d,e", "f,g,h,i,j", "k,l,m,n,o", "p,q,r,s,t",
                            "u,v,w,x,y,z"] + [None] * 5):
@@ -2822,6 +2838,23 @@ def callnames_build(f, img):
     return _callnames[key]
 
 
+EDITOR_LABELS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "editor_labels.csv")
+
+
+def editor_label_translations():
+    """{id: {lang: text}} from SRC/editor_labels.csv: the editor's French,
+    German, Italian and Spanish text (languages 2 to 5), translated from
+    the Japanese and the English."""
+    import csv
+    out = {}
+    with open(EDITOR_LABELS_CSV, encoding="utf-8", newline="") as g:
+        for row in csv.DictReader(g):
+            out[int(row["id"])] = {2: row["fr"], 3: row["de"],
+                                   4: row["it"], 5: row["es"]}
+    return out
+
+
 def fix_player_editor_text(data):
     """MES.PAC bytes with the editor's first question saying what No does.
     Each language must hold the retail text or the new (a MES.PAC done
@@ -2856,6 +2889,28 @@ def fix_player_editor_text(data):
             pack.add(2000, 1, rid, new)
         else:
             pack.set(2000, 1, rid, 0, new)
+    # French, German, Italian and Spanish: each message must be missing,
+    # "dummy", or still the English text (the retail or the new).
+    for rid, by_lang in editor_label_translations().items():
+        english = {PLAYER_EDITOR_LABELS[rid][0], PLAYER_EDITOR_LABELS[rid][1]}             if rid in PLAYER_EDITOR_LABELS else set()
+        try:
+            english.add(pack.text(2000, 1, rid))
+        except ValueError:
+            pass
+        for lang, new in by_lang.items():
+            try:
+                text = pack.text(2000, lang, rid)
+            except ValueError:
+                text = None
+            if text == new:
+                continue
+            if text is None:
+                pack.add(2000, lang, rid, new)
+            elif text == "dummy" or text in english:
+                pack.set(2000, lang, rid, 0, new)
+            else:
+                errors.append("2000:%d language %d is not the retail text"
+                              % (rid, lang))
     # The call names and their labels (callnames.py), then "-" for the rows
     # past the list.
     import callnames
