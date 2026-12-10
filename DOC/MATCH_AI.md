@@ -347,9 +347,45 @@ the receiver has no chase duty in mode 2 unless he is that team-mate
 (**inferred**: Ghidra's decompile of `0xb42f0`, not run in the game).
 The one swap left in that branch: when the collector is the claimant
 (`+0x103fc`'s player), he is replaced by the side's table player
-(`0x423c8`). The 17 roles own only a few
-plays between them (`0x24` and `0x25` for most, `6`, `0x22`, `0x12`,
-`0x13`, `0x14`), none of them `0x26`, which they all take over from.
+(`0x423c8`). The roles start many plays
+([below](#the-roles-and-their-plays)); only `RoleCombination` starts
+`0x26` itself, and the others take it over through the duty.
+
+The duty bytes themselves have one writer. The array at team `+0x16dc`
+(one byte per player, index × 4) is stored to only by the duty function
+(`0xb5adc`, the store at `0xb5afc`) and read through `0xb5c88`; the loop
+at `0xb5cb8` only reads it, for duty 5 (**confirmed**, from every
+reference to `+0x16dc` in the overlay). So no other reader of the named
+receiver can give a player duty 2, the duty that goes for the ball.
+
+Who reads the duty (**confirmed** for the immediates `0x271` and the
+calls of `0x93540`; offsets built in a register were not searched).
+`0x93540` is called from eight places: `0xf7e8c` (a `Play` base method,
+`0xf7e00`, which branches on duty 5, 3 or 4, 6 and 2 at `0xf7e94` to
+`0xf7ebc`), `0x100c80`, `0x115894` (the role helper `0x115838`),
+`0x116870`, `0x1177a4`, `0x118498`, `0x118770` (the switch `0x118700`)
+and `0x165540`. The last stores the result in byte `+0x271` of the
+player record (`0x165548`), and that copy is read by the duty function
+itself (it keeps the last duty), by `0x41da8`, `0x1173b0`, the
+ball-mode setter `0x44708` (at `0x449e4`), `0x441f8`, `0xf7e00` and
+`0x2406e8`. `0xf7e00` uses VU0 macro-mode and 128-bit instructions
+that `snr2.py` (Capstone, no R5900 mode) gets wrong, so it was read in
+Ghidra 12.2 with the Emotion Engine extension (language
+`r5900:LE:32:default`, the overlay image loaded raw at base 0).
+**Inferred** from that decompile: it fills a small state record and
+sets one flag bit (bit `0x26` of the play's word at `+0x10`) that is
+true by default. Duty 5 leaves it set. Duties 3, 4 and 6 clear it. For
+duty 2 it clears it when the ball's target is a player and an opposing
+player (the other side) whose cached duty `+0x271` is 2 or more would
+reach the ball sooner, by the reach-time test, so it reads as "can an
+opponent get there first", not as something that starts a chase.
+
+So none of the sites read makes the named receiver go for the ball in
+open play against `chase-nearest`: they run for the other side, keep the
+team's shape around the receiver, or ignore him in ball state 0. What
+stays unchecked is how plays other than the duty-2 follow are started:
+`RoleCombination`'s participant acts on being the named receiver by
+itself (`0x128a14`), and the rest of the plays and roles were not read.
 
 ### The mode word
 
@@ -401,41 +437,72 @@ marked player's record `+0x2a8`), except `RoleFakeAttacker`, which
 stores 1 at `0x123b8c` (the disassembly), so duty 5 chases in it alone.
 A receiver in that role in mode 3 would keep running.
 
-The duty bytes themselves have one writer. The array at team `+0x16dc`
-(one byte per player, index × 4) is stored to only by the duty function
-(`0xb5adc`, the store at `0xb5afc`) and read through `0xb5c88`; the loop
-at `0xb5cb8` only reads it, for duty 5 (**confirmed**, from every
-reference to `+0x16dc` in the overlay). So no other reader of the named
-receiver can give a player duty 2, the duty that goes for the ball.
+### The roles and their plays
 
-Who reads the duty (**confirmed** for the immediates `0x271` and the
-calls of `0x93540`; offsets built in a register were not searched).
-`0x93540` is called from eight places: `0xf7e8c` (a `Play` base method,
-`0xf7e00`, which branches on duty 5, 3 or 4, 6 and 2 at `0xf7e94` to
-`0xf7ebc`), `0x100c80`, `0x115894` (the role helper `0x115838`),
-`0x116870`, `0x1177a4`, `0x118498`, `0x118770` (the switch `0x118700`)
-and `0x165540`. The last stores the result in byte `+0x271` of the
-player record (`0x165548`), and that copy is read by the duty function
-itself (it keeps the last duty), by `0x41da8`, `0x1173b0`, the
-ball-mode setter `0x44708` (at `0x449e4`), `0x441f8`, `0xf7e00` and
-`0x2406e8`. `0xf7e00` uses VU0 macro-mode and 128-bit instructions
-that `snr2.py` (Capstone, no R5900 mode) gets wrong, so it was read in
-Ghidra 12.2 with the Emotion Engine extension (language
-`r5900:LE:32:default`, the overlay image loaded raw at base 0).
-**Inferred** from that decompile: it fills a small state record and
-sets one flag bit (bit `0x26` of the play's word at `+0x10`) that is
-true by default. Duty 5 leaves it set. Duties 3, 4 and 6 clear it. For
-duty 2 it clears it when the ball's target is a player and an opposing
-player (the other side) whose cached duty `+0x271` is 2 or more would
-reach the ball sooner, by the reach-time test, so it reads as "can an
-opponent get there first", not as something that starts a chase.
+Each role's Think (vtable slot 3) switches the player into a play with
+`0x115768(role, core, play object, flag)`. The play object is a pointer
+from the core's table at `+0x70 + id * 4` (**confirmed**: the constructor
+`0x921b0` builds 41 plays, ids 0 to `0x28`), or a set-piece play fetched
+and set up by `0x129950(role, core, id)`. Read in Ghidra's decompile of
+every function that calls `0x115768` (74 call sites; **inferred**, from
+the table slot each call loads), the plays are:
 
-So none of the sites read makes the named receiver go for the ball in
-open play against `chase-nearest`: they run for the other side, keep the
-team's shape around the receiver, or ignore him in ball state 0. What
-stays unchecked is how plays other than the duty-2 follow are started:
-`RoleCombination`'s participant acts on being the named receiver by
-itself (`0x128a14`), and the rest of the plays and roles were not read.
+| Id | Play | Ids | Play |
+|---|---|---|---|
+| 0 | `PlayPass` | `0x10` | `PlayKOReceive` |
+| 1 | `PlayRWTB` | `0x11` | `PlayCKKick` |
+| 2 | `PlayADribble` | `0x12` | `PlaySPAttack` |
+| 3 | `PlayCross` | `0x13` | `PlaySPMark` |
+| 4 | `PlayShoot` | `0x14` | `PlayCKDefense` |
+| 5 | `PlayClear` | `0x15` | `PlayFKKick` |
+| 6 | `PlayBallCarrierMark` | `0x16` | `PlayFKWall` |
+| 7 | `PlayTackle` | `0x17` | `PlayPKKick` |
+| 8 | `PlayCover` | `0x18` | `PlayTIThrow` |
+| 9 | `PlayReady` | `0x19`, `0x1a` | `PlaySPRecvSC1`, `PlaySPRecvSC2` |
+| `0xa` | `PlayGoalKeep` | `0x1b` | `PlayPKKeeper` |
+| `0xb` | `PlayPantKick` | `0x1c` | `PlayFKMove` |
+| `0xc` | `PlayOutOfPlay` | `0x1d` to `0x20` | `PlaySPSBKick` and three `SP_TP` plays |
+| `0xd` | `PlayOOPRunToPoint` | `0x21` | `PlayGKKick` |
+| `0xe` | `PlayPerformance` | `0x22` | `PlayMarkAssist` |
+| `0xf` | `PlayKOKick` | `0x23` to `0x28` | `PlayStand`, `PlayRunToPoint`, `PlayRunOnPath`, `PlayFollowBall`, `PlayPassAndGo`, `PlayKeep` |
+
+The class of each id comes from the vtable the constructor stores after
+its id (the stored word is the class's vtable address plus 8).
+
+What each role starts itself, besides `PlayStand` (`0x23`), which most
+use as the "nothing to do" play:
+
+| Role | Plays |
+|---|---|
+| `RoleFreeRunCommon` | `PlayRunOnPath` (`0x25`) in its Think, `PlayRunToPoint` (`0x24`) in slot 2 |
+| `RoleBallCarrier` | the play its decision stored at the role's `+0x3c` (not read per play) |
+| `RoleBallCarrierMarker` | `PlayBallCarrierMark` (6) |
+| `RoleMarkAssist` | `PlayMarkAssist` (`0x22`) |
+| `RoleSupporter`, `RoleMarker`, `RoleSpaceMarker`, `RoleSpaceMarkCover`, `RoleSAAttacker`, `RoleSCAttacker`, `RoleFakeAttacker`, `RoleReboundAttacker` | `PlayRunToPoint` (`0x24`) |
+| `RoleSASupport` | none besides `PlayStand` |
+| `RolePassAndGo` | `PlayPassAndGo` (`0x27`) |
+| `RoleGoalKeeper`, `RoleCKGoalKeeper` | `PlayGoalKeep` (`0xa`), `PlayPantKick` (`0xb`) |
+| `RoleKOKicker`, `RoleKOReceiver`, `RoleGKKicker` | `0xf`, `0x10`, `0x21` |
+| `RoleOutOfPlay` | `0xc`, `0xd`, `0xe` |
+| `RoleCombination` | `PlayRWTB` (1) in its Think, and by phase: `PlayPass` (0), `PlayADribble` (2), `PlayRunToPoint`, and `PlayFollowBall` |
+| the set-piece roles | `0x11` and `0x12` (`RoleCKKicker`), `0x12` (`RoleSPAttacker`), `0x13` (`RoleSPMarker`), `0x14` (`RoleSPDefender`), `0x1c` (`RoleFKMove`), `0x16` (`RoleFKWall`), `0x15` (`RoleFKKicker`), `0x17` (`RolePKKicker`), `0x1b` (`RolePKKeeper`), `0x18` (`RoleTIThrower`), `0x19` and `0x1a` (`RoleSPRecvSC1`, `RoleSPRecvSC2`) |
+
+So `PlayFollowBall` is started from two places in the role code. One is
+the shared helper `0x116ee8`, which loads the table slot at `0x117124`
+and acts on the duty (see above). The other is `RoleCombination`: phase 3
+of its jump table at `0x27b890` (case `0x128c30`, entry 3) calls
+`0x1293a8`, which switches to `PlayFollowBall` with no duty test
+(the only other load of slot `+0x108` in the role code, `0x1293b8`;
+**confirmed** by a search for `lw ..., 0x108(` between `0x115000` and
+`0x12c000`). A player in that phase chases on his own, whatever his duty, which
+the combination check at `0x1287e8` already allows for. What phase 3
+is, and who is in it, is not read. So "no role owns `0x26`" was too wide:
+`RoleCombination` does.
+
+No `0x115768` call in the roles loads plays 3 to 5, 7 to 9 or `0x1d`
+to `0x20` (`SP_TP` and the others): who starts them is not traced. The
+ball carrier's stored play at `+0x3c` is the likely route for the ball
+plays.
 
 ## Confirmed from the game code
 
@@ -462,6 +529,8 @@ itself (`0x128a14`), and the rest of the plays and roles were not read.
 | `0x44708`, `0x44d30` | – | the mode at MatchManager `+0x104d4`, from the kick |
 | `0x32ea8` | – | true when the ball is steeply climbing or falling where a player would reach it (mode 2) |
 | `0x123b8c` | `fb::RoleFakeAttacker::vfn3` | stores flags 1 before the call to `0x116ee8`: duty 5 chases in this role |
+| `0x128c30`, `0x1293a8` | `fb::RoleCombination::vfn3` | phase 3 of the jump table `0x27b890` starts `PlayFollowBall` with no duty test |
+| `0x129950` | – | fetches a set-piece play from the core's table and sets it up, for the set-piece roles |
 | `0x163fb0`, `0x8e984`, `0x7b97c` | `match::MatchManager` slot 18 | who asks to claim the ball: a player in a trap motion, or the holder |
 | `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
 | `0xb4550`–`0xb4598` | – | the collector's side and index are read from `$s5` alone, after every path |
@@ -669,8 +738,11 @@ below was checked by a second reader (**empirical**).
   are not the header); what duties 5 and 6 mean (duty 3 starts
   `PlayFollowBall` like duty 2, 4 and 5 do in roles that ask for it, and
   6 looks like the goalkeeper's); the two reach-time tests that give
-  duty 6; what the cases of the switch in `0x118700` test; the other
-  plays that the roles start (each role's own `0x115768` calls).
+  duty 6; what the cases of the switch in `0x118700` test; what phase 3
+  of `RoleCombination` is (it starts `PlayFollowBall` with no duty test);
+  who starts the plays that no role's `0x115768` call loads (3 to 5, 7 to
+  9, `0x1d` to `0x20`); what the ball carrier's stored play at the role's
+  `+0x3c` is for each choice.
 - Whether the receiver choice in `RoleBallCarrier` also picks a player
   on the wrong side for a switch of play (not re-checked).
 - Whether `chase-nearest` plays well: that the nearer team-mate takes
@@ -732,6 +804,9 @@ python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118d20
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x32ea8 40 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x123b70 14 --sles ISO/SLES_541.51
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x116ee8
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x115768
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x128c08 22 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x129950 24 --sles ISO/SLES_541.51
 ```
 
 The view cones, the vision radius, the backward rule and the pitch
