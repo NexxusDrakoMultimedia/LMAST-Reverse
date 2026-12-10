@@ -48,8 +48,9 @@ assumes they are being done.
    release tooling can take the Japanese disc: its Redump hashes in
    `release.toml`, eight patches from `tools/build_release.py`, and the
    README, CHANGELOG and release guide for both discs. Releasing them
-   stays Nexxus's call, and 1.0.0 is released only once the PAL version
-   is stable (Nexxus's choice, 2026-12-11) ([the task](#the-lmaster-mod)).
+   stays Nexxus's call, and 1.0.0 waits for a stable PAL version, the
+   whole reverse engineering and the last feature (Nexxus's choices,
+   2026-12-11) ([the task](#the-lmaster-mod)).
 3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -377,8 +378,9 @@ kanji).
 
 **Done when:** every candidate is built and tested in the game or set
 aside, and every switch works on the Japanese release. LMASTER 1.0.0 is
-released only once the PAL version is stable (Nexxus's choice,
-2026-12-11).
+released only once the PAL version is stable, the reverse engineering is
+complete ([the end point](#the-end-point)) and no more features are to
+be added (Nexxus's choices, 2026-12-11).
 
 - [ ] **distribute** The Japanese editions in LMASTER-Mod (Nexxus's
       choice, 2026-12-10): LMASTER lite, classic, full and max for the
@@ -468,6 +470,25 @@ released only once the PAL version is stable (Nexxus's choice,
 - [ ] **test** The combination candidates on `LMAST-test-max3.iso`:
       `combiwatch.py watch pine` through a match, judging each new
       record as it starts ([`TESTING.md`](TESTING.md#parameters))
+- [ ] **write** A game randomizer for challenge runs and possible
+      speedrun categories (Nexxus's plan, 2026-12-11; an idea kept since
+      2026-11-19, [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).
+      It builds on the LMASTER seed and the build manifest, so one
+      short string (seed, options and version) rebuilds the identical
+      disc, which a race or a leaderboard needs to check a run. The
+      writers it can draw on exist: squads and transfers
+      (`initteam.py`), players' abilities (`pbdata.py`), where each club
+      starts in the leagues, the schedules (`schedule.py`), sponsors,
+      kits and the economy's switches. Still to decide (Nexxus's
+      choices): whether it is a group of LMASTER switches or a tool of
+      its own, which edition it builds on, which things it randomizes
+      and how far (by tier, by position, fully), and which runs it
+      serves first (a seeded challenge run, or fixed categories such as
+      "win the top division" from a random club). A speedrun category
+      also needs a fixed start (no randomness the runner can reroll) and
+      a clear end condition the game shows on screen
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **write** The 32 dialogue categories cut before both releases
       (derby interviews, a facilities tour, notices), restored in
       LMASTER lite if they can be (Nexxus's choice, 2026-12-05): lite

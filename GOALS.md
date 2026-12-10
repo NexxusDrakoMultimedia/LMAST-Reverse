@@ -55,7 +55,8 @@ a heading of the same name.
    the Japanese release (the firm requirement for LMASTER 1.0.0, Nexxus's
    choice, 2026-11-01; met in the build since 2026-12-11, the modern
    font included). 1.0.0 is released only once the PAL version is
-   stable (Nexxus's choice, 2026-12-11).
+   stable, the reverse engineering is complete and no more features are
+   to be added (Nexxus's choices, 2026-12-11).
    See [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md).
 8. **The end point.** The reverse engineering is complete
    ([below](#when-the-reverse-engineering-is-complete)). *Done when*
@@ -178,8 +179,10 @@ not studied.
   comes later. It is still part of finishing
   ([below](#when-the-reverse-engineering-is-complete)), and LMASTER
   1.0.0 needs every switch to work on it (Nexxus's choice, 2026-11-01).
-  1.0.0 is released only once the PAL version is stable (Nexxus's
-  choice, 2026-12-11): the English disc comes first.
+  1.0.0 is released only once the PAL version is stable, the reverse
+  engineering is complete ([below](#when-the-reverse-engineering-is-complete))
+  and no more features are to be added (Nexxus's choices, 2026-12-11):
+  the English disc comes first.
 
 ## When the reverse engineering is complete
 
@@ -203,7 +206,9 @@ the final goal (Nexxus's choice, 2026-11-19).
 Ideas Nexxus chose to keep (2026-11-19). None is started, and the
 stages above come first.
 
-- **Randomizer and speedrun variants.** Builds that use the LMASTER seed
+- **Randomizer and speedrun variants** (planned since 2026-12-11, for
+  challenge runs and possible speedrun categories; the
+  [task](TODO.md#the-lmaster-mod)). Builds that use the LMASTER seed
   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed)) and the
   build manifest ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests)):
   a "share this build" string that rebuilds the identical patch from its
