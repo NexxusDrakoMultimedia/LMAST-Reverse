@@ -143,20 +143,27 @@ So the import skips steps 9 to 14: no legend check, no items and no
 club-rank factor. The player comes into the club as his VPF record
 gives him.
 
-The template cannot simply be run after step 8, because it writes to a
-different record from the one the import fills (Ghidra's reading of
-`0x2318`, `0x1a758`, `0x1d4e8`–`0x1d4f8` and `0x2828`–`0x2af0`,
-2026-12-10, **inferred** from the decompile). The legend check and
-template work on an object the module builds at start (the global at
-`0x24790`, `0x6c` bytes, made by `0x1a758`). Its first word points at
-the record the build fills, and `0x1d4f8` returns that pointer plus 4,
-which is the `PlPbase` `0x1ba58` writes into. The import never sets
-that pointer in steps 4 to 8: `GetEditPlayerData` fills the work's own
-`0x100`-byte block at `+0x1a4` (zeroed at `0x2398`), the memory card's
-edit-player record. So a legend for an imported player needs either
-the match run on the name in that block and the template written into
-the record the club receives, or a conversion between the two
-formats, and neither is traced yet.
+Both paths fill the same record, so the legend check could run on an
+imported player (**confirmed**). The record is the work's `PlEditWork`
+at `+0x1a4` (`0x100` bytes, zeroed at `0x2398`); its `PlPbase` starts
+4 bytes in. `GetEditPlayerData` fills it on the import (step 6), and
+step 15 (`0x31c8`) hands it on for both paths. The legend check and
+the template reach it through a helper object the module makes at
+start (the global at `0x24790`, `0x6c` bytes, built by `0x1a758`).
+Only the build sets that object up, in step 9: at `0x2c60` it calls
+`0x1a8c0` with the work's `+0x1a4` (stored as the object's first word,
+`0x1d4e8`), the tables of `EDIT_PLAYER.TBB` (resource handle 1,
+stored at `+0x8`), the editor's text (resource handle 0, `+0x68`, for
+the names 2000:9000–9299) and the club's rank (`pwkOteam_GetRank`,
+`+0x64`, for the club-rank factor). `0x1d4f8` then returns the first
+word plus 4, the `PlPbase` that `0x1ba58` writes into.
+
+So a legend for an imported player takes, after step 8: the same set-up
+call, the legend check `0x1ac80`, and on a match the template
+`0x1ba58`, then the club-rank factor `0x1cc08` that the build applies
+to every player. The player keeps his VPF name and nation, as a built
+legend keeps his own, and his looks are set before the template, as in
+the build (step 9 sets them before step 12).
 
 ### Who the legends are
 
@@ -233,6 +240,7 @@ in [`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names).
 | `0x1ba58` | (legend template) | copies table 26's row into the `PlPbase`, byte by byte ([The template](#the-template-table-26)) |
 | `0x33d20`, `0x33da0` | (data) | 16 {row byte, skill} and 22 {row byte, play style} pairs for `0x1ba58`: bytes 38–53 skills 0–15, 54–75 styles 1–22 |
 | `0x3010` | (build from scratch) | the one call of the legend check |
+| `0x1a8c0`, `0x2c60` | (helper set-up, step 9) | the helper object at `0x24790` gets the work's `+0x1a4` as its record (`0x1d4e8`), the tables (`+0x8`), the text (`+0x68`) and the club's rank (`+0x64`); `0x1d4f8` returns the record plus 4, the `PlPbase` |
 | `0x2778`, `0x27f0` | (first question) | Yes sets step 4 (the VPF import); No sets step 22 on PAL, 9 on the Japanese release |
 | `0x2968`, `0x2af0` | (VPF import, steps 6 and 8) | `GetEditPlayerData` fills the work's `+0x1a4`; step 8 goes on to step 15, past the build's steps 9 to 14 |
 | `SLES 0x5319a0`, `0x5319b0` | `plMisc_Apos2Pos` | the position groups the check compares |
@@ -275,11 +283,10 @@ The other 98 legends haven't each been tried.
 
 ## Still unknown
 
-- Where an imported player's record becomes the `PlPbase` the club
-  receives, and which fields of the `0x100`-byte edit-player block
-  (the work's `+0x1a4`) correspond to the template's. This decides how
-  a legend can replace an imported player's stats
-  ([The editor's steps](#the-editors-steps)).
+- Whether resource handle 1 (the tables of `EDIT_PLAYER.TBB`) is
+  loaded on the import path. Step 15 uses handle 0 on both paths, and
+  both handles come from the module's own resources, so it is expected
+  but not seen ([The editor's steps](#the-editors-steps)).
 - What the third hundred of names (9200–9299) is for: for the real
   players it repeats the surname, for the *Captain Tsubasa* rows it
   holds a third spelling.

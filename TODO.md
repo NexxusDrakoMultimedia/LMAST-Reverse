@@ -414,11 +414,12 @@ aside, and every switch works on the Japanese release.
       (option A, 3 votes to 1; Nexxus's report, 2026-12-08): when an
       imported VPF player's name, nation and position match a legend's,
       the legend's template replaces the VPF stats (the other option:
-      the template only fills what VPF doesn't carry over). The trace
-      was not finished: the template writes into the build's `PlPbase`,
-      not the import's `0x100`-byte block, so first **understand** where
-      the import's record becomes the club's (2026-12-10 reading in
-      `PLAYER_EDITOR.md`)
+      the template only fills what VPF doesn't carry over). Both paths
+      fill the same `PlEditWork`, so the patch runs, after the import's
+      step 8, the helper set-up the build makes in step 9, the legend
+      check, and on a match the template and the club-rank factor; it
+      needs room in `YRSTPRG.REL` for the new code
+      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-editors-steps))
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#the-legends))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
