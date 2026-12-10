@@ -959,8 +959,6 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
       as TQ.
-- [ ] The tactics screen in a match (it reads the `PRELOAD` copies)
-      shows the new letters.
 - [ ] *Short.* A Japanese disc: build it with `python SRC/patch_disc.py
       patch "<the Japanese image>" out.iso --mod modern-badges --font
       "RobotoCondensed[wght].ttf" --copies --dat DAT_JP` and look at the

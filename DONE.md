@@ -769,7 +769,8 @@ Confirmed in the game; each result is recorded in the doc linked.
       centred; the detail page's badges, a forward showing FW; the
       squad, transfer and scout lists' GK, DF, MF and FW and the staff
       (manager, assistant, physical and goalkeeper coaches, youth
-      manager, scout), captain and set-piece badges
+      manager, scout), captain and set-piece badges, also on the
+      tactics screen in a match (the `PRELOAD` copies)
       in the new letters
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md#tested-in-pcsx2))
