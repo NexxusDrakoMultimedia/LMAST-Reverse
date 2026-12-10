@@ -396,10 +396,13 @@ aside, and every switch works on the Japanese release.
       "test" messages (categories 210-219) and 14 `DUMMY` lines
       (700:381-400) are placeholders in every language while the
       Japanese has real text. A search of the data and the code (2026-12-10)
-      found no reader and no table of the blocks' ids; read `SIMPRG.REL`
-      and `GAMEPRG.REL` in Ghidra for the id arithmetic (the comments sit
-      in blocks of 8 levels, 10 ids apart), and if any show, **write**
-      English and the four languages from the Japanese. Also check the text the LMASTER switches add in
+      found no reader and no table of the blocks' ids, and Ghidra's
+      decompile of the 43 `SIMPRG.REL` functions that set a message
+      window's message finds no arithmetic reaching them. What is left is
+      where three training screens fill the id fields they show
+      (`+0x14b8`, `+0x428`, `+0x908`); if none does, the block is dead
+      and stays untranslated. If any show, **write** English and the four
+      languages from the Japanese. Also check the text the LMASTER switches add in
       English only
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] **write** Legends for imported players (Nexxus's idea,

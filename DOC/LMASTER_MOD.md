@@ -3119,8 +3119,16 @@ hold them as tasks. The open questions behind the candidates:
   ids (500, 510, 520 ...) is in the executable or an overlay. The
   neighbouring comment families (700:1800-5555, the training results and
   the player's strengths) are real English, so this block looks like
-  coach text PAL never wired up. Reading `SIMPRG.REL` and `GAMEPRG.REL`
-  in Ghidra for the id arithmetic would settle it
+  coach text PAL never wired up. Ghidra's decompile of the 43 functions
+  of `SIMPRG.REL` that call `WP::CMessageWindow::SetMessage` or
+  `SetCategory` (2026-12-10, **inferred**) agrees: they set literal ids
+  (0 to 0x4f, 200, 300 + n, 8000 and up for the youth screen, 0x1f60)
+  or ids held in a screen's fields, and none does arithmetic that
+  reaches 500-1407. Three training screens take their id from a field
+  (`CTrainingSettingPlate` `+0x14b8`, `CTrainingContentsList` `+0x428`
+  and a list, `CTrainingYouthSetting` `+0x908`) and were not followed to
+  where the field is filled; the other overlays' loads of 700 are
+  resource ids and a distance constant, not message windows
   ([Retail text fixes](#retail-text-fixes)).
 - Why Renew Mobile Site was disabled
   ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#still-unknown)).
