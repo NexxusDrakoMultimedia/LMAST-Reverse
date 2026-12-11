@@ -1609,10 +1609,18 @@ F     = 2 × (R2[E[31 − club rank][difficulty]] + R3[regulations]) + age term
   as 28) at the player's growth type for the group. Types 0–11 and 15
   give 0–10, at most at the type's best years; types 12–14 reach 27–31.
 
-The tables' order (rows by 31 − club rank, columns by difficulty) is
-read from their shape, since `plUty_GetRange` (`0x234f40`, a reader
-of eight table kinds) isn't decoded (**inferred**). 2 × R2, the rank
-part of F, by club rank:
+The tables are read by `plUty_GetRange(table, x, y)` (`0x234f40`),
+**confirmed**. A table's word 0 is its kind (0–7, a jump table at
+`0x53a700`), word 1 its element type, word 4 its number of axes and the
+words after it each axis's size, then each axis's minimum, then the
+data's start in words. Kind 6, two axes (`0x235108`), takes
+i = int(x) − minimum and j = int(y) − minimum (each at least 0) and,
+for element type 0, reads the signed byte at data + i × size₂ + j
+(`0x234d40`); kind 0 reads one axis the same way. So x picks the row:
+E's rows are 31 − club rank and its columns difficulty, and the age
+tables' rows are growth types and their columns age − 16 (minimum 16).
+Neither index is clamped at the top. 2 × R2, the rank part of F, by
+club rank:
 
 | Club rank | Difficulty 0 | 4 | 8 | 16 |
 |---|---|---|---|---|
@@ -2372,9 +2380,9 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   (strength 4.0) tests, and how `0x243a80` turns a spurt's strength into
   experience ([explodetype](#explodetype-and-team-combos)).
 - A computer club's players in a match
-  ([section](#a-computer-clubs-players-in-a-match)): how
-  `plUty_GetRange` reads its tables (the rank grid's order is read from
-  its shape), and what the first byte of `plRec_MatchRegulations` is.
+  ([section](#a-computer-clubs-players-in-a-match)): what the first
+  byte of `plRec_MatchRegulations` is, and `plUty_GetRange`'s other
+  table kinds (1–5, 7).
 - Player names: whether every screen shows an 18-character name whole
   (349 retail names use all 18), and whether a made-up player besides
   `Cahwan` stands for a real one outside the six leagues' clubs, or
