@@ -387,6 +387,12 @@ showed on a new club's Transfer List
 ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#entries-2-and-3)). The bands of
 higher club ranks and the stride aren't tested in game.
 
+The LMASTER Mod changes the band in two switches:
+[`transfer-stars`](LMASTER_MOD.md#transfer-stars) makes the tops
+steeper (3 for the smallest clubs up to 15 for the biggest), and
+[`world-standing`](LMASTER_MOD.md#world-standing) picks the band from
+your world ranking position once you have one.
+
 That the "move list" functions build the Transfer List screen is read
 from their names and from their use of the free-agent pool; the screen's
 call into them hasn't been traced.

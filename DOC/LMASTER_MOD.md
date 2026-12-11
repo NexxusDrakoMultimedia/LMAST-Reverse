@@ -47,13 +47,13 @@ level:
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
-| `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)), sponsor-offers ([below](#sponsor-offers)) | – | yes | yes | yes |
+| `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
-| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)) | – | – | – | yes |
+| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)), sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)) | – | – | – | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
 
@@ -1610,8 +1610,8 @@ boom and "Bad" in a slump).
 
 ## Sponsor offers
 
-`--mod sponsor-offers` (group `eras`, in LMASTER classic, full and
-max; built 2026-12-11; Nexxus's plan "A + C" and choice that the
+`--mod sponsor-offers` (group `balance`, in LMASTER max, Nexxus's choice, 2026-12-11, to put them in the balance group;
+built 2026-12-11; Nexxus's plan "A + C" and choice that the
 sub-sponsors take the same band, 2026-12-11; `sponsoroffers.py`, with
 `plan_sponsor_offers` in `patch_disc.py`). Two changes to how the game
 picks the sponsors it offers you:
@@ -1675,9 +1675,11 @@ rank to them.
 
 The `sltiu` at `0x168f18` becomes a `jal` to the band code at
 `0xe1780` (its delay slot, `addiu $v0, $zero, 8`, still runs). The
-code does the `sltiu`, then reads your position through the pwork
-root; with a position from 1 to the ranked count it sets `$s1` to the
-band and `$v1` to 1. The jal could not go on `0x168ebc` itself: that
+code does the `sltiu`, then calls the world position routine at
+`0xe17c0`, which reads your position through the pwork root (it is
+shared with [`world-standing`](#world-standing), which writes the
+same bytes); with a position from 1 to the ranked count it sets `$s1`
+to the band and `$v1` to 1. The jal could not go on `0x168ebc` itself: that
 word is an external relocation the overlay's loader rewrites.
 
 The shuffle's first two words (`addiu $sp, $sp, -0xa0` and the `sq`
@@ -1703,6 +1705,136 @@ switch's words.
 what `0x168bd0` (an offer made again) and record `+0x3c` (15 records
 offered first) do, which the switch leaves alone; and whether equal
 slices feel right, or the top bands should be narrower.
+
+## World standing
+
+`--mod world-standing` (group `balance`, in LMASTER max; built
+2026-12-11; Nexxus's choice, 2026-12-11, that the PR
+events' bonus, the scouts and the bottom of the Transfer List follow
+the world ranking, "way more visible than standard status";
+`worldstanding.py`, with `plan_world_standing` in `patch_disc.py`).
+Once your club has a world ranking position, it stands in for your
+club status wherever the game asks whether your club is big enough:
+
+- **Scouting.** A scout leaves out every candidate who needs more
+  status than yours (a player's, manager's or coach's required
+  status, [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)). With the switch,
+  a club high in the world ranking finds the stars its results have
+  earned, even while its status is still building.
+- **The Transfer List's band.** The band of player ranks the Transfer
+  List shows is set by your club rank
+  ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
+  It now follows your world rank (with
+  [`transfer-stars`](#transfer-stars), the bands' tops are steeper).
+- **Players who will join you** (inferred): `SIMPRG.REL 0x1671a0`
+  compares a player's required status with yours, as the scouts do.
+- **The PR events' bonus for a top club** (a status over 49,999 adds
+  the event's byte 7 to its chance,
+  [`ECONOMY.md`](ECONOMY.md#pr-events)).
+
+Before the first world ranking (position 0) every check reads your
+status, as in the retail game. Nothing goes into the save.
+
+**Built; the machine code is checked by emulation
+(`worldstanding.py selftest`: 3,188 runs, 0 wrong), and `gamever.py`
+finds every hook on the Japanese build (2026-12-11). Not yet seen in
+the game ([`TESTING.md`](../TESTING.md#newer-switches)).**
+
+**The status a position gives** (`python SRC/worldstanding.py
+positions`): 65,535 − (position − 1) × 65,536 / ranked, with ranked
+441 (459 with the third tier), so first place has 65,535 and the last
+about 148. The straight line is this build's choice. For 441 clubs:
+
+| Check | Positions that pass |
+|---|---|
+| PR events' bonus (over 49,999) | 1–105 |
+| Required status 55,000 (the highest) | 1–71 |
+| Required status 40,000 | 1–172 |
+| Required status 20,000 | 1–307 |
+| Required status 10,000 | 1–374 |
+| Transfer List from rank 3 | 1–83 |
+| Transfer List from rank 2 | 84–193 |
+| Transfer List from rank 1 | 194–304 |
+| Transfer List from rank 0 | 305–441 |
+
+**How it works** (**confirmed** from the game code, except where it
+says inferred).
+
+| Address | What it shows |
+|---|---|
+| `SLES 0x26e2f0` | `pwkTeam_Status`: your club status, 0 to 65,535 |
+| `SLES 0x20df20` | the PR events' check: `pwkTeam_Status` over `0xc34f` (49,999), called from `plClubEvent_Execute` |
+| `SLES 0x260cf4` | `pwkTeam_UpdatePlayerCandidates`: a candidate whose `+0x1cc` is above `pwkTeam_Status` is dropped |
+| `SLES 0x26184c`, `0x261f7c` | the managers' and coaches' searches: the same test on `+0x24` |
+| `SLES 0x263108`, `0x263490` | the youth search: the same test on the player's `+0x34` and on `+0x24` |
+| `SLES 0x2636d0`, `0x263918` | `pwkTeam_AutoListUpManagerCandidates`: the same test on `+0x24` |
+| `SLES 0x25c168` | the Transfer List's band: club rank (`+0x41f8`, `min(status >> 11, 31)`) halved, then the jump table at `0x553170` |
+| `SIMPRG.REL 0x1671a0` | compares a player's `+0x1cc` with `pwkTeam_Status` (`0x1671e4`, an external relocation); what it decides is inferred |
+
+The eight calls of `pwkTeam_Status` in the executable become calls of
+the status code at `0xec2b0`. It calls the world position routine
+(`0xe17c0`, shared with [`sponsor-offers`](#sponsor-offers)); with a
+position from 1 to the ranked count it returns the status above, and
+otherwise it jumps on to `pwkTeam_Status`. In the Transfer List's
+band, the call of `pwkTeam_GetMyTeamData` at `0x25c17c` becomes a call
+of the status code, and the next two words take status >> 12, the
+same half club rank (without the switch, the band reads the stored
+club rank, which the game writes from the status). In `SIMPRG.REL`
+the compare after the relocated call (`0x1671ec`, `0x1671f0`) becomes
+a call of the compare code at `0xebfd0`, which makes it with the
+status code. On the Japanese release the hooks are found through
+`gamever.py` (the executable's at `0x20e7c8` to `0x263ad8`,
+`SIMPRG.REL 0x16526c`).
+
+`python SRC/worldstanding.py info ISO` shows whether each hook holds
+the retail or the switch's words.
+
+**Still unknown:** what `SIMPRG.REL 0x1671a0` decides, and what its
+caller (`0x124c40`) is for; the switch changes it on the reading that
+it is a player's willingness to join you. Whether the straight line
+feels right in the game. The other readers of your status are left
+alone: the sponsors' conditions, season tickets
+(`pwkUnkei_GetExpectSeat`), the supporters' club (`0x258430`), and
+`pwkTeam_GetMyClubRank` and `pwkUnkei_GetClubStatus`.
+
+## Transfer stars
+
+`--mod transfer-stars` (group `balance`, in LMASTER max; built
+2026-12-11; Nexxus's choice, 2026-12-11, so that the stars
+out of contract in the news can be signed by the biggest clubs, and
+of the steep table, "lower clubs should be more restricted, even";
+checked by `worldstanding.py info`). The Transfer List shows a free agent or an
+out-of-plan player only when his rank is in your club's band
+([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)),
+and the band's top was 5 to 11, so ranks 12 to 15 never showed. The
+switch makes the tops steeper, so only the biggest clubs reach the
+stars and the smallest see fewer good players than before. The
+bottoms stay. With [`world-standing`](#world-standing), your world
+rank picks the band (the biggest band is positions 1 to 83 of 441).
+
+| Club rank (status >> 11) | Ranks shown, retail | With the switch |
+|---|---|---|
+| 0–5 | 0–5 | 0–3 |
+| 6–9 | 0–6 | 0–5 |
+| 10–13 | 1–7 | 1–7 |
+| 14–17 | 1–8 | 1–9 |
+| 18–21 | 2–9 | 2–11 |
+| 22–25 | 2–10 | 2–13 |
+| 26–31 | 3–11 | 3–15 |
+
+**Built 2026-12-11; not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).** The tops are
+immediates in the band's cases (six change; the third stays 7) (`SLES 0x25c1b4`, `0x25c1c4`,
+`0x25c1d8`, `0x25c1e4`, `0x25c1f0`, `0x25c1fc`, `0x25c204`; **confirmed**:
+`0x25bfc8` passes a player whose rank is between the bottom and the
+top, and below `0x10`). For the biggest clubs more players pass, so
+the stride (`0x25c3b8`) takes every second or third one sooner and
+the list of 30 free agents spreads over more ranks; for the smallest,
+fewer pass.
+
+**Still unknown:** how many of the best players are free agents
+during a career, and whether the list's 30 places and its stride
+show them often enough.
 
 ## Nexxus sponsors
 
@@ -1966,13 +2098,16 @@ offset is meant.
 | `+0x1400` | `0xe1400` | the kit code, 69 words (71 with `kit-standards`), room for 72 |
 | `+0x1520` | `0xe1520` | the offer list's shuffle (`OFFER_SHUFFLE`), 47 words ([`sponsor-offers`](#sponsor-offers)) |
 | `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code), room for 96 |
-| `+0x1780` | `0xe1780` | the offer band (`OFFER_BAND`), 25 words ([`sponsor-offers`](#sponsor-offers)) |
+| `+0x1780` | `0xe1780` | the offer band (`OFFER_BAND`), 16 words ([`sponsor-offers`](#sponsor-offers)) |
+| `+0x17c0` | `0xe17c0` | your world ranking position (`WORLD_POS`), 14 words, written by [`sponsor-offers`](#sponsor-offers) and [`world-standing`](#world-standing) alike |
 | `+0x1800` | `0xe1800` | the kit table, 16,452 bytes with `tier3-eras` |
 | `+0x5850` | `0xe5850` | the standards' table, 25,592 bytes with `tier3-eras` |
 | `+0xbc80` | `0xebc80` | the detail page's position badge (`BADGE_CAVE`), 28 words to `+0xbcf0` ([`modern-badges`](#modern-badges)); unused from 2026-12-01 to 2026-12-06; before that, the sponsor tiers' first routine |
 | `+0xbd00` | `0xebd00` | the sponsor tiers' tables (`SPONSOR_TIERS`), 672 bytes (692 with `tier3-eras`) |
+| `+0xbfd0` | `0xebfd0` | a candidate's status against yours (`RANK_REFUSE`), 9 words ([`world-standing`](#world-standing)) |
 | `+0xc000` | `0xec000` | the sponsor tiers' routine (`SPONSOR_PICK`), 53 words |
 | `+0xc100` | `0xec100` | the third tiers' Records routine (`TIER_RECORDS`), 20 words, and their records at `+0xc160`, 6 × `0x38` bytes |
+| `+0xc2b0` | `0xec2b0` | your status from your world rank (`RANK_STATUS`), 16 words ([`world-standing`](#world-standing)) |
 | `+0xc300` | `0xec300` | the coach's training plan (`TRAIN_TABLE`), 8 rows of 7 words (`training-plan`) |
 | `+0xc400` | `0xec400` | the sponsors' ratings code (`SPONSOR_ERA_CAVE`), 55 words (56 with `--eras-offset`; `sponsor-eras`) |
 | `+0xc4e0` | `0xec4e0` | its table (`SPONSOR_ERA_MAP`), 24 bytes: each rating's place on the scale, the place kept on the scale, the rating at each place |

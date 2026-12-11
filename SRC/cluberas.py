@@ -314,10 +314,11 @@ def cmd_selftest(dat):
     return 1 if bad else 0
 
 
-def emulate(words, base, regs, mem, calls=None, limit=600):
-    """Run `words` placed at `base` on a small MIPS interpreter, with `regs` {number: value},
-    `mem` {address: byte} (written to as it runs) and `calls` {target: function(regs)} for the
-    jal targets it may call (the function sets $v0). Stops at a `jr` or a `j` outside the words
+def emulate(words, base, regs, mem, calls=None, limit=600, start=None):
+    """Run `words` placed at `base` on a small MIPS interpreter, from `start` (`base` when None),
+    with `regs` {number: value}, `mem` {address: byte} (written to as it runs) and `calls`
+    {target: function(regs)} for the jal targets it may call (the function sets $v0); a `j` to
+    one of them is a tail call, which returns to $ra. Stops at a `jr` or a `j` outside the words
     and returns (kind, target, regs): ("jr", $ra value) or ("jump", target). More than `limit`
     instructions is a runaway (a loop, such as sponsoreras.py's, may need a higher one)."""
     M32 = 0xFFFFFFFF
@@ -335,12 +336,15 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
     def rd(a, n):
         return sum(mem.get(a + i, 0) << (8 * i) for i in range(n))
 
-    pc = base
-    for _ in range(limit):
+    def word_at(pc):
         k = (pc - base) // 4
         if not 0 <= k < len(words):
             raise RuntimeError("pc %#x outside the routine" % pc)
-        w = words[k]
+        return words[k]
+
+    def step(w, pc):
+        """Run the instruction `w` at `pc`; return its jump (kind, target), or None."""
+        nonlocal hi, lo
         op, rs, rt, rdn, sa, fn = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31, w >> 6 & 31, w & 63
         imm = w & 0xFFFF
         simm = imm - 0x10000 if imm & 0x8000 else imm
@@ -353,6 +357,10 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
                 reg[rdn] = (reg[rs] + reg[rt]) & M32
             elif fn == 0x23:                                 # subu
                 reg[rdn] = (reg[rs] - reg[rt]) & M32
+            elif fn == 0x2A:                                 # slt
+                reg[rdn] = 1 if s32(reg[rs]) < s32(reg[rt]) else 0
+            elif fn == 0x2B:                                 # sltu
+                reg[rdn] = 1 if (reg[rs] & M32) < (reg[rt] & M32) else 0
             elif fn == 0:
                 reg[rdn] = (reg[rt] << sa) & M32
             elif fn == 2:
@@ -416,14 +424,27 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
         else:
             raise RuntimeError("unhandled opcode %#x at %#x" % (w, pc))
         reg[0] = 0
+        return jump
+
+    inside = range(base, base + 4 * len(words))
+    pc = base if start is None else start
+    for _ in range(limit):
+        nxt = pc + 4
+        jump = step(word_at(pc), pc)
         if jump is None:
             pc = nxt
             continue
-        dw = words[(nxt - base) // 4]                        # the delay slot: only nops here
-        if dw != 0:
-            raise RuntimeError("delay slot %#x not handled" % dw)
+        # The delay slot runs before the jump lands (a jr's target and a branch's condition
+        # are already read, and a jal's $ra already set); it may not jump itself.
+        if jump[0] == "call":
+            reg[RA_REG] = nxt + 4
+        if step(word_at(nxt), nxt) is not None:
+            raise RuntimeError("a jump in the delay slot at %#x" % nxt)
         kind, target = jump
-        if kind == "call":
+        if kind == "call" and target in inside:              # a call inside the words
+            reg[RA_REG] = nxt + 4
+            pc = target
+        elif kind == "call":
             if target not in calls:
                 raise RuntimeError("call to %#x" % target)
             reg[RA_REG] = nxt + 4
@@ -431,7 +452,12 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
             pc = nxt + 4
         elif kind == "branch":
             pc = target
-        elif kind == "jump" and base <= target < base + 4 * len(words):
+        elif kind == "jump" and target in calls and target not in inside:   # a tail call
+            calls[target](reg)
+            if reg[RA_REG] not in inside:
+                return "jr", reg[RA_REG], reg
+            pc = reg[RA_REG]
+        elif kind in ("jump", "jr") and target in inside:
             pc = target
         else:
             return kind, target, reg

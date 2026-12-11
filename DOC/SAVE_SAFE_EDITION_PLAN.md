@@ -108,7 +108,6 @@ then on.
 | `eras` | club-eras | both ways, probably | the manager is worked out at each lookup from the season and the code segment's tables; nothing new is stored, and era 0 is the retail manager. A save moved between discs shows that disc's manager for the season. Open: whether block 2 keeps a copy of the manager the game built ([Still unknown](#still-unknown)) |
 | `eras` | club-kits | both ways | kits, sponsors and suppliers of computer clubs are worked out in `pwkTeam_GetUnif` from the season and disc data; your club and the rival keep the game's own sponsorship ([`LMASTER_MOD.md`](LMASTER_MOD.md#random-sponsors)). The club-creation presets only change the kit you start with, saved in the retail fields with retail values |
 | `eras` | sponsor-eras | both ways | a sponsor's operation rating is rewritten in the copy `plSponsor_GetDb` makes each time the game reads a record, from the season and the code segment; the sponsor table and the save are untouched, so a save moved between discs shows that disc's ratings for the season ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-eras)) |
-| `eras` | sponsor-offers | both ways | the offer band is worked out from your world position each time the game draws an offer, and the list is shuffled in memory; the switch stores nothing of its own ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-offers)) |
 | `players` | player-editor | both ways, to check | the edit player is built in the game's own editor and saved in the same fields a Virtua Pro Football import fills (block 1, [`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); the call name is an index into the commentator's list. Not yet seen: such a player on the retail disc |
 | `saves` | mod-saves | neither (by design) | it moves the folders, which is its purpose |
 
@@ -123,7 +122,9 @@ at best: `wider-tickets` (ticket prices to £80, retail's plan stops at
 £50), `dearer-ads` (an ad budget to £10M, retail's stops at £5M) and
 `transfer-fees` (fees to £250M, retail's cap is £120M). `start-bottom`
 (in `balance`) only sets the starting world ranking of a new
-career, a value in range.
+career, a value in range. `sponsor-offers`, `world-standing` and
+`transfer-stars` (in `balance` too, Nexxus's choice, 2026-12-11, to put them in the balance group) store
+nothing of their own.
 
 ## The proposed edition
 
@@ -145,7 +146,7 @@ player can tell which disc made a save.
 | `names` | yes | real-names, own-stadium |
 | `stadiums` | split | real-grounds, sponsor-boards in; special-stadium out (below) |
 | `graphics` | yes | realism, modern-font, wide-money |
-| `eras` | yes | club-eras, club-kits, sponsor-eras, sponsor-offers |
+| `eras` | yes | club-eras, club-kits, sponsor-eras |
 | `players` | yes | player-editor |
 | `full-fixes` | no | salesman-coach (fails the rule, [below](#lite-under-the-new-rule)) |
 | `leagues` | no | third-tier, league-balance, national-cups |

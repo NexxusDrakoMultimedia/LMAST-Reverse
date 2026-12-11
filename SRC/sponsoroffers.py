@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nexxus Drako Multimedia
 """Sponsor offers: the checks behind `patch_disc.py --mod sponsor-offers`
-(LMASTER classic, full and max, the eras group), for Let's Make a Soccer
+(LMASTER max, the balance group), for Let's Make a Soccer
 Team! (PS2). Nexxus's plan "A + C", and choice that the sub-sponsors take
 the same band, 2026-12-11 (DOC/LMASTER_MOD.md#sponsor-offers).
 
@@ -149,13 +149,23 @@ def _rand_mock(seed_addr, rng, calls):
     return call
 
 
+def band_code(pd, ranked):
+    """The band routine and the world position routine it calls, as one run of words from
+    OFFER_BAND (the gap between them zero)."""
+    band_words = pd.offer_band_words(ranked=ranked)
+    gap = (pd.WORLD_POS - pd.OFFER_BAND) // 4 - len(band_words)
+    if gap < 0:
+        raise RuntimeError("the band routine runs into the world position routine")
+    return band_words + [0] * gap + pd.world_pos_words(ranked=ranked)
+
+
 def _selftest_band(pd, cluberas):
     runs = bad = 0
     import sponsortiers
     hi, lo = sponsortiers.PWORK_PAL
     root = (hi << 16) + (lo - 0x10000 if lo & 0x8000 else lo)
     for ranked in (441, 459):
-        code = pd.offer_band_words(ranked=ranked)
+        code = band_code(pd, ranked)
         cases = [(None, 0, None)] + [(0x1F80000, -1, 5)] + \
                 [(0x1F80000, 0x10000, p) for p in list(range(0, 60)) + list(range(ranked - 60, ranked + 3))]
         for p_root, block, position in cases:

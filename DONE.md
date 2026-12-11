@@ -742,7 +742,7 @@ You can build the mod in three editions from named switches
       written through their two palettes. `fontmod.py info` reads them
       back. Not yet seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
-- [x] `--mod sponsor-offers` (the eras group: classic, full and max,
+- [x] `--mod sponsor-offers` (the balance group, max only,
       2026-12-11; Nexxus's plan "A + C", and choice that the
       sub-sponsors take the same band): once your club has a world
       ranking position, the offer band comes from it (eight equal
@@ -753,6 +753,18 @@ You can build the mod in three editions from named switches
       emulation with `sponsoroffers.py selftest`, and built on both
       releases; not yet seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
+- [x] `--mod world-standing` and `--mod transfer-stars` (the balance
+      group, max only, 2026-12-11; Nexxus's choices, with
+      sponsor-offers moved there too): once
+      your club has a world ranking position, it stands in for your
+      status in the scouts' searches, the Transfer List's band,
+      the players who will join you and the PR events' top-club bonus;
+      and the Transfer List's bands get steeper tops (3 for the
+      smallest clubs up to 15 for the biggest), so only the biggest
+      clubs see the stars out of contract. Checked by emulation with
+      `worldstanding.py selftest`, and built on both releases; not yet
+      seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 
 ## The end point
 

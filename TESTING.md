@@ -783,7 +783,7 @@ never with `--skip-tutorial`, which skips the opening playoffs
       and whether negotiations feel different
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
-      the eras group, classic, full and max; build a max test disc with
+      the balance group, max only; build a max test disc with
       it). In the first season, before any world ranking, the offers
       should look like the retail game's. After the first year end,
       note your club's world position (World Ranking screen) and the
@@ -792,6 +792,26 @@ never with `--skip-tutorial`, which skips the opening playoffs
       the dearer sponsors, sub-sponsors as well. Over a few offers, the
       same sponsors should not keep coming back in the same order
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
+- [ ] Your world rank in place of your status (`--mod world-standing`,
+      in the balance group, max only; build a max test disc
+      with it). In the first season, before any world ranking, the
+      scouts and the Transfer List should find what the retail game
+      finds. Once your club has a world position (World Ranking
+      screen), `python SRC/worldstanding.py positions` says which
+      required statuses it reaches: a club high in the ranking should
+      find stars through its scouts while its status is still low, and
+      sign them (a refusal would mean `SIMPRG.REL 0x1671a0` is not the
+      check we think). A club in the top 105 should get the PR events'
+      top-club bonus
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] The best players on the Transfer List (`--mod transfer-stars`,
+      in the balance group, max only). For a club in the
+      biggest band (club rank 26 or more, or world positions 1 to 83
+      with `world-standing`), free agents of rank 12 to 15, the stars
+      out of contract in the news, should show on the Transfer List and
+      can be signed; note whether the list of 30 shows them often
+      enough. A new small club should see only players up to rank 3
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; the test disc is
       `LMAST-test-max3.iso`, a max test build with everything, the same

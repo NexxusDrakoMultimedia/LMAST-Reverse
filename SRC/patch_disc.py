@@ -5407,6 +5407,7 @@ cave_load = CAVE_LOAD
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
+assert TIER_RECORDS + 0x60 + 6 * 0x38 <= CAVE + 0xC2B0     # world-standing's RANK_STATUS follows
 assert TRAIN_TABLE == CAVE + 0xC300 and TRAIN_TABLE + 8 * 7 * 4 <= CAVE + CAVE_LOAD
 PHDR2 = 0x54
 PAL_SEGMENT_END = 0x46A2DC      # the first segment's file end; the cave's file offset follows it by 0x74
@@ -6259,7 +6260,7 @@ def plan_sponsor_eras(f, img, adopted=()):
     return jobs, notes
 
 
-# sponsor-offers (LMASTER classic, full and max, the eras group; Nexxus's plan "A + C" and
+# sponsor-offers (LMASTER max, the balance group: Nexxus's choice, 2026-12-11, to put them in the balance group; Nexxus's plan "A + C" and
 # choice that the sub-sponsors take the same band, 2026-12-11; sponsoroffers.py,
 # DOC/LMASTER_MOD.md#sponsor-offers). Two changes to how the game draws the sponsors it
 # offers you (pwkSponsor_UpdateStatus, SIMPRG.REL 0x16af40):
@@ -6288,26 +6289,41 @@ MY_WORLD_POS = 0x4B4 + 0x41FC       # pwkTeam_GetMyTeamData (0x259898) is block 
 OFFER_BANDS = 8                     # the top band (0x168f18 clamps to 8)
 
 
-def offer_band_words(pwork=None, ranked=441):
-    """The routine at OFFER_BAND, as words (sponsoroffers.cmd_selftest runs them): $s1 the band
-    the game counted, $v1 out as `sltiu $v1, $s1, 9`; with your club ranked 1..`ranked`, $s1 from
-    the position. `pwork` is the build's plPwork_GetPwork halves (CaveBuild.pwork)."""
+def world_pos_words(pwork=None, ranked=441):
+    """The leaf routine at WORLD_POS, as words: your club's world ranking position - 1 in $t1,
+    and $t2 1 when your club is ranked (1..`ranked`), else 0. Only $t0-$t2 change, so a hook in
+    the middle of the game's code may call it. `pwork` is CaveBuild.pwork. sponsor-offers and
+    world-standing both write it, the same bytes."""
     import sponsortiers
     hi, lo = sponsortiers.PWORK_PAL if pwork is None else pwork
-    out = _asm(OFFER_BAND, [
-        sltiu(V1, S1, 9),                                    # the word the jal replaced
+    out = _asm(WORLD_POS, [
         lui(T0, hi), lw(T0, lo, T0),                         # P, the pwork root
-        ("beqz", T0, "done"), NOP,
-        lw(T1, 0x1C, T0), lw(T0, PWORK_BLOCK1, T0),
-        addiu(T2, T0, 1), ("beqz", T2, "done"), NOP,         # no block 1 (pwGet's -1)
-        addu(T0, T0, T1),
-        lhu(T1, MY_WORLD_POS, T0), addiu(T1, T1, -1),        # position - 1
-        sltiu(T2, T1, ranked), ("beqz", T2, "done"), NOP,    # not ranked yet: the status band
-        sll(T1, T1, 3), addiu(T2, ZERO, ranked), divu(T1, T2), mflo(T1),
-        addiu(T2, ZERO, OFFER_BANDS), subu(S1, T2, T1),      # 8 - (position - 1) * 8 / ranked
+        ("beqz", T0, "out"), addiu(T1, ZERO, -1),
+        lw(T2, PWORK_BLOCK1, T0),
+        addiu(T1, T2, 1), ("beqz", T1, "out"),               # no block 1 (pwGet's -1)
+        addiu(T1, ZERO, -1),
+        lw(T0, 0x1C, T0), addu(T0, T0, T2),
+        lhu(T1, MY_WORLD_POS, T0), addiu(T1, T1, -1),        # position - 1 (0, not ranked yet: -1)
+        ("label", "out"), jr(RA), sltiu(T2, T1, ranked)])
+    if WORLD_POS + 4 * len(out) > KIT_TABLE:
+        raise ValueError("the world position routine outgrows its space")
+    return out
+
+
+def offer_band_words(pwork=None, ranked=441):
+    """The routine at OFFER_BAND, as words (sponsoroffers.cmd_selftest runs them with
+    world_pos_words after them): $s1 the band the game counted, $v1 out as `sltiu $v1, $s1, 9`;
+    with your club ranked 1..`ranked`, $s1 from the position. `pwork` is CaveBuild.pwork."""
+    out = _asm(OFFER_BAND, [
+        addiu(SP, SP, -0x10), sd(RA, 0, SP),
+        jal(WORLD_POS), sltiu(V1, S1, 9),                    # the word the jal replaced
+        ld(RA, 0, SP),
+        ("beqz", T2, "done"), addiu(SP, SP, 0x10),           # not ranked yet: the status band
+        sll(T1, T1, 3), addiu(T0, ZERO, ranked), divu(T1, T0), mflo(T1),
+        addiu(T0, ZERO, OFFER_BANDS), subu(S1, T0, T1),      # 8 - (position - 1) * 8 / ranked
         addiu(V1, ZERO, 1),
         ("label", "done"), jr(RA), NOP])
-    if OFFER_BAND + 4 * len(out) > KIT_TABLE:
+    if OFFER_BAND + 4 * len(out) > WORLD_POS:
         raise ValueError("sponsor-offers' band code outgrows its space")
     return out
 
@@ -6359,7 +6375,8 @@ def plan_sponsor_offers(f, img, adopted=()):
         back = here(OFFER_SHUFFLE_HOOK) + 8 - here(OFFER_BROADCAST_RET)
     ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
     regions = [(OFFER_SHUFFLE, words(*offer_shuffle_words(build, back)), "the offer list's shuffle"),
-               (OFFER_BAND, words(*offer_band_words(build.pwork, ranked)), "the offer band from your world rank")]
+               (OFFER_BAND, words(*offer_band_words(build.pwork, ranked)), "the offer band from your world rank"),
+               (WORLD_POS, words(*world_pos_words(build.pwork, ranked)), "your world ranking position")]
     return word_jobs(f, img, "sponsor-offers", list(code_segment_words(f, img)) +
                      _region_jobs(f, img, regions) + [
         simprg_word(OFFER_SHUFFLE_HOOK, SHUFFLE_HEAD[0], j(OFFER_SHUFFLE),
@@ -6367,6 +6384,109 @@ def plan_sponsor_offers(f, img, adopted=()):
         simprg_word(OFFER_SHUFFLE_HOOK + 4, SHUFFLE_HEAD[1], NOP, "its delay slot"),
         simprg_word(OFFER_BAND_HOOK, sltiu(V1, S1, 9), jal(OFFER_BAND),
                     "the offer band: from your world rank once ranked")])
+
+
+# world-standing (LMASTER max, the balance group; Nexxus's choice, 2026-12-11:
+# "scouting and the lower bounds of the list should be gated by world rank too, as it's way
+# more visible than standard status"; worldstanding.py, DOC/LMASTER_MOD.md#world-standing).
+# Once your club has a world ranking position, the checks that read your club status read a
+# status worked out from the position instead: 65,535 - (position - 1) * 65,536 / ranked, so
+# the best club has 65,535 and the last about 148. Before the first ranking they read the
+# status, as in the retail game. RANK_STATUS does that and jumps on to pwkTeam_Status when you
+# aren't ranked; these calls of pwkTeam_Status (0x26e2f0) in the executable call it instead:
+# - 0x20df28, the PR events' bonus (0x20df20: status over 49,999 adds the event's byte 7).
+# - The scouts' searches, which leave out a candidate who needs more status than yours:
+#   players 0x260cf4 (PlPinfo +0x1cc), managers 0x26184c, coaches 0x261f7c, youth 0x263108
+#   and 0x263490, and the automatic manager list 0x2636d0 and 0x263918.
+# - The Transfer List's band (0x25c168): it read your club rank (+0x41f8, min(status >> 11,
+#   31)) and halved it; the jal pwkTeam_GetMyTeamData at 0x25c17c calls RANK_STATUS and the
+#   next two words take status >> 12, the same number from the live status.
+# And in SIMPRG.REL 0x1671a0, whose pwkTeam_Status call (0x1671e4) is an external relocation,
+# the compare after it (0x1671ec, 0x1671f0) becomes a call to RANK_REFUSE, which does it with
+# RANK_STATUS. What 0x1671a0 decides is inferred: it compares a player's +0x1cc with your
+# status, as the scouts' search does.
+PWK_STATUS = 0x26E2F0                         # pwkTeam_Status
+STATUS_CALLS = (0x20DF28, 0x260CF4, 0x26184C, 0x261F7C, 0x263108, 0x263490, 0x2636D0, 0x263918)
+TRANSFER_BAND = 0x25C17C                      # jal pwkTeam_GetMyTeamData; +8 lbu; +0xc srl
+MY_TEAM_DATA = 0x259898
+REFUSE_HOOK = 0x1671EC                        # SIMPRG.REL: lhu $v1, 0x1cc($s1); slt $v0, $v0, $v1
+REFUSE_OLD = (0x962301CC, 0x0043102A)
+WORLD_STANDING_CODE = (PWK_STATUS, TRANSFER_BAND) + STATUS_CALLS
+STATUS_TOP = 0xFFFF
+
+
+def rank_status_words(build=None, ranked=441):
+    """The routine at RANK_STATUS, as words (worldstanding.cmd_selftest runs them): your status
+    as your world ranking position gives it in $v0, or a jump on to pwkTeam_Status when your
+    club isn't ranked yet."""
+    out = _asm(RANK_STATUS, [
+        addiu(SP, SP, -0x10), sd(RA, 0, SP),
+        jal(WORLD_POS), NOP,
+        ld(RA, 0, SP),
+        ("beqz", T2, "status"), addiu(SP, SP, 0x10),
+        sll(T1, T1, 16), addiu(T0, ZERO, ranked), divu(T1, T0), mflo(T1),
+        ori(V0, ZERO, STATUS_TOP), jr(RA), subu(V0, V0, T1),  # 65,535 - (position - 1) * 65,536 / ranked
+        ("label", "status"), j(_at(build, PWK_STATUS)), NOP])
+    if RANK_STATUS + 4 * len(out) > TRAIN_TABLE:
+        raise ValueError("world-standing's status code outgrows its space")
+    return out
+
+
+def rank_refuse_words():
+    """The routine at RANK_REFUSE: $v0 = RANK_STATUS < the candidate's +0x1cc ($s1), the
+    compare SIMPRG.REL 0x1671ec-0x1671f0 made with pwkTeam_Status's answer."""
+    out = _asm(RANK_REFUSE, [
+        addiu(SP, SP, -0x10), sd(RA, 0, SP),
+        jal(RANK_STATUS), NOP,
+        lhu(V1, 0x1CC, S1), ld(RA, 0, SP), slt(V0, V0, V1),
+        jr(RA), addiu(SP, SP, 0x10)])
+    if RANK_REFUSE + 4 * len(out) > SPONSOR_PICK:
+        raise ValueError("world-standing's compare outgrows its space")
+    return out
+
+
+def plan_world_standing(f, img, adopted=()):
+    """Jobs for --mod world-standing: the code segment, its three routines, the eight calls of
+    pwkTeam_Status, the Transfer List's band and SIMPRG.REL's compare."""
+    import sponsortiers
+    build = CaveBuild(f, img)
+    ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
+    regions = [(WORLD_POS, words(*world_pos_words(build.pwork, ranked)), "your world ranking position"),
+               (RANK_STATUS, words(*rank_status_words(build, ranked)), "your status from your world rank"),
+               (RANK_REFUSE, words(*rank_refuse_words()), "a candidate's status against yours")]
+    hooks = [sles_word(at, jal(PWK_STATUS), jal(RANK_STATUS), "pwkTeam_Status: your status from your world rank")
+             for at in STATUS_CALLS]
+    hooks += [
+        sles_word(TRANSFER_BAND, jal(MY_TEAM_DATA), jal(RANK_STATUS),
+                  "the Transfer List's band: your status from your world rank"),
+        sles_word(TRANSFER_BAND + 8, lbu(V1, 0x41F8, V0), srl(V1, V0, 12), "its half club rank: status >> 12"),
+        sles_word(TRANSFER_BAND + 0xC, srl(V1, V1, 1), NOP, "the halving, done above"),
+        simprg_word(REFUSE_HOOK, REFUSE_OLD[0], jal(RANK_REFUSE), "a candidate's status against yours"),
+        simprg_word(REFUSE_HOOK + 4, REFUSE_OLD[1], NOP, "its delay slot")]
+    return word_jobs(f, img, "world-standing", list(code_segment_words(f, img)) +
+                     _region_jobs(f, img, regions) + hooks)
+
+
+# transfer-stars (LMASTER max, the balance group; Nexxus's choice, 2026-12-11:
+# "remove the upper bound on sign list, because there can be huge players out of contract you
+# can't see but they're in the news"; worldstanding.py). The Transfer List shows a free agent
+# or an out-of-plan player only when his rank is in your club's band (0x25c168, its jump table
+# at 0x553170): the band's top was 5 to 11, so ranks 12-15 never showed. The tops become 3, 5,
+# 7, 9, 11, 13 and 15 (Nexxus's choice of the steep table, 2026-12-11: "lower clubs should be
+# more restricted, even"): only the biggest clubs reach the stars. The bottoms (0 to 3) stay.
+TRANSFER_TOPS = ((0x25C1B4, V0, 5, 3), (0x25C1C4, V0, 6, 5), (0x25C1D8, V1, 7, 7),
+                 (0x25C1E4, V1, 8, 9), (0x25C1F0, V1, 9, 11), (0x25C1FC, V1, 10, 13),
+                 (0x25C204, V1, 11, 15))      # (address, register, retail top, new top)
+TRANSFER_STARS_CODE = tuple(at for at, _, _, _ in TRANSFER_TOPS)
+
+
+def plan_transfer_stars(f, img, adopted=()):
+    """Jobs for --mod transfer-stars: the tops of the Transfer List's bands (the third band's
+    stays 7)."""
+    return word_jobs(f, img, "transfer-stars", [
+        sles_word(at, addiu(r, ZERO, top), addiu(r, ZERO, new),
+                  "the Transfer List's band: top %d -> %d" % (top, new))
+        for at, r, top, new in TRANSFER_TOPS if new != top])
 
 
 # nexxus-sponsors (LMASTER full and max, the easter-eggs group; Nexxus's idea and choices,
@@ -6739,7 +6859,12 @@ KIT_CAVE, STD_CAVE = CAVE + 0x1400, CAVE + 0x1600        # the kit code, the sta
 # sponsor-offers' two routines use the ends of the kit code's and the standards' code's 0x200
 # bytes (2026-12-11), so those two may grow to 0x120 and 0x180 bytes.
 OFFER_SHUFFLE, OFFER_BAND = CAVE + 0x1520, CAVE + 0x1780
-KIT_TABLE = CAVE + 0x1800                                 # the kit table (16,452 bytes with tier3-eras)
+# The world ranking position routine that sponsor-offers and world-standing share follows the
+# band's 16 words; world-standing's other two routines use the room after the sponsor tiers'
+# tables (692 bytes at most) and after the third tier's records (2026-12-11).
+WORLD_POS = OFFER_BAND + 0x40
+RANK_REFUSE, RANK_STATUS = CAVE + 0xBFD0, CAVE + 0xC2B0
+KIT_TABLE = CAVE + 0x1800                                # the kit table (16,452 bytes with tier3-eras)
 STD_TABLE = CAVE + 0x5850                                 # the standards' table (25,592 bytes)
 kit_eras = False                                          # set by main with --mod club-kits
 # sponsor-tiers (Nexxus's idea, 2026-11-19; sponsortiers.py): the main sponsor of a club comes from its tier's
@@ -6958,7 +7083,7 @@ def plan_sponsor_tiers(f, img, adopted=()):
     if bad:
         raise ValueError("sponsor-tiers: " + "; ".join(bad))
     table = sponsortiers.table_bytes(plan)
-    if SPONSOR_TIERS + len(table) > SPONSOR_PICK:
+    if SPONSOR_TIERS + len(table) > RANK_REFUSE:          # world-standing's compare follows
         raise ValueError("sponsor-tiers' tables outgrow their space in the code segment")
     # The routine reads the live world ranking through this build's pwork root; with the third tier
     # the ranking holds 459 clubs (clubs 442-459 have records and are ranked like the others).
@@ -8833,10 +8958,19 @@ SWITCHES = (
      "sponsors each year, one step better or worse or the same; the descriptions drop their "
      "sentences on the operation (LMASTER classic, full and max)"),
     ("sponsor-offers", plan_sponsor_offers, [NEGO_FILE, SLES_FILE],
-     "Sponsors: once your club has a world ranking position, the sponsors offered to you "
+     "Balance: once your club has a world ranking position, the sponsors offered to you "
      "(main and sub alike) come from the band of that position, eight equal slices, not from "
      "your status; and the list they are drawn from is shuffled whole, not by 20 swaps "
-     "(LMASTER classic, full and max)"),
+     "(LMASTER max)"),
+    ("world-standing", plan_world_standing, [NEGO_FILE, SLES_FILE],
+     "Balance: once your club has a world ranking position, it stands in for your status in "
+     "the scouts' searches, the Transfer List's band, the players who will join "
+     "you and the PR events' bonus for a top club (LMASTER max)"),
+    ("transfer-stars", plan_transfer_stars, [SLES_FILE],
+     "Balance: on the Transfer List the biggest clubs can see free agents and out-of-plan players up to "
+     "the best (ranks 12-15 never showed), and smaller clubs see fewer good ones: the bands' "
+     "tops become 3, 5, 7, 9, 11, 13 and 15, not 5 to 11 "
+     "(LMASTER max)"),
     ("nexxus-sponsors", plan_nexxus_sponsors, [NEGO_FILE, SLES_FILE, GAME_FILE],
      "Easter egg: two new main sponsors, Nexxus Drako Multimedia (233) and Nexxus Drako "
      "Gaming (234), with their logos, boards at your own ground and a discount (50% as your "
@@ -8974,14 +9108,14 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "start-bottom")),
+      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),
     ("stadiums", "Stadiums", ("real-grounds", "sponsor-boards")),
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
-    ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras", "sponsor-offers")),
+    ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor", "import-legends")),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),

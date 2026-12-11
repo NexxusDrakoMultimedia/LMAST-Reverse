@@ -1009,7 +1009,9 @@ it (`0x45bb4`, `0x49690`, a negative payment 22).
 **The chance.** `plClubEvent_Execute` adds to byte 0 (50 for 45 events,
 100 for event 45) a business-cycle byte, then byte 7 when the club status
 is over 49,999 (`0x20df20`) and byte 6 when `0x20df48` returns true, which
-it never does (a stub returning 0). The event succeeds when
+it never does (a stub returning 0); with
+[`world-standing`](LMASTER_MOD.md#world-standing), the status there is
+the one your world ranking position gives. The event succeeds when
 `fcEuroRand_Get0toI(100)` is at most that, so the chance is the sum + 1
 in 100. Bytes 1–4 hold +20, +10, −5 and −10 for most events (as 20, 10,
 251, 246), the changes for cycles 0, 1, 3 and 4 (0 is the boom; cycle 2

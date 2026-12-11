@@ -441,6 +441,22 @@ be added (Nexxus's choices, 2026-12-11).
       as `sponsor-offers` and checked by emulation; left the offers
       over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
+- [ ] **test** Your world rank in place of your status, and the best
+      players on the Transfer List, in the game: built as
+      `world-standing` and `transfer-stars` and checked by emulation;
+      left the scouts' finds, a star's signing (which shows what
+      `SIMPRG.REL 0x1671a0` decides) and the Transfer List over a few
+      seasons ([`TESTING.md`](TESTING.md#newer-switches),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] **understand** A Team Stats page in the Information menu
+      (Nexxus's idea, 2026-12-11): a screen that shows your club's
+      hidden numbers, such as the club status and status rank, the club
+      rank and the world ranking position
+      ([`RAM_CAREER.md`](DOC/RAM_CAREER.md)). First how the Information
+      menu adds a page and draws its rows
+      (`INFORMATION_MODULE::CInformationModule`, `SIMPRG.REL 0x213a40`,
+      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then which
+      strings and numbers the page shows
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is
