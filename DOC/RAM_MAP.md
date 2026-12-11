@@ -294,9 +294,14 @@ These parts were disputed, left open, or not shown. Do not rely on them.
 - Whether any overlay reads 0x35c9ac or 0x35c9a8 directly (the import
   tables show no `GetGameMode`, but direct reads of the word were not
   scanned for).
-- The internal layout of an sbHeap block (`sbHeapCreate` 0x1f8350), so
+- The rest of an sbHeap block's layout (`sbHeapCreate` 0x1f8350), so
   the offset of the first user allocation inside a block buffer is
-  unknown.
+  unknown. Its chunk list is **confirmed** from `sbHeapGetInfo`
+  (0x1f7ad8): the list head is the word at handle + 8; from the head's
+  +0xc, each chunk has its size at +4, the next chunk at +0xc (the
+  list is circular and ends back at the head) and a u16 at +0x14 that
+  is 1 for a chunk in use. Walking it gives each block's free space
+  and largest free chunk.
 - Memory-card and save I/O buffers (SAVEPRG.REL working buffers, the
   5,169,290-bit stream buffer) were not located in RAM. Only the career
   work buffer (pwork) was resolved as the in-memory form of the save.

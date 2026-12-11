@@ -622,7 +622,10 @@ are menu and data problems; the match bugs come after them.
       each test module expects that the launcher's new game doesn't set
       up (a file, an overlay, a task, a heap). Start with CSE TEST (74),
       which starts the credits roll after Decide but hangs (Nexxus's
-      report, 2026-12-11); a save state of the hang shows where it stops.
+      report, 2026-12-11). Nexxus's states show it stuck in state 7,
+      with no roll made and heap block 5 not short of memory: next,
+      whether state 7's update runs at all, and which heap
+      `SetHeapBlock(5)` selects (`SysMemory`, `0x1fa510`)
       Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu

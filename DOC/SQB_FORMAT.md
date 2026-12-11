@@ -744,7 +744,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 71 | BPINFO CHECK | the training-ground background and the debug text `CBpinfoCheckModule( return X button ), m_bra` / `0 all=27949 0=18871 1mil=8063`, plus a few garbled characters. The counts match the player database (below) |
 | 72 | 3D TEST | hangs |
 | 73 | MODEL VIEWER | a shaded test triangle with red and green axis lines. The buttons do nothing |
-| 74 | CSE TEST | stays on "NOW LOADING", then hangs (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its code waits for Decide (`TESTPRG.REL 0x1a0c`) and then starts the credits roll, message category 493 (`WP::CScrollPlate_Task`, `0x1a40`) |
+| 74 | CSE TEST | stays on "NOW LOADING", then hangs (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its code waits for Decide (`TESTPRG.REL 0x1a0c`) and then starts the credits roll, message category 493 (`WP::CScrollPlate_Task`, `0x1a40`). Nexxus's states before and after Decide: the module object's state (`+0x190`) goes from 14 to 7, the case that allocates the roll in heap block 5 and stores it at `+0x361c`, and stays 7 with `+0x361c` 0 while frames pass. Block 5 has 863 KB free in one piece and does not change, so the allocation does not run out of memory: why state 7 makes no roll is open |
 | 75 | BG CONTROL | goes straight back to the launcher |
 | 76, 77 | INOUE TEST, SAKAUE TEST | hang. `TESTPRG.REL` names a `SAKAUETEST_MODULE::CNewsTextureTestTask` next to `news_ad.pac` |
 | 78 | SATO TEST | **a head viewer** for `FC_EURO_FACEPACK_01` (below). The debug text shows `ID`, `NAME` and `ADD`. IDs run from 0 to 214, and `ADD` is the step for each press |
