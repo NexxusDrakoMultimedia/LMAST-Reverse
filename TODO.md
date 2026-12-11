@@ -656,6 +656,14 @@ Japanese release as on PAL.
       `analyzeHeadless` for a function list. Deprecate `dis` only once
       Ghidra covers what `gamever.py` needs
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
+- [ ] **write** A `callers` command for `sles_disasm.py` (Nexxus,
+      2026-12-11): every `jal` to an address in the executable's
+      `.text`, named by the function it sits in, and the overlays'
+      relocations to its exported name (`snr2.py xref` needs the full
+      mangled name). Mark a call outside any named function's range as
+      unnamed: naming by the nearest symbol below gave `RAM_CAREER.md`
+      a wrong reader for `mDifficulty`
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#a-computer-clubs-players-in-a-match))
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
       once. It cuts across the one-script-per-tool rule, so do it only if

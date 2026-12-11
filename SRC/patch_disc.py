@@ -5436,6 +5436,7 @@ def lw(rt, off, rs): return _i(0x23, rs, rt, off)
 def lbu(rt, off, rs): return _i(0x24, rs, rt, off)
 def lh(rt, off, rs): return _i(0x21, rs, rt, off)
 def lhu(rt, off, rs): return _i(0x25, rs, rt, off)
+def sh(rt, off, rs): return _i(0x29, rs, rt, off)
 def sb(rt, off, rs): return _i(0x28, rs, rt, off)
 def sw(rt, off, rs): return _i(0x2B, rs, rt, off)
 def ld(rt, off, rs): return _i(0x37, rs, rt, off)
@@ -5467,6 +5468,67 @@ NOP = 0
 
 def words(*ws):
     return struct.pack("<%dI" % len(ws), *ws)
+
+
+
+# full-growth (LMASTER max, in balance; Nexxus's idea, 2026-12-11): a player can grow to
+# his ability's cap, not only to its growth limit, and a growth spurt can take him past
+# the cap. Each ability holds {exp, growth limit, cap} (PlPinfo +0xa + 6 x ability); the
+# limit starts at 87% of the cap (plPinfo_InitAbil 0x21b470) and only a spurt raises it.
+# Every gain goes through pwkGUtl_AddExp (0x246028): weekly training (SIMPRG.REL
+# 0x15a844, 0x15aa54), match growth (pwkMatchGrow_Grow), the spurts, the item boosts
+# (0x2102d0, the match's copy only) and the age decline (a negative gain). It clamped
+# exp + gain to the limit, then to 0xffff and 0. Rewritten in its own 18 words, it
+# clamps to max(limit, cap) instead; the 0xffff clamp goes, as both are u16. The spurt
+# (pwkExplo_SetExploExp 0x243348) raised the limit by its gain but no higher than the
+# cap (0x243448 lhu $v1, 0xe($s1)); it now stops at 0xffff, so a spurt past the cap
+# lets training follow. The cap itself is left alone: the scouts' requirements
+# (pwkTeam_UpdatePlayerCandidatesLotLast 0x260478) read it. A computer club's players
+# are rebuilt from the database whenever the game needs them (plPinfo_InitDb), so this
+# changes only players whose experience is saved: yours.
+# The computer clubs keep up (Nexxus's choice, 2026-12-11). In a match a computer club's
+# players are built by 0x24aca0: each ability's database level x F / 200, F = 2 x
+# (R2[effective rank] + a regulations term) + an age term, the effective rank read from a
+# grid by 31 - club rank and mDifficulty (DOC/PBDATA_FORMAT.md, "A computer club's
+# players in a match"). Retail R2 (0x54f5e0, 32 bytes) tops out at 83, so a rank-31 club
+# at full progress plays at about 83-88% of its database level, below the 100% of cap
+# your players now reach. Effective ranks 25-31 now ramp to 95, so that club plays at
+# about 100%; ranks 0-24 (a rank-31 club at mDifficulty 0-1 reads 24) keep retail's.
+GROW_ADDEXP, GROW_SPURT = 0x246028, 0x243448
+GROW_RANK_TERM = 0x54F5E0                     # R2: the rank term by effective rank 0-31
+GROW_RANK_OLD = bytes((38, 45, 48, 50, 52, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64,
+                       65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 79, 81, 83))
+GROW_RANK_NEW = GROW_RANK_OLD[:25] + bytes((77, 80, 83, 86, 89, 92, 95))
+FULL_GROWTH_AT = (GROW_ADDEXP, GROW_SPURT, GROW_RANK_TERM)    # for gamever.py check
+GROW_ADDEXP_OLD = (addiu(V0, ZERO, 6), addiu(T0, A0, 0xA), mult3(A1, A1, V0),
+                   ori(T1, ZERO, 0xFFFF), addiu(A3, ZERO, -1), addu(T0, T0, A1),
+                   addu(A0, A0, A1), lhu(V0, 0, T0), lhu(A1, 0xC, A0), addu(V0, V0, A2),
+                   slt(V1, A1, V0), movn(V0, A1, V1), slt(A0, T1, V0), movn(V0, T1, A0),
+                   slt(A3, A3, V0), movz(V0, ZERO, A3), jr(RA), sh(V0, 0, T0))
+GROW_ADDEXP_NEW = (addiu(V0, ZERO, 6), addiu(T0, A0, 0xA), mult3(A1, A1, V0),
+                   addiu(A3, ZERO, -1), NOP,             # two words before the product, as before
+                   addu(T0, T0, A1),                     # the ability's {exp, limit, cap}
+                   lhu(V0, 0, T0), lhu(A1, 2, T0), lhu(A0, 4, T0),
+                   addu(V0, V0, A2),                     # exp + gain
+                   slt(V1, A1, A0), movn(A1, A0, V1),    # the ceiling: max(limit, cap)
+                   slt(V1, A1, V0), movn(V0, A1, V1),    # no higher than the ceiling
+                   slt(A3, A3, V0), movz(V0, ZERO, A3),  # and no lower than 0
+                   jr(RA), sh(V0, 0, T0))
+
+
+def full_growth_words():
+    return [sles_words(GROW_ADDEXP, GROW_ADDEXP_OLD, GROW_ADDEXP_NEW,
+                       "pwkGUtl_AddExp: growth up to the cap, or a spurt's limit past it"),
+            sles_word(GROW_SPURT, lhu(V1, 0xE, S1), ori(V1, ZERO, 0xFFFF),
+                      "a growth spurt can raise the growth limit past the cap"),
+            sles_words(GROW_RANK_TERM, struct.unpack("<8I", GROW_RANK_OLD),
+                       struct.unpack("<8I", GROW_RANK_NEW),
+                       "the top clubs' match strength keeps up: rank term up to 95")]
+
+
+def plan_full_growth(f, img):
+    """Jobs for --mod full-growth."""
+    return word_jobs(f, img, "full-growth", full_growth_words())
 
 
 # The LMASTER code segment. SLES_541.51 has one loadable segment, which
@@ -9004,6 +9066,9 @@ SWITCHES = (
     ("slow-reputation", plan_slow_reputation, [SLES_FILE],
      "Balance: club status (reputation) is slow to earn and quick to lose: gains halved, "
      "losses dearer, each year end takes some, and the rival keeps its highest club rank"),
+    ("full-growth", plan_full_growth, [SLES_FILE],
+     "Balance: your players can grow to their full ability cap (not 87% of it), a growth "
+     "spurt can take them past it, and the top clubs play up to their full strength late on"),
     ("top-flight-floor", plan_top_flight, [RANK_FILE],
      "Balance: a first division's bottom clubs keep a higher club rank (31-14 in the UEFA ranking's "
      "top three leagues, 30-13 in the next three), so a promoted club is less likely to go straight back "
@@ -9225,7 +9290,7 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars", "top-flight-floor")),
+      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars", "top-flight-floor", "full-growth")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),

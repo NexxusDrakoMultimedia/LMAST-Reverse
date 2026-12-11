@@ -395,7 +395,10 @@ The second value is the growth limit: `pwkGUtl_AddExp` (`0x246028`)
 adds experience as `exp = min(exp + gain, limit)`. The third value is
 always exactly a threshold, and exp ≤ limit ≤ cap holds for all 7,424
 abilities of the 116 squad players in the 5 saves (**empirical**): the cap
-is the player's ceiling. Young players have limits well above their
+is the player's ceiling (in a career played with `patch_disc.py --mod
+full-growth`, experience can pass the limit, up to the cap, and a
+growth spurt can take the limit past the cap). Young players have
+limits well above their
 current value, veterans' limits sit on it. `save.py set` raises the limit
 and cap along with the value, or the next training would clamp the edit
 back to the old limit.

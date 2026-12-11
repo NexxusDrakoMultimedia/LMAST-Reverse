@@ -1649,7 +1649,10 @@ player drops when he changes clubs:
 
 This is the binding Ohayoghurt described: a computer club's strength in
 a match follows its club rank and `mDifficulty`, not its players'
-records.
+records. Every row of E reaches its top by difficulty 15, and columns
+15 and 16 are the same, so `mDifficulty` stops mattering at 15.
+`patch_disc.py --mod full-growth` raises R2's top entries
+([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
 
 ### Ability names
 

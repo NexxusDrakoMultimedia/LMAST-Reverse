@@ -810,6 +810,12 @@ You can build the mod in three editions from named switches
       go straight back down. Built on both releases with the rest of
       max; not yet seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [x] `--mod full-growth` (max, in `balance`, 2026-12-11; Nexxus's idea
+      and choice): your players can grow to their full ability cap
+      instead of 87% of it, a growth spurt can take them past it, and
+      the top clubs' match strength rises late in a career to keep up.
+      Built on both releases with the rest of max; not yet seen in the
+      game ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 
 ## The end point
 
