@@ -43,11 +43,10 @@ assumes they are being done.
    credits roll's headings are left, after a check of the other
    switches; the intro stays English (Nexxus's choice, 2026-12-11)
    ([the task](#the-lmaster-mod)).
-2. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**: every
-   switch works on the Japanese release since 2026-12-11, so the
-   release tooling can take the Japanese disc: its Redump hashes in
-   `release.toml`, eight patches from `tools/build_release.py`, and the
-   README, CHANGELOG and release guide for both discs. Releasing them
+2. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**: the
+   release tooling builds them since 2026-12-11 (LMASTER-Mod
+   `7cbeaf2`); left for the release that first ships them: the README
+   and `TESTING.md` for the Japanese disc, and the pin. Releasing them
    stays Nexxus's call, and 1.0.0 waits for a stable PAL version, the
    whole reverse engineering and the last feature (Nexxus's choices,
    2026-12-11) ([the task](#the-lmaster-mod)).
@@ -390,12 +389,16 @@ be added (Nexxus's choices, 2026-12-11).
       The katakana real names (`real-names`, Claude's draft, unchecked)
       go in labelled as a preview in the release notes, until a reader of
       Japanese checks them (Nexxus's choice, 2026-12-10).
-      LMASTER-Mod's `release.toml` then names the Japanese disc and its
-      Redump hashes, `tools/build_release.py` builds and checks eight
-      patches (no widescreen patch for the Japanese disc, which
-      `PNACH/` doesn't have), and its README, CHANGELOG, `TESTING.md`
-      and `docs/RELEASING.md` cover both discs. All four editions build
-      on the Japanese disc with every switch (2026-12-11)
+      Done in LMASTER-Mod `7cbeaf2` (2026-12-11): `release.toml` names
+      the Japanese disc and its Redump hashes, `tools/build_release.py`
+      builds and checks eight patches (the Japanese ones named
+      `-Japan-`, with no widescreen patch, which `PNACH/` doesn't
+      have), and the CHANGELOG, `AGENTS.md`, `CONTRIBUTING.md` and
+      `docs/RELEASING.md` cover both discs; the Japanese Lite and Max
+      were built through it and checked. Left, at the release that
+      first ships them: the README's player steps for the Japanese
+      disc, `TESTING.md` from the pinned commit, and a pin at or after
+      `c6931e8` (the Japanese ports)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **write** The text the LMASTER switches add in English only,
       before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): give it
