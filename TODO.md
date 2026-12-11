@@ -40,12 +40,14 @@ assumes they are being done.
 
 1. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**, for the
    next LMASTER version (Nexxus's choice, 2026-12-11): the release
-   tooling builds them since 2026-12-11 (LMASTER-Mod `7cbeaf2`); left
-   are the README and `TESTING.md` for the Japanese disc, and the pin
+   tooling builds them since 2026-12-11 (LMASTER-Mod `7cbeaf2`), the
+   Japanese patches go in their own `Japan` folder, and the README and
+   `TESTING.md` cover the Japanese disc (`f8c991a`); left is the pin
    ([the task](#the-lmaster-mod)).
 2. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
-   goal, 2026-12-11): why about 20 of the 61 hang or go straight back,
-   and a fix for each in the `launcher` switch; CSE TEST is done
+   goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
+   `launcher` switch. The four that go straight back are explained,
+   and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed
    ([the task](#the-lmaster-mod)).
 3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
@@ -396,9 +398,13 @@ be added (Nexxus's choices, 2026-12-11).
       have), and the CHANGELOG, `AGENTS.md`, `CONTRIBUTING.md` and
       `docs/RELEASING.md` cover both discs; the Japanese Lite and Max
       were built through it and checked. They ship in the next LMASTER
-      version (Nexxus's choice, 2026-12-11). Left for it: the README's
-      player steps for the Japanese disc, `TESTING.md` from the pinned commit, and a pin at or after
-      `c6931e8` (the Japanese ports)
+      version (Nexxus's choice, 2026-12-11). Since LMASTER-Mod
+      `b3fbc19` the Japanese patches and manifests go in the release's
+      `Japan` folder (Nexxus's choice, 2026-12-11), and since `f8c991a`
+      the README and `TESTING.md` cover the Japanese disc (its checks
+      from this repo at `93757d8`). Left for it: a pin at or after
+      `c6931e8` (the Japanese ports), and `TESTING.md` brought up to
+      the pinned commit
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **distribute** Which `balance` switches are mild enough for
       LMASTER full (Nexxus, 2026-12-11: "we should consider the more
