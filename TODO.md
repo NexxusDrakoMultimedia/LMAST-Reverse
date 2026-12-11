@@ -616,6 +616,19 @@ are menu and data problems; the match bugs come after them.
       `MATCH_AI.md`'s "Still unknown" first
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
+- [ ] **understand** Why each developer launcher entry that hangs or
+      goes straight back fails (about 20 of the 61, listed in
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)): what
+      each test module expects that the launcher's new game doesn't set
+      up (a file, an overlay, a task, a heap). Start with CSE TEST (74),
+      which starts the credits roll after Decide but hangs (Nexxus's
+      report, 2026-12-11); a save state of the hang shows where it stops.
+      Nexxus's goal (2026-12-11) is every entry working
+- [ ] **write** Fix the launcher entries in the `launcher` switch, one
+      at a time as each cause is found, so every entry of the menu
+      works (Nexxus's goal, 2026-12-11). A working CSE TEST would let the
+      credits be checked without an ending
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
 
 ## The end point
 
