@@ -143,8 +143,8 @@ SRC/nexxussponsors.py) draws their logos and boards from the six pictures in
 --logos <folder> (which turns the switch on, as --realism and --font do theirs),
 or LMASTER-Mod's logos folder beside this repository (an edition without them
 leaves the switch out); on the Japanese release its records and words go
-to that build's addresses (nexxussponsors.Release), and with --test-build a new career starts
-with Nexxus Drako Gaming as its main sponsor.
+to that build's addresses (nexxussponsors.Release), and --test-build changes nothing
+of it (its starting sponsors were removed once both were seen in the game).
 third-tier turns on mod-saves and needs --copies and --dat; real-names,
 realism, nexxus-sponsors and modern-badges need them too. Each switch
 also works as a flag of its own (--skip-tutorial, ...). With switches and no targets,
@@ -6515,10 +6515,9 @@ def plan_transfer_stars(f, img, adopted=()):
 # InitStadium's `b 0x21373c` (SLES 0x213688, the end of the loop that gives your home
 # ground's 12 boards your sub-sponsors' ids; `lw $v0, 0($s5)` in its delay slot) jumps to
 # CAVE + 0xf270, which, when your main sponsor (slot 0, sp + 0xa0) is 233 or 234, makes the
-# boards the cycle of your first min(subs, 11) sub-sponsors and the main sponsor. With
-# --test-build, pwkSponsor_Initialize's jal 0x257200 (SLES 0x257338) calls CAVE + 0xf300,
-# which runs it, then signs 234 into slot 0 and 233 into sub slot NEXXUS_STARTER_SUB for
-# NEXXUS_STARTER_TERM seasons from 2006-07.
+# boards the cycle of your first min(subs, 11) sub-sponsors and the main sponsor. The test
+# builds' starter (234 and 233 signed at a new career's start) is gone since both were seen
+# in the game (Nexxus's report, 2026-12-11); CAVE + 0xf300 to the end is free again.
 # With sponsor-eras in the build, the two descriptions lose their operation sentence by
 # that switch's own rule (nexxussponsors.descriptions, through sponsoreras.strip).
 # The Japanese release (nexxussponsors.Release, Nexxus's choice, 2026-12-10): the same ids,
@@ -6529,11 +6528,10 @@ def plan_transfer_stars(f, img, adopted=()):
 # 0x1d2508 calls (nexxussponsors.jp_board_words); your ground's boards are at $s5 + 0x78;
 # the hook in InitStadium is its `b 0x213f2c` at 0x213e90, and the calls are this build's.
 NEXXUS_DB, NEXXUS_RECORDS, NEXXUS_TABLES = CAVE + 0xC500, CAVE + 0xC580, CAVE + 0xC620
-NEXXUS_HOMEBOARD, NEXXUS_STARTER = CAVE + 0xF270, CAVE + 0xF300
+NEXXUS_HOMEBOARD = CAVE + 0xF270
 NEXXUS_JP_BOARD = CAVE + 0xF200   # the Japanese release's board routine
 assert SPONSOR_ERA_MAP + 0x18 <= NEXXUS_DB and NEXXUS_DB + 0x80 == NEXXUS_RECORDS
 assert NEXXUS_RECORDS + 2 * 0x48 <= NEXXUS_TABLES and NEXXUS_TABLES + 3 * 234 * 0x10 <= NEXXUS_HOMEBOARD
-assert NEXXUS_STARTER + 0x100 == CAVE + CAVE_SIZE
 NEXXUS_FIRST = 233
 NEXXUS_COUNT_LEAF, NEXXUS_TAKEN_SIZE, NEXXUS_PIN = 0x160DBC, 0x23D9B8, 0x16C470    # SIMPRG.REL
 NEXXUS_DB_FAIL, NEXXUS_PTR_FAIL = 0x160DD0, 0x160EBC
@@ -6543,10 +6541,6 @@ NEXXUS_HOMEBOARD_AT, NEXXUS_HOMEBOARD_BACK = 0x213688, 0x21373C                 
 # Japanese word in InitStadium, where it occurs once.
 NEXXUS_HOMEBOARD_SKIP = {False: 0x2C, True: 0x26}
 nexxus_release = None             # set by file_nexxus_sponsors: nexxussponsors.Release of the image
-NEXXUS_STARTER_AT, NEXXUS_START_COPY = 0x257338, 0x257200
-NEXXUS_TEAM_POINTER, NEXXUS_SET_LOGO, NEXXUS_SLOTS = 0x257148, 0x26E3B0, 0x11CC4
-NEXXUS_STARTER_TERM = 3          # seasons, 2006-07 to 2008-09 (main terms run 1 to 5)
-NEXXUS_STARTER_SUB = 5           # 233's sub slot: 0x257200 fills slots 0-4 and 13 (Nexxus's request, 2026-12-08)
 NEXXUS_FILES = ["0SYSTEM/SPONSOR_TEXTURE.PAC", "0SYSTEM/SPONSOR_TEXTURE_M.PAC",
                 "0SYSTEM/SPONSOR_TEXTURE_S.PAC", "STADIUM/ADT_TEXCMN.PAC"]
 nexxus_logos = None              # set by main from --logos
@@ -6554,7 +6548,6 @@ nexxus_logos = None              # set by main from --logos
 # repository (as --font and --realism find theirs).
 NEXXUS_LOGOS_SUGGESTED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                       "..", "LMASTER-Mod", "logos")
-test_build = False               # set by main from --test-build
 nexxus_fee_cut = False           # set by main: sponsor-fees cuts the two records' +0x14 and +0x18 too
 nexxus_strip = False             # set by main: sponsor-eras is in the build, so the two descriptions
                                  # lose their operation sentence by its rule (Nexxus's choice, 2026-12-06)
@@ -6636,45 +6629,6 @@ def nexxus_homeboard_words(back=NEXXUS_HOMEBOARD_BACK, boards=0x79):
         j(back), lw(V0, 0, S5)])
 
 
-def nexxus_starter_words(at=lambda a: a):
-    """pwkSponsor_Initialize's call at 0x257338: 0x257200 (the start records) as before, then
-    slot 0 of the club block (getPwkTeamPointer + 0x11cc4) holds 234, served 0 and length
-    NEXXUS_STARTER_TERM + 1 (the opening playoffs' two year starts leave it as a week-1
-    signing), +7 = 1 as signing leaves it, record 234's fee (+0x14), and
-    pwkTeam_SetLogoUnif(0, 234) puts its logo on your kit. Slot NEXXUS_STARTER_SUB (the
-    first one the start records leave empty) holds 233 as a sub-sponsor the same way, with
-    its slot index at +6 as 0x257200 writes it and record 233's sub fee (+0x18). `at` gives
-    this build's address of each function it calls."""
-    hi, lo = _hilo(NEXXUS_RECORDS + 0x48 + 0x14)
-    shi, slo = _hilo(NEXXUS_RECORDS + 0x18)
-    sub = (NEXXUS_SLOTS & 0xFFFF) + 0x14 * NEXXUS_STARTER_SUB
-    out = _asm(NEXXUS_STARTER, [
-        addiu(SP, SP, -0x20), sd(RA, 0, SP), sq(S0, 0x10, SP),
-        jal(at(NEXXUS_START_COPY)), NOP,
-        jal(at(NEXXUS_TEAM_POINTER)), NOP,
-        ("beqz", V0, "done"),
-        lui(V1, NEXXUS_SLOTS >> 16),
-        addu(S0, V0, V1),
-        addiu(V0, ZERO, NEXXUS_FIRST + 1), sw(V0, NEXXUS_SLOTS & 0xFFFF, S0),
-        sb(ZERO, (NEXXUS_SLOTS & 0xFFFF) + 4, S0),
-        addiu(V0, ZERO, NEXXUS_STARTER_TERM + 1), sb(V0, (NEXXUS_SLOTS & 0xFFFF) + 5, S0),
-        sb(ZERO, (NEXXUS_SLOTS & 0xFFFF) + 6, S0),
-        addiu(V0, ZERO, 1), sb(V0, (NEXXUS_SLOTS & 0xFFFF) + 7, S0),
-        lui(T0, hi), lw(V0, lo, T0), sw(V0, (NEXXUS_SLOTS & 0xFFFF) + 0xC, S0),
-        addiu(V0, ZERO, NEXXUS_FIRST), sw(V0, sub, S0),
-        sb(ZERO, sub + 4, S0),
-        addiu(V0, ZERO, NEXXUS_STARTER_TERM + 1), sb(V0, sub + 5, S0),
-        addiu(V0, ZERO, NEXXUS_STARTER_SUB), sb(V0, sub + 6, S0),
-        addiu(V0, ZERO, 1), sb(V0, sub + 7, S0),
-        lui(T0, shi), lw(V0, slo, T0), sw(V0, sub + 0xC, S0),
-        move(A0, ZERO), jal(at(NEXXUS_SET_LOGO)), addiu(A1, ZERO, NEXXUS_FIRST + 1),
-        ("label", "done"),
-        ld(RA, 0, SP), lq(S0, 0x10, SP), jr(RA), addiu(SP, SP, 0x20)])
-    if NEXXUS_STARTER + 4 * len(out) > CAVE + CAVE_SIZE:
-        raise ValueError("nexxus-sponsors' starter outgrows the code segment")
-    return out
-
-
 def nexxus_simprg_changes():
     """[(SIMPRG.REL offset, old word, new word, why)]. pwkSponsor_GetDiscount (0x16c5e0) is
     not among them: it reads the two records' discount pairs as it reads every record's."""
@@ -6716,24 +6670,17 @@ def nexxus_homeboard_changes(japanese=False):
              "InitStadium: your ground's boards take your main sponsor when it is 233 or 234")]
 
 
-def nexxus_starter_changes():
-    """[(SLES address, old, new, why)]: the test builds only."""
-    return [(NEXXUS_STARTER_AT, jal(NEXXUS_START_COPY), jal(NEXXUS_STARTER),
-             "pwkSponsor_Initialize: a new career starts with 234 as the main sponsor and 233 as "
-             "a sub-sponsor (test build)")]
-
-
 def nexxus_code_regions(exe, rel, cut=None, release=None):
     """[(address, bytes, what)] in the code segment, but the logo tables (from the final
-    packs) and the test builds' starter: the accessors, the records (copies of the image's
+    packs): the accessors, the records (copies of the image's
     own SIMPRG.REL records with their own fees and discounts; `cut` sponsor-fees' rule for
     the fees it cuts) and the boards' code; on the Japanese release (`release`, a
     nexxussponsors.Release) also the board routine GAMEPRG.REL calls."""
     import nexxussponsors as ns
     release = release or ns.PAL
-    if (ns.CAVE, ns.DB_CODE, ns.RECORDS, ns.HOMEBOARD_CODE, ns.STARTER_CODE,
+    if (ns.CAVE, ns.DB_CODE, ns.RECORDS, ns.HOMEBOARD_CODE,
             ns.CAVE_END, ns.TABLES[5]) != (CAVE, NEXXUS_DB, NEXXUS_RECORDS,
-                                           NEXXUS_HOMEBOARD, NEXXUS_STARTER, CAVE + CAVE_SIZE,
+                                           NEXXUS_HOMEBOARD, CAVE + CAVE_SIZE,
                                            NEXXUS_TABLES):
         raise ValueError("nexxussponsors.py's code segment layout differs from patch_disc.py's")
     code = words(*nexxus_db_words(), *nexxus_ptr_words())
@@ -6814,10 +6761,6 @@ def plan_nexxus_sponsors(f, img, adopted=()):
     tables, table_words = ns.table_changes(exe, packs, release)
     regions = nexxus_code_regions(exe, rel, income_cut if nexxus_fee_cut else None, release) + tables
     sles = table_words + nexxus_homeboard_changes(release.japanese)
-    if test_build:
-        regions.append((NEXXUS_STARTER, words(*nexxus_starter_words(release.at)),
-                        "the test build's starter"))
-        sles += nexxus_starter_changes()
     changes = list(code_segment_words(f, img)) + _region_jobs(f, img, regions)
     changes += [simprg_word(off, old, new, why) for off, old, new, why in nexxus_simprg_changes()]
     changes += [sles_word(addr, old, new, why) for addr, old, new, why in sles]
@@ -6839,9 +6782,6 @@ def plan_nexxus_sponsors(f, img, adopted=()):
     if nexxus_strip:
         notes.append("note: nexxus-sponsors: their descriptions end before their operation, "
                      "as sponsor-eras makes the others'")
-    if test_build:
-        notes.append("note: nexxus-sponsors: test build: a new career starts with Nexxus Drako "
-                     "Gaming (234) as its main sponsor")
     return jobs, notes
 
 
@@ -9748,8 +9688,7 @@ def main(argv):
             mods.discard("realism")   # an edition or group without the pack: no textures
             print("note: realism skipped (give --realism <the pack's folder>, or clone "
                   "LMAST-Realism beside this repository)")
-    global test_build, nexxus_fee_cut, nexxus_strip
-    test_build = banner_test
+    global nexxus_fee_cut, nexxus_strip
     nexxus_fee_cut = "sponsor-fees" in mods
     nexxus_strip = "sponsor-eras" in mods
     if "nexxus-sponsors" in mods and not nexxus_logos_found():

@@ -623,8 +623,8 @@ You can build the mod in three editions from named switches
       starts last in the world ranking (441st, 459th with the third
       tier) and climbs by its points from the next year end. The year
       end's sort moves your club last when it had no position before,
-      through an unused method; simulated on both releases, not yet
-      seen in the game
+      through an unused method; simulated on both releases, and seen
+      in the game: a new club is 459th after the opening playoffs
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [x] Lite's saves on the retail disc (2026-12-05, after Nexxus
       made lite save-safe both ways): of the three lite switches in
@@ -961,3 +961,10 @@ Confirmed in the game; each result is recorded in the doc linked.
       `dribble-touchline` and `chase-nearest` work in career matches
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#tested-in-pcsx2))
+- [x] A new LMASTER max career on `LMAST-test-090rc1.iso` (Nexxus's
+      states, report and screenshots, 2026-12-11): your world position is
+      0 through the opening playoffs and 459th, last, from the year end
+      that follows them (`start-bottom`); Nexxus Drako Gaming's logo on
+      your kit and both Nexxus sponsors' boards at your ground
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))

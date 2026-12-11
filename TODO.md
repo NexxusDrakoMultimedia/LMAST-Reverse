@@ -484,12 +484,6 @@ be added (Nexxus's choices, 2026-12-11).
       only helps if they reach the pool
       ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
-- [ ] **test** Your world ranking position before the first world
-      ranking: `sponsor-offers` and `world-standing` take 0 there to
-      mean not ranked yet (PlTeamData `+0x41fc`, block 1 `+0x46b0`).
-      A save state from a new career's first season settles it
-      ([`TESTING.md`](TESTING.md#newer-switches),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

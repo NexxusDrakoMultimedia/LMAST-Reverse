@@ -48,8 +48,9 @@ like the Japanese release's).
 `SIMPRG.REL` calls the constructor at `0x1f9d4` and `0x1faf8`.
 `TESTPRG.REL` imports it too: the launcher's CSE TEST (module 74)
 waits for Decide, then starts the roll with category 493 at
-`TESTPRG.REL 0x1a40`, so the credits can be seen without an ending
-([`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher)).
+`TESTPRG.REL 0x1a40`, but on the launcher it hangs (Nexxus's report, 2026-12-11;
+[`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher)), so the
+roll is seen only after an ending.
 
 ## Editing
 

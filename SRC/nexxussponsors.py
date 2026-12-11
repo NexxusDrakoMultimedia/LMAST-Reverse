@@ -52,9 +52,7 @@ segment with 234 rows), and their advert boards entries 419 and 420 of
 STADIUM/ADT_TEXCMN.PAC (GAMEPRG.REL 0x1d31b8 maps board values 233 and 234
 to them). The boards show only at your own ground (InitStadium, SLES
 0x213688): when your main sponsor is 233 or 234 its board joins your
-sub-sponsors' boards. With --test-build a new career starts with 234
-signed as your main sponsor and 233 as a sub-sponsor in slot 5
-(pwkSponsor_Initialize, SLES 0x257338).
+sub-sponsors' boards.
 
 The logos are Nexxus's own pictures (all rights reserved), read from a
 LMASTER-Mod clone's logos folder and never copied into this repository:
@@ -99,7 +97,7 @@ RECORDS = CAVE + 0xC580         # record 233, then 234 at +0x48
 TABLES = {5: CAVE + 0xC620, 6: CAVE + 0xD4C0, 7: CAVE + 0xE360}   # the logo index tables
 # CAVE + 0xF200-0xF270 stays zero (an earlier discount hook's room).
 HOMEBOARD_CODE = CAVE + 0xF270  # InitStadium's hook
-STARTER_CODE = CAVE + 0xF300    # the test builds' new career
+# CAVE + 0xF300 to the end is free (the test builds' starter, removed 2026-12-11).
 CAVE_END = CAVE + 0xF400
 
 # --- SIMPRG.REL: the records ------------------------------------------------------------
@@ -1256,94 +1254,6 @@ def selftest_homeboard(exe, pd, regions, release=PAL):
     return lines + ["your ground's boards: %d cases" % len(cases)], bad
 
 
-# --- selftest: the test builds' new career (SLES 0x257338) ---------------------------------
-START_COPY, TEAM_POINTER, SET_LOGO, START_TABLE, SLOT0 = 0x257200, 0x257148, 0x26E3B0, 0x3994A8, 0x11CC4
-
-
-def selftest_starter(exe, pd, fee, sub_fee, release=PAL):
-    bad = []
-    at = release.at
-    start_copy, team_pointer, set_logo = at(START_COPY), at(TEAM_POINTER), at(SET_LOGO)
-    # 0x257200 copies its six start records (0x3994a8 to +0x78) into slot 0 (byte 6 0xff),
-    # slots 1-4 (0xfe, in turn) and slot 13 (0xfc), so the sub slot the starter fills is free.
-    kinds = [exe[exe_offset(exe, at(START_TABLE) + 0x14 * i, 0x14) + 6] for i in range(6)]
-    if kinds != [0xFF, 0xFE, 0xFE, 0xFE, 0xFE, 0xFC] or pd.NEXXUS_STARTER_SUB != 5:
-        bad.append("the start records fill slots %s, not 0-4 and 13" % kinds)
-    for addr, want in ((at(0x257338), 0x0C000000 | start_copy >> 2), (at(0x257338) + 4, 0),
-                       (start_copy, 0x27BDFF60), (team_pointer, 0x27BDFFF0), (set_logo, 0x27BDFFD0)):
-        if exe_word(exe, addr) != want:
-            bad.append("executable %#x holds %08x, not %08x" % (addr, exe_word(exe, addr), want))
-    start = exe[exe_offset(exe, at(START_TABLE), 0x14):][:0x14]
-    if u32(start, 0) != 193 or start[6] != 0xFF:
-        bad.append("start record 0 isn't 193 in the main slot: %s" % start.hex())
-    if bad:
-        return [], bad
-    results = []
-    for null in (False, True):
-        cpu = Cpu()
-        block = 0x1000000
-        cpu.load(CAVE, cave_bytes(pd, [(STARTER_CODE, pd.words(*pd.nexxus_starter_words(at)), "")]))
-        cpu.st(RECORDS + REC_SIZE + 0x14, fee, 4)
-        cpu.st(RECORDS + 0x18, sub_fee, 4)
-        calls = []
-
-        def clobber(c):
-            for k in (3, 4, 5, 6, 7, 8, 9):
-                c.r[k] = 0xBAD0BAD0
-
-        def copy(c):
-            s = bytearray(0x14)
-            s[0:4], s[4], s[5], s[7] = start[0:4], start[4], start[5], start[7]
-            s[0xC:0x10] = start[0xC:0x10]
-            c.mem[block + SLOT0:block + SLOT0 + 0x14] = s
-            clobber(c)
-            c.r[2] = 0x12345678
-
-        def pointer(c):
-            clobber(c)
-            c.r[2] = 0 if null else block
-
-        def logo(c):
-            calls.append((c.r[4] & M32, c.r[5] & M32))
-            clobber(c)
-        cpu.stubs = {start_copy: copy, team_pointer: pointer, set_logo: logo}
-        cpu.r[29], cpu.r[31], cpu.r[16], cpu.rq[16] = 0x1F00000, STOP, 0x5A5A5A5A, 0x1234
-        cpu.run(STARTER_CODE, STOP)
-        if (cpu.r[29], cpu.r[16], cpu.rq[16]) != (0x1F00000, 0x5A5A5A5A, 0x1234):
-            bad.append("the starter doesn't keep $sp and $s0")
-        sub = block + SLOT0 + 0x14 * pd.NEXXUS_STARTER_SUB
-        results.append((bytes(cpu.mem[block + SLOT0:block + SLOT0 + 0x14]), calls,
-                        bytes(cpu.mem[sub:sub + 0x14]),
-                        bytes(cpu.mem[block + SLOT0 + 0x14:sub]) + bytes(cpu.mem[sub + 0x14:block + SLOT0 + 0x118])))
-    want = bytearray(0x14)
-    struct.pack_into("<I", want, 0, GAMING)
-    want[5], want[7] = pd.NEXXUS_STARTER_TERM + 1, 1
-    struct.pack_into("<I", want, 0xC, fee)
-    want_sub = bytearray(0x14)
-    struct.pack_into("<I", want_sub, 0, MULTIMEDIA)
-    want_sub[5], want_sub[6], want_sub[7] = pd.NEXXUS_STARTER_TERM + 1, pd.NEXXUS_STARTER_SUB, 1
-    struct.pack_into("<I", want_sub, 0xC, sub_fee)
-    if results[0][:2] != (bytes(want), [(0, GAMING)]):
-        bad.append("the starter leaves slot 0 %s and calls %s" % (results[0][0].hex(), results[0][1]))
-    if results[0][2] != bytes(want_sub):
-        bad.append("the starter leaves slot %d %s" % (pd.NEXXUS_STARTER_SUB, results[0][2].hex()))
-    if any(results[0][3]):
-        bad.append("the starter writes another slot")
-    if results[1][1]:
-        bad.append("the starter calls pwkTeam_SetLogoUnif with no club block")
-    # The opening playoffs' two year starts (SIMPRG.REL 0x16af98: +4 += 1; 0x16b580: a slot
-    # whose +5 < +4 is cleared) leave it as a week-1 signing of TERM seasons after its first.
-    served, length, starts = want[4], want[5], 0
-    while served + 1 <= length:           # a year start it survives
-        served += 1
-        starts += 1
-    seasons = starts - 2 + 1              # the two playoff ones, then week 1's season and later ones
-    if seasons != pd.NEXXUS_STARTER_TERM:
-        bad.append("the starter's contract lasts %d seasons, not %d" % (seasons, pd.NEXXUS_STARTER_TERM))
-    return ["test-build starter: slot 0 %s, slot %d %s, %d seasons"
-            % (bytes(want).hex(), pd.NEXXUS_STARTER_SUB, bytes(want_sub).hex(), seasons)], bad
-
-
 # --- selftest: the board textures (GAMEPRG.REL 0x1d31b8) ------------------------------------
 def patch_gameprg(data):
     """GAMEPRG.REL with the board words; ValueError on a word that holds neither value."""
@@ -1673,7 +1583,6 @@ def cmd_selftest(dat, folder=None):
     with open(os.path.join(iso, SIMPRG), "rb") as g:
         rel = g.read()
     regions = pd.nexxus_code_regions(exe, rel, None, release)
-    fees = records(rel, exe, None, release)
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
         folder, what = _logos_or_stand_ins(folder, tmp)
@@ -1682,8 +1591,6 @@ def cmd_selftest(dat, folder=None):
             (lambda: selftest_boards(iso))
         for name, run in (("records", lambda: selftest_records(iso, pd, exe, regions, release)),
                           ("homeboard", lambda: selftest_homeboard(exe, pd, regions, release)),
-                          ("starter", lambda: selftest_starter(exe, pd, u32(fees, REC_SIZE + 0x14),
-                                                               u32(fees, 0x18), release)),
                           ("boards", boards),
                           ("packs", lambda: selftest_packs(dat, exe, folder, release)),
                           ("text", lambda: selftest_text(dat, release))):
@@ -1732,11 +1639,7 @@ def cmd_info(dat, folder=None):
         problems += bool(flag)
         print("  %#x %08x -> %08x  %s%s" % (off, old, new, why, flag))
     print("%s words:" % os.path.basename(exe_file))
-    starter = [(pal, old, new, why) for pal, old, new, why in pd.nexxus_starter_changes()]
-    if release.japanese:          # the jal's target is this build's own 0x257200
-        starter = [(pal, 0x0C000000 | at(pd.NEXXUS_START_COPY) >> 2, new, why)
-                   for pal, old, new, why in starter]
-    for pal, old, new, why in pd.nexxus_homeboard_changes(release.japanese) + starter:
+    for pal, old, new, why in pd.nexxus_homeboard_changes(release.japanese):
         addr = at(pal)
         held = exe_word(exe, addr)
         flag = "" if held == old else "  !! holds %08x" % held

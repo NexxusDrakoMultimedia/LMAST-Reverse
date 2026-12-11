@@ -345,21 +345,12 @@ results go into
 
 ### Economy and balance
 
-- [ ] *Short.* `--mod start-bottom` (max, `balance`): a new club starts
-      last in the world ranking. The disc is `LMAST-test-ranking.iso`,
-      LMASTER max (which has `start-bottom`) with `dribble-touchline`,
-      so the throw-in check can use it too; its sponsor fees are the
-      earlier £10,000 rounding, so not for the sponsor check (built 2026-12-05 with `python SRC/patch_disc.py patch "<the
-      PAL image>" LMAST-test-ranking.iso --mod
-      lmaster-max,dribble-touchline --copies --dat DAT --realism
-      ../LMAST-Realism --font "<RobotoCondensed[wght].ttf>"
-      --test-build`; PCSX2 CRC `100A87ED`). Start a new career and play
-      through the opening playoffs. Then, at the first turn of the
-      first season:
-      1. Information, All Clubs Ranking: is your club last (459th; the
-         third tier is in max)?
-      2. After that season's end: has your club moved up by its results
-         (it is placed by points again from then on)?
+- [ ] `--mod start-bottom` (max, `balance`): after the first league
+      season's end, has your club moved up from 459th by its results?
+      It starts last: 459th at the save screen after the opening
+      playoffs (Nexxus's states, 2026-12-11, on `LMAST-test-090rc1.iso`).
+      A save state after that year end settles it, or Information, All
+      Clubs Ranking
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [ ] The rest of the `--mod balance` switches, `injury-lines`,
       `injury-value` and `pr-cycle`, on a `--mod lmaster-max` disc: each
@@ -542,11 +533,11 @@ results go into
       the game): build it with `python SRC/patch_disc.py patch "<the
       Japanese image>" out.iso --mod nexxus-sponsors --copies --dat DAT_JP
       --logos ../LMASTER-Mod/logos --test-build`, start a new career, and
-      look at the Sponsor screen: Nexxus Drako Gaming as the main sponsor
-      and Nexxus Drako Multimedia as a sub-sponsor, with their logos in the
-      list and on the kit, and both names in Latin letters. Then
-      play a home match: your ground's boards should show the two logos,
-      and no other board should change
+      open the Sponsor screen over a few turns: Nexxus Drako Gaming, a
+      small company, should be among a new club's offers now and then,
+      with its logo and its name in Latin letters. Signed as main
+      sponsor, its logo should show on the kit, and in a home match on
+      your ground's boards, with no other board changed
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
       2026-12-11; built and read back, not seen in the game): build it
@@ -765,54 +756,25 @@ never with `--skip-tutorial`, which skips the opening playoffs
       can be signed; note whether the list of 30 shows them often
       enough. A new small club should see only players up to rank 3
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
-- [ ] Your world ranking position before the first world ranking
-      (any disc, retail included): in a new career's first season,
-      before the first year end, save a PCSX2 state and give its slot.
-      The u16 at block 1 `+0x46b0` (your club's PlTeamData `+0x41fc`)
-      should read 0; `sponsor-offers` and `world-standing` take 0 to
-      mean not ranked yet, and fall back to your status
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
-      `easter-eggs` group, full and max; the test disc is
-      `LMAST-test-max3.iso`, a max test build with everything, the same
-      disc as the [modern badges](#modern-badges) checks:
-      `python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-max3.iso
-      --mod lmaster-max,combination-candidates --copies --dat DAT --realism
-      ../LMAST-Realism
-      --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos
-      ../LMASTER-Mod/logos --test-build`). *Short* for
-      the first part: a new career starts with Nexxus Drako Gaming signed
-      as the main sponsor and Nexxus Drako Multimedia as a sub-sponsor,
-      beside the four retail sub-sponsors. On the Sponsor screen see
-      each one's name, description (ending before the operation
-      sentence, as the others' do on this build), fee (Gaming £1,550,000
-      as the main sponsor, Multimedia £1,650,000 as a sub; the test
-      build signs them at those fees) and discount line ("50% discount
-      for establishing club bases in Oceania" for Gaming, "30% discount
-      on installation of an audio room" for Multimedia). See Gaming's
-      logo on your kit, and at your ground in a home match the boards
-      of your sub-sponsors (Multimedia's among them) and Gaming's in
-      turn, the moving boards included. Then see the set-up cost of a
-      club base in Oceania at half price and an audio room at 30% off,
-      each set against the same item on a career without them (a
-      base's upkeep and investment stay full price). Longer: with a big club (status band 5 or more),
-      Nexxus Drako Multimedia among the main sponsor offers over a few
-      Sponsor screens at £8,750,000 times the business cycle's factor
-      (this max build has `sponsor-fees`; £15,500,000 without it),
-      signed, its logo and board as above,
-      and an audio room at half price (30% off with Nexxus Drako
-      Multimedia signed as a sub-sponsor instead; Nexxus Drako Gaming
-      as a sub gives 30% off a base's set-up in Oceania). Last, save
-      and load a career with either signed, past a year end. Credit pending
+      `easter-eggs` group, full and max; any max disc). Seen (Nexxus's report, 2026-12-11
+      and screenshots, on `LMAST-test-090rc1.iso`, whose test-build
+      starter signed both, since removed): Nexxus Drako Gaming's logo
+      on your kit and both boards at your ground. Still to see, once
+      one is offered: on the Sponsor screen its name, description
+      (ending before the operation sentence on a max disc), fee and
+      discount line ("50% discount for establishing club bases in
+      Oceania" for Gaming as main sponsor, "30% discount on installation
+      of an audio room" for Multimedia as a sub), and the discount
+      itself set against a career without them. Nexxus Drako Gaming is
+      offered to small clubs and Nexxus Drako Multimedia to big ones
+      (with `sponsor-offers`, your world position picks the band). Last,
+      save and load a career with either signed, past a year end
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition). The quick way needs no ending: on
-      `LMAST-test-090credits.iso` (LMASTER max with `launcher`), choose
-      CSE TEST in the launcher's menu and press Decide at NOW LOADING;
-      the test module starts the same roll as the ending
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
-      Otherwise win the 1st Division or the Champions League and watch
-      the credits after the ending.
+      every edition). Win the 1st Division or the Champions League and
+      watch the credits after the ending (the launcher's CSE TEST, which
+      starts the roll, hangs, Nexxus's report, 2026-12-11).
       After SEGA's credits, "LMAST Reverse" and the headings
       and names of `CONTRIBUTORS.md`, then "Ko-fi Supporters", should
       scroll past like the retail lines, none cut off at the right, and

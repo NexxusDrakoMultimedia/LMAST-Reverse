@@ -669,7 +669,9 @@ reads those tables.
 **Your club's first world ranking.** Your club is placed in the world
 ranking by its points like every other club. Its position is 0 (not
 yet ranked) until the first ranking, at the year end after the opening
-playoffs. **Confirmed** (`SIMPRG.REL`): the club update `0x150680`
+playoffs (**tested in PCSX2**, Nexxus's states, 2026-12-11: 0 in the
+club menus and in a match of the playoffs, 459 with `start-bottom` at
+the save screen that follows them). **Confirmed** (`SIMPRG.REL`): the club update `0x150680`
 reads your old position through `0x1520a8(1)` (your PlTeamData
 `+0x41fc`) and saves it with `pwkRec_SetOldWorldClubRank_TeamUserOnly`
 (`0x150700`–`0x150708`). Then `0x1522c0` sorts its 441 entries (459
@@ -687,7 +689,10 @@ last. From the next year end your club is placed by its points as
 before, and a career that already has a position is not changed. The
 code goes into an unreferenced method at `0x157ec8` (48 words; nothing
 calls, branches to or points at it, and its one relocation site,
-`0x157f14`, is left alone):
+`0x157f14`, is left alone). **Tested in PCSX2** (Nexxus's states,
+2026-12-11, LMASTER max with the third tier): your club's word at block 1
+`+0x46b0` read 459 at the save screen after the opening playoffs, whose
+year end comes first. The words:
 
 | Address | New code |
 |---|---|
