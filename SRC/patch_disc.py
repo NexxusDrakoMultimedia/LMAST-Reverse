@@ -6475,6 +6475,87 @@ def plan_sponsor_offers(f, img, adopted=()):
                     "the offer band: from your world rank once ranked")])
 
 
+# top-flight-floor (LMASTER max, the balance group; Ohayoghurt's idea, Nexxus's choice,
+# 2026-12-11): a club just promoted to a first division takes its bottom places, and table 3
+# of CLUB_RANK_SYSTEM.TBB (the club rank by position at each year end, SIMPRG.REL 0x151938)
+# gave an 18-club first division of nation slots 1-3 (a nation's slot is its UEFA rank,
+# 0x151ce0) ranks 31 down to 11 with 27, 22 and 17
+# skipped, below the 19 the best second-division club gets. Computer clubs' strength follows
+# their club rank, so the club often went straight back down. The switch gives slots 1-3 the
+# ranks 31-14 and slots 4-6 the ranks 30-13, one each for 18 clubs; a division of 20 gives
+# two clubs each to the ladder's 10th and 15th ranks (22 and 17 in slots 1-3, where retail
+# doubles them in its 20-club rows), and any other size (a League size edit's own rows) is
+# stretched from the 18-club row as clubrank.add_rows makes them. Your club and the rival
+# keep their own rank, as before.
+TOP_FLIGHT_RANKS = {1: 31, 2: 31, 3: 31, 4: 30, 5: 30, 6: 30}   # nation slot -> top rank
+TOP_FLIGHT_STEPS = 18                                             # ranks top down to top - 17
+TOP_FLIGHT_DOUBLED = (9, 14)        # the 10th and 15th ranks take two clubs in a division of 20
+
+
+def top_flight_positions(slot, size):
+    """Table 3's 32 positions (rank 31 - i up to position [i]) for a first division of
+    `size` clubs in nation slot `slot`."""
+    import clubrank
+    top = TOP_FLIGHT_RANKS[slot]
+    counts = [1] * TOP_FLIGHT_STEPS
+    if size == TOP_FLIGHT_STEPS + len(TOP_FLIGHT_DOUBLED):
+        for k in TOP_FLIGHT_DOUBLED:
+            counts[k] = 2
+    out, done = [0] * (clubrank.RANK_MAX + 1), 0
+    for k, n in enumerate(counts):
+        done += n
+        out[clubrank.RANK_MAX - (top - k)] = done
+    if size in (TOP_FLIGHT_STEPS, TOP_FLIGHT_STEPS + len(TOP_FLIGHT_DOUBLED)):
+        return out
+    return clubrank.stretch(out[:], size) if size > 1 else out
+
+
+def fix_top_flight(data):
+    """CLUB_RANK_SYSTEM.TBB bytes with every first-division row of nation slots 1-6 given the
+    switch's ranks; None when they have them already."""
+    import clubrank
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, clubrank.FILE)
+        with open(path, "wb") as g:
+            g.write(data)
+        buf, end, raw = clubrank.load(path)
+    size_row = clubrank.SHAPES[clubrank.RANKS][1]
+    changed = False
+    for row in range(clubrank.rank_rows(raw)):
+        slot, size, positions = clubrank.rank_row(raw, row)
+        if slot not in TOP_FLIGHT_RANKS or size < 2:
+            continue
+        new = top_flight_positions(slot, size)
+        if new != positions:
+            struct.pack_into("<32b", raw[clubrank.RANKS].data,
+                             row * size_row + clubrank.POSITIONS_AT, *new)
+            changed = True
+    return clubrank.encode_file(buf, end, raw) if changed else None
+
+
+def target_top_flight(file, data):
+    """A CLUB_RANK_SYSTEM.TBB target (third-tier's, or the editor's Club ranking tab) with the
+    switch's first-division ranks."""
+    if norm(file) != norm(RANK_FILE):
+        return data
+    return fix_top_flight(data) or data
+
+
+def plan_top_flight(f, img, adopted=()):
+    """Jobs for --mod top-flight-floor: the first divisions' club ranks in table 3; a file a
+    target writes (`adopted`) takes them through target_top_flight."""
+    if norm(RANK_FILE) in adopted:
+        return [], ["note: top-flight-floor: set the first divisions' ranks in the target's %s"
+                    % RANK_FILE]
+    path, data = read_file(f, img, RANK_FILE)
+    new = fix_top_flight(data)
+    if new is None:
+        return [], ["note: %s already has top-flight-floor's ranks" % RANK_FILE]
+    return diff_jobs(path, 0, data, new, "top-flight-floor: a first division's bottom keeps "
+                     "a higher club rank"), []
+
+
 # world-standing (LMASTER max, the balance group; Nexxus's choice, 2026-12-11:
 # "scouting and the lower bounds of the list should be gated by world rank too, as it's way
 # more visible than standard status"; worldstanding.py, DOC/LMASTER_MOD.md#world-standing).
@@ -8923,6 +9004,10 @@ SWITCHES = (
     ("slow-reputation", plan_slow_reputation, [SLES_FILE],
      "Balance: club status (reputation) is slow to earn and quick to lose: gains halved, "
      "losses dearer, each year end takes some, and the rival keeps its highest club rank"),
+    ("top-flight-floor", plan_top_flight, [RANK_FILE],
+     "Balance: a first division's bottom clubs keep a higher club rank (31-14 in the UEFA ranking's "
+     "top three leagues, 30-13 in the next three), so a promoted club is less likely to go straight back "
+     "down"),
     ("start-bottom", plan_start_bottom, [NEGO_FILE],
      "Balance: a new club starts at the foot of the world ranking (441st, 459th with "
      "the third tier), then climbs by its points"),
@@ -9061,6 +9146,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 # The retail fixes before the tier's text, which finds them in
                 # place; the real names last, over the tier's sentences too.
                 "credits": (target_credits, [MES_FILE], []),
+                "top-flight-floor": (target_top_flight, [RANK_FILE], []),
                 "intro": (target_intro, [ACROBATA_FILE], []),
                 "retail-text": (target_retail_text, [MES_FILE],
                                 STATIONMES + sum(CHARISMA_COPIES.values(), [])),
@@ -9139,7 +9225,7 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars")),
+      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),

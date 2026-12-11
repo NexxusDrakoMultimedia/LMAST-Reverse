@@ -797,6 +797,13 @@ You can build the mod in three editions from named switches
       Spanish too; `real-names` has no mention left untranslated. The
       credits roll is English in every retail language
       ([`CREDITS.md`](DOC/CREDITS.md#layout))
+- [x] `--mod top-flight-floor` (max, in `balance`, 2026-12-11;
+      Ohayoghurt's idea, Nexxus's choice): a first division's bottom
+      clubs keep a higher club rank (31 to 14 in the three best leagues
+      of the UEFA ranking, 30 to 13 in the next three), so a promoted club is less likely to
+      go straight back down. Built on both releases with the rest of
+      max; not yet seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 
 ## The end point
 

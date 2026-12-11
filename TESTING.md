@@ -370,6 +370,13 @@ results go into
       the rival's "World-class" or better text on its Information
       screen should stay
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
+- [ ] `--mod top-flight-floor` (max, `balance`): after a season's end,
+      the clubs promoted to a first division should stay nearer their
+      division's level. Just after a year end, a first division's
+      bottom clubs should show a higher standing on their Information
+      screen than the same clubs do on a retail disc. Over a few
+      seasons, note how often a promoted club goes straight back down
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [ ] *Short.* The launcher's CSE TEST plays the roll once and then
       goes on to its other screens (a list, your player list) without
       hanging; on the next test disc

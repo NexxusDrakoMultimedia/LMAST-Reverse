@@ -407,6 +407,13 @@ be added (Nexxus's choices, 2026-12-11).
       SEGA's own "Special Thanks" included
       ([`CREDITS.md`](DOC/CREDITS.md#layout)), so translating only the
       LMASTER headings would make them the roll's only translated lines
+- [ ] **distribute** Which `balance` switches are mild enough for
+      LMASTER full (Nexxus, 2026-12-11: "we should consider the more
+      easier balancing tweaks joining full"). Go through the group's
+      switches ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels))
+      and sort them into ones that only even out the retail game (such
+      as `top-flight-floor` or `fresh-clubs`) and ones that make it
+      harder; Nexxus decides which move, perhaps as a group of their own
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
       `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and
