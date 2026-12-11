@@ -1572,6 +1572,77 @@ his record's potential, growth types and ceilings, and only his age
 changes (**empirical**, from the save layout). Where the game picks the
 id and sets the young age isn't traced.
 
+### A computer club's players in a match
+
+A computer club's player has two builds, and a match uses the other
+one. Both come from `0x24b1e8`, which `pwkOteam_GetMemberOneOpinfo`
+(`0x24b818`) and the match squad's builder (`0x24b630`, through
+`pwkOteam_GetMemberGame`) call with a calculation mode
+(`PlPinfo_AbilCalcMode`). A player in your squad is copied from your
+saved record in either case (`plTeam_CheckInMyTeam`). All
+**confirmed** from that function:
+
+| Mode | Build | Used by |
+|---|---|---|
+| 1 | `plPinfo_InitDb`: the record built from the database ([above](#potential-and-the-starting-abilities)) | the Transfer List (`pwkTeam_GetMoveListData`), the scouts' candidates (`pwkTeam_UpdatePlayerCandidates`), a new record (`pwkTeam_CreatePinfo`) and the `SIMPRG.REL` screens |
+| 2 | `0x24aca0`: each ability scaled by the club's rank | `pwkOteam_GetMemberGame`: the match squad (`pwkOteam_GetTeamData` `0x24bb70`), and the computer clubs' own transfer choices (`_Get_aPinfo`, `plTeam_GetSurplusPlayerPriority`) |
+
+Mode 2 gives each of the 64 abilities a level (it stores levels, not
+experience):
+
+```text
+level = min(99, database level × F / 200)
+F     = 2 × (R2[E[31 − club rank][difficulty]] + R3[regulations]) + age term
+```
+
+- E (`0x54f188`, 32 × 32 bytes): an effective rank 0–31. Club rank 31
+  (the best) reads 24 at difficulty 0, rising to 31; club rank 0 reads
+  0, rising to 10. Difficulty is `mDifficulty`
+  ([`RAM_CAREER.md`](RAM_CAREER.md)), which rises with the years and
+  your results and is 0–16 in practice.
+- R2 (`0x54f5b8`, 32 bytes): 38 at effective rank 0, then 45, 48, 50,
+  52 and on by 1 to 77, then 79, 81 and 83.
+- R3 (`0x54f600`, 7 bytes): 6, 4, 2, then 0, by the first byte of
+  `plRec_MatchRegulations(competition, 1)`.
+- The age term: the table of the ability's group (`0x54f630`,
+  `0x54f7f0`, `0x54f9b0`, 16 growth types × 25 ages from 16; age 0 reads
+  as 28) at the player's growth type for the group. Types 0–11 and 15
+  give 0–10, at most at the type's best years; types 12–14 reach 27–31.
+
+The tables' order (rows by 31 − club rank, columns by difficulty) is
+read from their shape, since `plUty_GetRange` (`0x234f40`, a reader
+of eight table kinds) isn't decoded (**inferred**). 2 × R2, the rank
+part of F, by club rank:
+
+| Club rank | Difficulty 0 | 4 | 8 | 16 |
+|---|---|---|---|---|
+| 31 | 146 | 150 | 154 | 166 |
+| 25 | 138 | 144 | 148 | 154 |
+| 19 | 126 | 134 | 142 | 148 |
+| 13 | 114 | 122 | 130 | 142 |
+| 7 | 100 | 110 | 118 | 132 |
+| 1 | 76 | 96 | 104 | 120 |
+
+So in a match a player at a top club plays at about 73–83% of his
+database level, and one at a weak club at about 38–70%, plus the age
+term (up to 5% more for most types). The record built by mode 1,
+which is what you get when you sign him, starts at 87% × (100 − 3S)% of his cap: about 77% at his best age
+and 50–60% at 16. This answers Nexxus's question (2026-12-11) of why a
+player drops when he changes clubs:
+
+- **A player you buy** from a top club played above his record in his
+  matches against you; signed, he gets his mode-1 record. A player from
+  a weak club can come out stronger than he played. The Transfer List
+  and the scouts show the mode-1 record, the same one you sign.
+- **A player you sell** keeps none of your training: the save keeps
+  only a computer club's player's id, age, shirt, contract and flags
+  ([above](#potential-and-the-starting-abilities)), so his new club's
+  matches build him by mode 2 from his database level and its rank.
+
+This is the binding Ohayoghurt described: a computer club's strength in
+a match follows its club rank and `mDifficulty`, not its players'
+records.
+
 ### Ability names
 
 The developers' label table ([above](#the-developers-player-editor))
@@ -2300,6 +2371,10 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   and sets his young age; which date byte the strongest growth spurt
   (strength 4.0) tests, and how `0x243a80` turns a spurt's strength into
   experience ([explodetype](#explodetype-and-team-combos)).
+- A computer club's players in a match
+  ([section](#a-computer-clubs-players-in-a-match)): how
+  `plUty_GetRange` reads its tables (the rank grid's order is read from
+  its shape), and what the first byte of `plRec_MatchRegulations` is.
 - Player names: whether every screen shows an 18-character name whole
   (349 retail names use all 18), and whether a made-up player besides
   `Cahwan` stands for a real one outside the six leagues' clubs, or

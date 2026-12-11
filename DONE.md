@@ -63,6 +63,12 @@ You can edit players, staff, clubs, kits, crests and stadium looks.
       their record (Ohayoghurt's question)
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities),
       [`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#growth-types-and-age))
+- [x] Why a player drops when he changes clubs (Nexxus's question): in a
+      match a computer club's players are rebuilt from the database level
+      scaled by the club rank, `mDifficulty` and age, so a top club's
+      players play above the record you sign, and a player you sell
+      keeps none of your training
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#a-computer-clubs-players-in-a-match))
 
 ## Parameters
 
