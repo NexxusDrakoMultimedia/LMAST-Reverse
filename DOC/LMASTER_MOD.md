@@ -2891,7 +2891,10 @@ dropped stay dropped: the LFP, Eredivisie and Gouden Gids licences and
 the A.C. Milan, Inter, Juventus and AS Roma lines (Nexxus's choice,
 2026-12-08). The two statements are word for word the docs site's
 (`docsite.py`, from the design system); the flags are drawn from the
-official SVGs in `SRC/`, from their own coordinates. The credits screen
+official SVGs in `SRC/`, from their own coordinates. The LMASTER text
+is in English in every language slot, and stays so: the statements,
+the disclaimer and the AI line are not translated (Nexxus's choice,
+2026-12-11). The credits screen
 names only the Maintainer and Code and documentation sections of
 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) (Pyra Drake and Claude
 (Anthropic)) and the special thanks; Research and Art are named in the

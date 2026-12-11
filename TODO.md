@@ -39,10 +39,10 @@ tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
 1. **The LMASTER Mod: the text the switches add in English only**,
-   needed before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): find which
-   switches write English text without French, German, Italian and
-   Spanish, and give it them, as the player editor's text was
-   (2026-12-10) ([the task](#the-lmaster-mod)).
+   needed before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): the
+   credits roll's headings are left, after a check of the other
+   switches; the intro stays English (Nexxus's choice, 2026-12-11)
+   ([the task](#the-lmaster-mod)).
 2. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**: every
    switch works on the Japanese release since 2026-12-11, so the
    release tooling can take the Japanese disc: its Redump hashes in
@@ -398,10 +398,16 @@ be added (Nexxus's choices, 2026-12-11).
       on the Japanese disc with every switch (2026-12-11)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **write** The text the LMASTER switches add in English only,
-      before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): check which
-      switches write English text without French, German, Italian and
-      Spanish, and give it them
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
+      before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): give it
+      French, German, Italian and Spanish. `retail-text` and
+      `player-editor` were translated on 2026-12-10, and
+      `nexxus-sponsors`, `sponsor-eras`, the third tier and the drill
+      names write all five. Left: the credits roll's headings
+      ("LMASTER Special Thanks", "Ko-fi Supporters",
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits)), and a check of
+      the switches not yet looked at. The intro's text stays English
+      (Nexxus's choice, 2026-12-11,
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens))
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
       `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and
