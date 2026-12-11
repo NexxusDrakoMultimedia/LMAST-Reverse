@@ -5210,25 +5210,33 @@ def plan_fee_tiers(f, img):
     return word_jobs(f, img, "fee-tiers", words)
 
 
-# slow-reputation: club status (the reputation behind the club rank,
-# status >> 11) rises half as fast; losses stay (Nexxus's choice,
-# 2026-10-26). It rises from three places, all in SLES_541.51:
-# - after each match (0x26ddd8): 4 x ((opponent's rank - yours) / 2 + 16,
-#   or - 16 for a loss) x a competition factor x a result factor x a
-#   league factor. The result factors (0x399668) are {win, draw, loss}
-#   against a stronger or equal club {2, 1, 0.5} and against a weaker
-#   one {1, 0.5, 1}; a win or draw always adds, a loss always takes, so
-#   halving the win and draw factors halves the gains alone.
-# - final places (pwkTeam_MatchGameCheck 0x26dfa8): the international
-#   competitions' points ({compe, 5 places}, 9 records at 0x555188), the
-#   cups' (2 x 5 at 0x555260) and the leagues' (2 x 6 at 0x555288), all
-#   gains, halved (every value is even).
-# - each year end (pwkTeam_YearEndCheck 0x26e2a0): 500.0, the lui at
-#   0x26e2c4, becomes 250.0.
-# Only this code reads those tables (every load of their addresses).
+# slow-reputation: club status (the reputation behind the club rank, status >> 11) is slow to
+# earn and quick to lose, so an off year can cascade (Nexxus's choices, 2026-10-26 and, for
+# losses, the year end and the rival, 2026-12-11). All in SLES_541.51:
+# - after each match (0x26ddd8): 4 x ((opponent's rank - yours) / 2 + 16, or - 16 for a
+#   loss) x a competition factor x a result factor x a league factor. The result factors
+#   (0x399668) are {win, draw, loss} against a stronger or equal club {2, 1, 0.5} and against
+#   a weaker one {1, 0.5, 1}; a win or draw always adds, a loss always takes. Wins and draws
+#   are halved; losses cost 1.0 against a stronger or equal club and 2.0 against a weaker one.
+# - final places (pwkTeam_MatchGameCheck 0x26dfa8): the international competitions' points
+#   ({compe, 5 places}, 9 records at 0x555188), the cups' (2 x 5 at 0x555260) and the
+#   leagues' (2 x 6 at 0x555288), all gains, halved (every value is even).
+# - each year end (pwkTeam_YearEndCheck 0x26e2a0): +500.0, the lui at 0x26e2c4, becomes
+#   -1,536.0, three quarters of a club rank (a lui holds only a float's top half).
+# Only this code reads those tables (every load of their addresses). A lower club rank means
+# smaller crowds, fewer youth promotions and dearer transfers (pwkTeam_GetMyClubRank
+# 0x259b60), so a bad season makes the next one harder.
+# The rival's club rank is looked up from yours (0x26dd40: the byte at 0x555168 + your rank)
+# and so fell with yours; here it keeps its highest (Nexxus, 2026-12-11: the rival can stay
+# at the top when your club falls). The routine's three callers (0x26df74, 0x26e274,
+# 0x26e2d4) ignore its return value, so `addiu $v0, $zero, 1` makes way, and your rank is
+# already capped at 31 there (plMisc_OFcheck 0x215da0), so the second cap (0x26dda8, left in
+# place, its value unused) and the branch over 0x26ddc4 make way too. The words that load
+# the table's address (0x26dda0, 0x26ddac) are left as they are: the Japanese build keeps
+# its own address.
 STATUS_RESULT = 0x399668
 STATUS_RESULT_OLD = (2.0, 1.0, 0.5, 1.0, 0.5, 1.0)
-STATUS_RESULT_NEW = (1.0, 0.5, 0.5, 0.5, 0.25, 1.0)
+STATUS_RESULT_NEW = (1.0, 0.5, 1.0, 0.5, 0.25, 2.0)
 STATUS_INTERNATIONAL = (0x555188, (
     (34, 4000, 2000, 1000, 500, 240), (35, 2000, 1000, 500, 240, 120),
     (36, 600, 300, 150, 0, 0), (38, 1000, 500, 240, 0, 0), (39, 200, 100, 50, 0, 0),
@@ -5236,6 +5244,9 @@ STATUS_INTERNATIONAL = (0x555188, (
     (43, 400, 200, 100, 0, 0)), 1)      # the first word of a record is the competition
 STATUS_CUP = (0x555260, ((400, 200, 100, 0, 0), (200, 100, 50, 0, 0)), 0)
 STATUS_LEAGUE = (0x555288, ((3000, 0, 600, 1000, 600, 400), (600, 300, 0, 0, 60, 0)), 0)
+STATUS_YEAR_END = 0x26E2C4          # lui $at, <float>: pwkTeam_YearEndCheck's status change
+RIVAL_RANK_AT = 0x26DDA4            # in 0x26dd40, after `lui $a1, 0x55` at 0x26dda0
+SLOW_REPUTATION_AT = (STATUS_RESULT, STATUS_YEAR_END, RIVAL_RANK_AT)   # for gamever.py check
 
 
 def status_points_word(table):
@@ -5248,59 +5259,17 @@ def status_points_word(table):
             "%s 0x%x (status points by final place)" % (SLES_FILE, addr))
 
 
-# The win and draw factors are two words of their own (against a stronger or equal club at
-# +0, against a weaker one at +0xc), so form-reputation can change the loss factors between.
-SLOW_REPUTATION = tuple(
-    (SLES_FILE, STATUS_RESULT + 4 * i - EXE_BASE,
-     struct.pack("<2f", *STATUS_RESULT_OLD[i:i + 2]), struct.pack("<2f", *STATUS_RESULT_NEW[i:i + 2]),
-     "%s 0x%x (status after a match: win and draw factors against a %s club halved)"
-     % (SLES_FILE, STATUS_RESULT + 4 * i, which))
-    for i, which in ((0, "stronger or equal"), (3, "weaker"))) + (
-    status_points_word(STATUS_INTERNATIONAL),
-    status_points_word(STATUS_CUP),
-    status_points_word(STATUS_LEAGUE),
-)
-STATUS_YEAR_END = 0x26E2C4          # lui $at, <float>: pwkTeam_YearEndCheck's status change
-SLOW_YEAR_END = sles_word(STATUS_YEAR_END, 0x3C0143FA, 0x3C01437A, "status each year end: 250")
-
-
-def plan_slow_reputation(f, img):
-    """Jobs for --mod slow-reputation. The year end's word is form-reputation's when both
-    are in the build."""
-    words = SLOW_REPUTATION if "form-reputation" in ACTIVE_MODS else SLOW_REPUTATION + (
-        SLOW_YEAR_END,)
-    return word_jobs(f, img, "slow-reputation", words)
-
-
-# form-reputation (Nexxus's choice, 2026-12-11): an off year can cascade. Losses cost more
-# (the loss factors at 0x399668 + 8 and + 0x14: against a stronger or equal club 0.5 -> 1.0,
-# against a weaker one 1.0 -> 2.0), and each year end takes status instead of giving it
-# (+500.0 -> -1,536.0, three quarters of a club rank; a lui holds only a float's top half).
-# A lower club rank means smaller crowds, fewer youth promotions and dearer transfers
-# (pwkTeam_GetMyClubRank 0x259b60), so a bad season makes the next one harder.
-# The rival's club rank is looked up from yours (0x26dd40: the byte at 0x555168 + your rank)
-# and so fell with yours; here it keeps its highest (Nexxus, 2026-12-11: the rival can stay
-# at the top when your club falls). The routine's three callers (0x26df74, 0x26e274,
-# 0x26e2d4) ignore its return value, so `addiu $v0, $zero, 1` makes way, and your rank
-# is already capped at 31 there (plMisc_OFcheck 0x215da0), so the second cap (0x26dda8,
-# left in place, its value unused) and the branch over 0x26ddc4 make way too.
-# The words that load the table's address (0x26dda0, 0x26ddac) are left as they are: the
-# Japanese build keeps its own address.
-FORM_LOSS = ((2, 0.5, 1.0, "stronger or equal"), (5, 1.0, 2.0, "weaker"))
-FORM_YEAR_END = 0x3C01C4C0          # lui $at, 0xc4c0: -1536.0
-RIVAL_RANK_AT = 0x26DDA4            # in 0x26dd40, after `lui $a1, 0x55` at 0x26dda0
-FORM_REPUTATION_AT = (STATUS_RESULT + 8, STATUS_RESULT + 0x14, STATUS_YEAR_END,
-                      RIVAL_RANK_AT)        # for gamever.py check
-
-
-def form_reputation_words():
-    words = [(SLES_FILE, STATUS_RESULT + 4 * i - EXE_BASE, struct.pack("<f", old),
-              struct.pack("<f", new),
-              "%s 0x%x (status after a loss to a %s club: %g)"
-              % (SLES_FILE, STATUS_RESULT + 4 * i, which, new))
-             for i, old, new, which in FORM_LOSS]
-    words.append(sles_word(STATUS_YEAR_END, 0x3C0143FA, FORM_YEAR_END,
-                           "status each year end: -1536"))
+def slow_reputation_words():
+    words = [
+        (SLES_FILE, STATUS_RESULT - EXE_BASE, struct.pack("<6f", *STATUS_RESULT_OLD),
+         struct.pack("<6f", *STATUS_RESULT_NEW),
+         "%s 0x%x (status after a match: wins and draws halved, losses dearer)"
+         % (SLES_FILE, STATUS_RESULT)),
+        status_points_word(STATUS_INTERNATIONAL),
+        status_points_word(STATUS_CUP),
+        status_points_word(STATUS_LEAGUE),
+        sles_word(STATUS_YEAR_END, 0x3C0143FA, 0x3C01C4C0, "status each year end: -1536"),
+    ]
     old = (0x24020001,)                             # addiu $v0, $zero, 1
     new = (lbu(T0, 0xA0, A3),)                      # the rival's rank now
     words.append(sles_words(RIVAL_RANK_AT, old, new, "the rival's rank now"))
@@ -5314,9 +5283,9 @@ def form_reputation_words():
     return words
 
 
-def plan_form_reputation(f, img):
-    """Jobs for --mod form-reputation."""
-    return word_jobs(f, img, "form-reputation", form_reputation_words())
+def plan_slow_reputation(f, img):
+    """Jobs for --mod slow-reputation."""
+    return word_jobs(f, img, "slow-reputation", slow_reputation_words())
 
 
 # start-bottom: a new club starts at the foot of the world ranking. The
@@ -8924,10 +8893,8 @@ SWITCHES = (
      "Balance: transfer fees twice as high, up to £250M, and dearer by player rank: the lowest "
      "ranks at the retail price, the next at 1.5x, then up to the best at 6x"),
     ("slow-reputation", plan_slow_reputation, [SLES_FILE],
-     "Balance: club status (reputation) rises half as fast; losses stay"),
-    ("form-reputation", plan_form_reputation, [SLES_FILE],
-     "Balance: an off year can cascade: losses cost more status, each year end takes some, "
-     "and the rival keeps its highest club rank (LMASTER max)"),
+     "Balance: club status (reputation) is slow to earn and quick to lose: gains halved, "
+     "losses dearer, each year end takes some, and the rival keeps its highest club rank"),
     ("start-bottom", plan_start_bottom, [NEGO_FILE],
      "Balance: a new club starts at the foot of the world ranking (441st, 459th with "
      "the third tier), then climbs by its points"),
@@ -9142,7 +9109,7 @@ GROUPS = (       # (name, title, switches)
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",
       "season-demand")),
     ("balance", "Balance",
-     ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation", "form-reputation",
+     ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
       "start-bottom", "sponsor-offers", "world-standing", "transfer-stars")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
@@ -9428,14 +9395,7 @@ def copy_file(src, dst):
     os.chmod(dst, 0o644)
 
 
-# The switches of the run in progress: a plan whose words another switch may also own
-# (slow-reputation's year end, form-reputation's) asks here.
-ACTIVE_MODS = frozenset()
-
-
 def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()):
-    global ACTIVE_MODS
-    ACTIVE_MODS = frozenset(mods)
     pairs = parse_pairs(args)
     if cso.is_compressed(image):
         # The output is the decompressed image, patched in place from here on.

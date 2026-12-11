@@ -625,10 +625,10 @@ You can build the mod in three editions from named switches
       the cup isn't under way, open the roll first and play it once;
       the roll and the LMASTER credits are seen in the game
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
-- [x] `--mod form-reputation` (max, in `balance`, 2026-12-11): an off
-      year can cascade. Losses cost more status, each year end takes
-      1,536, and the rival keeps its highest club rank instead of
-      falling with yours (Nexxus's choice)
+- [x] `--mod slow-reputation` lets an off year cascade (max, in
+      `balance`, 2026-12-11): losses cost more status, each year end
+      takes 1,536, and the rival keeps its highest club rank instead
+      of falling with yours (Nexxus's choice)
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [x] `--mod start-bottom` (max, in `balance`, 2026-12-05): a new club
       starts last in the world ranking (441st, 459th with the third

@@ -358,13 +358,12 @@ results go into
       unchanged, where the code doubles all three; note one region's
       set-up, investment step and upkeep at a level, with the figures
       retail shows for the same, so the two can be compared.
-      `slow-reputation`'s final-place half (its year-end half is
-      `form-reputation`'s on a max disc): a save from just before a
+      `slow-reputation`'s final-place half: a save from just before a
       season's end and one from just after. The world ranking follows
       points from final places, not the status
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
-- [ ] `--mod form-reputation` (max, `balance`): an off year should
-      cost your club rank. Save states before and after a loss (the
+- [ ] `--mod slow-reputation`'s cascade (max, `balance`): an off
+      year should cost your club rank. Save states before and after a loss (the
       status should fall by about the win's size against an equal
       club), and before and after a year end (it should fall by
       1,536 before the final places' points). When your club falls,
