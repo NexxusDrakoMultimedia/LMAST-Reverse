@@ -595,15 +595,15 @@ You can build the mod in three editions from named switches
       pitch's bounds now mapped
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#the-throw-in),
       [`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-ball-and-the-pitch))
-- [x] `--mod dribble-touchline` (now in `match-fixes`, lite, from 0.8.0; under test,
-      2026-12-05): a dribble's short look-ahead must end 3 m inside the
+- [x] `--mod dribble-touchline` (now in `match-fixes`, lite, from 0.8.0; seen working
+      in the game): a dribble's short look-ahead must end 3 m inside the
       lines, so a throw-in's receiver can't push the ball straight out.
       Four words in the dribble's validity, checked from four angles
       and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
-- [x] `--mod chase-nearest` (now in `match-fixes`, lite, from 0.8.0; under test,
-      2026-12-05): a pass in flight is chased by the team-mate who
+- [x] `--mod chase-nearest` (now in `match-fixes`, lite, from 0.8.0; seen working
+      in the game): a pass in flight is chased by the team-mate who
       reaches it 0.3 s sooner than its receiver, not by the receiver
       across the pitch. The cause was traced from Nexxus's states (the
       duty function `0xb42f0` never compares the receiver with his
@@ -957,3 +957,7 @@ Confirmed in the game; each result is recorded in the doc linked.
       of money
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`WIDESCREEN.md`](DOC/WIDESCREEN.md))
+- [x] LMASTER 0.8.0 (Nexxus's report, 2026-12-11): `through-balls`,
+      `dribble-touchline` and `chase-nearest` work in career matches
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
+      [`MATCH_AI.md`](DOC/MATCH_AI.md#tested-in-pcsx2))

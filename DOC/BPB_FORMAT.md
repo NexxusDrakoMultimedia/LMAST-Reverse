@@ -1049,6 +1049,9 @@ and from the team object's `+0x1788`, and read as
     club changed team style: each of its three style records draws its
     own 8 basic records, and the controller is refilled from the new
     one (**inferred**, not traced).
+- **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
+  works on LMASTER 0.8.0, where every edition has it
+  ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 ## Still unknown
 

@@ -173,16 +173,6 @@ match AI behaves.
       plan; it should show covering, pressing, speed and stamina (the
       condition policy's new plan is seen, Nexxus's 0.7.0 report,
       2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
-- [ ] Side 1's through balls, `--mod through-balls`
-      (on `LMAST-test-max3.iso`, the max test disc with everything;
-      through-balls is in lite, so every max disc has it): watch a whole
-      match and count, for each club in each half, the passes played
-      into the space behind the defence for a runner. On the retail
-      disc each club should have one half with almost none (the half it
-      holds slot 1; the clubs swap slots at half-time). On the test disc
-      both clubs should play them in both halves. Note the clubs, the
-      score and roughly how many per half
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The combinations the retail game never loads,
       `--mod pattern-variants,basic-combinations`
       (on `LMAST-test-max3.iso`, the max test disc with everything,
@@ -220,43 +210,6 @@ match AI behaves.
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
-- [ ] Throw-ins that go out (`--mod dribble-touchline`, group
-      `match-fixes`, lite and up). The disc is `LMAST-test-max3.iso`,
-      the max test disc with everything of the
-      [modern badges](#modern-badges) checks. Save states from an older disc can't be
-      used: a match must start on this disc. Watch:
-      1. Throw-ins near your opponents' and your own halves: does the
-         receiver still push the ball straight out? Note what he does
-         instead (turns inward, stops, passes). If balls still go out,
-         save a state just after the catch and report the slot.
-      2. Wing play over a match: do wingers still run down the line and
-         to the byline, or hang back about 3 m inside it, or hesitate
-         or turn back and forth near the lines and in the corners?
-      3. In front of goal: does any carrier freeze in the last few
-         metres before the goal line?
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
-- [ ] Who chases a pass (`--mod chase-nearest`, group `match-fixes`,
-      lite and up). The disc is `LMAST-test-max3.iso`, the max test disc
-      with everything of the [modern badges](#modern-badges) checks. It
-      saves in max's folders, so a max career carries on. Watch a few
-      matches:
-      1. A pass that runs past its receiver or stops on the far side:
-         does a nearer team-mate go for it now, or does the receiver
-         still chase it across the pitch? If the receiver still does,
-         save a state while the ball is rolling and report the slot.
-         The code reading says he should not (only the collector gets a
-         chase duty, whatever the kind of pass), so a receiver who still
-         runs would be a finding.
-      2. Short passes to feet: do they still reach the player they were
-         played to, without a team-mate stepping in?
-      3. Two players near a loose ball: does one go for it, or do they
-         take turns starting and stopping?
-      4. A one-two or other combination pass: the receiver chases by
-         script and a nearer team-mate may be sent too. Do two players
-         go for the same ball, and does it matter?
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match
@@ -853,10 +806,14 @@ never with `--skip-tutorial`, which skips the opening playoffs
       and load a career with either signed, past a year end. Credit pending
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition; any disc built with it, such as the next max test
-      disc). Win the 1st Division or the Champions League (a save near
-      the end of a season helps) and watch the credits after the
-      ending: after SEGA's credits, "LMAST Reverse" and the headings
+      every edition). The quick way needs no ending: on
+      `LMAST-test-090credits.iso` (LMASTER max with `launcher`), choose
+      CSE TEST in the launcher's menu and press Decide at NOW LOADING;
+      the test module starts the same roll as the ending
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
+      Otherwise win the 1st Division or the Champions League and watch
+      the credits after the ending.
+      After SEGA's credits, "LMAST Reverse" and the headings
       and names of `CONTRIBUTORS.md`, then "Ko-fi Supporters", should
       scroll past like the retail lines, none cut off at the right, and
       the roll should end as before. Say which language you played in

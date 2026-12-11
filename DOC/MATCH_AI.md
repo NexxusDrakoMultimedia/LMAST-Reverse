@@ -714,6 +714,10 @@ below was checked by a second reader (**empirical**).
   player 7, has the duty while player 10 is faster (3.09 against
   3.19).
 
+Nexxus's report, 2026-12-11: `dribble-touchline` and `chase-nearest` work as
+intended in career matches on LMASTER 0.8.0, where every edition has
+them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
+
 ## Still unknown
 
 - Which intention drove the backwards run: direction-0 dribble, Keep
