@@ -1125,6 +1125,34 @@ class Job:
         return self.off if self.file is None else img.offset(img.entry(self.file)) + self.off
 
 
+def check_switch_overlaps(owned):
+    """Stop the build when two switches write different bytes to the same place: the jobs are
+    written in order, so the later one would win without a word. Equal bytes are fine (the
+    world position routine sponsor-offers and world-standing both write). `owned` is
+    [(switch, Job)]."""
+    by_file = {}
+    for name, j in owned:
+        by_file.setdefault(norm(j.file) if j.file is not None else None, []).append((name, j))
+    clashes = []
+    for file, items in by_file.items():
+        items.sort(key=lambda nj: nj[1].off)
+        open_ = []                      # earlier jobs that may still reach the next one
+        for name, j in items:
+            end = j.off + len(j.data)
+            open_ = [(n, o) for n, o in open_ if o.off + len(o.data) > j.off]
+            for n, o in open_:
+                if n == name:
+                    continue
+                lo, hi = j.off, min(end, o.off + len(o.data))
+                if j.data[lo - j.off:hi - j.off] != o.data[lo - o.off:hi - o.off]:
+                    clashes.append("%s and %s write different bytes to %s 0x%x-0x%x (%s; %s)"
+                                   % (n, name, file or "the image", lo, hi - 1, o.label, j.label))
+            open_.append((name, j))
+    if clashes:
+        raise SystemExit("switches clash; patch one or the other, or merge them:\n  "
+                         + "\n  ".join(clashes))
+
+
 # --- renaming files outside DATA.CVM -------------------------------------------
 
 ISO_NAME_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.")
@@ -9544,6 +9572,7 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
         # The files the targets write, before the switches add theirs
         # (skip-tutorial and launcher both edit RootMainSeq.sqb).
         touched = {norm(j.file) for j in jobs if j.file is not None} | set(moves.files)
+        owned = []                      # (switch, job) of every switch's own byte edits
         for name, plan, files, _ in SWITCHES:
             if name not in mods:
                 continue
@@ -9567,7 +9596,9 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
                     packs.fold(f, img, j)
                 else:
                     jobs.append(j)
+                    owned.append((name, j))
             notes += snotes
+        check_switch_overlaps(owned)
         pjobs, pnotes = packs.plan(f, img, toc, moves)
         jobs += pjobs
         notes += pnotes

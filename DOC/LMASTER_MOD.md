@@ -33,6 +33,12 @@ level:
    switch (the third tier's five parts are `third-tier`), and machinery
    is no switch: `third-tier` turns on `mod-saves` itself.
 
+Two switches may write the same bytes (`sponsor-offers` and
+`world-standing` share a routine), but never different bytes to the
+same place: `patch_disc.py` stops the build and names both, since the
+later write would otherwise win without a word. Such a pair is one
+feature and belongs in one switch.
+
 | Group | Switches | Lite | Classic | Full | Max |
 |---|---|---|---|---|---|
 | `training-fixes` | camp-types, camp-cities, camp-santiago, camp-clubs, drill-names, salesman-items, training-plan | yes | yes | yes | yes |
