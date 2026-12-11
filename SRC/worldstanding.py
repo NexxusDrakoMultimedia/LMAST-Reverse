@@ -14,8 +14,8 @@ Several checks read your club status (pwkTeam_Status, 0x26e2f0, 0-65,535):
                 and 0x263918
   Transfer List 0x25c168: your club rank (min(status >> 11, 31)) halved picks
                 the band of player ranks shown (jump table 0x553170)
-  SIMPRG.REL    0x1671a0 compares a player's +0x1cc with your status
-                (inferred: whether he will join you)
+  SIMPRG.REL    0x1671a0: a player whose +0x1cc is above your status
+                refuses your scouts' approach (DOC/EVS_PROCEDURES.md)
 
 world-standing makes them read a status worked out from your club's world
 ranking position (PlTeamData +0x41fc, 1 = best, 0 before the first

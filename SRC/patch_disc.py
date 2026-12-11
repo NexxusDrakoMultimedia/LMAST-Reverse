@@ -6492,8 +6492,8 @@ def plan_sponsor_offers(f, img, adopted=()):
 #   next two words take status >> 12, the same number from the live status.
 # And in SIMPRG.REL 0x1671a0, whose pwkTeam_Status call (0x1671e4) is an external relocation,
 # the compare after it (0x1671ec, 0x1671f0) becomes a call to RANK_REFUSE, which does it with
-# RANK_STATUS. What 0x1671a0 decides is inferred: it compares a player's +0x1cc with your
-# status, as the scouts' search does.
+# RANK_STATUS. 0x1671a0 returning 1 means the player refuses your scouts' approach, and this
+# test is one of its four (DOC/EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed).
 PWK_STATUS = 0x26E2F0                         # pwkTeam_Status
 STATUS_CALLS = (0x20DF28, 0x260CF4, 0x26184C, 0x261F7C, 0x263108, 0x263490, 0x2636D0, 0x263918)
 TRANSFER_BAND = 0x25C17C                      # jal pwkTeam_GetMyTeamData; +8 lbu; +0xc srl

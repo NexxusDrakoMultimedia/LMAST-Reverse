@@ -777,6 +777,14 @@ You can build the mod in three editions from named switches
       `worldstanding.py selftest`, and built on both releases; not yet
       seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [x] Whether a player refuses your scouts (`SIMPRG.REL 0x124c40` and
+      `0x1671a0`, 2026-12-11): 1 means he won't talk to your club, as
+      the mails it picks show. He refuses when your status is below his
+      required status (the test `world-standing` changes, so its
+      reading is confirmed), when his club has under 20 players or a
+      low enhancement level at his position, and when he plays for the
+      rival in your first ten seasons
+      ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed))
 
 ## The end point
 

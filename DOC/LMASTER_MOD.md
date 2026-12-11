@@ -1732,8 +1732,9 @@ club status wherever the game asks whether your club is big enough:
   ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
   It now follows your world rank (with
   [`transfer-stars`](#transfer-stars), the bands' tops are steeper).
-- **Players who will join you** (inferred): `SIMPRG.REL 0x1671a0`
-  compares a player's required status with yours, as the scouts do.
+- **Players who refuse you.** A player the scouts approach won't talk
+  to a club whose status is below his required status
+  ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed)).
 - **The PR events' bonus for a top club** (a status over 49,999 adds
   the event's byte 7 to its chance,
   [`ECONOMY.md`](ECONOMY.md#pr-events)).
@@ -1775,7 +1776,7 @@ says inferred).
 | `SLES 0x263108`, `0x263490` | the youth search: the same test on the player's `+0x34` and on `+0x24` |
 | `SLES 0x2636d0`, `0x263918` | `pwkTeam_AutoListUpManagerCandidates`: the same test on `+0x24` |
 | `SLES 0x25c168` | the Transfer List's band: club rank (`+0x41f8`, `min(status >> 11, 31)`) halved, then the jump table at `0x553170` |
-| `SIMPRG.REL 0x1671a0` | compares a player's `+0x1cc` with `pwkTeam_Status` (`0x1671e4`, an external relocation); what it decides is inferred |
+| `SIMPRG.REL 0x1671a0` | compares a player's `+0x1cc` with `pwkTeam_Status` (`0x1671e4`, an external relocation): 1, below his required status, means he refuses your scouts' approach ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed)) |
 
 The eight calls of `pwkTeam_Status` in the executable become calls of
 the status code at `0xec2b0`. It calls the world position routine
@@ -1795,9 +1796,7 @@ status code. On the Japanese release the hooks are found through
 `python SRC/worldstanding.py info ISO` shows whether each hook holds
 the retail or the switch's words.
 
-**Still unknown:** what `SIMPRG.REL 0x1671a0` decides, and what its
-caller (`0x124c40`) is for; the switch changes it on the reading that
-it is a player's willingness to join you. Whether the straight line
+**Still unknown:** whether the straight line
 feels right in the game. The other readers of your status are left
 alone: the sponsors' conditions, season tickets
 (`pwkUnkei_GetExpectSeat`), the supporters' club (`0x258430`), and

@@ -329,6 +329,46 @@ Procedures 10–17 (by the position of the call sites of the helper
 `jmTalk_SetTalkType(1)`, the Move talk: the face-to-face transfer
 negotiation (see [`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#scene-types)).
 
+### Whether the player refuses you (confirmed)
+
+When the scouts approach a player (procedures 10, 12 and 13), the
+player can refuse to talk to your club at all. `0x124c40` decides it:
+1 means he refuses. Its object holds the player's club (`+0x13c`) and
+his id (`+0x140`), and `0x1253e0` copies his `PlPinfo` through
+`pwkTeam_GetPlayer`. What 1 leads to shows in the mails each call site
+picks:
+
+| Site | Procedure | 1 | 0 |
+|---|---|---|---|
+| `0x1265b0` | 10 | 305: under a year left on his contract, so the scout spoke to him directly, and he "has no interest in our club" | 300: he is interested and will listen (when `+0x150` is set; otherwise 305) |
+| `0x126aec` | 12 | 399: a free agent with no interest in your club | 398: a free agent willing to listen |
+| `0x126b2c` | 12 | 305 | the next step |
+| `0x126d28` | 13 | 402: the club won't release him, and nothing will change its mind | 402 again, unless `+0x150` is set and `0x124d60` agrees |
+
+(`0x1265fc` is a second call in procedure 10.) The mails' text was read
+with `evsdatabin.py` in the French language slot, which also has their
+English subjects.
+
+`0x124c40` first tests a case flagged by `+0x148` = 1: with the
+object's `+0x1b4` from 7 to 11 he refuses when his contract
+(`PlPinfo +0x21d`) has under 2 years left, and otherwise when it has
+under 3. What `+0x148` and `+0x1b4` stand for isn't traced (the mails
+the `+0x148` path sends elsewhere, 416 and 420, are about loans). Then,
+or straight away when `+0x148` isn't 1, `0x1671a0(club, –, player)`
+returns 1 when any of these holds:
+
+| Address | He refuses when |
+|---|---|
+| `0x1671b8`–`0x1671cc` | his club is team 2 (the rival) and `pwkGen_Keika` (the seasons played since 2006) is under 10 |
+| `0x1671d4`, `0x1670e0` | his club has fewer than 20 players (`plOteam_GetPlayerNum`) |
+| `0x1671e4`–`0x1671f4` | your club status (`pwkTeam_Status`) is below his required status (`PlPinfo +0x1cc`) |
+| `0x167200`, `0x167178`, `0x167108` | his club's position enhancement level for his main position (`PlPinfo +0x1b4`, from `plTeam_GetPositionEnhancementLevel`'s 13 pairs) is −2 or lower |
+
+So the rival's players won't join you in your first ten seasons, and a
+player who needs more status than your club has won't talk to you.
+[`world-standing`](LMASTER_MOD.md#world-standing) makes the status
+test read your world ranking instead.
+
 ## Regions
 
 `PlDRegion` has 13 values, named by message `1:(310 + region)`
@@ -399,6 +439,8 @@ code.
 python SRC/evsdatabin.py DAT/EVENT/EVSDATABIN_MAIL.BIN --text DAT/MESSAGE/MES.PAC   # the MAIL subjects quoted above
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 12c058 20 --sles ISO/SLES_541.51          # request initialiser, due time
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 12e5a8 12 --sles ISO/SLES_541.51          # the event clock
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 124c40 34 --sles ISO/SLES_541.51          # whether the player refuses you
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 1670e0 80 --sles ISO/SLES_541.51          # its four tests
 python SRC/snr2.py xref ISO/DLL/SIMPRG.REL 12c160                                   # all 25 callers of the request scheduler, with their delays
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 260768 40                         # the player search
 ```

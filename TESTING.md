@@ -748,8 +748,9 @@ never with `--skip-tutorial`, which skips the opening playoffs
       screen), `python SRC/worldstanding.py positions` says which
       required statuses it reaches: a club high in the ranking should
       find stars through its scouts while its status is still low, and
-      sign them (a refusal would mean `SIMPRG.REL 0x1671a0` is not the
-      check we think). A club in the top 105 should get the PR events'
+      talk to them (a star from the rival refuses for the first ten
+      seasons whatever your rank, and one from a club with under 20
+      players refuses too). A club in the top 105 should get the PR events'
       top-club bonus
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The best players on the Transfer List (`--mod transfer-stars`,

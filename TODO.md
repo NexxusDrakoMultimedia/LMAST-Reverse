@@ -444,9 +444,8 @@ be added (Nexxus's choices, 2026-12-11).
 - [ ] **test** Your world rank in place of your status, and the best
       players on the Transfer List, in the game: built as
       `world-standing` and `transfer-stars` and checked by emulation;
-      left the scouts' finds, a star's signing (which shows what
-      `SIMPRG.REL 0x1671a0` decides) and the Transfer List over a few
-      seasons ([`TESTING.md`](TESTING.md#newer-switches),
+      left the scouts' finds, a star's signing and the Transfer List
+      over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** A Team Stats page in the Information menu
       (Nexxus's idea, 2026-12-11): a screen that shows your club's
@@ -457,13 +456,6 @@ be added (Nexxus's choices, 2026-12-11).
       (`INFORMATION_MODULE::CInformationModule`, `SIMPRG.REL 0x213a40`,
       [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then which
       strings and numbers the page shows
-- [ ] **understand** What `SIMPRG.REL 0x1671a0` and its caller
-      `0x124c40` decide. `world-standing` changes its compare of a
-      player's required status on the reading that it is whether he
-      will join you; trace the caller (the structure's `+0x13c`,
-      `+0x148` and `+0x1b4`, and what a result of 1 leads to) to
-      confirm or correct that before the game test
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** The readers of your club status that
       `world-standing` leaves alone: the supporters' club
       (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),
