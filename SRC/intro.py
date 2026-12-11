@@ -19,15 +19,16 @@ of pixels, so they keep the game's own lettering), and add, in Roboto Condensed:
     SEGA    "LMASTER Mod by" and the Nexxus Drako Multimedia logo under SEGA's line
     values  the Acknowledgement of Country and queer by design, each with its flag, in place
             of the LFP, Eredivisie and Gouden Gids licences
-    adidas  the LMASTER disclaimer and the AI usage line under the adidas lines
+    adidas  the LMASTER disclaimer and the AI usage line, with 0RWX's black AI:X badge,
+            under the adidas lines
     FIFPro  the LMASTER credits (the Maintainer and Code and documentation sections of
             CONTRIBUTORS.md, as credits.py reads it; Research and Art are left to the roll)
             and special thanks
             in place of the four clubs' lines
 
 Each scene's own retail screens are the source, so the Japanese slot keeps its own SEGA and
-adidas lines. The flags are drawn from the official SVGs in SRC/ (their own coordinates,
-never redrawn by hand).
+adidas lines. The flags and the AI:X badge are drawn from the official SVGs in SRC/ (their
+own coordinates, never redrawn by hand).
 
 Usage:
     python intro.py info    <DAT>                                  # the four screens of each scene; !! on a problem
@@ -66,6 +67,10 @@ INTRO_SECTIONS = ("Maintainer", "Code and documentation")
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 ABORIGINAL_SVG = os.path.join(SRC_DIR, "australian-aboriginal-flag.svg")
 PRIDE_SVG = os.path.join(SRC_DIR, "intersex-inclusive-pride-flag.svg")
+# 0RWX's AI:X badge for light grounds (black), by Namtao Productions, CC0, copied unchanged
+# from LMASTER-Mod's badges folder; its terms ask that it not be recoloured, redrawn,
+# stretched or cropped, so it is drawn from the file at its own square shape.
+AI_X_SVG = os.path.join(SRC_DIR, "AI-X-light.svg")
 LOGO = "nxd-banner-clear-red-text.png"
 
 # The statements, word for word as the docs site carries them (docsite.py, from the design
@@ -155,9 +160,31 @@ class Page:
         return self.im
 
 
+def _ink_rows(im):
+    """The first and last rows of `im` that hold ink: pixels darker than 200 of 255, so
+    the retail rows' off-white ground and the faintest edges of letters don't count."""
+    box = im.convert("L").point(lambda v: 255 if v < 200 else 0).getbbox()
+    return box[1], box[3] - 1
+
+
+def centre_like(im, guide):
+    """`im` moved up or down so its ink is centred on the same row as `guide`'s (the SEGA
+    screen, which sets the layout: Nexxus's choice, 2026-12-11)."""
+    from PIL import Image
+    top, bottom = _ink_rows(im)
+    gtop, gbottom = _ink_rows(guide)
+    shift = (gtop + gbottom) // 2 - (top + bottom) // 2
+    if top + shift < 0 or bottom + shift >= SIZE:
+        raise ValueError("centring would move the screen's ink off it")
+    out = Image.new("RGBA", im.size, WHITE)
+    out.alpha_composite(im.crop((0, top, SIZE, bottom + 1)), (0, top + shift))
+    return out
+
+
 def svg_flag(path, height):
-    """The flag of an SVG made of straight-edged paths, rects and circles (the two in SRC/),
-    drawn at `height` pixels from the file's own coordinates, 4x supersampled."""
+    """The picture of an SVG made of straight-edged paths, rects and circles (the flags and
+    the AI:X badge in SRC/), drawn at `height` pixels from the file's own coordinates, 4x
+    supersampled. currentColor is black, the ink of these white screens."""
     from PIL import Image, ImageDraw
     text = open(path, encoding="utf-8").read()
     vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', text).group(1).split()]
@@ -166,8 +193,9 @@ def svg_flag(path, height):
     w = round(vb[2] * scale / ss)
     im = Image.new("RGBA", (w * ss, height * ss), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for tag, attrs in re.findall(r"<(path|rect|circle)\b([^>]*)/>", text):
-        a = dict(re.findall(r'([\w-]+)="([^"]*)"', attrs))
+    for tag, attrs in re.findall(r"<(path|rect|circle)\b([^>]*?)/?>", text):
+        a = {k: "#000" if v == "currentColor" else v
+             for k, v in re.findall(r'([\w-]+)="([^"]*)"', attrs)}
         fill = a.get("fill", "#000")
         if tag == "rect":
             d.rectangle([0, 0, float(a["width"]) * scale - 1, float(a["height"]) * scale - 1], fill=fill)
@@ -262,7 +290,7 @@ def screens(retail, lang, font_path, logos, contributors_text):
         p.gap(2)
         p.text(body, 13, 400, leading=16)
         p.gap(18)
-    out[VALUES] = p.done("values")
+    out[VALUES] = centre_like(p.done("values"), out[SEGA])
 
     p = Page(font_path)
     p.gap(14)
@@ -271,9 +299,11 @@ def screens(retail, lang, font_path, logos, contributors_text):
     p.text(DISCLAIMER, 13, 400, leading=16, width=380)
     p.gap(6)
     p.text(WARRANTY, 12, 400, leading=15, width=380)
-    p.gap(16)
+    p.gap(14)
+    p.paste(svg_flag(AI_X_SVG, 48))
+    p.gap(6)
     p.text(AI_LINE, 13, 400, fill=GREY, leading=16, width=380)
-    out[ADIDAS] = p.done("adidas")
+    out[ADIDAS] = centre_like(p.done("adidas"), out[SEGA])
 
     p = Page(font_path)
     p.paste(retail[FIFPRO], FIFPRO_ROWS[0])
@@ -291,7 +321,7 @@ def screens(retail, lang, font_path, logos, contributors_text):
     p.text(heading, 20, 700, leading=25)
     for n in names:
         p.text(n, 16, 400, leading=20)
-    out[FIFPRO] = p.done("FIFPro")
+    out[FIFPRO] = centre_like(p.done("FIFPro"), out[SEGA])
     return out
 
 
