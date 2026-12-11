@@ -64,8 +64,8 @@ assumes they are being done.
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
 5. **The LMASTER Mod: sponsor offers by the tiers and eras** (Nexxus's
-   wish, 2026-12-03): where the tier replaces the status band's quota
-   rows in the offer draw, and what the eras change in the offers
+   wish, 2026-12-03): your world rank picks the status band, and a
+   full shuffle replaces the 20 swaps (Nexxus's choice, 2026-12-11)
    ([the task](#the-lmaster-mod),
    [`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which)).
 6. **The end point: the Japanese overlays in Ghidra**: open the
@@ -445,9 +445,18 @@ be added (Nexxus's choices, 2026-12-11).
       world ranking, as the computer clubs' sponsors do) and the eras.
       Today the game draws the offers' company sizes by your club
       status and their number by your popularity at home, and its 20
-      swaps favour the lowest record ids. Left: where the tier replaces
-      the status band's quota rows, and what the eras change in the
-      offers (the operation ratings already follow `sponsor-eras`)
+      swaps favour the lowest record ids. The plan (Nexxus's choice,
+      2026-12-11): your club's status band (`0x168ea0`) comes from
+      your live world rank, as the computer clubs' tiers do, once the
+      ranking has run (status as in retail before), and the game's
+      size table and the sponsors' conditions stay; and the 20 swaps
+      become a full shuffle, so every eligible company of a size has
+      an even chance. Not chosen: the tier's slice as the offer list.
+      Still to settle: whether the sub-sponsors take the same band
+      (recommended), the edition, and what `0x168bd0` (the re-offer)
+      and record `+0x3c` (15 records offered first) do. The eras need
+      nothing more: the operation ratings already follow
+      `sponsor-eras`
       ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
