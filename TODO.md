@@ -62,16 +62,11 @@ assumes they are being done.
 4. **The LMASTER Mod: how the player editor's items work**: what the
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
-5. **The LMASTER Mod: sponsor offers by the tiers and eras** (Nexxus's
-   wish, 2026-12-03): your world rank picks the status band, and a
-   full shuffle replaces the 20 swaps (Nexxus's choice, 2026-12-11)
-   ([the task](#the-lmaster-mod),
-   [`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which)).
-6. **The end point: the Japanese overlays in Ghidra**: open the
+5. **The end point: the Japanese overlays in Ghidra**: open the
    Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
    names, so the Japanese code can be read the same way as PAL's
    ([the task](#the-end-point)).
-7. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+6. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
@@ -442,25 +437,10 @@ be added (Nexxus's choices, 2026-12-11).
       ([`TESTING.md`](TESTING.md#newer-switches),
       [`TESTING.md`](TESTING.md#the-japanese-release),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
-- [ ] **write** Sponsor offers by the LMASTER tiers and eras
-      (Nexxus's wish, 2026-12-03; Nexxus's choice, 2026-12-05): the
-      offers your club gets follow the sponsor tiers (your club's live
-      world ranking, as the computer clubs' sponsors do) and the eras.
-      Today the game draws the offers' company sizes by your club
-      status and their number by your popularity at home, and its 20
-      swaps favour the lowest record ids. The plan (Nexxus's choice,
-      2026-12-11): your club's status band (`0x168ea0`) comes from
-      your live world rank, as the computer clubs' tiers do, once the
-      ranking has run (status as in retail before), and the game's
-      size table and the sponsors' conditions stay; and the 20 swaps
-      become a full shuffle, so every eligible company of a size has
-      an even chance. Not chosen: the tier's slice as the offer list.
-      Still to settle: whether the sub-sponsors take the same band
-      (recommended), the edition, and what `0x168bd0` (the re-offer)
-      and record `+0x3c` (15 records offered first) do. The eras need
-      nothing more: the operation ratings already follow
-      `sponsor-eras`
-      ([`ECONOMY.md`](DOC/ECONOMY.md#how-many-candidates-and-which))
+- [ ] **test** Sponsor offers by your world rank in the game: built
+      as `sponsor-offers` and checked by emulation; left the offers
+      over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

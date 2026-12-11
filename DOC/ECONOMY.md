@@ -736,6 +736,12 @@ offered (`0x169720`). The table is cleared, then set for:
    194 and 197 are added (`0x2429e8`). Last, a company listed twice
    keeps its first place and the list is closed up (`0x16a698`).
 
+The LMASTER Mod's `sponsor-offers` takes the band in step 2 from your
+club's world ranking position once it has one, for the main list and
+the sub-sponsors alike, and replaces the 20 swaps of step 4 with a
+shuffle of the whole list
+([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-offers)).
+
 Each candidate's fee and term are set as it is added: `0x1690a0` for a
 main sponsor, `0x1691a8` for a sub-sponsor and `0x1692b0` for a kit
 supplier. The supplier's fee is also record `+0x18` × the business

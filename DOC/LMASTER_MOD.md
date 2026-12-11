@@ -47,7 +47,7 @@ level:
 | `stadiums` | real-grounds, sponsor-boards ([below](#stadiums)) | – | yes | yes | yes |
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
-| `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
+| `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)), sponsor-offers ([below](#sponsor-offers)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
@@ -1608,6 +1608,102 @@ and whether the order of the scale matches what a player expects of
 company as "Standard" in every economy, a swayed one as "Good" in a
 boom and "Bad" in a slump).
 
+## Sponsor offers
+
+`--mod sponsor-offers` (group `eras`, in LMASTER classic, full and
+max; built 2026-12-11; Nexxus's plan "A + C" and choice that the
+sub-sponsors take the same band, 2026-12-11; `sponsoroffers.py`, with
+`plan_sponsor_offers` in `patch_disc.py`). Two changes to how the game
+picks the sponsors it offers you:
+
+- **The band comes from your world rank.** The retail game sizes the
+  offer by your status: the more of the 9 status thresholds your status
+  passes, the higher the band (0 to 8), and the band weights the draw
+  that sets how many companies of each size the offer may hold
+  ([`ECONOMY.md`](ECONOMY.md#how-many-candidates-and-which)). Once
+  your club has a world ranking position, the band comes from it
+  instead: eight equal
+  slices, the top slice band 8. The main list and the sub-sponsors'
+  list share the one band, as in the retail game. Before the first
+  ranking (position 0), the band comes from your status as before, and
+  each sponsor's own conditions still read your status.
+- **The list is shuffled whole.** The retail game shuffles the list
+  the offers are drawn from with 20 random swaps, so most of a long list
+  stays in its stored order and the same sponsors come up again and
+  again. The switch shuffles the whole list (Fisher–Yates), with the
+  game's own random numbers.
+
+**Built; the machine code is checked against the plan by emulation
+(`sponsoroffers.py selftest`: 2,500 band runs and 140 shuffle runs, 0
+wrong), and the built PAL and Japanese discs hold each build's own
+addresses (2026-12-11). Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).**
+
+**The bands** (`python SRC/sponsoroffers.py bands`): band = 8 −
+(position − 1) × 8 / ranked, with ranked 441 (459 with the third tier):
+
+| Positions (441 clubs) | Band |
+|---|---|
+| 1–56 | 8 |
+| 57–111 | 7 |
+| 112–166 | 6 |
+| 167–221 | 5 |
+| 222–276 | 4 |
+| 277–331 | 3 |
+| 332–386 | 2 |
+| 387–441 | 1 |
+
+Band 0 is only for a status of 0 in the retail game, so the switch
+never gives it. The equal slices are this build's choice: the
+retail thresholds (0, 4,370, 8,739, 13,108, 21,846, 30,584, 39,322,
+52,429, 61,167) are not equal, and nothing in the game ties a world
+rank to them.
+
+**How it works** (**confirmed**). The offer draw is in
+`pwkSponsor_UpdateStatus` (`SIMPRG.REL 0x16af40`).
+
+| Address | What it shows |
+|---|---|
+| `SIMPRG.REL 0x168ebc` | `0x168ea0` calls `pwkTeam_Status` and counts the thresholds at `0x1dab78` below the status into `$s1` |
+| `SIMPRG.REL 0x168f18` | `sltiu $v1, $s1, 9` and the `movz` after it clamp the band to 8; `$a0` 1 (the main list) reads the row `0x1da938` + band × 16, the sub-sponsors the rows at `0x1da9c8` with the band and the board count, so both lists use the same `$s1` |
+| `SLES 0x24bf70` | `pwkOteam_GetWorldClubRank`: for team 1 (your club) it reads `lhu 0x41fc` of `pwkTeam_GetMyTeamData` (`0x259898`: block 1 + `0x4b4`) |
+| `SLES 0x21da50` | `PlPworkTask::pwGet`: block *n* is `u32[P + 0x1c] + u32[P + 0x28 + 4n]`, or 0 when that word is −1 |
+| `SIMPRG.REL 0x1689a8` | the shuffle (list `$a0`, element size `$a1`, count `$a2`): a random offset, then 20 swaps of two random entries through `memcpy` |
+| `SIMPRG.REL 0x16a40c`, `0x16a560`, `0x16a584` | the offer draw's three calls of the shuffle, 4-byte entries |
+| `SIMPRG.REL 0x16c4dc` | its fourth call, 2-byte entries, in the code that picks a competition's broadcast sponsors (called from `0x140100`) |
+| `SLES 0x111730` | `fcEuroRand_Get0toI(seed, n)`: (16 random bits × *n*) >> 16, so 0 to *n* − 1; the shuffle's helper `0x16a8a0` calls it with `g_paramSeed` (`0x569dc0`) |
+
+The `sltiu` at `0x168f18` becomes a `jal` to the band code at
+`0xe1780` (its delay slot, `addiu $v0, $zero, 8`, still runs). The
+code does the `sltiu`, then reads your position through the pwork
+root; with a position from 1 to the ranked count it sets `$s1` to the
+band and `$v1` to 1. The jal could not go on `0x168ebc` itself: that
+word is an external relocation the overlay's loader rewrites.
+
+The shuffle's first two words (`addiu $sp, $sp, -0xa0` and the `sq`
+after it) become `j 0xe1520` and a `nop`. For 4-byte entries the code
+there shuffles the whole list a byte at a time (the list may be
+unaligned, as `memcpy` allows), calling `fcEuroRand_Get0toI` once for
+each entry but the first. For any other size it does the two words it
+replaced and jumps back to `0x1689b0`, the rest of the retail shuffle:
+the overlay's load address isn't fixed, so the address comes from the
+broadcast call's return address (`0x16c4e4`) and the distance between
+the two, `-0x3b34` on both releases. So the broadcast sponsors keep
+the retail shuffle. Nothing goes into the save. On the Japanese
+release the hooks are at `0x166f98` and `0x166a28`, the broadcast
+call's return at `0x16a564`, the random routine at `0x1115f8` and the
+seed at `0x565ab8`, found through `gamever.py`.
+
+`python SRC/sponsoroffers.py info ISO` checks the thresholds, the four
+calls of the shuffle and their entry sizes (a scan of the whole
+overlay finds no other), and whether the hooks hold the retail or the
+switch's words.
+
+**Still unknown:** the offers seen in the game over a few seasons;
+what `0x168bd0` (an offer made again) and record `+0x3c` (15 records
+offered first) do, which the switch leaves alone; and whether equal
+slices feel right, or the top bands should be narrower.
+
 ## Nexxus sponsors
 
 `--mod nexxus-sponsors` (group `easter-eggs`, in LMASTER full and max;
@@ -1867,8 +1963,10 @@ offset is meant.
 | `+0x500` | `0xe0500` | the managers' result word (read with PINE, [`TESTING.md`](../TESTING.md)) |
 | `+0x510`, `+0x590` | `0xe0510`, `0xe0590` | the tiers, the clubs' tiers and places |
 | `+0x940` | `0xe0940` | the managers' pool (1,371 managers with `tier3-eras`) |
-| `+0x1400` | `0xe1400` | the kit code, 69 words (71 with `kit-standards`) |
-| `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code) |
+| `+0x1400` | `0xe1400` | the kit code, 69 words (71 with `kit-standards`), room for 72 |
+| `+0x1520` | `0xe1520` | the offer list's shuffle (`OFFER_SHUFFLE`), 47 words ([`sponsor-offers`](#sponsor-offers)) |
+| `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code), room for 96 |
+| `+0x1780` | `0xe1780` | the offer band (`OFFER_BAND`), 25 words ([`sponsor-offers`](#sponsor-offers)) |
 | `+0x1800` | `0xe1800` | the kit table, 16,452 bytes with `tier3-eras` |
 | `+0x5850` | `0xe5850` | the standards' table, 25,592 bytes with `tier3-eras` |
 | `+0xbc80` | `0xebc80` | the detail page's position badge (`BADGE_CAVE`), 28 words to `+0xbcf0` ([`modern-badges`](#modern-badges)); unused from 2026-12-01 to 2026-12-06; before that, the sponsor tiers' first routine |

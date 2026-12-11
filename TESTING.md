@@ -782,6 +782,16 @@ never with `--skip-tutorial`, which skips the opening playoffs
       [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)),
       and whether negotiations feel different
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
+- [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
+      the eras group, classic, full and max; build a max test disc with
+      it). In the first season, before any world ranking, the offers
+      should look like the retail game's. After the first year end,
+      note your club's world position (World Ranking screen) and the
+      sponsors offered: `python SRC/sponsoroffers.py bands` gives the
+      band for that position, and a higher band should bring more of
+      the dearer sponsors, sub-sponsors as well. Over a few offers, the
+      same sponsors should not keep coming back in the same order
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; the test disc is
       `LMAST-test-max3.iso`, a max test build with everything, the same

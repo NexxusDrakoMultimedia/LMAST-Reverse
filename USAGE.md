@@ -201,11 +201,14 @@ can play or share.
      switch has no file, the window asks before it builds without it,
      and the switch is left out.
    - **Club and sponsor eras** holds `club-eras` (the computer clubs'
-     managers), `club-kits` (their kits, suppliers and sponsors) and
-     `sponsor-eras` (the sponsors' operation ratings); with `third-tier`
-     on, the first two take its clubs in too. What each does is in
-     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras) and
-     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras).
+     managers), `club-kits` (their kits, suppliers and sponsors),
+     `sponsor-eras` (the sponsors' operation ratings) and
+     `sponsor-offers` (the sponsors offered to you, by your world
+     rank); with `third-tier` on, the first two take its clubs in too.
+     What each does is in
+     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras),
+     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras) and
+     [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers).
      It has no boxes to fill in.
    - **Title screen** holds `title-banner`, a banner naming the LMASTER
      Mod, its version and its edition, and `credits`, the project's

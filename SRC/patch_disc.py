@@ -5356,6 +5356,7 @@ def sq(rt, off, rs): return _i(0x1F, rs, rt, off)
 def beqz(rs, off): return _i(0x04, rs, 0, off)       # off in words from the delay slot
 def bnez(rs, off): return _i(0x05, rs, 0, off)
 def addu(rd, rs, rt): return _r(rs, rt, rd, 0x21)
+def subu(rd, rs, rt): return _r(rs, rt, rd, 0x23)
 def sltu(rd, rs, rt): return _r(rs, rt, rd, 0x2B)
 def sll(rd, rt, sa): return rt << 16 | rd << 11 | sa << 6
 def srl(rd, rt, sa): return rt << 16 | rd << 11 | sa << 6 | 0x02
@@ -6258,6 +6259,116 @@ def plan_sponsor_eras(f, img, adopted=()):
     return jobs, notes
 
 
+# sponsor-offers (LMASTER classic, full and max, the eras group; Nexxus's plan "A + C" and
+# choice that the sub-sponsors take the same band, 2026-12-11; sponsoroffers.py,
+# DOC/LMASTER_MOD.md#sponsor-offers). Two changes to how the game draws the sponsors it
+# offers you (pwkSponsor_UpdateStatus, SIMPRG.REL 0x16af40):
+# - The band. 0x168ea0 counts the status thresholds at 0x1dab78 below your status
+#   (pwkTeam_Status) into $s1, clamps it to 8 at 0x168f18 and picks its row of the main
+#   list's or the sub-sponsors' sizes with it, so both lists share the one band. The
+#   `sltiu $v1, $s1, 9` at 0x168f18 becomes a jal to OFFER_BAND (its delay slot, `addiu $v0,
+#   $zero, 8`, still runs), which does that word and, once your club has a world ranking
+#   position (PlTeamData +0x41fc in block 1, 1 = best, 0 before the first ranking), sets the
+#   band from it instead: 8 - (position - 1) * 8 / ranked, eight equal slices from 8 down to
+#   1. The conditions on each sponsor still read your status.
+# - The shuffle. 0x1689a8 (list $a0, element size $a1, count $a2) shuffles a list with 20
+#   random swaps; its three callers in the offer draw pass 4-byte elements, and its one
+#   other caller (0x16c4dc, a competition's broadcast sponsors) 2-byte ones. Its first two
+#   words become `j OFFER_SHUFFLE; nop`: for 4-byte elements the routine there shuffles the
+#   whole list (Fisher-Yates, through the game's own fcEuroRand_Get0toI and g_paramSeed);
+#   for any other it does the two words it replaced and jumps back to 0x1689b0, found from
+#   the return address of the broadcast call (the overlay's load address isn't fixed).
+OFFER_SHUFFLE_HOOK, OFFER_BAND_HOOK = 0x1689A8, 0x168F18
+OFFER_BROADCAST_RET = 0x16C4E4      # the return address of the shuffle's 2-byte call
+SPONSOR_OFFERS_CODE = (OFFER_SHUFFLE_HOOK, OFFER_BAND_HOOK, OFFER_BROADCAST_RET)
+OFFER_RAND, OFFER_SEED = 0x111730, 0x569DC0     # fcEuroRand_Get0toI(seed, n): 0 .. n - 1; g_paramSeed
+SHUFFLE_HEAD = (0x27BDFF60, 0x7FB20070)        # addiu $sp, $sp, -0xa0; sq $s2, 0x70($sp)
+PWORK_BLOCK1 = 0x2C                 # PlPworkTask::pwGet (0x21da50): block n is u32[P + 0x1c] + u32[P + 0x28 + 4n]
+MY_WORLD_POS = 0x4B4 + 0x41FC       # pwkTeam_GetMyTeamData (0x259898) is block 1 + 0x4b4; pwkOteam_GetWorldClubRank reads +0x41fc
+OFFER_BANDS = 8                     # the top band (0x168f18 clamps to 8)
+
+
+def offer_band_words(pwork=None, ranked=441):
+    """The routine at OFFER_BAND, as words (sponsoroffers.cmd_selftest runs them): $s1 the band
+    the game counted, $v1 out as `sltiu $v1, $s1, 9`; with your club ranked 1..`ranked`, $s1 from
+    the position. `pwork` is the build's plPwork_GetPwork halves (CaveBuild.pwork)."""
+    import sponsortiers
+    hi, lo = sponsortiers.PWORK_PAL if pwork is None else pwork
+    out = _asm(OFFER_BAND, [
+        sltiu(V1, S1, 9),                                    # the word the jal replaced
+        lui(T0, hi), lw(T0, lo, T0),                         # P, the pwork root
+        ("beqz", T0, "done"), NOP,
+        lw(T1, 0x1C, T0), lw(T0, PWORK_BLOCK1, T0),
+        addiu(T2, T0, 1), ("beqz", T2, "done"), NOP,         # no block 1 (pwGet's -1)
+        addu(T0, T0, T1),
+        lhu(T1, MY_WORLD_POS, T0), addiu(T1, T1, -1),        # position - 1
+        sltiu(T2, T1, ranked), ("beqz", T2, "done"), NOP,    # not ranked yet: the status band
+        sll(T1, T1, 3), addiu(T2, ZERO, ranked), divu(T1, T2), mflo(T1),
+        addiu(T2, ZERO, OFFER_BANDS), subu(S1, T2, T1),      # 8 - (position - 1) * 8 / ranked
+        addiu(V1, ZERO, 1),
+        ("label", "done"), jr(RA), NOP])
+    if OFFER_BAND + 4 * len(out) > KIT_TABLE:
+        raise ValueError("sponsor-offers' band code outgrows its space")
+    return out
+
+
+def offer_shuffle_words(build=None, back=None):
+    """The routine at OFFER_SHUFFLE, as words (sponsoroffers.cmd_selftest runs them). `back` is
+    0x1689b0 less the broadcast call's return address, in the build's SIMPRG.REL; `build` a
+    Japanese disc's CaveBuild (its random routine and seed are elsewhere)."""
+    back = OFFER_SHUFFLE_HOOK + 8 - OFFER_BROADCAST_RET if back is None else back
+    seed = _at(build, OFFER_SEED)
+    hi = (seed + 0x8000) >> 16
+    lo = seed - (hi << 16)
+    out = _asm(OFFER_SHUFFLE, [
+        addiu(T0, A1, -4), ("beqz", T0, "whole"), NOP,
+        lui(T0, back >> 16 & 0xFFFF), ori(T0, T0, back & 0xFFFF), addu(T0, RA, T0),
+        SHUFFLE_HEAD[0], SHUFFLE_HEAD[1], jr(T0), NOP,        # not 4 bytes: the retail shuffle
+        ("label", "whole"),
+        addiu(SP, SP, -0x20), sd(RA, 0, SP), sd(S0, 8, SP), sd(S2, 0x10, SP),
+        addu(S0, A0, ZERO), addu(S2, A2, ZERO),              # the list; i = the count
+        ("label", "next"),
+        sltiu(T0, S2, 2), ("bnez", T0, "done"), NOP,
+        addu(A1, S2, ZERO), lui(A0, hi), addiu(A0, A0, lo),
+        jal(_at(build, OFFER_RAND)), NOP,                    # $v0: 0 .. i - 1
+        addiu(S2, S2, -1),
+        sll(T0, S2, 2), addu(T0, S0, T0), sll(T1, V0, 2), addu(T1, S0, T1),
+        addiu(T2, ZERO, 4),
+        ("label", "byte"),                                   # swap entries i - 1 and $v0, a byte at a time
+        lbu(T3, 0, T0), lbu(T4, 0, T1), sb(T4, 0, T0), sb(T3, 0, T1),
+        addiu(T0, T0, 1), addiu(T1, T1, 1), addiu(T2, T2, -1),
+        ("bnez", T2, "byte"), NOP,
+        ("b", "next"), NOP,
+        ("label", "done"),
+        ld(RA, 0, SP), ld(S0, 8, SP), ld(S2, 0x10, SP), addiu(SP, SP, 0x20),
+        jr(RA), NOP])
+    if OFFER_SHUFFLE + 4 * len(out) > STD_CAVE:
+        raise ValueError("sponsor-offers' shuffle outgrows its space")
+    return out
+
+
+def plan_sponsor_offers(f, img, adopted=()):
+    """Jobs for --mod sponsor-offers: the code segment, the two routines in it, and the
+    three words of SIMPRG.REL that reach them."""
+    import sponsortiers
+    build = CaveBuild(f, img)
+    back = OFFER_SHUFFLE_HOOK + 8 - OFFER_BROADCAST_RET
+    if img.port is not None:
+        def here(off):
+            return img.port.map(NEGO_FILE, off, 4)[1]
+        back = here(OFFER_SHUFFLE_HOOK) + 8 - here(OFFER_BROADCAST_RET)
+    ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
+    regions = [(OFFER_SHUFFLE, words(*offer_shuffle_words(build, back)), "the offer list's shuffle"),
+               (OFFER_BAND, words(*offer_band_words(build.pwork, ranked)), "the offer band from your world rank")]
+    return word_jobs(f, img, "sponsor-offers", list(code_segment_words(f, img)) +
+                     _region_jobs(f, img, regions) + [
+        simprg_word(OFFER_SHUFFLE_HOOK, SHUFFLE_HEAD[0], j(OFFER_SHUFFLE),
+                    "the offer list's shuffle: go to the whole shuffle"),
+        simprg_word(OFFER_SHUFFLE_HOOK + 4, SHUFFLE_HEAD[1], NOP, "its delay slot"),
+        simprg_word(OFFER_BAND_HOOK, sltiu(V1, S1, 9), jal(OFFER_BAND),
+                    "the offer band: from your world rank once ranked")])
+
+
 # nexxus-sponsors (LMASTER full and max, the easter-eggs group; Nexxus's idea and choices,
 # 2026-12-04/06; nexxussponsors.py, DOC/LMASTER_MOD.md#nexxus-sponsors): two main sponsors
 # after every existing id, 233 Nexxus Drako Multimedia (size 1, 50% off an audio room as
@@ -6624,7 +6735,10 @@ def plan_nexxus_sponsors(f, img, adopted=()):
 # and shorts (+0x44) designs, the away colours (+0x40-0x42 the shirt, +0x45-0x47 the shorts,
 # +0x49 and +0x4a the socks) and the numbers' colour (+0x4b, +0x4c), from the table of
 # kiteras.py: 4 bytes a club and variant, the variant (era - 1) mod 6.
-KIT_CAVE, STD_CAVE = CAVE + 0x1400, CAVE + 0x1600        # the kit code, the standards' code: 0x200 bytes each
+KIT_CAVE, STD_CAVE = CAVE + 0x1400, CAVE + 0x1600        # the kit code, the standards' code
+# sponsor-offers' two routines use the ends of the kit code's and the standards' code's 0x200
+# bytes (2026-12-11), so those two may grow to 0x120 and 0x180 bytes.
+OFFER_SHUFFLE, OFFER_BAND = CAVE + 0x1520, CAVE + 0x1780
 KIT_TABLE = CAVE + 0x1800                                 # the kit table (16,452 bytes with tier3-eras)
 STD_TABLE = CAVE + 0x5850                                 # the standards' table (25,592 bytes)
 kit_eras = False                                          # set by main with --mod club-kits
@@ -6684,7 +6798,7 @@ def kit_words(offset=None, clubs=None, build=None):
         ] + ([j(STD_CAVE), NOP] if kit_standards else []) + [   # kit-standards goes on, in every era
         ("label", "out"), jr(RA), NOP]
     out = _asm(KIT_CAVE, items)
-    if 4 * len(out) > STD_CAVE - KIT_CAVE:
+    if 4 * len(out) > OFFER_SHUFFLE - KIT_CAVE:
         raise ValueError("kit-eras' code outgrows its space")
     return out
 
@@ -6733,7 +6847,7 @@ def std_words(offset=None, clubs=None, build=None):
         ld(RA, 0, SP), ld(V1, 8, SP), addiu(SP, SP, 0x20),
         ("label", "out"), jr(RA), NOP]
     out = _asm(STD_CAVE, items)
-    if 4 * len(out) > KIT_TABLE - STD_CAVE:
+    if 4 * len(out) > OFFER_BAND - STD_CAVE:
         raise ValueError("kit-standards' code outgrows its space")
     return out
 
@@ -8718,6 +8832,11 @@ SWITCHES = (
      "Sponsors: each sponsor's operation rating changes every 3 seasons, a third of the "
      "sponsors each year, one step better or worse or the same; the descriptions drop their "
      "sentences on the operation (LMASTER classic, full and max)"),
+    ("sponsor-offers", plan_sponsor_offers, [NEGO_FILE, SLES_FILE],
+     "Sponsors: once your club has a world ranking position, the sponsors offered to you "
+     "(main and sub alike) come from the band of that position, eight equal slices, not from "
+     "your status; and the list they are drawn from is shuffled whole, not by 20 swaps "
+     "(LMASTER classic, full and max)"),
     ("nexxus-sponsors", plan_nexxus_sponsors, [NEGO_FILE, SLES_FILE, GAME_FILE],
      "Easter egg: two new main sponsors, Nexxus Drako Multimedia (233) and Nexxus Drako "
      "Gaming (234), with their logos, boards at your own ground and a discount (50% as your "
@@ -8862,7 +8981,7 @@ GROUPS = (       # (name, title, switches)
     ("stadiums", "Stadiums", ("real-grounds", "sponsor-boards")),
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
-    ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
+    ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras", "sponsor-offers")),
     ("players", "Edit players", ("player-editor", "import-legends")),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),

@@ -742,6 +742,17 @@ You can build the mod in three editions from named switches
       written through their two palettes. `fontmod.py info` reads them
       back. Not yet seen in the game
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
+- [x] `--mod sponsor-offers` (the eras group: classic, full and max,
+      2026-12-11; Nexxus's plan "A + C", and choice that the
+      sub-sponsors take the same band): once your club has a world
+      ranking position, the offer band comes from it (eight equal
+      slices) instead of your status, for the main list and the
+      sub-sponsors alike, and the offer list is shuffled whole instead
+      of by 20 swaps; a competition's broadcast sponsors keep the
+      retail shuffle. Two routines in the code segment, checked by
+      emulation with `sponsoroffers.py selftest`, and built on both
+      releases; not yet seen in the game
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 
 ## The end point
 

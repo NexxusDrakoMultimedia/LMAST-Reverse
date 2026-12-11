@@ -330,6 +330,8 @@ def checks():
         ("sponsortiers_selftest", ["sponsortiers.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_info", ["sponsoreras.py", "info", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoreras_selftest", ["sponsoreras.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
+        ("sponsoroffers_info", ["sponsoroffers.py", "info", "ISO"], ["ISO/DLL/SIMPRG.REL"]),
+        ("sponsoroffers_selftest", ["sponsoroffers.py", "selftest"], []),
         # modern-badges' detail-page routine on the EE interpreter, and the badge each
         # player of the database gets (jp_posbadges_selftest: the Japanese build's).
         ("posbadges_selftest", ["posbadges.py", "selftest", "ISO/SLES_541.51"],

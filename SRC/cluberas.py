@@ -351,6 +351,8 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
                 pass
             elif fn == 0x21:
                 reg[rdn] = (reg[rs] + reg[rt]) & M32
+            elif fn == 0x23:                                 # subu
+                reg[rdn] = (reg[rs] - reg[rt]) & M32
             elif fn == 0:
                 reg[rdn] = (reg[rt] << sa) & M32
             elif fn == 2:
@@ -394,7 +396,7 @@ def emulate(words, base, regs, mem, calls=None, limit=600):
         elif op == 0x2B:
             for n in range(4):
                 mem[(reg[rs] + simm + n) & M32] = reg[rt] >> (8 * n) & 255
-        elif op == 0x3F:
+        elif op in (0x3F, 0x1F):                             # sd, and sq (its low 64 bits)
             a = (reg[rs] + simm) & M32
             for n in range(8):
                 stack[a + n] = (reg[rt] >> (8 * n)) & 255
