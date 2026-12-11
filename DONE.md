@@ -792,6 +792,11 @@ You can build the mod in three editions from named switches
       switches; without the retail folder a built disc gives a
       `!!` line instead of a traceback
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [x] The switches' text checked for English-only lines (2026-12-11):
+      every switch that writes text writes French, German, Italian and
+      Spanish too; `real-names` has no mention left untranslated. The
+      credits roll is English in every retail language
+      ([`CREDITS.md`](DOC/CREDITS.md#layout))
 
 ## The end point
 

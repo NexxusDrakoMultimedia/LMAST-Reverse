@@ -28,6 +28,7 @@ One message is one line of the roll.
 | Name | indented four spaces | **empirical** |
 | Between sections | two `SPACE` lines | **empirical** |
 | Longest line | 30 characters with its indent ("Director of European Marketing") | **empirical** |
+| Language | English in every European language: the French, German, Italian and Spanish files hold the English file's 500 lines unchanged, headings ("Special Thanks") included; slot 6 differs in one name (id 355) | **empirical** |
 
 No retail line holds a control byte or a tag: the roll is plain text in
 the language's character set (cp850 in Europe, cp932 in Japan; see
@@ -124,4 +125,5 @@ python SRC/credits.py info DAT_JP
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0xab9b0 80 --sles ISO/SLES_541.51
 python SRC/snr2.py xref ISO/DLL/SIMPRG.REL 0x226220
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 493 --lang 1
+python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 493 --lang 2   # the same lines as --lang 1, as are 3, 4 and 5
 ```

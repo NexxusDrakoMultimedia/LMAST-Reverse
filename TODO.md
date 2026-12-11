@@ -397,15 +397,16 @@ be added (Nexxus's choices, 2026-12-11).
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **write** The text the LMASTER switches add in English only,
       before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): give it
-      French, German, Italian and Spanish. `retail-text` and
-      `player-editor` were translated on 2026-12-10, and
-      `nexxus-sponsors`, `sponsor-eras`, the third tier and the drill
-      names write all five. Left: the credits roll's headings
-      ("LMASTER Special Thanks", "Ko-fi Supporters",
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits)), and a check of
-      the switches not yet looked at. The intro's text stays English
-      (Nexxus's choice, 2026-12-11,
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#intro-screens))
+      French, German, Italian and Spanish. Every switch that writes text
+      does so in all five (checked 2026-12-11: `retail-text`,
+      `player-editor`, `nexxus-sponsors`, `sponsor-eras`, the third
+      tier, the drill names, `injury-lines` and `real-names`, whose
+      mentions are all covered), and the intro stays English (Nexxus's
+      choice, 2026-12-11). Left: the credits roll's headings, which wait
+      on Nexxus's choice: the retail roll is English in every language,
+      SEGA's own "Special Thanks" included
+      ([`CREDITS.md`](DOC/CREDITS.md#layout)), so translating only the
+      LMASTER headings would make them the roll's only translated lines
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
       `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and

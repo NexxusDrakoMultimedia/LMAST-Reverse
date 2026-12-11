@@ -3095,7 +3095,8 @@ Reverse", then a heading for each table of people in
 "LMASTER Special Thanks" with the LMAST/SFCC Discord (Nexxus's request,
 2026-12-08), then "Ko-fi Supporters" with the names in [`SPONSORS.md`](../SPONSORS.md):
 Nexxus Drako Multimedia's Ko-fi supporters, who have given any amount
-since the project began. Nexxus updates `SPONSORS.md` from their own
+since the project began. The lines are in English in every language,
+as the retail roll is ([`CREDITS.md`](CREDITS.md#layout)). Nexxus updates `SPONSORS.md` from their own
 list before each release, with Ko-fi display names (Nexxus's choice,
 2026-12-08). The retail credits are left as they are.
 
