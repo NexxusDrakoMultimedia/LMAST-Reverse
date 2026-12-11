@@ -875,7 +875,9 @@ never with `--skip-tutorial`, which skips the opening playoffs
       generated one in the club's colours from `SRC/kits.csv`, so say
       which clubs look wrong (wrong colours, wrong pattern) and what
       they should be; after a season, that the sponsors changed; and the
-      other shirt designs, checked in the viewer
+      other shirt designs, checked in the launcher's Uniform Viewer
+      (`--mod launcher`, entry 128,
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#random-sponsors))
 - [ ] A whole LMASTER max disc, with every group together (the third tier,
       real names, graphics, Club eras, the economy and balance groups, the

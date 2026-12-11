@@ -608,6 +608,13 @@ Japanese release as on PAL.
       `analyzeHeadless` for a function list. Deprecate `dis` only once
       Ghidra covers what `gamever.py` needs
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
+- [ ] **write** Sanity-check the exit codes of `combiwatch.py` and
+      `ramcheck.py`: run with no arguments, `combiwatch.py` prints its
+      usage and exits 0, `ramcheck.py` exits 2, and other tools (`tbb.py`,
+      `pac.py`) exit 1. Make the two agree with the rest, and check the
+      usage-text styles (`Usage:` or
+      `Commands (run from the repo root):`) while there (Nexxus,
+      2026-12-11)
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
       once. It cuts across the one-script-per-tool rule, so do it only if
