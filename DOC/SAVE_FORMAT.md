@@ -666,6 +666,20 @@ choice, 2026-10-26) halves every gain: the win and draw factors, every
 place's points and the yearly 500 (250.0). Losses stay. Only this code
 reads those tables.
 
+`--mod form-reputation` (in `--mod balance`, Nexxus's choice,
+2026-12-11) lets an off year cascade. A loss to a stronger or equal
+club takes its rank term × 1.0 (0.5 before) and to a weaker one × 2.0
+(1.0), and each year end takes 1,536.0 instead of adding 500 (the lui
+at `0x26e2c4` holds only a float's top half). A club with no final
+places and a poor record loses rank, and a lower rank means smaller
+crowds, fewer youth promotions and different transfer prices
+(`pwkTeam_GetMyClubRank`). The rival's rank no longer falls with
+yours: `0x26dd40` stores the larger of its rank now and the table's.
+Its three callers ignore its return value, and your rank is already
+at most 31 there (`plMisc_OFcheck`, `0x215da0`), so the words that
+set the return value, cap the rank and branch make way. When both
+switches are in a build, the year end's word is `form-reputation`'s.
+
 **Your club's first world ranking.** Your club is placed in the world
 ranking by its points like every other club. Its position is 0 (not
 yet ranked) until the first ranking, at the year end after the opening

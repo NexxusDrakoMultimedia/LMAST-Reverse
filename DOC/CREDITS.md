@@ -50,7 +50,11 @@ like the Japanese release's).
 has a state that starts the roll with category 493 at
 `TESTPRG.REL 0x1a40`, which retail never reaches. With `--mod
 launcher`, Decide at CSE TEST's NOW LOADING opens the roll
-([`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher)).
+([`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher)). Both
+pass category 493 (`0x1ed`), so the test shows the same lines. The
+last argument is how many times the roll plays: 1 after an ending
+(`SIMPRG.REL 0x1f9d8`, `0x1faf4`), -1 in CSE TEST, which repeats it
+until Decide.
 
 ## Editing
 
@@ -93,6 +97,16 @@ The PAL release gets the block in languages 1 to 6; the Japanese
 release in slot 0. `patch_disc.py` tells the two apart by whether the
 file's slot 1 roll has an `END`.
 
+## Tested in PCSX2
+
+The LMASTER credits (Nexxus's report, 2026-12-11, through the
+launcher's CSE TEST on an LMASTER max disc): after SEGA's credits,
+"LMAST Reverse", the headings and names of `CONTRIBUTORS.md`,
+"LMASTER Special Thanks" with the LMAST/SFCC Discord, then "Ko-fi
+Supporters" with Hexa Senari scroll past like the retail lines,
+none cut off at the right. The roll's end after a real ending is
+not yet seen.
+
 ## Still unknown
 
 - What `PAUSE` does: the update compares with it, but no retail line
@@ -101,7 +115,6 @@ file's slot 1 roll has an `END`.
   the longest retail line, not a measured limit.
 - Whether the roll reads past id 499, and whether a language's file
   could be lengthened to hold more lines.
-- Whether the test menu's roll (`TESTPRG.REL`) reads the same category.
 
 ## Checking the claims
 

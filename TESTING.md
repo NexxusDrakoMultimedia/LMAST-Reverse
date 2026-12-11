@@ -358,11 +358,23 @@ results go into
       unchanged, where the code doubles all three; note one region's
       set-up, investment step and upkeep at a level, with the figures
       retail shows for the same, so the two can be compared.
-      `slow-reputation`'s year-end and final-place halves: a save from
-      just before a season's end and one from just after (Nexxus's
-      club rose only to 418th in the world ranking over a season, where
-      Nexxus would expect the mid-300s; whether that ranking follows the
-      club status isn't traced)
+      `slow-reputation`'s final-place half (its year-end half is
+      `form-reputation`'s on a max disc): a save from just before a
+      season's end and one from just after. The world ranking follows
+      points from final places, not the status
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
+- [ ] `--mod form-reputation` (max, `balance`): an off year should
+      cost your club rank. Save states before and after a loss (the
+      status should fall by about the win's size against an equal
+      club), and before and after a year end (it should fall by
+      1,536 before the final places' points). When your club falls,
+      the rival's "World-class" or better text on its Information
+      screen should stay
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
+- [ ] *Short.* The launcher's CSE TEST plays the roll once and then
+      goes on to its other screens (a list, your player list) without
+      hanging; on the next test disc
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
 - [ ] *Short.* `--mod league-balance` seen further than the first 16
       games: a season of an English second-division club's home and away
       runs on the Schedule screen, and another rebuilt league (a 22-club
@@ -765,16 +777,10 @@ never with `--skip-tutorial`, which skips the opening playoffs
       save and load a career with either signed, past a year end
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition). The quick way: on `LMAST-test-090cse.iso` (LMASTER
-      max with `launcher`), choose CSE TEST and press Decide at NOW
-      LOADING; the roll should start, and Decide at its end goes on to
-      the test's other screens, which should no longer hang. Otherwise
-      win the 1st Division or the Champions League and watch the
-      credits after the ending.
-      After SEGA's credits, "LMAST Reverse" and the headings
-      and names of `CONTRIBUTORS.md`, then "Ko-fi Supporters", should
-      scroll past like the retail lines, none cut off at the right, and
-      the roll should end as before. Say which language you played in
+      every edition). The lines are seen through the launcher's CSE
+      TEST (Nexxus's report, 2026-12-11). Left: after a real ending
+      (the 1st Division or the Champions League), the roll should end
+      as before. Say which language you played in
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
 - [ ] The player editor (`--mod player-editor`; the test disc is

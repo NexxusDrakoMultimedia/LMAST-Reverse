@@ -168,6 +168,11 @@ four editions:
 | `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves` and `easter-eggs` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
+LMASTER max is the hard edition, made to punish mistakes: money is
+tight, reputation is slow to earn and quick to lose, and a bad season
+can drag the next one down with it. For the original game's difficulty
+with the fixes and new content, choose full.
+
 Each group holds the switches of one feature:
 
 | Group | In | What it does |
@@ -189,7 +194,7 @@ Each group holds the switches of one feature:
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania ([details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
-| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation, computer clubs fresh all season, a new club starting last in the world ranking, and your world rank deciding the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
+| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, a new club starting last in the world ranking, and your world rank deciding the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 | `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
 

@@ -53,7 +53,7 @@ level:
 | `saves` | mod-saves | – | – | yes | yes |
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
-| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)), sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)) | – | – | – | yes |
+| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, form-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)), sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)) | – | – | – | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
 
@@ -339,7 +339,8 @@ the text it rewrites follow the tables.
 | A new club ranked above established ones in its first world ranking | [`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), **confirmed**: the year end's ranking places your club by its points like every other (`SIMPRG.REL 0x1522c0`); before it, your position is 0 | `--mod start-bottom`: in the first ranking only (old position 0), your club goes last, 441st or 459th with the third tier (Nexxus's request, 2026-12-05); 18 words, through the unused method at `0x157ec8` | built 2026-12-05 as `LMAST-test-ranking.iso`; simulated over 1,600 rankings on both releases. **Tested in PCSX2** (Nexxus's states, 2026-12-11): a new club is 459th after the opening playoffs, and a club already ranked is placed by its points (439th to 419th at a year end) |
 | Computer clubs fresh all season | [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#computer-clubs-fatigue): the same made-up fatigue as `rested-clubs` | `--mod fresh-clubs`: the cap at 100, as auto-rest level 1, so the computer's squads are as fresh as a side that rests at the first sign of fatigue (Nexxus's choice); turns on `rested-clubs`, whose words it sets | built and read back on both releases. **Tested in PCSX2** (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): over a season the computer clubs showed very little fatigue, and felt stronger |
 | Overseas bases: dearer, each pound buying half as much | [`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#entry-1-overseas-branches), **confirmed**: one cost per region sets the set-up, the investment per level and the upkeep; the level (0–3) scales the region's popularity change by 0.6–1.2 | `--mod overseas-bases`: the 13 costs doubled in `PLRESOURCESIM.PAC` and its `SIMLOCALMEM0`–`6` copies, so the investment per level and the upkeep double too; what a level does stays as in retail (Nexxus's choice, 2026-10-26: like `dearer-ads`) | built. **Partly seen in PCSX2** (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): setting up a base costs twice as much, but the investment and the upkeep seemed the same as retail. The code reads all three from the one doubled cost (`0x232d88`, from `_GetUp1SituLevelCapital` `0x232f70` and the upkeep `0x233648`), so the figures for one region and level, set against retail's, are still to compare |
-| Reputation harder to raise | [`SAVE_FORMAT.md`](SAVE_FORMAT.md), **confirmed**: the club status (your club rank is status >> 11) rises after each match (win and draw factors at `0x399668`), at final places (points at `0x555188`, `0x555260`, `0x555288`) and by 500 each year end (`0x26e2c4`) | `--mod slow-reputation`: every gain halved, losses as before (Nexxus's choice, 2026-10-26) | tested in PCSX2 (save states, 2026-10-27): a league win gained 47 status where retail gives 95 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)). The club status is hidden in game (Nexxus's report), so it is read from saves or save states. After a whole season (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): Nexxus's club, fourth in the 2nd German League, rose only to 418th in the world ranking (Information, All Clubs Ranking), where Nexxus would expect the mid-300s. Whether that ranking follows the club status isn't traced, and the year-end and final-place halves aren't read from a save |
+| Reputation harder to raise | [`SAVE_FORMAT.md`](SAVE_FORMAT.md), **confirmed**: the club status (your club rank is status >> 11) rises after each match (win and draw factors at `0x399668`), at final places (points at `0x555188`, `0x555260`, `0x555288`) and by 500 each year end (`0x26e2c4`) | `--mod slow-reputation`: every gain halved, losses as before (Nexxus's choice, 2026-10-26) | tested in PCSX2 (save states, 2026-10-27): a league win gained 47 status where retail gives 95 ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)). The club status is hidden in game (Nexxus's report), so it is read from saves or save states. After a whole season (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): Nexxus's club, fourth in the 2nd German League, rose only to 418th in the world ranking (Information, All Clubs Ranking), where Nexxus would expect the mid-300s. The world ranking follows points from final places over three years, not the club status ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far)), and the year-end and final-place halves aren't read from a save. With `form-reputation` (max) the year end's word is that switch's |
+| An off year can cascade | [`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), **confirmed**: a loss takes status by the loss factors (`0x399670`, `0x39967c`), every year end adds 500 (`0x26e2c4`), and the rival's club rank is looked up from yours (`0x26dd40`), so it falls with yours | `--mod form-reputation`: a loss to a stronger or equal club costs twice as much (factor 1.0) and to a weaker one twice as much (2.0), each year end takes 1,536 (three quarters of a club rank), and the rival keeps its highest club rank (Nexxus's choice, 2026-12-11) | built 2026-12-11, PAL and Japanese checked by disassembly; not checked in the game |
 | Transfer fees by player rank: the lowest ranks at retail, the best up to £250M | [`ECONOMY.md`](ECONOMY.md#transfer-fees), **confirmed**: the player's rank enters the fee only through table A (`0x398478`, 16 ranks × 6 club-rank bands), which only the fee function reads | `--mod transfer-fees` (its fee tiers part): table A's rows ×0.5 for ranks 0–5, ×0.75 for 6–11, ×2 for 12–14 and ×3 for rank 15, so with `transfer-fees` ×1, ×1.5, ×4 and ×6 against retail (Nexxus's choice, 2026-11-19; the first, 2026-10-26, was ×2, ×1.5, ×2 and ×3 in the table, ×4, ×3, ×4 and ×6 in total, and left lesser players as money cheats); with `transfer-fees` the best player at a top club reaches about £246M | tested in PCSX2 at the low end with the first tiers (Nexxus's report, 2026-10-27, a German career on an LMASTER max build): lesser players' fees about 4× retail, with `transfer-fees`; on 2026-11-19 an 18-year-old of rank 10 listed at €12.3M and a 33-year-old of rank 8 at €4.8M (both ×3) were found too high, so the lower tiers were cut (not yet seen in the game); a fee above £120M not yet seen |
 | Transfer fees higher, up to £250M | [`ECONOMY.md`](ECONOMY.md#transfer-fees), **confirmed**: one base (1,350,000.0, `0x247288`) starts every fee you pay and every offer you get; price kind 1 caps them at £120M | `--mod transfer-fees`: the base 2,700,000.0 and the cap 15,000,000 (£250M) in all four currencies (`0x24a1c8`–`0x24a21c`) | tested in PCSX2 (Nexxus's report, 2026-10-25): fees doubled; a save state holds the 15,000,000 cap in all four currencies. A fee above £120M, and any limit of the transfer screens, not yet seen ([`ECONOMY.md`](ECONOMY.md#transfer-fees)) |
 | A bigger fanbase counts for more | [`ECONOMY.md`](ECONOMY.md#merchandise), **confirmed**: merchandise starts from a base by supporters, a flat table (12.5× from the smallest fanbase to the biggest); crowds and season tickets weigh popularity against a fixed part; TV offers vary only 0.9–1.15 by popularity | `--mod fanbase`: the merchandise bases ×0.5 at the bottom to ×3 at the top (`SIMPRG.REL 0x1d9ec8`), popularity weighted 195 for 130 and the fixed part 1,500 for 3,000 in crowds and season tickets, and the TV factor 0.75–1.25 | merchandise income much lower (Nexxus's report, 2026-10-27, a German career on an LMASTER max build), as the halved bases of a small fanbase and `merch-costs` predict; the top of the scale, crowds and TV offers not yet compared. Goods prices stay, and their costs are `merch-costs` (below) |
@@ -3097,7 +3098,11 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod credits --dat DAT
 The PAL release gets the lines in its six European languages; the
 Japanese release (`--dat DAT_JP`) in its one roll. Both builds were
 checked by `patch_disc.py verify`: the disc's `MES.PAC` equals the one
-`credits.py` makes (2026-12-08). **Not yet seen in the game**
+`credits.py` makes (2026-12-08). **Tested in PCSX2** (Nexxus's report, 2026-12-11, on `LMAST-test-090cse.iso`), through the
+launcher's CSE TEST: after SEGA's credits, "LMAST Reverse", Maintainer,
+Code and documentation, Research, Art, "LMASTER Special Thanks" and
+"Ko-fi Supporters" with their names scroll past, none cut off. The
+roll's end after a real ending is not yet seen
 ([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Intro screens
@@ -3111,7 +3116,7 @@ text) but with the LMASTER Mod's own content, in Roboto Condensed:
 |---|---|---|
 | 1 | Presented by SEGA | SEGA's lines kept, then "LMASTER Mod by" and the Nexxus Drako Multimedia logo |
 | 2 | the LFP, Eredivisie and Gouden Gids licences | the Acknowledgement of Country (long form) and queer by design, each with its flag |
-| 3 | the adidas trade marks | the adidas lines kept, then the LMASTER disclaimer and the AI usage line |
+| 3 | the adidas trade marks | the adidas lines kept, then the LMASTER disclaimer and the AI usage line under 0RWX's black AI:X badge |
 | 4 | FIFPro, four clubs and "all other company names" | FIFPro and "all other company names" kept, then the LMASTER credits and special thanks |
 
 The retail lines kept are moved as they are (whole rows of the
@@ -3129,7 +3134,12 @@ names only the Maintainer and Code and documentation sections of
 (Anthropic)) and the special thanks; Research and Art are named in the
 roll after an ending ([below](#credits); Nexxus's choice, 2026-12-08).
 The NDM logo is `nxd-banner-clear-red-text.png` of LMASTER-Mod's
-`logos` folder.
+`logos` folder. The AI:X badge is 0RWX's black badge
+(`SRC/AI-X-light.svg`, CC0, copied unchanged from LMASTER-Mod's
+`badges` folder), drawn from its own coordinates at its own square
+shape. The SEGA screen sets the layout: the other three are moved up or
+down so their text is centred on the same row as its (Nexxus's choice,
+2026-12-11, after the 0.9.0 rc-1 intro showed them sitting high).
 
 The screens are the four textures of the `FC_EURO_LOGO` scenes in
 `ACROBATA/ACROBATAPACKFILE.PAC`
@@ -3391,11 +3401,14 @@ tier's Information menu did
 - **`--mod launcher`** boots into the developers' launcher, a debug menu
   of test modules and viewers (`RootMainSeq.sqb`). It works, tested in
   PCSX2; the entries not yet tried are in [`TESTING.md`](../TESTING.md).
-  On a whole disc image it also fixes CSE TEST (three words of
-  `TESTPRG.REL`, built 2026-12-11, not yet seen): Decide opens the
-  credits roll, which retail's sequence never reaches, and the French
-  Club Cup's bracket is skipped when that cup isn't under way, where
-  retail waits forever. Fixing every entry is Nexxus's goal
+  On a whole disc image it also fixes CSE TEST (four words of
+  `TESTPRG.REL`): Decide opens the credits roll, which retail's
+  sequence never reaches, the roll plays once instead of repeating
+  until Decide, and the French Club Cup's bracket is skipped when
+  that cup isn't under way, where retail waits forever. Tested in
+  PCSX2 (Nexxus's report, 2026-12-11): the roll starts from CSE TEST
+  and shows the LMASTER credits; it repeated, which the fourth word
+  (built after) stops. Fixing every entry is Nexxus's goal
   (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 
