@@ -345,13 +345,6 @@ results go into
 
 ### Economy and balance
 
-- [ ] `--mod start-bottom` (max, `balance`): after the first league
-      season's end, has your club moved up from 459th by its results?
-      It starts last: 459th at the save screen after the opening
-      playoffs (Nexxus's states, 2026-12-11, on `LMAST-test-090rc1.iso`).
-      A save state after that year end settles it, or Information, All
-      Clubs Ranking
-      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [ ] The rest of the `--mod balance` switches, `injury-lines`,
       `injury-value` and `pr-cycle`, on a `--mod lmaster-max` disc: each
       row marked "not checked in the game" in
@@ -772,9 +765,12 @@ never with `--skip-tutorial`, which skips the opening playoffs
       save and load a career with either signed, past a year end
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition). Win the 1st Division or the Champions League and
-      watch the credits after the ending (the launcher's CSE TEST, which
-      starts the roll, hangs, Nexxus's report, 2026-12-11).
+      every edition). The quick way: on `LMAST-test-090cse.iso` (LMASTER
+      max with `launcher`), choose CSE TEST and press Decide at NOW
+      LOADING; the roll should start, and Decide at its end goes on to
+      the test's other screens, which should no longer hang. Otherwise
+      win the 1st Division or the Champions League and watch the
+      credits after the ending.
       After SEGA's credits, "LMAST Reverse" and the headings
       and names of `CONTRIBUTORS.md`, then "Ko-fi Supporters", should
       scroll past like the retail lines, none cut off at the right, and

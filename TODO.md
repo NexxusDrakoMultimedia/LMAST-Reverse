@@ -620,17 +620,14 @@ are menu and data problems; the match bugs come after them.
       goes straight back fails (about 20 of the 61, listed in
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)): what
       each test module expects that the launcher's new game doesn't set
-      up (a file, an overlay, a task, a heap). Start with CSE TEST (74),
-      which starts the credits roll after Decide but hangs (Nexxus's
-      report, 2026-12-11). Nexxus's states show it stuck in state 7,
-      with no roll made and heap block 5 not short of memory: next,
-      whether state 7's update runs at all, and which heap
-      `SetHeapBlock(5)` selects (`SysMemory`, `0x1fa510`)
+      up (a file, an overlay, a task, a heap, a competition under way).
+      CSE TEST waited for the French Club Cup and is fixed
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
       Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
-      works (Nexxus's goal, 2026-12-11). A working CSE TEST would let the
-      credits be checked without an ending
+      works (Nexxus's goal, 2026-12-11). CSE TEST is done (three words
+      of `TESTPRG.REL`)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
 
 ## The end point

@@ -692,7 +692,9 @@ calls, branches to or points at it, and its one relocation site,
 `0x157f14`, is left alone). **Tested in PCSX2** (Nexxus's states,
 2026-12-11, LMASTER max with the third tier): your club's word at block 1
 `+0x46b0` read 459 at the save screen after the opening playoffs, whose
-year end comes first. The words:
+year end comes first. A club that already has a position is placed by
+its points: Nexxus's 0.7.0 career on the same disc went from 439th to
+419th at a year end. The words:
 
 | Address | New code |
 |---|---|

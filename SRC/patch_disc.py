@@ -2536,22 +2536,49 @@ def plan_drill_names(f, img, adopted=()):
 # branch into BranchIfZero (command 0:27, 1 byte) boots into the launcher.
 LAUNCHER = ("SEQ/ROOTMAINSEQ.SQB", 0x98, "BranchIfNotZero", "0:27")
 
+# The launcher's CSE TEST (module 74, TESTCSE_MODULE::CTestCseModule, its update at
+# TESTPRG.REL 0x12c8 switching on the state at +0x190 through the table at 0x28d80).
+# Retail runs 0 -> 1 -> 13 -> 14 (NOW LOADING, Decide) -> 7 -> ... -> 18. State 7 builds the
+# French Club Cup's bracket (SetTournamentCompeData(10)) and, while that cup is not under
+# way, returns without moving on, so on the launcher's new game it waits forever (Nexxus's
+# report, 2026-12-11). States 15 and 16, the credits roll (CScrollPlate_Task, message
+# category 493) and its Decide wait, are in the table but no state leads to them. The fix:
+# state 7 leaves for state 9 (the `b 0x1bfc; v0 = 9` at 0x1780) when the bracket can't be
+# built, and Decide at state 14 opens the roll (15) first; the roll's Decide (16) goes on
+# to 7 as before. Only states 7 and 8 read the bracket at +0x328.
+TESTPRG_FILE = DISC + "DLL/TESTPRG.REL"
+CSE_TEST_WORDS = (
+    (0x1660, 0x50400168, 0x50400047,
+     "CSE TEST state 7: no French Club Cup bracket goes on to state 9, not round again"),
+    (0x1664, 0x7BB00060, 0x00000000, "CSE TEST state 7: the branch's delay slot, now empty"),
+    (0x1A28, 0x24020007, 0x2402000F, "CSE TEST state 14: Decide opens the credits roll first"),
+)
+CSE_TEST_AT = tuple(off for off, _, _, _ in CSE_TEST_WORDS)     # for gamever.py check
+
 
 def plan_launcher(f, img):
     """Jobs for --launcher. A script that already holds the new command is
-    left alone."""
+    left alone. On a whole disc image CSE TEST is fixed too (CSE_TEST_WORDS)."""
     import sqb
     path, offset, old, spec = LAUNCHER
     e = img.entry(path)
     data = read_at(f, img, e.path, 0, e.size)
     new, held, name = sqb.set_command(data, offset, spec)
+    jobs, notes = [], []
     if held == name:
-        return [], ["note: %s 0x%x already holds %s" % (path, offset, name)]
-    if held != old:
+        notes.append("note: %s 0x%x already holds %s" % (path, offset, name))
+    elif held != old:
         raise ValueError("%s 0x%x holds %s, expected %s" % (path, offset, held, old))
-    return [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, offset),
-                "--launcher: %s -> %s, boot into the developer launcher" % (held, name))
-            for i, (a, b) in enumerate(zip(data, new)) if a != b], []
+    else:
+        jobs = [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, offset),
+                    "--launcher: %s -> %s, boot into the developer launcher" % (held, name))
+                for i, (a, b) in enumerate(zip(data, new)) if a != b]
+    if img.kind != "disc image":
+        return jobs, notes + ["note: --launcher: CSE TEST's fix needs the whole disc image"]
+    more, more_notes = word_jobs(f, img, "launcher", [
+        (TESTPRG_FILE, off, struct.pack("<I", o), struct.pack("<I", n),
+         "%s 0x%x (%s)" % (TESTPRG_FILE, off, why)) for off, o, n, why in CSE_TEST_WORDS])
+    return jobs + more, notes + more_notes
 
 
 # --- the kind-6 injury value (DOC/INJURIES.md#the-value-table-0x532cf8) ----------
@@ -8942,8 +8969,9 @@ SWITCHES = (
      "Intro: the screens before the title name the LMASTER Mod, carry the Acknowledgement of "
      "Country, queer by design, the disclaimer and the credits (PAL and Japanese release; "
      "needs --font <file> and the NDM logo of --logos)"),
-    ("launcher", plan_launcher, [LAUNCHER[0]],
-     "Debug menu: boot into the developers' launcher of test modules and viewers"),
+    ("launcher", plan_launcher, [LAUNCHER[0], TESTPRG_FILE],
+     "Debug menu: boot into the developers' launcher of test modules and viewers; its CSE TEST "
+     "shows the credits roll and no longer waits for the French Club Cup"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "

@@ -619,12 +619,18 @@ You can build the mod in three editions from named switches
       both releases; seen in the game for the main sponsors and
       sub-sponsors, not yet for the suppliers
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
+- [x] The launcher's CSE TEST (`--mod launcher`, 2026-12-11): it waited
+      forever for the French Club Cup's bracket and never reached its
+      credits roll. Three words of `TESTPRG.REL` skip the bracket when
+      the cup isn't under way and open the roll first
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
 - [x] `--mod start-bottom` (max, in `balance`, 2026-12-05): a new club
       starts last in the world ranking (441st, 459th with the third
       tier) and climbs by its points from the next year end. The year
       end's sort moves your club last when it had no position before,
       through an unused method; simulated on both releases, and seen
-      in the game: a new club is 459th after the opening playoffs
+      in the game: a new club is 459th after the opening playoffs, and a
+      ranked club climbs by its points
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
 - [x] Lite's saves on the retail disc (2026-12-05, after Nexxus
       made lite save-safe both ways): of the three lite switches in
