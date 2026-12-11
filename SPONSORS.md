@@ -16,3 +16,5 @@ the game's European font has (cp850: English letters and most accented
 Western European ones); `python SRC/credits.py info DAT` checks it.
 
 ## Ko-fi supporters
+
+- Hexa Senari
