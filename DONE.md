@@ -637,6 +637,12 @@ You can build the mod in three editions from named switches
       the cup isn't under way, open the roll first and play it once;
       the roll and the LMASTER credits are seen in the game
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
+- [x] Why four launcher entries go straight back (2026-12-11): IWASAKI
+      TEST's and INITIAL PERSONNEL AFFAIRS's setups are stubs, though
+      both modules are still in their overlays, and `--mod launcher`
+      now gives them a real setup on both releases; GAME INCOME needs
+      a match, and BG CONTROL is a helper with nothing of its own to show
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back))
 - [x] `--mod slow-reputation` lets an off year cascade (max, in
       `balance`, 2026-12-11): losses cost more status, each year end
       takes 1,536, and the rival keeps its highest club rank instead

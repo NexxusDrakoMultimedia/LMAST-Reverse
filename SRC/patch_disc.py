@@ -2587,10 +2587,88 @@ CSE_TEST_WORDS = (
 )
 CSE_TEST_AT = tuple(off for off, _, _, _ in CSE_TEST_WORDS)     # for gamever.py check
 
+# Two launcher entries go straight back because their setup function is a stub that
+# returns no module (jr $ra; move $v0, $zero), though the module's class is still in
+# its overlay: IWASAKI TEST (80, pSetupIwasakiTestModule, TESTPRG.REL 0x9fd0), whose
+# CIwasakiDebugMenu plays ACROBATA scene 0x1e9 (Execute plays it again when it ends or
+# on a button, Wait leaves on another), and INITIAL PERSONNEL AFFAIRS (91, also the
+# game's module 27, CEDITPRG.REL 0x2d38). A real setup, as a working sibling's, is
+# new(size) then the constructor: 9 words, more than the stub holds. They go in the
+# SNR2 header's padding (0x40-0x7f, zero in every overlay of both releases: the loader
+# writes only +0x30 and rebases the offset fields, DOC/SNR2_FORMAT.md), and the stub
+# branches there. Both calls are bal, PC-relative, so they need no relocation entry.
+# Each build's own overlay gives the offsets: the stub by its name, the allocator as
+# the first call of the sibling setup, and the constructor as the function that loads
+# the class's vtable + 8 and isn't one of its methods (the destructor is). The size is
+# the sibling's rule of thumb: above the largest field the class's code touches
+# (+0x194 and +0x280).
+SETUP_FIXES = (
+    ("IWASAKI TEST", TESTPRG_FILE, 0x9FD0,
+     "pSetupIwasakiTestModule__18IWASAKITEST_MODULEP14ISeqControllerUiPi",
+     "IWASAKITEST_MODULE::CIwasakiDebugMenu",
+     "pSetupSatoTestModule__15SATOTEST_MODULEP14ISeqControllerUiPi", 0x200),
+    ("INITIAL PERSONNEL AFFAIRS", DISC + "DLL/CEDITPRG.REL", 0x2D38,
+     "pSetupInitialPersonnelAffairsModule__30INITIALPERSONNELAFFAIRS_MODULEP14ISeqControllerUiPi",
+     "INITIALPERSONNELAFFAIRS_MODULE::CInitialPersonnelAffairsModule",
+     "pSetupClubEditMenuModule__19CLUBEDITMENU_MODULEP14ISeqControllerUiPi", 0x300),
+)
+SETUP_CAVE = 0x40
+IWASAKI_AT = (0x9FD0, 0x9E00, 0x194D0)          # stub, constructor, allocator; gamever.py check
+INITIAL_PA_AT = (0x2D38, 0x3520, 0xCF70)
+
+
+def setup_fix_words(f, img):
+    """word_jobs entries that give each SETUP_FIXES module a working setup. On the
+    Japanese disc the port is told where the PAL stub and the header are there."""
+    import snr2
+    out = []
+    for name, file, pal_stub, setup_name, cls, sibling, size in SETUP_FIXES:
+        e = img.entry(file)
+        m = snr2.Snr2(file, data=read_raw(f, img, file, 0, e.size))
+        syms = {n: v for n, v, _, _ in m.syms if v}
+        if setup_name not in syms or sibling not in syms:
+            raise ValueError("launcher: %s lacks %s's setup or %s" % (file, name, sibling))
+        stub = syms[setup_name]
+        kinds, targets = dict(m.local), m.targets()
+        call = next((a for a in range(syms[sibling], syms[sibling] + 0x20, 4)
+                     if kinds.get(a) == snr2.L_J26), None)
+        new = targets.get(call)
+        c = snr2.Classes(m)
+        if cls not in c.vtables or new is None:
+            raise ValueError("launcher: %s: no class %s, or %s doesn't start with a call"
+                             % (file, cls, sibling))
+        ctors = sorted({c.func_of(s) for s, v in targets.items()
+                        if v == c.vtables[cls] + 8 and kinds.get(s) == snr2.L_LO16}
+                       - set(c.methods[cls]))
+        if len(ctors) != 1:
+            raise ValueError("launcher: %s: %d constructors for %s" % (file, len(ctors), cls))
+        ctor = ctors[0]
+        sites = set(m.ext_by_site()) | set(kinds)
+        if any(a in sites for a in range(SETUP_CAVE, SETUP_CAVE + 0x24, 4)) or \
+                stub in sites or stub + 4 in sites:
+            raise ValueError("launcher: %s's words hold a relocation in %s" % (name, file))
+        if img.port is not None:
+            n = norm(file)
+            img.port.ranges += [(n, 0, 0x80, file, 0), (n, pal_stub, pal_stub + 8, file, stub)]
+        cave = SETUP_CAVE
+        setup = (addiu(SP, SP, -0x10), sd(RA, 0, SP),
+                 bal((new - (cave + 0xC)) // 4), addiu(A0, ZERO, size),
+                 bal((ctor - (cave + 0x14)) // 4), move(A0, V0),
+                 ld(RA, 0, SP), jr(RA), addiu(SP, SP, 0x10))
+        out += [(file, pal_stub, words(jr(RA), move(V0, ZERO)),
+                 words(branch_word(0x10000000, stub, cave), NOP),
+                 "%s 0x%x (%s: the stub setup branches to a real one)" % (file, pal_stub, name)),
+                (file, SETUP_CAVE, bytes(4 * len(setup)), words(*setup),
+                 "%s 0x%x (%s's setup: new 0x%x, then its constructor 0x%x)"
+                 % (file, SETUP_CAVE, name, size, ctor))]
+    return out
+
 
 def plan_launcher(f, img):
     """Jobs for --launcher. A script that already holds the new command is
-    left alone. On a whole disc image CSE TEST is fixed too (CSE_TEST_WORDS)."""
+    left alone. On a whole disc image CSE TEST is fixed too (CSE_TEST_WORDS), and
+    IWASAKI TEST and INITIAL PERSONNEL AFFAIRS get a working setup
+    (setup_fix_words)."""
     import sqb
     path, offset, old, spec = LAUNCHER
     e = img.entry(path)
@@ -2609,7 +2687,8 @@ def plan_launcher(f, img):
         return jobs, notes + ["note: --launcher: CSE TEST's fix needs the whole disc image"]
     more, more_notes = word_jobs(f, img, "launcher", [
         (TESTPRG_FILE, off, struct.pack("<I", o), struct.pack("<I", n),
-         "%s 0x%x (%s)" % (TESTPRG_FILE, off, why)) for off, o, n, why in CSE_TEST_WORDS])
+         "%s 0x%x (%s)" % (TESTPRG_FILE, off, why)) for off, o, n, why in CSE_TEST_WORDS]
+        + setup_fix_words(f, img))
     return jobs + more, notes + more_notes
 
 
@@ -9182,7 +9261,7 @@ SWITCHES = (
      "Intro: the screens before the title name the LMASTER Mod, carry the Acknowledgement of "
      "Country, queer by design, the disclaimer and the credits (PAL and Japanese release; "
      "needs --font <file> and the NDM logo of --logos)"),
-    ("launcher", plan_launcher, [LAUNCHER[0], TESTPRG_FILE],
+    ("launcher", plan_launcher, [LAUNCHER[0], TESTPRG_FILE, DISC + "DLL/CEDITPRG.REL"],
      "Debug menu: boot into the developers' launcher of test modules and viewers; its CSE TEST "
      "shows the credits roll and no longer waits for the French Club Cup"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],

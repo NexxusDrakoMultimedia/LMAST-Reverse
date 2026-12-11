@@ -62,9 +62,13 @@ class Snr2:
               "name_off", "ctors", "dtors", "loc_rel_off", "h24", "align",
               "loc_rel_end", "h30", "loc_rel_ptr", "h38", "h3c")
 
-    def __init__(self, path):
-        with open(path, "rb") as f:
-            self.data = d = f.read()
+    def __init__(self, path, data=None):
+        """`data`, when given, is the file's bytes (read from a disc image);
+        `path` then only names it."""
+        if data is None:
+            with open(path, "rb") as f:
+                data = f.read()
+        self.data = d = data
         if d[:4] != MAGIC:
             raise ValueError("%s: not an SNR2 file" % path)
         self.path = path

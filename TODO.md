@@ -608,13 +608,16 @@ are menu and data problems; the match bugs come after them.
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)): what
       each test module expects that the launcher's new game doesn't set
       up (a file, an overlay, a task, a heap, a competition under way).
-      CSE TEST waited for the French Club Cup and is fixed
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
-      Nexxus's goal (2026-12-11) is every entry working
+      CSE TEST waited for the French Club Cup and is fixed; the four
+      that go straight back are explained
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back)).
+      Left: the 17 that hang, and whether GAME INCOME can be given a
+      match. Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
-      works (Nexxus's goal, 2026-12-11). CSE TEST is done (three words
-      of `TESTPRG.REL`)
+      works (Nexxus's goal, 2026-12-11). Done: CSE TEST (four words of
+      `TESTPRG.REL`), and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS
+      (a real setup in place of each stub)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
 
 ## The end point

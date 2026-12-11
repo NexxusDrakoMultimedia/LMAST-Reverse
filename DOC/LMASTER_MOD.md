@@ -3429,7 +3429,10 @@ tier's Information menu did
   that cup isn't under way, where retail waits forever. Tested in
   PCSX2 (Nexxus's report, 2026-12-11): the roll starts from CSE TEST
   and shows the LMASTER credits; it repeated, which the fourth word
-  (built after) stops. Fixing every entry is Nexxus's goal
+  (built after) stops. It also restores IWASAKI TEST and INITIAL
+  PERSONNEL AFFAIRS, whose setups the developers left as stubs (two
+  words and the header's padding in `TESTPRG.REL` and
+  `CEDITPRG.REL`; not yet seen in the game). Fixing every entry is Nexxus's goal
   (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 
