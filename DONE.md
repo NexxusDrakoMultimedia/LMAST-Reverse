@@ -904,6 +904,11 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-launcher.iso`, the retail disc with `--mod launcher`
+      only (Nexxus's report and screenshot, 2026-12-11): IWASAKI TEST,
+      which went straight back, now opens the create-a-club menu of a
+      new career
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back))
 - [x] `LMAST-test-intro.iso`, a max test build (Nexxus's report and
       screenshots, 2026-12-10): the intro screens work; the shirt
       numbers in Roboto Condensed on the tactics screen, the lone 4

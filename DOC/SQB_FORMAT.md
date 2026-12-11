@@ -749,7 +749,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 76, 77 | INOUE TEST, SAKAUE TEST | hang. `TESTPRG.REL` names a `SAKAUETEST_MODULE::CNewsTextureTestTask` next to `news_ad.pac` |
 | 78 | SATO TEST | **a head viewer** for `FC_EURO_FACEPACK_01` (below). The debug text shows `ID`, `NAME` and `ADD`. IDs run from 0 to 214, and `ADD` is the step for each press |
 | 79 | SIDE MENU | hangs |
-| 80 | IWASAKI TEST | goes straight back to the launcher: its setup is a stub; `--mod launcher` restores it ([why](#why-entries-go-straight-back)) |
+| 80 | IWASAKI TEST | goes straight back to the launcher: its setup is a stub. With `--mod launcher` it shows the create-a-club menu that opens a career ([why](#why-entries-go-straight-back)) |
 | 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | hang |
 | 83 | PERSONAL AFFAIRS | a squad list (Num, Pos, Name, Age, Country), with Num and Pos empty. Choosing any row returns to the launcher. The players are from database IDs 25591–25615 (below) |
 | 84 | YAMAZAKI TEST | not recorded |
@@ -813,8 +813,17 @@ two calls are `bal`, which is PC-relative and needs no relocation entry.
 The switch finds the offsets in each build's own overlay (the stub by
 name, the allocator from the sibling setup's first call, the
 constructor as the function that loads the class's vtable and isn't one
-of its methods), so it works on the Japanese release too. Neither
-module has been seen running yet ([`TESTING.md`](../TESTING.md)).
+of its methods), so it works on the Japanese release too.
+
+Tested in PCSX2 (Nexxus's report and screenshot, 2026-12-11, on the
+retail disc with `--mod launcher` only): IWASAKI TEST opens the
+create-a-club menu of a new career, the HOMETOWN screen with its five
+icons (nation, name, a grid, a player, faces), the first selected. So
+scene `0x1e9` is that menu's ACROBATA scene, and IWASAKI TEST was the
+developers' viewer for it (**inferred**; the career's own create-a-club
+module is not yet traced to the same scene). What its buttons do, and
+INITIAL PERSONNEL AFFAIRS, are not yet seen
+([`TESTING.md`](../TESTING.md)).
 
 The four viewers that work are the useful ones for modding:
 - **STADIUM VIEWER MK2**: the stadium build request of

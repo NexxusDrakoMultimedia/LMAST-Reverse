@@ -3432,7 +3432,9 @@ tier's Information menu did
   (built after) stops. It also restores IWASAKI TEST and INITIAL
   PERSONNEL AFFAIRS, whose setups the developers left as stubs (two
   words and the header's padding in `TESTPRG.REL` and
-  `CEDITPRG.REL`; not yet seen in the game). Fixing every entry is Nexxus's goal
+  `CEDITPRG.REL`). IWASAKI TEST is seen in PCSX2 showing the create-a-club
+  menu of a new career (Nexxus's report, 2026-12-11); INITIAL PERSONNEL
+  AFFAIRS is not yet seen. Fixing every entry is Nexxus's goal
   (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 

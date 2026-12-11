@@ -1041,12 +1041,12 @@ Not a goal of their own: these help every other check
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#skipping-the-tutorial-the-opening-playoffs))
 - [ ] *Short.* The launcher entries not yet tried: YAMAZAKI TEST, Talk
       and BG LIGHT TEST
-- [ ] *Short.* IWASAKI TEST (entry 80) and INITIAL PERSONNEL AFFAIRS
-      (entry 91) open instead of going straight back, on
-      `LMAST-test-launcher.iso` (the retail disc with `--mod launcher`
-      only): what each shows, which buttons do what, and whether
-      leaving returns to the launcher. IWASAKI TEST should play an
-      ACROBATA scene and replay it
+- [ ] *Short.* INITIAL PERSONNEL AFFAIRS (entry 91) opens instead of
+      going straight back, on `LMAST-test-launcher.iso` (the retail
+      disc with `--mod launcher` only): what it shows, which buttons
+      do what, and whether leaving returns to the launcher. For
+      IWASAKI TEST (entry 80, which opens): whether the icons respond
+      and how it is left
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back))
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
 - [ ] Automated in-game verification: a harness that loads a save state
