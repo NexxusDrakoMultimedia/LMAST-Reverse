@@ -457,6 +457,39 @@ be added (Nexxus's choices, 2026-12-11).
       (`INFORMATION_MODULE::CInformationModule`, `SIMPRG.REL 0x213a40`,
       [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then which
       strings and numbers the page shows
+- [ ] **understand** What `SIMPRG.REL 0x1671a0` and its caller
+      `0x124c40` decide. `world-standing` changes its compare of a
+      player's required status on the reading that it is whether he
+      will join you; trace the caller (the structure's `+0x13c`,
+      `+0x148` and `+0x1b4`, and what a result of 1 leads to) to
+      confirm or correct that before the game test
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] **understand** The readers of your club status that
+      `world-standing` leaves alone: the supporters' club
+      (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),
+      `pwkTeam_GetMyClubRank` (`0x259b60`), `pwkUnkei_GetClubStatus`
+      (`0x271bb8`) and `SIMPRG.REL 0x1617b8` and `0x161800`. What each
+      decides, so Nexxus can choose whether it should follow your world
+      rank too ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] **write** `sponsoroffers.py info` and `worldstanding.py info`
+      on a built disc: today they find each address by the bytes around
+      it, which the switches change, so they fail on a patched overlay
+      or Japanese executable. Find the addresses in the retail files
+      (`ISO/`, `ISO_JP/`) and read the built disc's files there
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] **understand** Which stars become free agents during a career,
+      and how often: how a club's player is released into the pool,
+      whether ranks 12 to 15 ever are, and whether the Transfer List's
+      30 places and its stride (`0x25c3b8`) show them. `transfer-stars`
+      only helps if they reach the pool
+      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
+- [ ] **test** Your world ranking position before the first world
+      ranking: `sponsor-offers` and `world-standing` take 0 there to
+      mean not ranked yet (PlTeamData `+0x41fc`, block 1 `+0x46b0`).
+      A save state from a new career's first season settles it
+      ([`TESTING.md`](TESTING.md#newer-switches),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

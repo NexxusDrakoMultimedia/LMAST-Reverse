@@ -812,6 +812,13 @@ never with `--skip-tutorial`, which skips the opening playoffs
       can be signed; note whether the list of 30 shows them often
       enough. A new small club should see only players up to rank 3
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
+- [ ] Your world ranking position before the first world ranking
+      (any disc, retail included): in a new career's first season,
+      before the first year end, save a PCSX2 state and give its slot.
+      The u16 at block 1 `+0x46b0` (your club's PlTeamData `+0x41fc`)
+      should read 0; `sponsor-offers` and `world-standing` take 0 to
+      mean not ranked yet, and fall back to your status
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; the test disc is
       `LMAST-test-max3.iso`, a max test build with everything, the same
