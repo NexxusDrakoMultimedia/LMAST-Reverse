@@ -29,11 +29,15 @@ with 4-byte elements, the offer draw's; the fourth call (0x16c4dc, 2-byte
 elements, a competition's broadcast sponsors) keeps the retail shuffle.
 
 Usage:
-    python sponsoroffers.py info     <ISO dir>     # the thresholds, the shuffle's callers, the hooks; !! on a problem
+    python sponsoroffers.py info     <ISO dir> [retail ISO dir]   # the thresholds, the shuffle's callers, the hooks; !! on a problem
     python sponsoroffers.py bands    [ranked]      # which positions take which band (441 by default)
     python sponsoroffers.py selftest               # run the switch's machine code against band() and shuffle()
 
 <ISO dir> is ISO/ (or ISO_JP/: the addresses are found through gamever.py).
+To read a built disc, extract it (extract_disc.py extract <disc> <dir>) and
+give the retail folder of the same release as [retail ISO dir]: the hooks'
+addresses are found in the retail files, since the switches change the
+bytes gamever.py compares, and the words are read from the built ones.
 """
 import os
 import random
@@ -75,26 +79,32 @@ def shuffle(items, rand):
 
 # --- commands ----------------------------------------------------------------------------------
 
-def cmd_info(iso):
+def cmd_info(iso, retail=None):
     import gamever
     import patch_disc as pd
     rel = os.path.join(iso, "DLL", "SIMPRG.REL")
     data = open(rel, "rb").read()
     bad = 0
+    try:
+        ref = _retail_file(iso, retail, os.path.join("DLL", "SIMPRG.REL"))
+        at = gamever.at(ref, THRESHOLDS, 0x24)
+        shuffle_at = gamever.at(ref, SHUFFLE, 0x10)
+        callers = [(gamever.at(ref, pal, 0x10), size) for pal, size in sorted(CALLERS.items())]
+        clamp = gamever.at(ref, BAND_WORD, 0x10)
+    except ValueError as e:
+        print("  !! can't place the hooks: %s; for a built disc, give the retail ISO dir too" % e)
+        return 1
 
     def word(addr):
         return struct.unpack_from("<I", data, addr)[0]
-    at = gamever.at(rel, THRESHOLDS, 0x24)
     held = struct.unpack_from("<9I", data, at)
     note = "" if held == RETAIL_THRESHOLDS else "  !! not the retail thresholds"
     bad += bool(note)
     print("status thresholds at 0x%x: %s%s" % (at, " ".join(str(t) for t in held), note))
-    shuffle_at = gamever.at(rel, SHUFFLE, 0x10)
     call = 0x0C000000 | shuffle_at >> 2
     found = [k for k in range(0, len(data) - 3, 4) if word(k) == call]
     print("the shuffle at 0x%x: %d calls" % (shuffle_at, len(found)))
-    for pal, size in sorted(CALLERS.items()):
-        k = gamever.at(rel, pal, 0x10)
+    for k, size in callers:
         sizes = [word(k - 4 * n) & 0xFFFF for n in range(-1, 4) if word(k - 4 * n) >> 16 == 0x2405]
         why = []
         if k not in found:
@@ -106,17 +116,27 @@ def cmd_info(iso):
     if len(found) != len(CALLERS):
         bad += 1
         print("  !! %d calls, not %d" % (len(found), len(CALLERS)))
-    clamp = gamever.at(rel, BAND_WORD, 0x10)
     head = shuffle_at
-    retail = (pd.sltiu(pd.V1, pd.S1, 9),) + pd.SHUFFLE_HEAD
+    retail_words = (pd.sltiu(pd.V1, pd.S1, 9),) + pd.SHUFFLE_HEAD
     patched = (pd.jal(pd.OFFER_BAND), pd.j(pd.OFFER_SHUFFLE), pd.NOP)
     held = (word(clamp), word(head), word(head + 4))
-    state = {retail: "retail", patched: "sponsor-offers"}.get(held)
+    state = {retail_words: "retail", patched: "sponsor-offers"}.get(held)
     if state is None:
         bad += 1
     print("hooks at 0x%x, 0x%x: %s" % (clamp, head, state or "%08x %08x %08x  !! neither retail nor "
                                        "sponsor-offers" % held))
     return 1 if bad else 0
+
+
+def _retail_file(iso, retail, name):
+    """The retail file to find addresses in: `name` under `retail`, after checking it is the
+    same release as `iso`; the file under `iso` when no retail folder is given."""
+    import gamever
+    if retail is None:
+        return os.path.join(iso, name)
+    if gamever.exe_name(iso) != gamever.exe_name(retail):
+        raise ValueError("%s and %s are different releases" % (iso, retail))
+    return os.path.join(retail, name)
 
 
 def cmd_bands(ranked="441"):
@@ -259,7 +279,7 @@ def cmd_selftest():
 
 
 def main(argv):
-    cmds = {"info": (cmd_info, 1, 1), "bands": (cmd_bands, 0, 1), "selftest": (cmd_selftest, 0, 0)}
+    cmds = {"info": (cmd_info, 1, 2), "bands": (cmd_bands, 0, 1), "selftest": (cmd_selftest, 0, 0)}
     if len(argv) < 2 or argv[1] not in cmds or not cmds[argv[1]][1] <= len(argv) - 2 <= cmds[argv[1]][2]:
         print(__doc__)
         return 1

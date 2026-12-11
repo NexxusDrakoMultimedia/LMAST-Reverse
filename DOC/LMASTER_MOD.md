@@ -1705,7 +1705,14 @@ seed at `0x565ab8`, found through `gamever.py`.
 `python SRC/sponsoroffers.py info ISO` checks the thresholds, the four
 calls of the shuffle and their entry sizes (a scan of the whole
 overlay finds no other), and whether the hooks hold the retail or the
-switch's words.
+switch's words. To check a built disc, extract it and give the retail folder of the
+same release second, since the switch changes the bytes the addresses
+are found by:
+
+```bash
+python SRC/extract_disc.py extract out.iso built
+python SRC/sponsoroffers.py info built ISO        # ISO_JP for a Japanese disc
+```
 
 **Still unknown:** the offers seen in the game over a few seasons;
 what `0x168bd0` (an offer made again) and record `+0x3c` (15 records
@@ -1794,7 +1801,14 @@ status code. On the Japanese release the hooks are found through
 `SIMPRG.REL 0x16526c`).
 
 `python SRC/worldstanding.py info ISO` shows whether each hook holds
-the retail or the switch's words.
+the retail or the switch's words. To check a built disc, extract it and give the retail folder of the
+same release second, since the switch changes the bytes the addresses
+are found by:
+
+```bash
+python SRC/extract_disc.py extract out.iso built
+python SRC/worldstanding.py info built ISO        # ISO_JP for a Japanese disc
+```
 
 **Still unknown:** whether the straight line
 feels right in the game. The other readers of your status are left

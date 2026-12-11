@@ -463,12 +463,6 @@ be added (Nexxus's choices, 2026-12-11).
       (`0x271bb8`) and `SIMPRG.REL 0x1617b8` and `0x161800`. What each
       decides, so Nexxus can choose whether it should follow your world
       rank too ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
-- [ ] **write** `sponsoroffers.py info` and `worldstanding.py info`
-      on a built disc: today they find each address by the bytes around
-      it, which the switches change, so they fail on a patched overlay
-      or Japanese executable. Find the addresses in the retail files
-      (`ISO/`, `ISO_JP/`) and read the built disc's files there
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** Which stars become free agents during a career,
       and how often: how a club's player is released into the pool,
       whether ranks 12 to 15 ever are, and whether the Transfer List's

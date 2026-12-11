@@ -29,11 +29,15 @@ to 11), so only the biggest clubs see free agents and out-of-plan players
 of ranks 12-15, and the smallest see fewer good ones; the bottoms stay.
 
 Usage:
-    python worldstanding.py info      <ISO dir>    # every hook: retail, patched or !!
+    python worldstanding.py info      <ISO dir> [retail ISO dir]   # every hook: retail, patched or !!
     python worldstanding.py positions [ranked]     # the position each status check needs (441 by default)
     python worldstanding.py selftest               # run the switch's machine code against rank_status()
 
 <ISO dir> is ISO/ (or ISO_JP/: the addresses are found through gamever.py).
+To read a built disc, extract it (extract_disc.py extract <disc> <dir>) and
+give the retail folder of the same release as [retail ISO dir]: the hooks'
+addresses are found in the retail files, since the switches change the
+bytes gamever.py compares, and the words are read from the built ones.
 """
 import os
 import struct
@@ -62,10 +66,11 @@ def last_position(status, ranked):
 
 # --- commands ----------------------------------------------------------------------------------
 
-def cmd_info(iso):
+def cmd_info(iso, retail=None):
     import gamever
     import patch_disc as pd
     import sles_disasm
+    from sponsoroffers import _retail_file
     exe = gamever.exe_path(iso)
     elf = sles_disasm.Elf(exe)
     rel = os.path.join(iso, "DLL", "SIMPRG.REL")
@@ -73,7 +78,17 @@ def cmd_info(iso):
     bad = 0
 
     pal = os.path.basename(exe).upper() == "SLES_541.51"
-    band_at = pd.TRANSFER_BAND if pal else gamever.at(exe, pd.TRANSFER_BAND)
+    try:
+        ref_exe = _retail_file(iso, retail, os.path.basename(exe))
+        ref_rel = _retail_file(iso, retail, os.path.join("DLL", "SIMPRG.REL"))
+        band_at = pd.TRANSFER_BAND if pal else gamever.at(ref_exe, pd.TRANSFER_BAND)
+        refuse = pd.REFUSE_HOOK if pal else gamever.at(ref_rel, pd.REFUSE_HOOK, 0x10)
+        if not pal:                     # every other address the check reads, so a miss is a !!
+            for addr in pd.STATUS_CALLS + (pd.PWK_STATUS, pd.MY_TEAM_DATA):
+                gamever.at(ref_exe, addr)
+    except ValueError as e:
+        print("  !! can't place the hooks: %s; for a built disc, give the retail ISO dir too" % e)
+        return 1
 
     def at(addr):
         """The build's address; the band's words by their place in its function, which the
@@ -82,7 +97,7 @@ def cmd_info(iso):
             return addr
         if pd.TRANSFER_BAND <= addr < pd.TRANSFER_BAND + 0x100:
             return band_at + addr - pd.TRANSFER_BAND
-        return gamever.at(exe, addr)
+        return gamever.at(ref_exe, addr)
 
     def exe_word(addr):
         return struct.unpack_from("<I", elf.data, elf.v2f(at(addr)))[0]
@@ -105,7 +120,6 @@ def cmd_info(iso):
     seen.add(show("Transfer List band 0x%x" % band, held,
                   {(pd.jal(at(pd.MY_TEAM_DATA)), pd.lbu(pd.V1, 0x41F8, pd.V0), pd.srl(pd.V1, pd.V1, 1)): "retail",
                    (pd.jal(pd.RANK_STATUS), pd.srl(pd.V1, pd.V0, 12), pd.NOP): "world-standing"}))
-    refuse = pd.REFUSE_HOOK if pal else gamever.at(rel, pd.REFUSE_HOOK, 0x10)
     held = struct.unpack_from("<2I", rdata, refuse)
     seen.add(show("SIMPRG.REL 0x%x" % refuse, held,
                   {pd.REFUSE_OLD: "retail", (pd.jal(pd.RANK_REFUSE), pd.NOP): "world-standing"}))
@@ -131,7 +145,7 @@ def cmd_positions(ranked="441"):
     ranked = int(ranked)
     print("With world-standing, your status is 65,535 - (position - 1) * 65,536 / %d once you are ranked." % ranked)
     print("PR events' bonus (status over %d): positions 1-%d" % (PR_BONUS, last_position(PR_BONUS + 1, ranked)))
-    print("Required status (scouts, players who join you): the positions that reach it")
+    print("Required status (the scouts' finds, and who will talk to you): the positions that reach it")
     for need in REQ_STATUS:
         print("  %6d  positions 1-%d" % (need, last_position(need, ranked)))
     import patch_disc as pd
@@ -241,7 +255,7 @@ def cmd_selftest():
 
 
 def main(argv):
-    cmds = {"info": (cmd_info, 1, 1), "positions": (cmd_positions, 0, 1), "selftest": (cmd_selftest, 0, 0)}
+    cmds = {"info": (cmd_info, 1, 2), "positions": (cmd_positions, 0, 1), "selftest": (cmd_selftest, 0, 0)}
     if len(argv) < 2 or argv[1] not in cmds or not cmds[argv[1]][1] <= len(argv) - 2 <= cmds[argv[1]][2]:
         print(__doc__)
         return 1

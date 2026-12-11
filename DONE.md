@@ -785,6 +785,13 @@ You can build the mod in three editions from named switches
       low enhancement level at his position, and when he plays for the
       rival in your first ten seasons
       ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed))
+- [x] `sponsoroffers.py info` and `worldstanding.py info` read a built
+      disc (2026-12-11): the hooks' addresses are found in the retail
+      folder given second, and the words are read from the extracted
+      disc. Checked on PAL and Japanese discs built with the three
+      switches; without the retail folder a built disc gives a
+      `!!` line instead of a traceback
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 
 ## The end point
 
