@@ -807,6 +807,10 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       something else. So `doclint.py` keeps to links, commands,
       disassembly claims and style, and a person removes an answered
       item
+- [x] `combiwatch.py` and `ramcheck.py` exit 1 when they print their
+      usage, as the other tools do (`combiwatch.py` exited 0 with no
+      arguments, `ramcheck.py` 2), and their usage text opens with
+      `Usage` like the rest
 
 ## Tests in PCSX2
 

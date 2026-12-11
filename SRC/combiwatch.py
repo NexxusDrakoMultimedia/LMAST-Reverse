@@ -52,7 +52,7 @@ A source is `pine` (PCSX2's PINE socket, port 28011), `pine:PORT`, a
 PCSX2 save state (.p2s), a folder holding eeMemory.bin, or eeMemory.bin
 itself.
 
-Commands (run from the repo root):
+Usage (run from the repo root):
   show <source>              both teams: state, the record running or run
                              last, its participants, and the 11 records
                              each holds; !! where a pointer or the
@@ -482,7 +482,7 @@ def main(argv):
     args = argv[1:]
     if not args:
         print(__doc__)
-        return 0
+        return 1
     cmd, rest = args[0], args[1:]
     if cmd == "show" and len(rest) == 1:
         return cmd_show(rest[0])

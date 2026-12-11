@@ -16,7 +16,7 @@ or the path of a raw EE memory dump (`eeMemory.bin`, 32 MB, the address
 is the offset; 7z extracts it from a PCSX2 `.p2s` save state). PINE
 serves one client at a time, and the tool only reads.
 
-Commands (run from the repo root):
+Usage (run from the repo root):
   info                       parse the four RAM docs and check the rows
                              (no game needed): counts, and !! for an
                              address outside RAM or a size that does not
@@ -365,7 +365,7 @@ def parse_int(text):
 def cmd_read(args):
     if len(args) < 2:
         print(__doc__)
-        return 2
+        return 1
     src = open_source(args[0])
     try:
         addr = parse_int(args[1])
@@ -562,7 +562,7 @@ def check_rows(mem, rep, show_all):
 def cmd_check(args):
     if not args:
         print(__doc__)
-        return 2
+        return 1
     exe = os.path.join(REPO, "ISO", "SLES_541.51")
     show_all = "--all" in args
     rest = [a for a in args if a != "--all"]
@@ -594,7 +594,7 @@ def cmd_check(args):
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
-        return 2
+        return 1
     cmd, args = argv[1], argv[2:]
     if cmd == "info":
         return cmd_info(args)
@@ -605,7 +605,7 @@ def main(argv):
     if cmd == "check":
         return cmd_check(args)
     print(__doc__)
-    return 2
+    return 1
 
 
 if __name__ == "__main__":
