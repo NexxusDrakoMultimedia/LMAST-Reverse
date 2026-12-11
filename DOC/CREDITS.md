@@ -74,6 +74,10 @@ files in the repository root:
 - `SPONSORS.md`: the Ko-fi supporters, one `- <name>` line each, under
   the heading "Ko-fi Supporters". The file may be missing or empty.
 
+The headings stay English in every language: they translate only in
+a language whose roll translates the other credits, and the retail
+roll is English in all five (Nexxus's choice, 2026-12-11).
+
 The block is two `SPACE` lines, "LMAST Reverse", the sections (each
 after a `SPACE`), "LMASTER Special Thanks" with the LMAST/SFCC Discord
 (a fixed section in `credits.py`, Nexxus's wording, 2026-12-08: the

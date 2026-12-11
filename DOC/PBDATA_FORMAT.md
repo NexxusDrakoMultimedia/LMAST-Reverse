@@ -101,7 +101,7 @@ names the fields the editor labels leave out.
 | 4 | 1 | `+0x40` | pressure | pressure resistance. Read by the match engine (`GAMEPRG.REL`), not traced |
 | 4 | 1 | `+0x41` | loyalty | club loyalty; sets a promoted youth player's contract years. **confirmed** |
 | 4 | 1 | `+0x42` | star | star quality; scales popularity changes. **confirmed** |
-| 4 | 4 | `+0x43` | explodetype | source name `explodetype`, 0–15 ×4: probably meant for the growth spurts (`pwkExplo_*`, see [explodetype](#explodetype-and-team-combos)). No label in the developers' editor. Mostly 0 (15,718, 24,808, 27,428 and 27,917 players), more often set for low-ranked players. Kept in the save but read by nothing: only the save's serializers touch `PlPinfo +0x1db`–`+0x1de` (its game copy) in the executable or any overlay |
+| 4 | 4 | `+0x43` | explodetype | source name `explodetype`, 0–15 ×4: probably meant for the rapid improvements (`pwkExplo_*`, see [explodetype](#explodetype-and-team-combos)). No label in the developers' editor. Mostly 0 (15,718, 24,808, 27,428 and 27,917 players), more often set for low-ranked players. Kept in the save but read by nothing: only the save's serializers touch `PlPinfo +0x1db`–`+0x1de` (its game copy) in the executable or any overlay |
 | 3 | 1 | `+0x47` | moti_type | motivation type, 0–7. **confirmed** |
 | 3 | 1 | `+0x48` | cond_type | condition type, 0–7. No reader found outside the debug and save code |
 | 5 | 1 | `+0x49` | potential | the developers' range is 0–31; the database uses 0–7. Only sets how far each ability's ceiling is moved from the database level when the record is built; nothing reads it for growth ([Potential and the starting abilities](#potential-and-the-starting-abilities)). **confirmed** (`plPinfo_InitAbil` `0x21b4c0`) |
@@ -1555,8 +1555,8 @@ So a higher potential spreads the ceiling wider without raising it, and
 nothing reads potential after the record is built. How a player grows
 from there is the growth types' work: the training multiplier by age
 ([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)) fills
-the gap to the growth limit, and the growth spurts raise the limit
-towards the cap ([below](#explodetype-and-team-combos)). The question
+the gap to the growth limit, and the rapid improvements raise the
+limit towards the cap ([below](#rapid-improvements-and-slumps)). The question
 came from Ohayoghurt (2026-12-04), who asked whether early bloomers
 grow faster.
 
@@ -1653,6 +1653,127 @@ records. Every row of E reaches its top by difficulty 15, and columns
 15 and 16 are the same, so `mDifficulty` stops mattering at 15.
 `patch_disc.py --mod full-growth` raises R2's top entries
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
+
+### Rapid improvements and slumps
+
+A rapid improvement is the game's sudden jump in a player's abilities
+(the screen's name, Nexxus, 2026-12-11; the code calls it "explode",
+`pwkExplo_*`). A slump is a spell of poor form. Both happen only to
+your own players: the month-start and week-start callbacks
+`pwkBring_Month_First_CallBack` (`SIMPRG.REL 0x162c78`) and
+`pwkBring_Week_First_CallBack` (`SIMPRG.REL 0x162de0`), listed in the
+callback table at `SIMPRG.REL 0x2da4dc`, walk the 25 slots of your
+club (`pwkTeam_GetMyTeamData` + 0x20, stride 0x2a0). Each month a
+player first rolls to come out of a slump, then, if he didn't, to
+start one, then for a rapid improvement. All **confirmed**.
+
+#### Rapid improvement
+
+`pwkExplo_Month` (`0x243b80`) goes on only when the player's age fits
+a table picked by his skill growth type `+0x4b` (`0x243020`, table
+`0x54d6e0`), no improvement is waiting (`PlPinfo +0x271` 0 or less) and
+he has had fewer than 5 (`+0x270`). It then takes the first trigger
+that holds. The month is byte 3 of the date (`PlDate +3`, 1 to 12,
+[`RAM_CAREER.md`](RAM_CAREER.md)):
+
+| Kind | Strength | Trigger |
+|---|---|---|
+| `0xb` | 1.2 | June, and `0x243a00` holds (it reads two past competition records, `pwkRec_GetCompePastRecord`) |
+| 6 | 2.0 | June, your club in its nation's first division (`pwkLg_GetMyDiv` 0), `0x2438f0` holds (seven past competition records), and the count at `+0x5e` of his season record is 20 or more (`0x243860`) |
+| 1 | 2.0 | `0x2435f8`: five competitions checked by `pwkExplo_CheckWin` (`0x243548`) |
+| 2 | 2.0 | `0x2436a0`: the same with eight |
+| `0x11` | 4.0 | January, in a year his skill growth coefficient is exactly 10 (`pwkGUtl_GetSkillGrowCoe`, his type's peak, [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)); rolled twice |
+| 7 | 4.0 | a promoted youth player (`plPinfo_IsYouthUp`) aged 18 whose `life` (`+0x21c`) is 0, in March, June, September or December |
+| 10 | 3.0 | `0x243750` holds (it reads your squad's season records at `+0x5e`), in March, June, September or December |
+| – | 0 | none of these: no chance |
+
+The strengths, kinds and dates are **confirmed**; what each helper
+tests is read from what it calls, so the competitions and counts are
+**inferred**. Type 15, whose coefficient never reaches 10, never gets
+the January trigger, and types 12–14 reach 10 in two years.
+
+`0x243a80` turns the strength into a chance out of 10,000:
+strength × A × (B + C + D) × E, all **confirmed**:
+
+| Factor | Reads | Values |
+|---|---|---|
+| A (`0x2430c8`) | player rank `+0x1b0`, 0–15 | 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5, 4, 3, 2, 1, 0 (`0x398320`) |
+| B (`0x2430f8`) | age `+8` | 3 to age 19, 2 to 24, 1.5 to 28, 1 to 30, 0.5 to 35, 0 after (`0x398360`, limits `0x398378`) |
+| C (`0x243148`) | `moti_type` `+0x1df` | 0: 0.4–0.6 at random; 1: 0.8; 2: 0; 3: 0.8 or 0.2 at even odds; 4: 0.3; 5: 1.0; 6: 0.5; 7: 0–1 at random |
+| D (`0x243290`) | `professionalism` `+0x1d7` | 1, 1, 1, 1.5, 2, 3, 3, 4, 4, 4, 4.5, 4.5, 5, 5, 5.5, 6 (`0x398380` ÷ 10) |
+| E (`0x2432d8`) | improvements so far `+0x270` | 1.0, 0.8, 0.5, 0.2, then 0 |
+
+A roll of 0–9,999 no higher than the chance starts one: the kind goes
+to `+0x274` and a countdown of 17–32 to `+0x271`. So a player of rank
+15 never has one, and nobody has a fifth. An 18-year-old of rank 5
+with `moti_type` 6 and professionalism 5, on his first, has 2.0 × 8 ×
+(3 + 0.5 + 3) = 104, about 1% a month, and about 2% on each of the two
+January rolls.
+
+Each week `pwkExplo_Advance` (`0x243f78`) counts `+0x271` down. At 0 it
+calls `pwkExplo_SetExploExp` (`0x243348`), adds 1 to `+0x270` and
+raises the player's event flag 4 (`EVS::SetPlayerFlag`), likely the
+news the game shows (**inferred**). For each of the 64 abilities,
+SetExploExp raises the growth limit (`PlPinfo +0xc` + 6 × ability) by
+T × 300 × a random 0.9 to 1.1, capped at the cap (`+0xe`), then adds T
+× 300 × a second random 0.9 to 1.1 of experience through
+`pwkGUtl_AddExp`. T is a signed halfword from the table at `0x54d6f8`,
+one row of 64 per position kind (`plMisc_Apos2Epos`), 0 to 20; each
+row's highest values are its position's own abilities. How many levels
+that is depends on the level, through the thresholds at `0x531c70`
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md)), at the middle of the random
+range:
+
+| Level before | T = 5 | T = 10 | T = 20 |
+|---|---|---|---|
+| 40 | +2 | +5 | +10 |
+| 50 | +2 | +4 | +8 |
+| 60 | +1 | +3 | +6 |
+| 70 | +1 | +3 | +6 |
+| 80 | +1 | +2 | +5 |
+| 90 | +1 | +2 | +4 |
+
+A rapid improvement is the only thing traced that raises the growth
+limit, so in the retail game it is how a player gets past 87% of his
+ceiling ([Potential and the starting
+abilities](#potential-and-the-starting-abilities)). With
+`patch_disc.py --mod full-growth` the limit isn't held at the cap, so
+four improvements can take an ordinary ability (T of 5 to 7) about 4
+to 8 levels past it at levels 60 to 90, and his position's own
+abilities further, up to 99
+([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
+
+#### Slumps
+
+A slump is bit 17 (`0x20000`) of `PlPinfo +0x20c`
+(`plPinfo_IsSlump` `0x2176e8`). Condition (`plPinfo_CalcCond`),
+motivation (`plPinfo_CalcMoti`, `plPinfo_CalcMotiPrac`), the detail
+screen's condition and the substitutions menu read it; what each does
+with it isn't traced. All of the following is **confirmed** from
+`SIMPRG.REL`:
+
+- **Starting** (`0x168360`, monthly). Skipped when the player is in a
+  slump, one is waiting (`+0x26e` above 0), or 3 or more of your squad
+  are in one (`0x168220`). The first trigger that holds sets a strength
+  of 3.0 to 6.0 and a kind (3 to 13, stored at `+0x29c`). The triggers
+  test the month (July; January; March, June, September or December),
+  `plMisc_GetGoodBadLevel`, `+0x29a` below 30, four of the `comp`
+  values (`+0x228`, `+0x22e`, `+0x234`, `+0x236`) above 39,999, star
+  (`+0x1da`) 10 or more, age under 25, `life` (`+0x21c`), and two
+  random tests (1 in 100 and 1 in 200). The chance is the sum of four
+  factors (`0x167fd0`, `0x167ff0`, `0x168040`, `0x168170`) × strength
+  × a fifth (`0x1681a0`) ÷ 10, against a roll of 0–999. A slump that
+  starts waits 1 to 7 weeks (`+0x26e`).
+- **Waiting** (`0x168838` with argument 0, weekly). The wait counts
+  down; at 0 the flag is set and the player's event flag 5 raised.
+- **Ending** (`0x168838` with argument 1, monthly). The chance to come
+  out is a value by months in the slump (35, 30, 45, 60, 65 and 70 at
+  `SIMPRG.REL 0x1da440`, then 100) plus two factors (`0x168040`,
+  `0x168170`) and a third ÷ 100 (`0x1681a0`), against a roll of 0–99.
+  On the way out the flag is cleared and event flag 6 raised; otherwise
+  `+0x26e` counts the months.
+
+So a slump lasts at most six months. `full-growth` leaves slumps alone.
 
 ### Ability names
 
@@ -1867,32 +1988,10 @@ reads) adds only the save's serializers, which write and read the four
 values with every player (`SAVEPRG.REL 0xeed0`, `0x1043c`). So they are
 kept in the save and read by nothing.
 
-"Explode" is the game's word for a growth spurt: the `pwkExplo_*`
-functions (`0x243348`–`0x2441c0`) check monthly and yearly triggers
-(`pwkExplo_Month` `0x243b80`), then `pwkExplo_SetExploExp` (`0x243348`)
-works on all 64 abilities. For each it raises the growth limit
-(`PlPinfo +0xc` + 6 × ability) by a table value × 300 × a random 0.9 to
-1.1, capped at the cap (`+0xe`), then adds about as much experience
-through `pwkGUtl_AddExp`. The table is `0x54d6f8`, signed halfwords,
-one row of 64 per position kind (`plMisc_Apos2Epos`). All
-**confirmed**. A spurt is the only thing traced that raises the growth
-limit, so it is how a player gets past 87% of his ceiling
-([Potential and the starting abilities](#potential-and-the-starting-abilities)).
-
-`pwkExplo_Month` passes a strength to `0x243a80` with each trigger:
-4.0 (kind `0x11`) when the skill growth coefficient
-(`pwkGUtl_GetSkillGrowCoe`) is exactly 10, the year of the type's peak
-([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#growth-types-and-age)), and a
-byte of the date (`3($sp)` after `pwkGen_GetDate`) equals 1; the other
-triggers pass 1.2 or 2.0. Which date byte that is, and how `0x243a80`
-turns the strength into the spurt, aren't pinned down: it multiplies the
-strength by five factors from `0x2430c8`–`0x2432d8` first. So type 15,
-whose coefficient never reaches 10, never gets that trigger, and types
-12–14 can get it twice. Whether a player can have one
-depends on his age against a table picked by the skill growth type
-`+0x4b` (`0x243020`, table `0x54d6e0`), and on `PlPinfo +0x270`/`+0x271`,
-which `plPinfo_InitExplo` clears. So `explodetype` looks like a planned
-input to this system that the retail game doesn't use.
+No code reads `explodetype`, so it looks like a planned input to the
+rapid improvements ([Rapid improvements and
+slumps](#rapid-improvements-and-slumps)) that the retail game doesn't
+use.
 
 Outside the match, only `+0x67` of the 11 tendencies at `+0x66` is read
 (the affinity row).
@@ -2379,9 +2478,16 @@ tab's note says ([`INITTEAM_FORMAT.md`](INITTEAM_FORMAT.md)).
   the starting values are worked out from the code and a copy of the
   random number generator, and haven't been read from a save state yet;
   where the game picks a retired player's id for a reincarnated player
-  and sets his young age; which date byte the strongest growth spurt
-  (strength 4.0) tests, and how `0x243a80` turns a spurt's strength into
-  experience ([explodetype](#explodetype-and-team-combos)).
+  and sets his young age.
+- Rapid improvements and slumps
+  ([section](#rapid-improvements-and-slumps)): exactly what the
+  trigger helpers test (`0x2435f8`, `0x2436a0`, `0x243750`,
+  `0x243860`, `0x2438f0`, `0x243a00`, and the slump's); the
+  strengths the other callers of `0x243a80` pass (`pwkExplo_Year`,
+  `_Hurt`, `_Return`, `_YearStart`, `_Promote`, `_Aword`); how often
+  the week-start callback runs, so how long the waits last in turns;
+  the slump's five chance factors; and what a slump does to
+  condition and motivation.
 - A computer club's players in a match
   ([section](#a-computer-clubs-players-in-a-match)): what the first
   byte of `plRec_MatchRegulations` is, and `plUty_GetRange`'s other
@@ -2480,6 +2586,8 @@ python SRC/sles_disasm.py ISO/SLES_541.51 dis initBpmaster getPbase readBits__Q2
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plBits_DecPlPbaseEx plBits_DecPlMbaseEx plBits_DecPlSbaseEx
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plPinfo_InitAbil__ plPinfo_InitEditAbil   # potential and the start
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 21b1f0 36                      # S from 0x532e00
-python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkExplo_SetExploExp pwkExplo_Month__   # the growth spurts
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkExplo_SetExploExp pwkExplo_Month__ pwkExplo_Advance   # rapid improvements
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x2430c8 160        # its five chance factors
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x168360 300 --sles ISO/SLES_541.51   # slumps: start, wait, end
 python SRC/pbdata.py list DAT/PARAM/PBDATA_EU.PAC --find langerak
 ```

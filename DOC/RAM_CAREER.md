@@ -588,9 +588,9 @@ Do not rely on these.
   of 0x80000, 0x100000 and 0x800000 in the career record. Needs in-game
   tests of a loan in and a loan out.
 - Behaviour of +0x228 comp (8 x u16), +0x244 motiwork (8 bytes), +0x264
-  han_term (11 x u8), +0x270 explo (8 bytes), +0x29C slump (u32 0..13)
-  and +0x21C life. Offsets and sizes come from the developer field table
-  only.
+  han_term (11 x u8) and +0x21C life. Offsets and sizes come from the
+  developer field table only. (+0x270 explo, +0x26E and +0x29C slump
+  are traced in `PBDATA_FORMAT.md`'s rapid improvements and slumps.)
 - The meaning of the 0x44 bytes at `PlPlayerIndiv`+0x8..+0x4B (cleared at
   init, nothing else traced). The three 70-byte tables are fully
   accounted for, so the record has no unexplained trailing bytes.

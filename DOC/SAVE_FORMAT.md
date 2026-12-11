@@ -397,7 +397,7 @@ always exactly a threshold, and exp ≤ limit ≤ cap holds for all 7,424
 abilities of the 116 squad players in the 5 saves (**empirical**): the cap
 is the player's ceiling (in a career played with `patch_disc.py --mod
 full-growth`, experience can pass the limit, up to the cap, and a
-growth spurt can take the limit past the cap). Young players have
+rapid improvement can take the limit past the cap). Young players have
 limits well above their
 current value, veterans' limits sit on it. `save.py set` raises the limit
 and cap along with the value, or the next training would clamp the edit

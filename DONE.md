@@ -69,6 +69,12 @@ You can edit players, staff, clubs, kits, crests and stadium looks.
       players play above the record you sign, and a player you sell
       keeps none of your training
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#a-computer-clubs-players-in-a-match))
+- [x] Rapid improvements and slumps (Ohayoghurt's question, 2026-12-04):
+      the monthly triggers and their dates (the strongest tests January),
+      the chance from player rank, age, `moti_type`, professionalism and
+      the count so far (at most four), the wait, the size in levels, and
+      a slump's start, wait and end (at most six months)
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvements-and-slumps))
 
 ## Parameters
 
@@ -798,10 +804,12 @@ You can build the mod in three editions from named switches
       switches; without the retail folder a built disc gives a
       `!!` line instead of a traceback
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
-- [x] The switches' text checked for English-only lines (2026-12-11):
-      every switch that writes text writes French, German, Italian and
-      Spanish too; `real-names` has no mention left untranslated. The
-      credits roll is English in every retail language
+- [x] The switches' text in every language (2026-12-11): every switch
+      that writes text writes French, German, Italian and Spanish too;
+      `real-names` has no mention left untranslated. The intro stays
+      English, and the credits roll's LMASTER headings translate only
+      in a language whose roll translates the other credits, which no
+      retail language does (Nexxus's choices, 2026-12-11)
       ([`CREDITS.md`](DOC/CREDITS.md#layout))
 - [x] `--mod top-flight-floor` (max, in `balance`, 2026-12-11;
       Ohayoghurt's idea, Nexxus's choice): a first division's bottom
@@ -812,7 +820,7 @@ You can build the mod in three editions from named switches
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [x] `--mod full-growth` (max, in `balance`, 2026-12-11; Nexxus's idea
       and choice): your players can grow to their full ability cap
-      instead of 87% of it, a growth spurt can take them past it, and
+      instead of 87% of it, a rapid improvement can take them past it, and
       the top clubs' match strength rises late in a career to keep up.
       Built on both releases with the rest of max; not yet seen in the
       game ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))

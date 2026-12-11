@@ -202,8 +202,8 @@ So an early bloomer does grow faster in the years before his decline
 (a coefficient of about 6 a year against about 3 for a late type), but
 not more over a career: the late type has as much growth, later, and
 declines later. Training only fills the gap up to each ability's growth
-limit; the growth spurts raise the limit
-([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#explodetype-and-team-combos)),
+limit; the rapid improvements raise the limit
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#rapid-improvements-and-slumps)),
 and potential plays no part in either
 ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#potential-and-the-starting-abilities)).
 

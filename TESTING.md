@@ -379,7 +379,7 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [ ] `--mod full-growth` (max, `balance`): a young player trained for
       a season or two should pass the level a retail disc stops him at
-      (87% of his ceiling), and a growth spurt should be able to take an
+      (87% of his ceiling), and a rapid improvement should be able to take an
       ability past his ceiling. Save states before and after a training
       week: an ability's experience may now pass its growth limit
       (`PlPinfo +0xa` against `+0xc`, [`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md)).

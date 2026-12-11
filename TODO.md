@@ -38,18 +38,15 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the text the switches add in English only**,
-   needed before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): the
-   credits roll's headings are left, after a check of the other
-   switches; the intro stays English (Nexxus's choice, 2026-12-11)
+1. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**, for the
+   next LMASTER version (Nexxus's choice, 2026-12-11): the release
+   tooling builds them since 2026-12-11 (LMASTER-Mod `7cbeaf2`); left
+   are the README and `TESTING.md` for the Japanese disc, and the pin
    ([the task](#the-lmaster-mod)).
-2. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**: the
-   release tooling builds them since 2026-12-11 (LMASTER-Mod
-   `7cbeaf2`); left for the release that first ships them: the README
-   and `TESTING.md` for the Japanese disc, and the pin. Releasing them
-   stays Nexxus's call, and 1.0.0 waits for a stable PAL version, the
-   whole reverse engineering and the last feature (Nexxus's choices,
-   2026-12-11) ([the task](#the-lmaster-mod)).
+2. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
+   goal, 2026-12-11): why about 20 of the 61 hang or go straight back,
+   and a fix for each in the `launcher` switch; CSE TEST is done
+   ([the task](#the-lmaster-mod)).
 3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -59,14 +56,18 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-4. **The LMASTER Mod: how the player editor's items work**: what the
+4. **The LMASTER Mod: which `balance` switches are mild enough for
+   full** (Nexxus, 2026-12-11): sort the group into switches that only
+   even out the retail game and ones that make it harder, for Nexxus
+   to choose ([the task](#the-lmaster-mod)).
+5. **The LMASTER Mod: how the player editor's items work**: what the
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
-5. **The end point: the Japanese overlays in Ghidra**: open the
+6. **The end point: the Japanese overlays in Ghidra**: open the
    Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
    names, so the Japanese code can be read the same way as PAL's
    ([the task](#the-end-point)).
-6. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+7. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
@@ -84,7 +85,7 @@ in the same order.
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
 | [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
-| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the Japanese editions in LMASTER-Mod, the English-only text, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
+| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the Japanese editions in LMASTER-Mod (next version), the developer launcher's entries, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
 ## The starting season
@@ -135,12 +136,16 @@ range and is editable in a tab, or is shown to have no effect.
       scores, why team 465 and the call-up's flag `0x300` matter, and
       what `pwkOteam_InitNonresident` mode 1 does with the fixed squads
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#national-team-call-ups))
-- [ ] **understand** Reincarnated players and growth spurts: where the
-      game reuses a retired player's id for a new young player and sets
-      his age, which date byte the strongest spurt tests, and how
-      `0x243a80` turns a spurt's strength into experience (Ohayoghurt's
-      question, 2026-12-04)
+- [ ] **understand** Reincarnated players: where the game reuses a
+      retired player's id for a new young player and sets his age
+      (Ohayoghurt's question, 2026-12-04)
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities))
+- [ ] **understand** Rapid improvements and slumps, what is left: what
+      each trigger helper tests, the strengths of `pwkExplo_Year`,
+      `_Hurt`, `_Return`, `_YearStart`, `_Promote` and `_Aword`, how
+      often the week-start callback runs, the slump's chance factors,
+      and what a slump does to condition and motivation
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvements-and-slumps))
 - [ ] **understand** Stadiums: byte `+0x0c` of your stadium record and
       the names of its 6 advert slots
       ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#still-unknown))
@@ -390,23 +395,11 @@ be added (Nexxus's choices, 2026-12-11).
       `-Japan-`, with no widescreen patch, which `PNACH/` doesn't
       have), and the CHANGELOG, `AGENTS.md`, `CONTRIBUTING.md` and
       `docs/RELEASING.md` cover both discs; the Japanese Lite and Max
-      were built through it and checked. Left, at the release that
-      first ships them: the README's player steps for the Japanese
-      disc, `TESTING.md` from the pinned commit, and a pin at or after
+      were built through it and checked. They ship in the next LMASTER
+      version (Nexxus's choice, 2026-12-11). Left for it: the README's
+      player steps for the Japanese disc, `TESTING.md` from the pinned commit, and a pin at or after
       `c6931e8` (the Japanese ports)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
-- [ ] **write** The text the LMASTER switches add in English only,
-      before LMASTER 1.0.0 (Nexxus's choice, 2026-12-03): give it
-      French, German, Italian and Spanish. Every switch that writes text
-      does so in all five (checked 2026-12-11: `retail-text`,
-      `player-editor`, `nexxus-sponsors`, `sponsor-eras`, the third
-      tier, the drill names, `injury-lines` and `real-names`, whose
-      mentions are all covered), and the intro stays English (Nexxus's
-      choice, 2026-12-11). Left: the credits roll's headings, which wait
-      on Nexxus's choice: the retail roll is English in every language,
-      SEGA's own "Special Thanks" included
-      ([`CREDITS.md`](DOC/CREDITS.md#layout)), so translating only the
-      LMASTER headings would make them the roll's only translated lines
 - [ ] **distribute** Which `balance` switches are mild enough for
       LMASTER full (Nexxus, 2026-12-11: "we should consider the more
       easier balancing tweaks joining full"). Go through the group's
