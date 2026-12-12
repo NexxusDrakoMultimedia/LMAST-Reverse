@@ -42,6 +42,9 @@ and row 79 (Benjamin Price, a GK) on the retail disc.
 
 Cloughie's full name, Luís Alberto Cardoso, is 20 characters, one over
 the limit, so the legend's full name is Luís A. Cardoso (Nexxus's
-choice, 2026-12-13). Whether Player Edit's name entry can type the
-accented í is not checked yet; if it can't, the full name string has to
-be `"luis a. cardoso"`.
+choice, 2026-12-13). The game's name keyboard, the same on every name
+screen, has the small í on its Special page and the full stop on its
+Normal page, so the name can be typed as written (Nexxus's report,
+2026-12-13). The í must be typed small: the game lower-cases only A–Z
+before matching (the keyboard and the lower-casing are in
+[`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#how-a-name-is-matched)).

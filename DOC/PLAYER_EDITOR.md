@@ -113,6 +113,25 @@ wins and nothing is trimmed, so a stray space in a string must be
 typed too. The five European languages share the same strings
 (**confirmed**).
 
+What a player can type is set by the game's name keyboard, the same on
+every name screen (Nexxus's report and screenshots, 2026-12-13, on the
+Edit club screen's owner name). It has three pages and SPACE:
+
+| Page | Characters |
+|---|---|
+| Normal | A–Z, a–z and `.` |
+| Special | Á É Í Ó Ú À È Ì Ò Ù, Â Ê Î Ô Û Ä Ï Ö Ü Ñ, the same in small letters, ß, Ç and ç |
+| Symbol | 0–9 and `/ - + = _ ~ ¦ ^ ! ? # % ( ) < > [ ] { } @ , . : ; Ñ ' " & * £ € $ \ ¡ ¿ º` |
+
+So a legend's string can use any of these, written in small letters.
+The European lower-casing, `CSE_FONT_UTIL::ChangeSmallLetter` (SLES
+`0x1224a0`, called at `YRSTPRG.REL 0x1ad4c`), changes only A–Z: it
+sets bit `0x20` on bytes `0x41`–`0x5a` and copies every other byte as
+it is, the accented letters (`0x80` and up) included (**confirmed**).
+So a legend whose string holds an accented letter matches only when
+the player types that letter small: "Luís" matches `"luís"`, "LUÍS"
+doesn't.
+
 The template then applies only if its nation and position (bytes 0
 and 6) match the player's (`0x1ade0`, `0x1ae38`). Nation 0xff matches
 any nation. Positions match by group, through `plMisc_Apos2Pos` (SLES
@@ -308,6 +327,7 @@ The other 98 legends haven't each been tried.
 ## Checking the claims
 
 ```bash
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x1224a0 30       # ChangeSmallLetter: only A-Z
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1a9c8 42 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1aa70 20 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1acd0 70 --sles ISO/SLES_541.51
