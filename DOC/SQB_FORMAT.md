@@ -875,12 +875,19 @@ load a Virtua Pro Football player?"), and both answers returned to the
 launcher, as the retail PAL editor does with no VPF player to load
 ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#reaching-the-editor)). PLAYER
 CONTRACT showed the head of personnel in his office, and ✕ returned to
-the launcher. But CLUB EDIT MENU no longer opened its emblem and flag
-editors: `yrstprg` is 332 KB to `vsprg`'s 143 KB, and the emblem editor
-needs one big free piece of heap (as in the skip-tutorial freeze,
-[`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools); **inferred**).
+the launcher. CLUB EDIT MENU's Emblem and Flag choices opened nothing, on
+that disc and on the next one, which loads what retail loads for
+CLUB EDIT MENU (Nexxus's reports, 2026-12-13). That is the game's own
+design (**confirmed**, `RootClubEditSeq.sqb`): the menu only returns
+the choice (`Module.GetBranch` at `0x0f20`), and the career's script
+starts the screen for it, TeamNameEntry (`L12`), UniformEdit for the
+first and second kit (`L13`, `L14`), FlagEdit (`L15`) or EmblemEdit
+(`L16`), then goes back to the menu (`L11`). The launcher's script has
+no such step, so from entry 85 a choice has nothing to start; the
+editors are entries 86 to 88 of their own.
 
-So `--mod launcher` loads `yrstprg` only for those two entries. Before
+`--mod launcher` loads `yrstprg` only for those two entries, so every
+other entry has the memory retail gives it. Before
 the `vsprg` load, three new commands set `m3[3]` to 5, then to 6 when
 `m4[1]`, the entry's slot in the module table, is 34 (PLAYER CONTRACT)
 or 44 (PLAYER EDIT), and the path's `FileRsrc.Entry`, `FileRsrc.Get`

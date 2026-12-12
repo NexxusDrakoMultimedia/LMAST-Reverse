@@ -2670,9 +2670,8 @@ def setup_fix_words(f, img):
 # 70-128 on the Japanese release) loads file resources 0 simprg, 4 ceditprg and 5 vsprg next to
 # 7 testprg, but never 6 yrstprg, so PLAYER CONTRACT and PLAYER EDIT, whose setup functions
 # only yrstprg exports, start from a setup slot no overlay filled in, and hang. Loading
-# yrstprg (332 KB) for every entry, in vsprg's (143 KB) place, opened both but cost CLUB EDIT
-# MENU its emblem and flag editors (Nexxus's report, 2026-12-13): the emblem editor needs one
-# big free piece of heap (the skip-tutorial freeze, DOC/LMASTER_MOD.md#test-tools). So the
+# yrstprg for every entry, in vsprg's place, opened both (Nexxus's report, 2026-12-13); to
+# give every other entry what retail loads (yrstprg is 332 KB, vsprg 143 KB), the
 # resource is chosen by the entry: three commands before the vsprg load set m3[3] to 5, then
 # to 6 when m4[1] (the entry's slot in the module table, module = 71 + m4[1]; 70 + m4[1] on
 # the Japanese release) is 34 (PLAYER CONTRACT) or 44 (PLAYER EDIT), the same slots on both

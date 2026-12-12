@@ -584,8 +584,7 @@ are menu and data problems; the match bugs come after them.
       folder on the developers' PC
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
       PLAYER CONTRACT and PLAYER EDIT lacked their overlay, which
-      `--mod launcher` now loads for them (both open in PCSX2; the
-      per-entry load that keeps CLUB EDIT's emblem editor is to test,
+      `--mod launcher` now loads for them (both open in PCSX2,
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need)).
       Left: the other 9, and whether GAME INCOME can be given a
       match. Nexxus's goal (2026-12-11) is every entry working

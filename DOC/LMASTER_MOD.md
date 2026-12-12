@@ -3489,9 +3489,10 @@ tier's Information menu did
   AFFAIRS is not yet seen. PLAYER CONTRACT and PLAYER EDIT get their
   overlay, `yrstprg`, which the launcher never loaded: three commands
   added to `RootLauncherSeq.sqb` load it, in place of `vsprg`, for those
-  two entries only. Loaded for every entry, it opened both (Nexxus's
-  report, 2026-12-13) but left too little memory for CLUB EDIT MENU's
-  emblem and flag editors; the per-entry load is not yet seen.
+  two entries only. Both open in PCSX2 (Nexxus's report, 2026-12-13).
+  CLUB EDIT MENU's Emblem and Flag choices open nothing in the
+  launcher by design: the career's club-edit script starts those
+  screens, and the launcher's doesn't; they are entries 87 and 88.
   Fixing every entry is Nexxus's goal (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 
