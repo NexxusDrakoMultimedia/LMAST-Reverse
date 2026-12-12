@@ -401,7 +401,8 @@ be added (Nexxus's choices, 2026-12-11).
       could become community members', which also takes the Tsubasa
       names off the disc. Nexxus picks the members (Nexxus's choice,
       2026-12-04). Needs each member's consent and a name of at most 19
-      characters, lower case, in all five languages
+      characters, lower case, in all five languages. The members
+      so far are in [`COMMUNITY_LEGENDS.md`](COMMUNITY_LEGENDS.md)
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
 - [ ] **test** The Nexxus sponsors (`--mod nexxus-sponsors`, in
       the new `easter-eggs` group of full and max; Nexxus's idea,
