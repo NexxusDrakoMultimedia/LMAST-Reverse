@@ -742,24 +742,24 @@ the real game screen, opened on its own with the launcher's new game.
 |---|---|---|
 | – | MAIN GAME START | starts the normal game |
 | 71 | BPINFO CHECK | the training-ground background and the debug text `CBpinfoCheckModule( return X button ), m_bra` / `0 all=27949 0=18871 1mil=8063`, plus a few garbled characters. The counts match the player database (below) |
-| 72 | 3D TEST | hangs |
+| 72 | 3D TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
 | 73 | MODEL VIEWER | a shaded test triangle with red and green axis lines. The buttons do nothing |
 | 74 | CSE TEST | stays on "NOW LOADING", then hangs after Decide (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its update (`TESTPRG.REL 0x12c8`) steps through the state at `+0x190` (table `0x28d80`): 0, 1, 13, 14 (NOW LOADING, Decide), 7, 8 (the French Club Cup's bracket), 9, 10 (a simple list), 11, 12 (your player list), 17 (Decide), 18. State 7 returns without moving on while `SetTournamentCompeData(10)` fails, which it does until the French Club Cup is under way, so on the launcher's new game it waits forever (Nexxus's states: state 7 after Decide, frames passing). States 15 and 16, the credits roll (message category 493, `WP::CScrollPlate_Task` at `0x1a40`) and its Decide, are in the table but nothing leads to them. The roll repeats until Decide (its last argument is -1, where the ending's is 1). `--mod launcher` fixes all three ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). Tested in PCSX2 (Nexxus's report, 2026-12-11): the roll starts after Decide and shows the LMASTER credits, then repeated; playing once is built, not yet seen |
 | 75 | BG CONTROL | goes straight back to the launcher ([why](#why-entries-go-straight-back)) |
-| 76, 77 | INOUE TEST, SAKAUE TEST | hang. `TESTPRG.REL` names a `SAKAUETEST_MODULE::CNewsTextureTestTask` next to `news_ad.pac` |
+| 76, 77 | INOUE TEST, SAKAUE TEST | a black screen. INOUE TEST is an empty test that waits for ✕ with L1 and R1 held ([below](#empty-tests-that-wait-for-a-button)). SAKAUE TEST hangs. `TESTPRG.REL` names a `SAKAUETEST_MODULE::CNewsTextureTestTask` next to `news_ad.pac` |
 | 78 | SATO TEST | **a head viewer** for `FC_EURO_FACEPACK_01` (below). The debug text shows `ID`, `NAME` and `ADD`. IDs run from 0 to 214, and `ADD` is the step for each press |
 | 79 | SIDE MENU | hangs |
 | 80 | IWASAKI TEST | goes straight back to the launcher: its setup is a stub. With `--mod launcher` it shows the create-a-club menu that opens a career ([why](#why-entries-go-straight-back)) |
-| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | hang |
+| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | hang. EMBLEM EDIT TEST can never leave: its update is empty ([below](#empty-tests-that-wait-for-a-button)) |
 | 83 | PERSONAL AFFAIRS | a squad list (Num, Pos, Name, Age, Country), with Num and Pos empty. Choosing any row returns to the launcher. The players are from database IDs 25591–25615 (below) |
 | 84 | YAMAZAKI TEST | not recorded |
 | 85 | CLUB EDIT MENU | **works** like the real screen: club name, 1st and 2nd kit, emblem and flag. The club is called "CITY_NONE Utd". `CITY_NONE` is message 0 of the city-name categories 961 and 962 (and 100961), in all 7 languages, so the launcher's new game leaves the club with city 0 |
 | 86–88 | UNIFORM EDIT, EMBLEM EDIT, FLAG EDIT | **work**: the club edit menu's own sub-screens |
 | 89 | SUGIO TEST | a plain teal screen |
-| 90 | TOUMURA TEST | hangs |
+| 90 | TOUMURA TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
 | 91 | INITIAL PERSONNEL AFFAIRS | goes straight back to the launcher: its setup is a stub; `--mod launcher` restores it ([why](#why-entries-go-straight-back)) |
 | 92–100 | Talk … NEWS | Talk not recorded. SEASON END, MONTH END, MAIL, MATCH RESULT, SCHEDULE, SCOUTING MENU, PERSONNEL AFFAIRS MENU and NEWS are menu tests |
-| 101 | SPRITE TEST | hangs |
+| 101 | SPRITE TEST | hangs: it lists the folder `host0:./Data/Test3D` on the developers' PC ([below](#empty-tests-that-wait-for-a-button)) |
 | 102, 103 | TACTICS, TRAINING | menu tests |
 | 104 | CHARACTER VIEWER | **works.** A standing player (training kit) over the training ground, with the debug menu SET / PUSH / BLEND (a motion, e.g. `mendan_Asit_ang_001.snm`), LINK TIME, DO-LINK, DO-BLEND, DO-MIRROR, DO-REVERSE and CHARACTER (Player), and `Play = NULL`, `Play List Num = 0`. Setting CHARACTER to null shows a column of garbled Japanese and `(null)` entries. The motion names are in `DAT/TEST3D/VIEWERPLAYERMOTION.PAC` |
 | 105 | PLAYER CONTRACT | hangs |
@@ -775,7 +775,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 116 | BG LIGHT TEST | not recorded |
 | 117 | TICKET SET TEST | shows a block of text |
 | 118 | TICKET SET | the mid-year competition ticket-price screen, in a loop |
-| 119 | MANA PLAN TEST | hangs |
+| 119 | MANA PLAN TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
 | 120 | MANA PLAN | the management-plan menu test |
 | 121 | TV SELECT | the TV-sponsor selection menu test |
 | 122 | ARRAY BLOCK TEST | hangs |
@@ -824,6 +824,41 @@ developers' viewer for it (**inferred**; the career's own create-a-club
 module is not yet traced to the same scene). What its buttons do, and
 INITIAL PERSONNEL AFFAIRS, are not yet seen
 ([`TESTING.md`](../TESTING.md)).
+
+### Empty tests that wait for a button
+
+Five of the entries recorded as hanging are developer templates with
+nothing to show, **confirmed** from their code in `TESTPRG.REL`: the
+draw function is a bare `jr $ra`, and the update moves state `+0x190`
+(`+0x194` for TOUMURA TEST) from 0 to 1, then to 2 on a button, where
+`Wait` lets the launcher take over again. So each is a black screen
+until that button is pressed:
+
+| Module | Update | Leaves on |
+|---|---|---|
+| 72 3D TEST | `0x1f0` | ✕ (Decide) |
+| 76 INOUE TEST | `0x1eb0` | ✕ while L1 and R1 are held (`fcEuroPad_IsOn` with 4 and 8) |
+| 90 TOUMURA TEST | `0xc0e8` | ✕ |
+| 119 MANA PLAN TEST | `0x13548` | ✕ |
+| 82 EMBLEM EDIT TEST | `0x9de0`, a bare `jr $ra` | never: `Wait` (`0x9df0`) waits for `+0x2a4` to be 2, and nothing writes it |
+
+The key values are the executable's own: Decide is the word at
+`0x35c8f4` (`0x40`), and `fcEuroPad_IsOn` (`0x10fe10`) ANDs a key with
+the pad's button word. Which buttons the bits are is **inferred**:
+SPRITE TEST moves its sprite right, left, down and up on `0x2000`,
+`0x8000`, `0x4000` and `0x1000` (`TESTPRG.REL 0xdbe8`-`0xdc54`), the
+PS2 pad's standard order, in which `0x40` is ✕, `0x10` is △ and 4 and
+8 are L1 and R1.
+
+EMBLEM EDIT TEST stays as it is: with nothing to show, a way out would
+only give a black screen to leave (Nexxus's choice, 2026-12-13).
+
+SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its
+first step (`Exec_Init`, `TESTPRG.REL 0xdb08`) lists the folder
+`host0:./Data/Test3D` with `etc::CDirSearch` (`0x147078`, which calls
+`sceDopen`), a folder on the developers' PC. A disc has no `host0:`,
+and the disc's own `TEST3D` folder is inside `DATA.CVM`, which
+`sceDopen` can't list, so a new path alone can't fix it.
 
 The four viewers that work are the useful ones for modding:
 - **STADIUM VIEWER MK2**: the stadium build request of

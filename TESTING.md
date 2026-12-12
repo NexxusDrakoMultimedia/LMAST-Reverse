@@ -1057,6 +1057,12 @@ Not a goal of their own: these help every other check
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#skipping-the-tutorial-the-opening-playoffs))
 - [ ] *Short.* The launcher entries not yet tried: YAMAZAKI TEST, Talk
       and BG LIGHT TEST
+- [ ] *Short.* Four launcher entries recorded as hanging should be
+      black screens that leave on a button (any launcher disc): 3D
+      TEST, TOUMURA TEST and MANA PLAN TEST on ✕, and INOUE TEST on ✕
+      with L1 and R1 held. Open each, wait a few seconds, press its
+      button, and say whether you are back in the launcher
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button))
 - [ ] *Short.* INITIAL PERSONNEL AFFAIRS (entry 91) opens instead of
       going straight back, on `LMAST-test-launcher.iso` (the retail
       disc with `--mod launcher` only): what it shows, which buttons

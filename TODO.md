@@ -578,7 +578,12 @@ are menu and data problems; the match bugs come after them.
       CSE TEST waited for the French Club Cup and is fixed; the four
       that go straight back are explained
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back)).
-      Left: the 17 that hang, and whether GAME INCOME can be given a
+      Of the 17 that hang, four are empty tests that wait for a
+      button, EMBLEM EDIT TEST can never leave (left as it is, Nexxus's
+      choice, 2026-12-13) and SPRITE TEST lists a
+      folder on the developers' PC
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
+      Left: the other 11, and whether GAME INCOME can be given a
       match. Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
