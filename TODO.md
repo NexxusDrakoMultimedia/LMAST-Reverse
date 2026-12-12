@@ -41,8 +41,9 @@ assumes they are being done.
 1. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
    goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
    `launcher` switch. The four that go straight back are explained,
-   and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed
-   ([the task](#the-lmaster-mod)).
+   and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed; of the
+   17 that hang, 14 are explained or fixed, leaving SIDE MENU, GAME and
+   BC TEST ([the task](#the-lmaster-mod)).
 2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -584,10 +585,15 @@ are menu and data problems; the match bugs come after them.
       folder on the developers' PC
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
       PLAYER CONTRACT and PLAYER EDIT lacked their overlay, which
-      `--mod launcher` now loads for them (both open in PCSX2,
+      `--mod launcher` now loads for them (both open in PCSX2), and
+      BOOT CHECK lacked `saveprg`, now loaded too (to test,
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need)).
-      Left: the other 9, and whether GAME INCOME can be given a
-      match. Nexxus's goal (2026-12-11) is every entry working
+      Five more are real tests that leave on ✕ or △
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
+      Left: SIDE MENU, which needs a parent screen; GAME and BC TEST,
+      which start a match with nothing set up
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries)); and
+      whether GAME INCOME can be given a match. Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
       works (Nexxus's goal, 2026-12-11). Done: CSE TEST (four words of

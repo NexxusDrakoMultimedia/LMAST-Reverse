@@ -746,11 +746,11 @@ the real game screen, opened on its own with the launcher's new game.
 | 73 | MODEL VIEWER | a shaded test triangle with red and green axis lines. The buttons do nothing |
 | 74 | CSE TEST | stays on "NOW LOADING", then hangs after Decide (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its update (`TESTPRG.REL 0x12c8`) steps through the state at `+0x190` (table `0x28d80`): 0, 1, 13, 14 (NOW LOADING, Decide), 7, 8 (the French Club Cup's bracket), 9, 10 (a simple list), 11, 12 (your player list), 17 (Decide), 18. State 7 returns without moving on while `SetTournamentCompeData(10)` fails, which it does until the French Club Cup is under way, so on the launcher's new game it waits forever (Nexxus's states: state 7 after Decide, frames passing). States 15 and 16, the credits roll (message category 493, `WP::CScrollPlate_Task` at `0x1a40`) and its Decide, are in the table but nothing leads to them. The roll repeats until Decide (its last argument is -1, where the ending's is 1). `--mod launcher` fixes all three ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). Tested in PCSX2 (Nexxus's report, 2026-12-11): the roll starts after Decide and shows the LMASTER credits, then repeated; playing once is built, not yet seen |
 | 75 | BG CONTROL | goes straight back to the launcher ([why](#why-entries-go-straight-back)) |
-| 76, 77 | INOUE TEST, SAKAUE TEST | a black screen. INOUE TEST is an empty test that waits for ✕ with L1 and R1 held ([below](#empty-tests-that-wait-for-a-button)). SAKAUE TEST hangs. `TESTPRG.REL` names a `SAKAUETEST_MODULE::CNewsTextureTestTask` next to `news_ad.pac` |
+| 76, 77 | INOUE TEST, SAKAUE TEST | a black screen. INOUE TEST is an empty test that waits for ✕ with L1 and R1 held ([below](#empty-tests-that-wait-for-a-button)). SAKAUE TEST, a newspaper texture test (`SAKAUETEST_MODULE::CNewsTextureTestTask`, next to `news_ad.pac`), leaves on ✕ ([below](#tests-that-leave-on-a-button)) |
 | 78 | SATO TEST | **a head viewer** for `FC_EURO_FACEPACK_01` (below). The debug text shows `ID`, `NAME` and `ADD`. IDs run from 0 to 214, and `ADD` is the step for each press |
-| 79 | SIDE MENU | hangs |
+| 79 | SIDE MENU | hangs. Its setup (`SIMPRG.REL 0x5468`) asks the module's controller for a parameter before it builds the module, so it is the side menu of another screen, not a screen of its own (**inferred**); not traced further |
 | 80 | IWASAKI TEST | goes straight back to the launcher: its setup is a stub. With `--mod launcher` it shows the create-a-club menu that opens a career ([why](#why-entries-go-straight-back)) |
-| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | hang. EMBLEM EDIT TEST can never leave: its update is empty ([below](#empty-tests-that-wait-for-a-button)) |
+| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | SPANVERSE TEST, an ACROBATA scene viewer, leaves on ✕ ([below](#tests-that-leave-on-a-button)). EMBLEM EDIT TEST hangs and can never leave: its update is empty ([below](#empty-tests-that-wait-for-a-button)) |
 | 83 | PERSONAL AFFAIRS | a squad list (Num, Pos, Name, Age, Country), with Num and Pos empty. Choosing any row returns to the launcher. The players are from database IDs 25591–25615 (below) |
 | 84 | YAMAZAKI TEST | not recorded |
 | 85 | CLUB EDIT MENU | **works** like the real screen: club name, 1st and 2nd kit, emblem and flag. The club is called "CITY_NONE Utd". `CITY_NONE` is message 0 of the city-name categories 961 and 962 (and 100961), in all 7 languages, so the launcher's new game leaves the club with city 0 |
@@ -764,13 +764,13 @@ the real game screen, opened on its own with the launcher's new game.
 | 104 | CHARACTER VIEWER | **works.** A standing player (training kit) over the training ground, with the debug menu SET / PUSH / BLEND (a motion, e.g. `mendan_Asit_ang_001.snm`), LINK TIME, DO-LINK, DO-BLEND, DO-MIRROR, DO-REVERSE and CHARACTER (Player), and `Play = NULL`, `Play List Num = 0`. Setting CHARACTER to null shows a column of garbled Japanese and `(null)` entries. The motion names are in `DAT/TEST3D/VIEWERPLAYERMOTION.PAC` |
 | 105 | PLAYER CONTRACT | hangs: its overlay, `YRSTPRG`, is never loaded. With it loaded, the head of personnel in a scene, and ✕ returns to the launcher ([below](#the-overlay-the-player-entries-need)) |
 | 106, 107 | NEWS VIEWER, ACROBATA VIEWER | NEWS VIEWER is a newspaper menu test. ACROBATA VIEWER shows a 3D club house room and does nothing else (Nexxus's report) |
-| 108 | MEMORYCARD UTILITY | hangs |
+| 108 | MEMORYCARD UTILITY | leaves on ✕ ([below](#tests-that-leave-on-a-button)) |
 | 109 | MAIL VIEWER | the e-mail menu test |
 | 110 | GAME INCOME | goes straight back to the launcher: it needs a match ([why](#why-entries-go-straight-back)) |
 | 111 | SELECT UNIFORM | the shirt-number selection screen |
 | 112 | SPONSOR | a sponsor menu test |
 | 113 | CSE TEST 2 | a separate news viewer |
-| 114 | HAYASI TEST | hangs |
+| 114 | HAYASI TEST | a parameter test menu, left with △ from its first page ([below](#tests-that-leave-on-a-button)) |
 | 115 | PLAYER EDIT | hangs: its overlay, `YRSTPRG`, is never loaded. With it loaded, the editor's first question, and both answers return to the launcher ([below](#the-overlay-the-player-entries-need)). In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
 | 116 | BG LIGHT TEST | not recorded |
 | 117 | TICKET SET TEST | shows a block of text |
@@ -778,15 +778,15 @@ the real game screen, opened on its own with the launcher's new game.
 | 119 | MANA PLAN TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
 | 120 | MANA PLAN | the management-plan menu test |
 | 121 | TV SELECT | the TV-sponsor selection menu test |
-| 122 | ARRAY BLOCK TEST | hangs |
+| 122 | ARRAY BLOCK TEST | a memory-block test, left with ✕; its other buttons are on controller 2 ([below](#tests-that-leave-on-a-button)) |
 | 123 | COLOR TEST | a test pattern: two grey ramps (0–255) and red, green and blue swatches |
 | 124 | GOODS | the goods screen test |
 | 125, 126 | HDD INSTALL, HDD UTIL(FORMATER) | disabled, probably the Japanese version's hard-drive features |
-| 127 | BOOT CHECK | hangs |
+| 127 | BOOT CHECK | hangs: its overlay, `SAVEPRG`, is never loaded; `--mod launcher` loads it for this entry, not yet seen ([below](#the-overlay-the-player-entries-need)) |
 | 128 | Uniform Viewer | **works.** A player in a club's kit (Birmingham in the screenshot, `NO : 3`, with the Japanese label `オリジナルチーム` "original team" printed as `âIâèâWâiâïâ`ü[âÇ`), with the kit settings: FP/GK, Home/Away, Sleeve and Pants (Short), Front/Back Number Color [FP]/[GK] (OFF, A8), Collar Type [FP]/[GK] (`l_nml_bdy_01_el`, `l_nml_bdy_08_el`), Pants Type (Right), Pants Number Color (13, A8) and CaptainMark Color (3, 0). The screenshot had a texture pack on, so the textures aren't vanilla |
 | 129 | Talk Check | a talk scene with its text garbled (Japanese shown in the European font) |
 | 171 | STADIUM VIEWER MK2 | **works.** A menu (CREATE, BUILD, VISIBLE, DRAW_PRIORITY, NODE_CHECK, CLIP_CHECK, AUDIENCE, PROJECTION, FILTER, COLLISION, SAVE, RESET, EXIT). CREATE sets the build parameters: STADIUM_LEVEL, NATION_ID, STAND_LEVEL, TIME_ID (DAY …), WEATHER_ID (FINE …), SEASON_ID, LANDSCAPE_LEVEL, MONTH_ID, TEAM_COLOR1_16/2_16, HOME/AWAY_TEAMCOLOR, HOME/AWAY_SUPPORTER, CIVILIAN_VISITOR (110000 each by default) and ADVERTISE_INDEX. BUILD then shows the stadium, with crowd and adverts, and lets you move the camera |
-| 172, 173 | GAME, BC TEST | hang |
+| 172, 173 | GAME, BC TEST | hang: both start the match ([below](#the-match-entries)) |
 
 ### Why entries go straight back
 
@@ -853,6 +853,21 @@ PS2 pad's standard order, in which `0x40` is ✕, `0x10` is △ and 4 and
 EMBLEM EDIT TEST stays as it is: with nothing to show, a way out would
 only give a black screen to leave (Nexxus's choice, 2026-12-13).
 
+### Tests that leave on a button
+
+Five more entries recorded as hanging are real tests that wait for a
+button to leave, **confirmed** from their `Wait` functions in
+`TESTPRG.REL` (each returns nonzero while the launcher must keep
+waiting). What each shows is not yet seen:
+
+| Module | `Wait` | Leaves |
+|---|---|---|
+| 77 SAKAUE TEST | `0x3858`: state `+0x210` is 7 | on ✕: the update (`0x3810`) sets 7 on Decide |
+| 81 SPANVERSE TEST | `0xc450` | on ✕, read directly. ○ steps the momlist of ACROBATA scene `0x225` (`0xc3b0`), which nothing in the module loads |
+| 108 MEMORYCARD UTILITY | `0x100e0` | on ✕, read directly. Up and down choose one of three memory-card tasks and ✕ runs it (`0xfec8`), so leaving also starts the chosen task |
+| 114 HAYASI TEST | `0x11070`: state `+0x190` is 2 | on △ (Cancel, the word at `0x35c8f8`, `0x10`) from page 0: the Cancel jump table at `0x2c180` sends page 0 to `0x109bc`, which sets 2. Decide steps through 11 pages (`+0x194`, table `0x2c150`) of club, nation and overseas-branch data |
+| 122 ARRAY BLOCK TEST | `0xe9a8`: state `+0x1a8` is 2 | on ✕ on controller 1 (`0xe608`). Its other buttons are read from controller 2: up and down set a count from 0 to 100, ○ allocates that many blocks, △ frees one, □ lists the blocks in use (`0xe624`-`0xe7d0`) |
+
 ### The overlay the player entries need
 
 PLAYER CONTRACT (105) and PLAYER EDIT (115) are the year start's own
@@ -903,8 +918,29 @@ and `FileRsrc.Delete` read `m3[3]`:
 ```
 
 The slots are the same on both releases (the Japanese table starts at
-module 70 and its script adds 70), and the script grows by 0x78 bytes
-within its sector. Every other entry loads what retail loads.
+module 70 and its script adds 70). Every other entry loads what retail
+loads.
+
+BOOT CHECK (127) is the same case: its setup is in `SAVEPRG.REL` alone
+(`0x448b0`), which the boot loads only around its own memory-card check
+(`RootMainSeq.sqb` `0x02f0`-`0x0370`). A fourth command,
+`SetIfRange m3[3], m4[1], 56, 56, k3`, loads `saveprg` for slot 56 on
+both releases. `saveprg` is 482 KB, more than `yrstprg`, so whether it
+fits next to `simprg`, `ceditprg` and `testprg` is not yet seen. The
+script grows from 1,872 to 2,040 bytes, 8 bytes short of its 2,048-byte
+sector, so one more command would need the file to move.
+
+### The match entries
+
+GAME (172) and BC TEST (173) take the launcher's `L3` path, which
+**confirmed** from `RootLauncherSeq.sqb` (`0x04d8`-`0x0700`) frees
+`testprg`, makes the new game, frees the player database
+(`Pwk.BpDataFreeFile` at `0x0578`), loads `gameprg` and starts module
+71 + `m4[1]`. BC TEST's setup (`pSetupShimizuTestModule`,
+`GAMEPRG.REL 0x1cc148`) is a jump to GAME's (`0x998`), so both start the
+match engine itself. With no fixture, no sides chosen and no player
+database, the match has nothing to play; that this is where they hang
+is **inferred**, not yet traced to the wait.
 
 SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its
 first step (`Exec_Init`, `TESTPRG.REL 0xdb08`) lists the folder

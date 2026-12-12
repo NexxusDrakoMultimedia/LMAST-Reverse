@@ -2676,16 +2676,20 @@ def setup_fix_words(f, img):
 # to 6 when m4[1] (the entry's slot in the module table, module = 71 + m4[1]; 70 + m4[1] on
 # the Japanese release) is 34 (PLAYER CONTRACT) or 44 (PLAYER EDIT), the same slots on both
 # releases; the Entry, Get and Delete of resource 5 read m3[3]. m3[3] is free in the script.
-# The script grows by 0x78 bytes and stays in its sector.
-LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB", (0x328, 0x340, 0x448), 5, 6, (34, 44))
+# BOOT CHECK (slot 56) is the same case with saveprg (3, 482 KB): its setup is in
+# SAVEPRG.REL alone (0x448b0), which the boot loads only around its own check. A
+# SetIfRange per slot; the script grows by 0x18 + 0x30 a slot and stays in its sector.
+LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB", (0x328, 0x340, 0x448), 5,
+                 ((34, 6), (44, 6), (56, 3)))   # (slot, resource): yrstprg, yrstprg, saveprg
 SQ_REG3, SQ_REG4, SQ_IMM, SQ_RSRC = 3, 4, 0, 7       # argument types: m3[], m4[], a number, k
 
 
 def launcher_script(data):
     """RootLauncherSeq.sqb with the L2 path loading yrstprg for PLAYER CONTRACT and PLAYER
-    EDIT and vsprg for the rest (LAUNCHER_YRST); the bytes as they are when it already does."""
+    EDIT, saveprg for BOOT CHECK and vsprg for the rest (LAUNCHER_YRST); the bytes as they
+    are when it already chooses the resource."""
     import sqb
-    path, offs, old, new_id, slots = LAUNCHER_YRST
+    path, offs, old, slots = LAUNCHER_YRST
     cmdset, result = sqb.fit(data)
     if cmdset is None or len(result) != 1:
         raise ValueError("%s: not a single-script file" % path)
@@ -2708,7 +2712,7 @@ def launcher_script(data):
         if c.pos == offs[0]:
             out.append(cmd("Set", (SQ_REG3, 3), (SQ_RSRC, old)))
             out += [cmd("SetIfRange", (SQ_REG3, 3), (SQ_REG4, 1), (SQ_IMM, s), (SQ_IMM, s),
-                        (SQ_RSRC, new_id)) for s in slots]
+                        (SQ_RSRC, rsrc)) for s, rsrc in slots]
         if c.pos in offs:
             c = sqb.Command(c.pos, c.table, c.cmd, c.name, [c.args[0], (SQ_REG3, 3)])
         out.append(c)

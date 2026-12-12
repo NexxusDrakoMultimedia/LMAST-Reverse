@@ -1057,14 +1057,25 @@ Not a goal of their own: these help every other check
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#skipping-the-tutorial-the-opening-playoffs))
 - [ ] *Short.* The launcher entries not yet tried: YAMAZAKI TEST, Talk
       and BG LIGHT TEST
-- [ ] *Short.* Four launcher entries recorded as hanging should be
-      black screens that leave on a button (any launcher disc): 3D
-      TEST, TOUMURA TEST and MANA PLAN TEST on ✕, and INOUE TEST on ✕
-      with L1 and R1 held. Open each, wait a few seconds, press its
-      button, and say whether you are back in the launcher
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button))
+- [ ] *Short.* Nine launcher entries recorded as hanging should
+      leave on a button (any launcher disc). Black screens: 3D TEST,
+      TOUMURA TEST and MANA PLAN TEST on ✕, and INOUE TEST on ✕ with
+      L1 and R1 held
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
+      Real tests: SAKAUE TEST, SPANVERSE TEST, MEMORYCARD UTILITY and
+      ARRAY BLOCK TEST on ✕, and HAYASI TEST on △ from its first page
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
+      Open each, wait a few seconds, press its button, and say what it
+      showed and whether you are back in the launcher. In MEMORYCARD
+      UTILITY, ✕ also runs the selected memory-card task, so try it
+      with no memory card you care about in the slots
+- [ ] *Short.* BOOT CHECK (entry 127) on `LMAST-test-launcher4.iso`
+      (the retail disc with `--mod launcher` only, built 2026-12-13),
+      which now loads its overlay: what it shows, and whether it
+      returns to the launcher
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need))
 - [ ] *Short.* INITIAL PERSONNEL AFFAIRS (entry 91) opens instead of
-      going straight back, on `LMAST-test-launcher.iso` (the retail
+      going straight back, on `LMAST-test-launcher4.iso` (the retail
       disc with `--mod launcher` only): what it shows, which buttons
       do what, and whether leaving returns to the launcher. For
       IWASAKI TEST (entry 80, which opens): whether the icons respond
