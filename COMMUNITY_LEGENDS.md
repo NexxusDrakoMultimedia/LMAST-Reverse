@@ -33,8 +33,12 @@ on a disc:
 
 | Discord name | Legend's name | Strings (surname, full name, third) | Position | Row | Agreed |
 |---|---|---|---|---|---|
-| Cloughie | Luís A. Cardoso | `"cardoso"`, `"luís a. cardoso"`, `"cloughie"` | MF | – | yes, implicitly, by Discord DM (Nexxus's report, 2026-12-13) |
-| Nexxus Drako | Vyktory Drake | `"drake"`, `"vyktory drake"`, `"nexxus drako"` | GK | – | yes (Nexxus's own entry, 2026-12-13) |
+| Cloughie | Luís A. Cardoso | `"cardoso"`, `"luís a. cardoso"`, `"cloughie"` | MF | 78 | yes, implicitly, by Discord DM (Nexxus's report, 2026-12-13) |
+| Nexxus Drako | Vyktory Drake | `"drake"`, `"vyktory drake"`, `"nexxus drako"` | GK | 79 | yes (Nexxus's own entry, 2026-12-13) |
+
+Each member takes the first free row whose template fits their
+position (Nexxus's choice, 2026-12-13): row 78 (Oliver Atton, an OM)
+and row 79 (Benjamin Price, a GK) on the retail disc.
 
 Cloughie's full name, Luís Alberto Cardoso, is 20 characters, one over
 the limit, so the legend's full name is Luís A. Cardoso (Nexxus's
