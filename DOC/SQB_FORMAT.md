@@ -762,7 +762,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 101 | SPRITE TEST | hangs: it lists the folder `host0:./Data/Test3D` on the developers' PC ([below](#empty-tests-that-wait-for-a-button)) |
 | 102, 103 | TACTICS, TRAINING | menu tests |
 | 104 | CHARACTER VIEWER | **works.** A standing player (training kit) over the training ground, with the debug menu SET / PUSH / BLEND (a motion, e.g. `mendan_Asit_ang_001.snm`), LINK TIME, DO-LINK, DO-BLEND, DO-MIRROR, DO-REVERSE and CHARACTER (Player), and `Play = NULL`, `Play List Num = 0`. Setting CHARACTER to null shows a column of garbled Japanese and `(null)` entries. The motion names are in `DAT/TEST3D/VIEWERPLAYERMOTION.PAC` |
-| 105 | PLAYER CONTRACT | hangs: its overlay, `YRSTPRG`, is never loaded ([below](#the-overlay-the-player-entries-need)) |
+| 105 | PLAYER CONTRACT | hangs: its overlay, `YRSTPRG`, is never loaded. With it loaded, the head of personnel in a scene, and ✕ returns to the launcher ([below](#the-overlay-the-player-entries-need)) |
 | 106, 107 | NEWS VIEWER, ACROBATA VIEWER | NEWS VIEWER is a newspaper menu test. ACROBATA VIEWER shows a 3D club house room and does nothing else (Nexxus's report) |
 | 108 | MEMORYCARD UTILITY | hangs |
 | 109 | MAIL VIEWER | the e-mail menu test |
@@ -771,7 +771,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 112 | SPONSOR | a sponsor menu test |
 | 113 | CSE TEST 2 | a separate news viewer |
 | 114 | HAYASI TEST | hangs |
-| 115 | PLAYER EDIT | hangs: its overlay, `YRSTPRG`, is never loaded ([below](#the-overlay-the-player-entries-need)). In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
+| 115 | PLAYER EDIT | hangs: its overlay, `YRSTPRG`, is never loaded. With it loaded, the editor's first question, and both answers return to the launcher ([below](#the-overlay-the-player-entries-need)). In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
 | 116 | BG LIGHT TEST | not recorded |
 | 117 | TICKET SET TEST | shows a block of text |
 | 118 | TICKET SET | the mid-year competition ticket-price screen, in a loop |
@@ -867,12 +867,37 @@ entries start a module with no setup behind it.
 
 `vsprg` holds only modules 58 and 60 (VS mode), which no launcher entry
 starts, and no overlay imports anything from it or from `yrstprg`
-(each exports only its module setups). So `--mod launcher` makes the
-`L2` path load resource 6 in place of 5: argument 1 of
-`FileRsrc.Entry` (`0x0328`), `FileRsrc.Get` (`0x0340`) and
-`FileRsrc.Delete` (`0x0448`). The commands are at the same offsets in
-both releases' scripts. Whether `yrstprg` (332 KB) fits in memory next
-to `ceditprg`, where `vsprg` (143 KB) did, is not yet seen in the game.
+(each exports only its module setups). A first build loaded `yrstprg`
+in place of `vsprg` for every entry. Tested in PCSX2 (Nexxus's report
+and screenshots, 2026-12-13, on the retail disc with `--mod launcher`
+only): PLAYER EDIT opened at its first question ("Would you like to
+load a Virtua Pro Football player?"), and both answers returned to the
+launcher, as the retail PAL editor does with no VPF player to load
+([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#reaching-the-editor)). PLAYER
+CONTRACT showed the head of personnel in his office, and ✕ returned to
+the launcher. But CLUB EDIT MENU no longer opened its emblem and flag
+editors: `yrstprg` is 332 KB to `vsprg`'s 143 KB, and the emblem editor
+needs one big free piece of heap (as in the skip-tutorial freeze,
+[`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools); **inferred**).
+
+So `--mod launcher` loads `yrstprg` only for those two entries. Before
+the `vsprg` load, three new commands set `m3[3]` to 5, then to 6 when
+`m4[1]`, the entry's slot in the module table, is 34 (PLAYER CONTRACT)
+or 44 (PLAYER EDIT), and the path's `FileRsrc.Entry`, `FileRsrc.Get`
+and `FileRsrc.Delete` read `m3[3]`:
+
+```text
+  0310  4:11  FileRsrc.Get                 m3[0], k4
+  0328  0:20  Set                          m3[3], k5
+  0340  0:22  SetIfRange                   m3[3], m4[1], 34, 34, k6
+  0370  0:22  SetIfRange                   m3[3], m4[1], 44, 44, k6
+  03a0  4:10  FileRsrc.Entry               m3[0], m3[3]
+  03b8  4:11  FileRsrc.Get                 m3[0], m3[3]
+```
+
+The slots are the same on both releases (the Japanese table starts at
+module 70 and its script adds 70), and the script grows by 0x78 bytes
+within its sector. Every other entry loads what retail loads.
 
 SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its
 first step (`Exec_Init`, `TESTPRG.REL 0xdb08`) lists the folder

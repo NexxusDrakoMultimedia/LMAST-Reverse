@@ -1057,13 +1057,12 @@ Not a goal of their own: these help every other check
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#skipping-the-tutorial-the-opening-playoffs))
 - [ ] *Short.* The launcher entries not yet tried: YAMAZAKI TEST, Talk
       and BG LIGHT TEST
-- [ ] *Short.* PLAYER EDIT (entry 115) and PLAYER CONTRACT (105)
-      on `LMAST-test-launcher2.iso` (the retail disc with `--mod
-      launcher` only, built 2026-12-13): they hung because their
-      overlay was never loaded, and the disc now loads it. Say what
-      each shows, whether you can go through it, and whether leaving
-      returns to the launcher. Also check that CLUB EDIT MENU (85)
-      still opens, since its overlay now shares memory with the new one
+- [ ] *Short.* On `LMAST-test-launcher3.iso` (the retail disc with
+      `--mod launcher` only, built 2026-12-13), which loads PLAYER
+      EDIT's and PLAYER CONTRACT's overlay for those two entries only:
+      CLUB EDIT MENU (85) opens its emblem and flag editors again, and
+      PLAYER EDIT (115) and PLAYER CONTRACT (105) still open as on
+      `LMAST-test-launcher2.iso`
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need))
 - [ ] *Short.* Four launcher entries recorded as hanging should be
       black screens that leave on a button (any launcher disc): 3D

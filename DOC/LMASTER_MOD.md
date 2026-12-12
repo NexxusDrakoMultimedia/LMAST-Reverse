@@ -3486,9 +3486,12 @@ tier's Information menu did
   words and the header's padding in `TESTPRG.REL` and
   `CEDITPRG.REL`). IWASAKI TEST is seen in PCSX2 showing the create-a-club
   menu of a new career (Nexxus's report, 2026-12-11); INITIAL PERSONNEL
-  AFFAIRS is not yet seen. The test modules' path loads `yrstprg` in
-  place of `vsprg` (three arguments of `RootLauncherSeq.sqb`), so PLAYER
-  CONTRACT and PLAYER EDIT have their overlay; not yet seen in PCSX2.
+  AFFAIRS is not yet seen. PLAYER CONTRACT and PLAYER EDIT get their
+  overlay, `yrstprg`, which the launcher never loaded: three commands
+  added to `RootLauncherSeq.sqb` load it, in place of `vsprg`, for those
+  two entries only. Loaded for every entry, it opened both (Nexxus's
+  report, 2026-12-13) but left too little memory for CLUB EDIT MENU's
+  emblem and flag editors; the per-entry load is not yet seen.
   Fixing every entry is Nexxus's goal (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 

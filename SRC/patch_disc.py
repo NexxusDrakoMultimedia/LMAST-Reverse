@@ -2666,41 +2666,78 @@ def setup_fix_words(f, img):
     return out
 
 
-# The launcher's L2 path (RootLauncherSeq.sqb, test modules 71-100 on PAL, 70-99 on the
-# Japanese release) loads file resources 0 simprg, 4 ceditprg and 5 vsprg next to 7 testprg,
-# but never 6 yrstprg, so PLAYER CONTRACT (105) and PLAYER EDIT (115), whose setup functions
-# only yrstprg exports, start from a setup slot no overlay filled in, and hang. vsprg holds
-# only modules 58 and 60 (VSModeRegulation, VSModeScheduleTop), no launcher entry, and no
-# overlay imports from it, so the path's Entry, Get and Delete of resource 5 take 6 instead.
-# The commands sit at the same offsets in both releases' scripts.
-LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB",
-                 ((0x328, "4:10"), (0x340, "4:11"), (0x448, "4:12")), 5, 6)
+# The launcher's L2 path (RootLauncherSeq.sqb: every simprg-tab entry, modules 71-129 on PAL,
+# 70-128 on the Japanese release) loads file resources 0 simprg, 4 ceditprg and 5 vsprg next to
+# 7 testprg, but never 6 yrstprg, so PLAYER CONTRACT and PLAYER EDIT, whose setup functions
+# only yrstprg exports, start from a setup slot no overlay filled in, and hang. Loading
+# yrstprg (332 KB) for every entry, in vsprg's (143 KB) place, opened both but cost CLUB EDIT
+# MENU its emblem and flag editors (Nexxus's report, 2026-12-13): the emblem editor needs one
+# big free piece of heap (the skip-tutorial freeze, DOC/LMASTER_MOD.md#test-tools). So the
+# resource is chosen by the entry: three commands before the vsprg load set m3[3] to 5, then
+# to 6 when m4[1] (the entry's slot in the module table, module = 71 + m4[1]; 70 + m4[1] on
+# the Japanese release) is 34 (PLAYER CONTRACT) or 44 (PLAYER EDIT), the same slots on both
+# releases; the Entry, Get and Delete of resource 5 read m3[3]. m3[3] is free in the script.
+# The script grows by 0x78 bytes and stays in its sector.
+LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB", (0x328, 0x340, 0x448), 5, 6, (34, 44))
+SQ_REG3, SQ_REG4, SQ_IMM, SQ_RSRC = 3, 4, 0, 7       # argument types: m3[], m4[], a number, k
 
 
-def launcher_yrst_jobs(f, img):
-    """(jobs, notes) that make the launcher's L2 path load yrstprg in place of vsprg."""
+def launcher_script(data):
+    """RootLauncherSeq.sqb with the L2 path loading yrstprg for PLAYER CONTRACT and PLAYER
+    EDIT and vsprg for the rest (LAUNCHER_YRST); the bytes as they are when it already does."""
     import sqb
-    path, cmds, old, new_id = LAUNCHER_YRST
-    e = img.entry(path)
-    data = read_at(f, img, e.path, 0, e.size)
-    held = [sqb.command_at(data, off) for off, _ in cmds]
-    for (off, spec), (name, args) in zip(cmds, held):
-        if len(args) != 2 or args[1][1] not in (old, new_id):
-            raise ValueError("%s 0x%x holds %s %r, expected resource %d or %d"
-                             % (path, off, name, args, old, new_id))
-    if all(args[1][1] == new_id for _, args in held):
-        return [], ["note: %s already loads resource %d (yrstprg)" % (path, new_id)]
-    new, _ = sqb.set_commands(data, [(off, spec, {1: new_id}) for off, spec in cmds])
-    return [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, i),
-                "--launcher: the test modules' path loads yrstprg (resource 6), not vsprg (5), "
-                "for PLAYER CONTRACT and PLAYER EDIT")
-            for i, (a, b) in enumerate(zip(data, new)) if a != b], []
+    path, offs, old, new_id, slots = LAUNCHER_YRST
+    cmdset, result = sqb.fit(data)
+    if cmdset is None or len(result) != 1:
+        raise ValueError("%s: not a single-script file" % path)
+    table_off, cmds = result[0]
+    if any(c.name == "Set" and c.args == [(SQ_REG3, 3), (SQ_RSRC, old)] for c in cmds):
+        return data                     # already chooses the resource (the commands moved)
+    at = {c.pos: c for c in cmds}
+    held = [at.get(o) for o in offs]
+    if any(c is None or len(c.args) != 2 for c in held):
+        raise ValueError("%s: no FileRsrc commands at 0x%s" % (path, ", 0x".join("%x" % o for o in offs)))
+    if any(c.args[1] != (SQ_RSRC, old) for c in held):
+        raise ValueError("%s: the L2 path doesn't load resource %d as retail does" % (path, old))
+    names = {name: (tab, i) for tab, rows in sqb.SETS[cmdset].items()
+             for i, (name, _) in enumerate(rows)}
+    def cmd(name, *args):
+        tab, i = names[name]
+        return sqb.Command(0, tab, i, name, list(args))
+    out = []
+    for c in cmds:
+        if c.pos == offs[0]:
+            out.append(cmd("Set", (SQ_REG3, 3), (SQ_RSRC, old)))
+            out += [cmd("SetIfRange", (SQ_REG3, 3), (SQ_REG4, 1), (SQ_IMM, s), (SQ_IMM, s),
+                        (SQ_RSRC, new_id)) for s in slots]
+        if c.pos in offs:
+            c = sqb.Command(c.pos, c.table, c.cmd, c.name, [c.args[0], (SQ_REG3, 3)])
+        out.append(c)
+    script = sqb.encode(out)
+    _, problems = sqb.check(sqb.decode(script, cmdset))
+    if problems:
+        raise ValueError("%s: the new script breaks: %s" % (path, "; ".join(problems)))
+    doff, size = struct.unpack_from("<II", data, table_off + 4)
+    begin = table_off + doff
+    new = bytearray(data[:begin] + script + data[begin + size:])
+    struct.pack_into("<I", new, table_off + 8, len(script))
+    if struct.unpack_from("<I", data, 0xC)[0] == len(data):      # TBB1: the file's size
+        struct.pack_into("<I", new, 0xC, len(new))
+    return bytes(new)
+
+
+def file_launcher(f, img, dat):
+    """[(target, data)] for --mod launcher: RootLauncherSeq.sqb (launcher_script)."""
+    path = LAUNCHER_YRST[0]
+    data = read_file(f, img, path)[1]
+    new = launcher_script(data)
+    return [] if new == data else [(path, new)]
 
 
 def plan_launcher(f, img):
     """Jobs for --launcher. A script that already holds the new command is
-    left alone. The test modules' path loads yrstprg for PLAYER CONTRACT and
-    PLAYER EDIT (LAUNCHER_YRST). On a whole disc image CSE TEST is fixed too
+    left alone. Its script file, RootLauncherSeq.sqb, comes whole from
+    file_launcher. On a whole disc image CSE TEST is fixed too
     (CSE_TEST_WORDS), and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS get a
     working setup (setup_fix_words)."""
     import sqb
@@ -2717,8 +2754,6 @@ def plan_launcher(f, img):
         jobs = [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, offset),
                     "--launcher: %s -> %s, boot into the developer launcher" % (held, name))
                 for i, (a, b) in enumerate(zip(data, new)) if a != b]
-    more, more_notes = launcher_yrst_jobs(f, img)
-    jobs, notes = jobs + more, notes + more_notes
     if img.kind != "disc image":
         return jobs, notes + ["note: --launcher: CSE TEST's fix needs the whole disc image"]
     more, more_notes = word_jobs(f, img, "launcher", [
@@ -9449,7 +9484,8 @@ SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
-                "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges}
+                "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges,
+                "launcher": file_launcher}
 SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors",
                  "modern-badges")
 # Switches whose plan writes no bytes (their files are all whole files above).
