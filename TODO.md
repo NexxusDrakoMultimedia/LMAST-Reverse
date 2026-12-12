@@ -583,7 +583,10 @@ are menu and data problems; the match bugs come after them.
       choice, 2026-12-13) and SPRITE TEST lists a
       folder on the developers' PC
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
-      Left: the other 11, and whether GAME INCOME can be given a
+      PLAYER CONTRACT and PLAYER EDIT lacked their overlay, which
+      `--mod launcher` now loads (to test,
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need)).
+      Left: the other 9, and whether GAME INCOME can be given a
       match. Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu

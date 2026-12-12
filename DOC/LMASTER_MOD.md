@@ -3486,8 +3486,10 @@ tier's Information menu did
   words and the header's padding in `TESTPRG.REL` and
   `CEDITPRG.REL`). IWASAKI TEST is seen in PCSX2 showing the create-a-club
   menu of a new career (Nexxus's report, 2026-12-11); INITIAL PERSONNEL
-  AFFAIRS is not yet seen. Fixing every entry is Nexxus's goal
-  (2026-12-11). Details:
+  AFFAIRS is not yet seen. The test modules' path loads `yrstprg` in
+  place of `vsprg` (three arguments of `RootLauncherSeq.sqb`), so PLAYER
+  CONTRACT and PLAYER EDIT have their overlay; not yet seen in PCSX2.
+  Fixing every entry is Nexxus's goal (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
 
 ## Planned

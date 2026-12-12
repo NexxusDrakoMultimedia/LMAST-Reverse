@@ -762,7 +762,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 101 | SPRITE TEST | hangs: it lists the folder `host0:./Data/Test3D` on the developers' PC ([below](#empty-tests-that-wait-for-a-button)) |
 | 102, 103 | TACTICS, TRAINING | menu tests |
 | 104 | CHARACTER VIEWER | **works.** A standing player (training kit) over the training ground, with the debug menu SET / PUSH / BLEND (a motion, e.g. `mendan_Asit_ang_001.snm`), LINK TIME, DO-LINK, DO-BLEND, DO-MIRROR, DO-REVERSE and CHARACTER (Player), and `Play = NULL`, `Play List Num = 0`. Setting CHARACTER to null shows a column of garbled Japanese and `(null)` entries. The motion names are in `DAT/TEST3D/VIEWERPLAYERMOTION.PAC` |
-| 105 | PLAYER CONTRACT | hangs |
+| 105 | PLAYER CONTRACT | hangs: its overlay, `YRSTPRG`, is never loaded ([below](#the-overlay-the-player-entries-need)) |
 | 106, 107 | NEWS VIEWER, ACROBATA VIEWER | NEWS VIEWER is a newspaper menu test. ACROBATA VIEWER shows a 3D club house room and does nothing else (Nexxus's report) |
 | 108 | MEMORYCARD UTILITY | hangs |
 | 109 | MAIL VIEWER | the e-mail menu test |
@@ -771,7 +771,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 112 | SPONSOR | a sponsor menu test |
 | 113 | CSE TEST 2 | a separate news viewer |
 | 114 | HAYASI TEST | hangs |
-| 115 | PLAYER EDIT | hangs. In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
+| 115 | PLAYER EDIT | hangs: its overlay, `YRSTPRG`, is never loaded ([below](#the-overlay-the-player-entries-need)). In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
 | 116 | BG LIGHT TEST | not recorded |
 | 117 | TICKET SET TEST | shows a block of text |
 | 118 | TICKET SET | the mid-year competition ticket-price screen, in a loop |
@@ -852,6 +852,27 @@ PS2 pad's standard order, in which `0x40` is ✕, `0x10` is △ and 4 and
 
 EMBLEM EDIT TEST stays as it is: with nothing to show, a way out would
 only give a black screen to leave (Nexxus's choice, 2026-12-13).
+
+### The overlay the player entries need
+
+PLAYER CONTRACT (105) and PLAYER EDIT (115) are the year start's own
+screens, and their setup functions are in `YRSTPRG.REL` alone. A
+module's setup slot is filled in only when the overlay that exports it
+is loaded ([`SNR2_FORMAT.md`](SNR2_FORMAT.md#which-overlay-the-game-loads)),
+and the launcher's `L2` path never loads it (**confirmed** from
+`RootLauncherSeq.sqb`): it loads file resources 0 (`simprg`), 4
+(`ceditprg`) and 5 (`vsprg`) next to 7 (`testprg`), where the year
+start (`RootYearStartSeq.sqb` `0x0000`) loads 6 (`yrstprg`). So both
+entries start a module with no setup behind it.
+
+`vsprg` holds only modules 58 and 60 (VS mode), which no launcher entry
+starts, and no overlay imports anything from it or from `yrstprg`
+(each exports only its module setups). So `--mod launcher` makes the
+`L2` path load resource 6 in place of 5: argument 1 of
+`FileRsrc.Entry` (`0x0328`), `FileRsrc.Get` (`0x0340`) and
+`FileRsrc.Delete` (`0x0448`). The commands are at the same offsets in
+both releases' scripts. Whether `yrstprg` (332 KB) fits in memory next
+to `ceditprg`, where `vsprg` (143 KB) did, is not yet seen in the game.
 
 SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its
 first step (`Exec_Init`, `TESTPRG.REL 0xdb08`) lists the folder

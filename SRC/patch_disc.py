@@ -2666,11 +2666,43 @@ def setup_fix_words(f, img):
     return out
 
 
+# The launcher's L2 path (RootLauncherSeq.sqb, test modules 71-100 on PAL, 70-99 on the
+# Japanese release) loads file resources 0 simprg, 4 ceditprg and 5 vsprg next to 7 testprg,
+# but never 6 yrstprg, so PLAYER CONTRACT (105) and PLAYER EDIT (115), whose setup functions
+# only yrstprg exports, start from a setup slot no overlay filled in, and hang. vsprg holds
+# only modules 58 and 60 (VSModeRegulation, VSModeScheduleTop), no launcher entry, and no
+# overlay imports from it, so the path's Entry, Get and Delete of resource 5 take 6 instead.
+# The commands sit at the same offsets in both releases' scripts.
+LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB",
+                 ((0x328, "4:10"), (0x340, "4:11"), (0x448, "4:12")), 5, 6)
+
+
+def launcher_yrst_jobs(f, img):
+    """(jobs, notes) that make the launcher's L2 path load yrstprg in place of vsprg."""
+    import sqb
+    path, cmds, old, new_id = LAUNCHER_YRST
+    e = img.entry(path)
+    data = read_at(f, img, e.path, 0, e.size)
+    held = [sqb.command_at(data, off) for off, _ in cmds]
+    for (off, spec), (name, args) in zip(cmds, held):
+        if len(args) != 2 or args[1][1] not in (old, new_id):
+            raise ValueError("%s 0x%x holds %s %r, expected resource %d or %d"
+                             % (path, off, name, args, old, new_id))
+    if all(args[1][1] == new_id for _, args in held):
+        return [], ["note: %s already loads resource %d (yrstprg)" % (path, new_id)]
+    new, _ = sqb.set_commands(data, [(off, spec, {1: new_id}) for off, spec in cmds])
+    return [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, i),
+                "--launcher: the test modules' path loads yrstprg (resource 6), not vsprg (5), "
+                "for PLAYER CONTRACT and PLAYER EDIT")
+            for i, (a, b) in enumerate(zip(data, new)) if a != b], []
+
+
 def plan_launcher(f, img):
     """Jobs for --launcher. A script that already holds the new command is
-    left alone. On a whole disc image CSE TEST is fixed too (CSE_TEST_WORDS), and
-    IWASAKI TEST and INITIAL PERSONNEL AFFAIRS get a working setup
-    (setup_fix_words)."""
+    left alone. The test modules' path loads yrstprg for PLAYER CONTRACT and
+    PLAYER EDIT (LAUNCHER_YRST). On a whole disc image CSE TEST is fixed too
+    (CSE_TEST_WORDS), and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS get a
+    working setup (setup_fix_words)."""
     import sqb
     path, offset, old, spec = LAUNCHER
     e = img.entry(path)
@@ -2685,6 +2717,8 @@ def plan_launcher(f, img):
         jobs = [Job(e.path, i, new[i:i + 1], "%s 0x%x" % (path, offset),
                     "--launcher: %s -> %s, boot into the developer launcher" % (held, name))
                 for i, (a, b) in enumerate(zip(data, new)) if a != b]
+    more, more_notes = launcher_yrst_jobs(f, img)
+    jobs, notes = jobs + more, notes + more_notes
     if img.kind != "disc image":
         return jobs, notes + ["note: --launcher: CSE TEST's fix needs the whole disc image"]
     more, more_notes = word_jobs(f, img, "launcher", [
@@ -9347,9 +9381,10 @@ SWITCHES = (
      "Intro: the screens before the title name the LMASTER Mod, carry the Acknowledgement of "
      "Country, queer by design, the disclaimer and the credits (PAL and Japanese release; "
      "needs --font <file> and the NDM logo of --logos)"),
-    ("launcher", plan_launcher, [LAUNCHER[0], TESTPRG_FILE, DISC + "DLL/CEDITPRG.REL"],
+    ("launcher", plan_launcher, [LAUNCHER[0], LAUNCHER_YRST[0], TESTPRG_FILE, DISC + "DLL/CEDITPRG.REL"],
      "Debug menu: boot into the developers' launcher of test modules and viewers; its CSE TEST "
-     "shows the credits roll and no longer waits for the French Club Cup"),
+     "shows the credits roll and no longer waits for the French Club Cup, and PLAYER CONTRACT "
+     "and PLAYER EDIT get their overlay"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "
