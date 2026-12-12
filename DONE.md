@@ -839,6 +839,25 @@ You can build the mod in three editions from named switches
       The katakana real names are labelled a preview until a reader of
       Japanese checks them
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
+- [x] The `balance` switches sorted into ones that only even out the
+      retail game, ones that make it harder and ones that change it
+      both ways (Nexxus's choices, 2026-12-13). `start-bottom` and
+      `top-flight-floor` left `balance` for a new group, `even-balance`,
+      in full and max. The whole shuffle of the sponsor offers split
+      from `sponsor-offers` as `sponsor-shuffle`, in a new group,
+      `sponsor-variety`, in classic, full and max, since it only
+      changes which retail sponsors come up; the band from your world
+      rank stays in `balance`
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
+- [x] `--mod legend-accents` (classic and up, in `players`, 2026-12-13;
+      Nexxus's request): a legend's name matches whatever case its
+      accented letters are typed in. The legend check lower-cases only
+      A–Z (`ChangeSmallLetter`); one word of `YRSTPRG.REL` now calls a
+      routine that folds the keyboard's 21 accented capitals too.
+      Checked by emulation (`legendmatch.py selftest`); PAL only, as the
+      Japanese release matches names in kana
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legend-names-with-accents))
 
 ## The end point
 

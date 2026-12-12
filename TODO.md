@@ -52,18 +52,14 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: which `balance` switches are mild enough for
-   full** (Nexxus, 2026-12-11): sort the group into switches that only
-   even out the retail game and ones that make it harder, for Nexxus
-   to choose ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: how the player editor's items work**: what the
+3. **The LMASTER Mod: how the player editor's items work**: what the
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
-5. **The end point: the Japanese overlays in Ghidra**: open the
+4. **The end point: the Japanese overlays in Ghidra**: open the
    Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
    names, so the Japanese code can be read the same way as PAL's
    ([the task](#the-end-point)).
-6. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+5. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
@@ -377,13 +373,6 @@ released only once the PAL version is stable, the reverse engineering is
 complete ([the end point](#the-end-point)) and no more features are to
 be added (Nexxus's choices, 2026-12-11).
 
-- [ ] **distribute** Which `balance` switches are mild enough for
-      LMASTER full (Nexxus, 2026-12-11: "we should consider the more
-      easier balancing tweaks joining full"). Go through the group's
-      switches ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels))
-      and sort them into ones that only even out the retail game (such
-      as `top-flight-floor` or `fresh-clubs`) and ones that make it
-      harder; Nexxus decides which move, perhaps as a group of their own
 - [ ] **understand** How the player editor's items work (Nexxus's
       idea, 2026-12-05): what the rest of each item's 144 bytes in
       `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and

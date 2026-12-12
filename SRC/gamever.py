@@ -151,6 +151,7 @@ ADDRESSES = (
     ("patch_disc", "SPONSOR_ROUND_SUP_BACK", "SIMPRG.REL", 0x10),
     ("patch_disc", "SPONSOR_ERA_CODE", "SIMPRG.REL", 0x10),
     ("patch_disc", "SPONSOR_OFFERS_CODE", "SIMPRG.REL", 0x10),
+    ("patch_disc", "LEGEND_FOLD_HOOK", "YRSTPRG.REL", 0x10),
     ("patch_disc", "OFFER_RAND", "exe", 0x40),
     ("patch_disc", "WORLD_STANDING_CODE", "exe", 0x10),
     ("patch_disc", "MY_TEAM_DATA", "exe", 0x40),

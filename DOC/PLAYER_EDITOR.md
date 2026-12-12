@@ -288,7 +288,11 @@ The names are messages 2000:9000 + row, 9100 + row and 9200 + row in
 changes them (`LEGEND_FIXES` in `patch_disc.py`, through `mbb.py`).
 A new name must be lower case (the typed name is lower-cased before
 the compare), at most 19 characters, with no stray space, and must not
-match an earlier string, since the first match wins.
+match an earlier string, since the first match wins. A name with an
+accented letter matches only when that letter is typed small, unless
+the disc has `--mod legend-accents`, which folds the keyboard's
+accented capitals too
+([`LMASTER_MOD.md`](LMASTER_MOD.md#legend-names-with-accents)).
 
 No edit to a template has been seen in the game yet.
 

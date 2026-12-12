@@ -370,7 +370,7 @@ results go into
       the rival's "World-class" or better text on its Information
       screen should stay
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far))
-- [ ] `--mod top-flight-floor` (max, `balance`): after a season's end,
+- [ ] `--mod top-flight-floor` (full and max, `even-balance`): after a season's end,
       the clubs promoted to a first division should stay nearer their
       division's level. Just after a year end, a first division's
       bottom clubs should show a higher standing on their Information
@@ -753,8 +753,15 @@ never with `--skip-tutorial`, which skips the opening playoffs
       note your club's world position (World Ranking screen) and the
       sponsors offered: `python SRC/sponsoroffers.py bands` gives the
       band for that position, and a higher band should bring more of
-      the dearer sponsors, sub-sponsors as well. Over a few offers, the
-      same sponsors should not keep coming back in the same order
+      the dearer sponsors, sub-sponsors as well
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
+- [ ] The whole shuffle of the sponsor offers (`--mod sponsor-shuffle`,
+      in the `sponsor-variety` group, LMASTER classic and up; build a
+      classic or max test disc). Over a few offers, main and sub alike,
+      the same sponsors should not keep coming back in the same order,
+      as they do on the retail disc. On a classic disc, a career saved
+      after taking one of the offered sponsors should load and play on
+      the retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] Your world rank in place of your status (`--mod world-standing`,
       in the balance group, max only; build a max test disc
@@ -836,6 +843,15 @@ never with `--skip-tutorial`, which skips the opening playoffs
       matches no legend too, and see that he comes in as before. Say
       which player you loaded and what his page showed
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players))
+- [ ] Legend names in any case (`--mod legend-accents`, in the
+      `players` group, LMASTER classic and up). No retail legend's
+      name has an accent, so for now check that nothing broke: in
+      Player Edit, build a player named "BECKENBAUER" (capitals,
+      Germany, a defender) and one named "beckenbauer"; both should
+      come out as the legend. Once a community legend with an accent
+      is on a disc (Luís A. Cardoso, row 78), build him typed "Luís
+      A. Cardoso" and again "LUÍS A. CARDOSO": both should match
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legend-names-with-accents))
 - [ ] Computer clubs' sponsors, suppliers and the unlicensed kits
       (the sponsors part of `--mod club-kits`, the disc is `LMAST-test-sponsors4.iso`,
       built 2026-11-10; PCSX2 treats it as a new game, with its own

@@ -11,8 +11,9 @@ doc keeps the reasoning and the checks still open. Nexxus asked for an edition t
 backwards compatible with original, but adds more than just bugfixes
 and cut content" (2026-12-05). It is to be a subset of LMASTER full,
 not of max (Nexxus's choice, 2026-12-05), so the difficulty groups
-`harder-economy` and `balance` (with `start-bottom`, in `balance`
-since 2026-12-05) are out of it.
+`harder-economy` and `balance` are out of it, and so is
+`even-balance` (`start-bottom` and `top-flight-floor`, full's since
+2026-12-13, Nexxus's choice).
 
 This doc works out what "save-safe both ways" means for this game,
 sorts every switch of `python SRC/patch_disc.py switches` by it, and
@@ -108,6 +109,8 @@ then on.
 | `eras` | club-eras | both ways, probably | the manager is worked out at each lookup from the season and the code segment's tables; nothing new is stored, and era 0 is the retail manager. A save moved between discs shows that disc's manager for the season. Open: whether block 2 keeps a copy of the manager the game built ([Still unknown](#still-unknown)) |
 | `eras` | club-kits | both ways | kits, sponsors and suppliers of computer clubs are worked out in `pwkTeam_GetUnif` from the season and disc data; your club and the rival keep the game's own sponsorship ([`LMASTER_MOD.md`](LMASTER_MOD.md#random-sponsors)). The club-creation presets only change the kit you start with, saved in the retail fields with retail values |
 | `eras` | sponsor-eras | both ways | a sponsor's operation rating is rewritten in the copy `plSponsor_GetDb` makes each time the game reads a record, from the season and the code segment; the sponsor table and the save are untouched, so a save moved between discs shows that disc's ratings for the season ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-eras)) |
+| `sponsor-variety` | sponsor-shuffle | both ways | code that shuffles the offer list whole before the draw (`SIMPRG.REL 0x1689a8`); the sponsors offered are the retail ones, picked by the retail conditions, and nothing new is stored ([`LMASTER_MOD.md`](LMASTER_MOD.md#sponsor-offers)). Split from `sponsor-offers` for classic on 2026-12-13 (Nexxus's choice) |
+| `players` | legend-accents | both ways | code in the legend check only: it changes which typed name makes a legend, and stores nothing ([`LMASTER_MOD.md`](LMASTER_MOD.md#legend-names-with-accents)). Added 2026-12-13 |
 | `players` | player-editor | both ways, to check | the edit player is built in the game's own editor and saved in the same fields a Virtua Pro Football import fills (block 1, [`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); the call name is an index into the commentator's list. Not yet seen: such a player on the retail disc |
 | `saves` | mod-saves | neither (by design) | it moves the folders, which is its purpose |
 
@@ -121,8 +124,8 @@ Three store values the retail screens don't allow, so they are one way
 at best: `wider-tickets` (ticket prices to £80, retail's plan stops at
 £50), `dearer-ads` (an ad budget to £10M, retail's stops at £5M) and
 `transfer-fees` (fees to £250M, retail's cap is £120M). `start-bottom`
-(in `balance`) only sets the starting world ranking of a new
-career, a value in range. `sponsor-offers`, `world-standing` and
+(in `even-balance` since 2026-12-13, full and max) only sets the
+starting world ranking of a new career, a value in range. `sponsor-offers`, `world-standing` and
 `transfer-stars` (in `balance` too, Nexxus's choice, 2026-12-11, to put them in the balance group) store
 nothing of their own.
 
@@ -147,6 +150,7 @@ player can tell which disc made a save.
 | `stadiums` | split | real-grounds, sponsor-boards in; special-stadium out (below) |
 | `graphics` | yes | realism, modern-font, wide-money |
 | `eras` | yes | club-eras, club-kits, sponsor-eras |
+| `sponsor-variety` | yes | sponsor-shuffle (added 2026-12-13) |
 | `players` | yes | player-editor |
 | `full-fixes` | no | salesman-coach (fails the rule, [below](#lite-under-the-new-rule)) |
 | `leagues` | no | third-tier, league-balance, national-cups |

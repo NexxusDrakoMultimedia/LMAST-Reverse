@@ -332,6 +332,8 @@ def checks():
         ("sponsoreras_selftest", ["sponsoreras.py", "selftest", "DAT"], ["DAT", "ISO/DLL/SIMPRG.REL"]),
         ("sponsoroffers_info", ["sponsoroffers.py", "info", "ISO"], ["ISO/DLL/SIMPRG.REL"]),
         ("sponsoroffers_selftest", ["sponsoroffers.py", "selftest"], []),
+        ("legendmatch_info", ["legendmatch.py", "info", "ISO"], ["ISO/DLL/YRSTPRG.REL"]),
+        ("legendmatch_selftest", ["legendmatch.py", "selftest"], []),
         ("worldstanding_info", ["worldstanding.py", "info", "ISO"], ["ISO/DLL/SIMPRG.REL"]),
         ("worldstanding_selftest", ["worldstanding.py", "selftest"], []),
         ("worldstanding_positions", ["worldstanding.py", "positions"], []),

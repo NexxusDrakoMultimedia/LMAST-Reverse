@@ -164,8 +164,8 @@ four editions:
 | Edition | What it is |
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
-| `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras` and `players`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
-| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves` and `easter-eggs` |
+| `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras`, `players` and `sponsor-variety`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
+| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves`, `easter-eggs` and `even-balance` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 
 LMASTER max is the hard edition, made to punish mistakes: money is
@@ -190,11 +190,13 @@ Each group holds the switches of one feature:
 | `stadium-capacity` | full | the Special stadium holds 100,000, not 110,000 |
 | `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text and the position badges in Roboto Condensed (with the player's main position in detail on his page), and up to 12 digits of money |
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
-| `players` | classic | at the year start the game offers to make an edit player in its own editor, as the Japanese release does, whatever VPF Import is set to (answering No to loading a Virtua Pro Football player builds one from scratch); and a loaded Virtua Pro Football player whose name, nation and position match a legend's becomes that legend |
+| `players` | classic | at the year start the game offers to make an edit player in its own editor, as the Japanese release does, whatever VPF Import is set to (answering No to loading a Virtua Pro Football player builds one from scratch); a loaded Virtua Pro Football player whose name, nation and position match a legend's becomes that legend; and a legend's name matches whatever case its accented letters are typed in |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
+| `even-balance` | full | a new club starting last in the world ranking, and first divisions whose weakest clubs keep a higher club rank, so promoted clubs go straight back down less often ([details](DOC/LMASTER_MOD.md#improvements)) |
+| `sponsor-variety` | classic | the sponsors offered to you drawn from a list shuffled whole, so the same ones don't come up again and again (`sponsor-shuffle`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
 | `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania ([details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
-| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, a new club starting last in the world ranking, first divisions whose weakest clubs keep a higher club rank, players who can grow to their full ability (with the top clubs keeping up), and your world rank deciding the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
+| `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, players who can grow to their full ability (with the top clubs keeping up), and your world rank deciding the size of the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 | `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
 

@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Nexxus Drako Multimedia
 """Sponsor offers: the checks behind `patch_disc.py --mod sponsor-offers`
-(LMASTER max, the balance group), for Let's Make a Soccer
+(LMASTER max, the balance group) and `--mod sponsor-shuffle` (LMASTER
+classic and up, the sponsor-variety group), for Let's Make a Soccer
 Team! (PS2). Nexxus's plan "A + C", and choice that the sub-sponsors take
-the same band, 2026-12-11 (DOC/LMASTER_MOD.md#sponsor-offers).
+the same band, 2026-12-11; the shuffle split off as a switch of its own,
+2026-12-13 (DOC/LMASTER_MOD.md#sponsor-offers).
 
 When the game draws the sponsors it offers you (pwkSponsor_UpdateStatus,
 SIMPRG.REL 0x16af40), it:
@@ -16,14 +18,14 @@ SIMPRG.REL 0x16af40), it:
            $a0, element size $a1, count $a2), then fills the offers from
            its front
 
-The switch sets the band from your club's world ranking position once it
+sponsor-offers sets the band from your club's world ranking position once it
 has one (PlTeamData +0x41fc, 1 = best, 0 before the first ranking):
 
   band = 8 - (position - 1) * 8 / ranked      (ranked: 441, 459 with the third tier)
 
 eight equal slices, 8 at the top. Before the first ranking the band comes
 from your status, as in the retail game, and the sponsors' own conditions
-always read your status. The shuffle becomes a whole one (Fisher-Yates,
+always read your status. With sponsor-shuffle the shuffle becomes a whole one (Fisher-Yates,
 through the game's fcEuroRand_Get0toI and g_paramSeed) for the three calls
 with 4-byte elements, the offer draw's; the fourth call (0x16c4dc, 2-byte
 elements, a competition's broadcast sponsors) keeps the retail shuffle.
@@ -31,7 +33,7 @@ elements, a competition's broadcast sponsors) keeps the retail shuffle.
 Usage:
     python sponsoroffers.py info     <ISO dir> [retail ISO dir]   # the thresholds, the shuffle's callers, the hooks; !! on a problem
     python sponsoroffers.py bands    [ranked]      # which positions take which band (441 by default)
-    python sponsoroffers.py selftest               # run the switch's machine code against band() and shuffle()
+    python sponsoroffers.py selftest               # run both switches' machine code against band() and shuffle()
 
 <ISO dir> is ISO/ (or ISO_JP/: the addresses are found through gamever.py).
 To read a built disc, extract it (extract_disc.py extract <disc> <dir>) and
@@ -117,14 +119,17 @@ def cmd_info(iso, retail=None):
         bad += 1
         print("  !! %d calls, not %d" % (len(found), len(CALLERS)))
     head = shuffle_at
-    retail_words = (pd.sltiu(pd.V1, pd.S1, 9),) + pd.SHUFFLE_HEAD
-    patched = (pd.jal(pd.OFFER_BAND), pd.j(pd.OFFER_SHUFFLE), pd.NOP)
-    held = (word(clamp), word(head), word(head + 4))
-    state = {retail_words: "retail", patched: "sponsor-offers"}.get(held)
-    if state is None:
-        bad += 1
-    print("hooks at 0x%x, 0x%x: %s" % (clamp, head, state or "%08x %08x %08x  !! neither retail nor "
-                                       "sponsor-offers" % held))
+    # sponsor-offers writes the band's hook, sponsor-shuffle the shuffle's (split 2026-12-13).
+    for at_, held, retail_words, patched, name in (
+            (clamp, (word(clamp),), (pd.sltiu(pd.V1, pd.S1, 9),), (pd.jal(pd.OFFER_BAND),),
+             "sponsor-offers"),
+            (head, (word(head), word(head + 4)), pd.SHUFFLE_HEAD, (pd.j(pd.OFFER_SHUFFLE), pd.NOP),
+             "sponsor-shuffle")):
+        state = {retail_words: "retail", patched: name}.get(held)
+        if state is None:
+            bad += 1
+        print("the %s hook at 0x%x: %s" % (name, at_, state or "%s  !! neither retail nor %s"
+                                         % (" ".join("%08x" % w for w in held), name)))
     return 1 if bad else 0
 
 

@@ -54,12 +54,14 @@ feature and belongs in one switch.
 | `stadium-capacity` (title "Stadium capacity") | special-stadium ([below](#stadiums)) | – | – | yes | yes |
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
 | `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
-| `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)) | – | yes | yes | yes |
+| `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)), legend-accents ([below](#legend-names-with-accents)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
+| `sponsor-variety` (title "Sponsor variety") | sponsor-shuffle ([below](#sponsor-offers)) | – | yes | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
-| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom ([below](#improvements)), sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), top-flight-floor ([below](#improvements)), full-growth ([below](#improvements)) | – | – | – | yes |
+| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)) | – | – | – | yes |
+| `even-balance` (title "Even balance") | start-bottom, top-flight-floor ([below](#improvements)) | – | – | yes | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
 
@@ -163,16 +165,21 @@ the fixed type: the old or the new behaviour, no corruption
 LMASTER classic (built 2026-12-05, Nexxus's plan) is lite and every
 group of full that keeps a career's save as the retail game has it,
 both ways: the real names, the real grounds and sponsor boards, the
-graphics, the club eras and the edit players, 41 of full's 47
-switches. Its careers stay in the retail folders, and a career moves
-between it and the retail disc either way. The six it leaves out
-change the save's layout or folders, or store what the retail disc
-can't handle: `third-tier`, `league-balance`, `national-cups`,
-`special-stadium` (group `stadium-capacity`), `salesman-coach` and
-`mod-saves` ([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#the-proposed-edition)).
+graphics, the club eras, the edit players and the sponsor shuffle,
+50 of full's 59 switches. Its careers stay in the retail folders, and a
+career moves between it and the retail disc either way. Of the nine it
+leaves out, six change the save's layout or folders, or store what the
+retail disc can't handle: `third-tier`, `league-balance`,
+`national-cups`, `special-stadium` (group `stadium-capacity`),
+`salesman-coach` and `mod-saves`
+([`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#the-proposed-edition)).
+The other three are full's by Nexxus's choice: `nexxus-sponsors`
+(group `easter-eggs`), and `start-bottom` and `top-flight-floor` (group
+`even-balance`, 2026-12-13).
 LMASTER full is classic, the third tier, the balanced league schedules, the
 national cups a turn earlier, the Special stadium at 100,000, the
-special coach's fix and the modded disc's own saves; LMASTER max adds the two
+special coach's fix, the modded disc's own saves, the Nexxus sponsors
+and the two balance switches that only even out the retail game; LMASTER max adds the two
 difficulty groups, `harder-economy` and `balance` (Nexxus's split,
 2026-10-27). Before that date `lmaster-full` held what `lmaster-max`
 holds now, so a test report from before it that names a full disc means
@@ -333,7 +340,11 @@ are separate switches, so the restorations can be used without them
 (LMASTER lite). `league-balance` and `third-tier` are in the `leagues`
 group (LMASTER full and max); `--mod harder-economy` and `--mod balance`
 are the difficulty groups, in max only. `balance` is the switches built
-2026-10-24 to 26 with the values Nexxus chose. The groups' lists are in
+2026-10-24 to 26 with the values Nexxus chose, and the later ones that
+make the game harder or change it both ways. `start-bottom` and
+`top-flight-floor` only even out the retail game, so they left
+`balance` for a group of their own, `even-balance`, in full and max
+(Nexxus's choice, 2026-12-13). The groups' lists are in
 [the switch levels](#the-switch-levels). The third tier, its design and
 the text it rewrites follow the tables.
 
@@ -1621,8 +1632,14 @@ boom and "Bad" in a slump).
 `--mod sponsor-offers` (group `balance`, in LMASTER max, Nexxus's choice, 2026-12-11, to put them in the balance group;
 built 2026-12-11; Nexxus's plan "A + C" and choice that the
 sub-sponsors take the same band, 2026-12-11; `sponsoroffers.py`, with
-`plan_sponsor_offers` in `patch_disc.py`). Two changes to how the game
-picks the sponsors it offers you:
+`plan_sponsor_offers` in `patch_disc.py`) and `--mod sponsor-shuffle`
+(group `sponsor-variety`, in LMASTER classic, full and max;
+`plan_sponsor_shuffle`). Two changes to how the game picks the sponsors
+it offers you. They were one switch until 2026-12-13, when the shuffle
+became a switch of its own so it could go in classic: it only changes
+which retail sponsors come up, so a career's save stays retail both
+ways (Nexxus's choice). The band stays in `balance`, since it makes the
+offers better or worse with your world rank:
 
 - **The band comes from your world rank.** The retail game sizes the
   offer by your status: the more of the 9 status thresholds your status
@@ -1635,7 +1652,7 @@ picks the sponsors it offers you:
   list share the one band, as in the retail game. Before the first
   ranking (position 0), the band comes from your status as before, and
   each sponsor's own conditions still read your status.
-- **The list is shuffled whole.** The retail game shuffles the list
+- **The list is shuffled whole** (`sponsor-shuffle`). The retail game shuffles the list
   the offers are drawn from with 20 random swaps, so most of a long list
   stays in its stored order and the same sponsors come up again and
   again. The switch shuffles the whole list (Fisher–Yates), with the
@@ -2113,7 +2130,7 @@ offset is meant.
 | `+0x510`, `+0x590` | `0xe0510`, `0xe0590` | the tiers, the clubs' tiers and places |
 | `+0x940` | `0xe0940` | the managers' pool (1,371 managers with `tier3-eras`) |
 | `+0x1400` | `0xe1400` | the kit code, 69 words (71 with `kit-standards`), room for 72 |
-| `+0x1520` | `0xe1520` | the offer list's shuffle (`OFFER_SHUFFLE`), 47 words ([`sponsor-offers`](#sponsor-offers)) |
+| `+0x1520` | `0xe1520` | the offer list's shuffle (`OFFER_SHUFFLE`), 47 words ([`sponsor-shuffle`](#sponsor-offers)) |
 | `+0x1600` | `0xe1600` | the standards' code, 92 words (one more word with `--eras-offset` in these two and the managers' code), room for 96 |
 | `+0x1780` | `0xe1780` | the offer band (`OFFER_BAND`), 16 words ([`sponsor-offers`](#sponsor-offers)) |
 | `+0x17c0` | `0xe17c0` | your world ranking position (`WORLD_POS`), 14 words, written by [`sponsor-offers`](#sponsor-offers) and [`world-standing`](#world-standing) alike |
@@ -2133,7 +2150,7 @@ offset is meant.
 | `+0xc620` | `0xec620` | the sponsor logo packs' index tables (`NEXXUS_TABLES`), types 5, 6 and 7, 234 rows of 16 bytes each, at `+0xc620`, `+0xd4c0` and `+0xe360` |
 | `+0xf200` | `0xef200` | the Japanese release's board routine (`NEXXUS_JP_BOARD`), 16 words, which its `GAMEPRG.REL 0x1d250c` calls ([`nexxus-sponsors`](#nexxus-sponsors)); unused on PAL (a discount hook of `nexxus-sponsors` until 2026-12-06) |
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
-| `+0xf300` | `0xef300` | free (the test builds' sponsor starter until 2026-12-11) |
+| `+0xf300` | `0xef300` | the legend check's accented capitals (`LEGEND_FOLD`), 16 words, and their table at `+0xf380` (`LEGEND_FOLD_TABLE`), 44 bytes ([`legend-accents`](#legend-names-with-accents)); the test builds' sponsor starter was here until 2026-12-11 |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
@@ -3346,6 +3363,41 @@ routine; the PAL build writes the two places and keeps the retail
 PCSX2 CRC; applying it again changes nothing. Not yet seen in the game
 ([`TESTING.md`](../TESTING.md#newer-switches)).
 
+### Legend names with accents
+
+`--mod legend-accents` (group `players`, LMASTER classic, full and max;
+built 2026-12-13, Nexxus's request; `legendmatch.py`, with
+`plan_legend_accents` in `patch_disc.py`; PAL release) lets a legend's
+name match whatever case its accented letters are typed in. The legend
+check lower-cases the name typed with `ChangeSmallLetter`, which changes
+only A–Z, so a legend whose name holds an accented letter, such as the
+community legend Luís A. Cardoso
+([`COMMUNITY_LEGENDS.md`](../COMMUNITY_LEGENDS.md)), matched only when
+that letter was typed small
+([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#how-a-name-is-matched)). With
+the switch, "Luís", "LUÍS" and "LuÍs" all match `"luís"`.
+
+One word changes in `YRSTPRG.REL`: `move $s3, $s0` at `0x1ad54`, right
+after the call, becomes a `jal` to a routine in the code segment
+(`LEGEND_FOLD`, `+0xf300`, 16 words). Its table (`+0xf380`, 44 bytes)
+holds the 21 accented capitals of the game's keyboard (Á É Í Ó Ú À È Ì
+Ò Ù Â Ê Î Ô Û Ä Ï Ö Ü Ñ Ç), each with its small letter, as cp850 bytes.
+The routine turns each such capital in the lower-cased name into its
+small letter, then does the `move` it replaced. The jal's delay slot,
+`move $s4, $zero`, still runs, and the kana path's branch to it
+(`0x1ad24`) is unchanged. None of the 42 bytes is one the font draws as
+another character (`fontmod.py`'s `CHARS`). The Japanese release
+matches names in kana, so the switch does nothing there and says so.
+It stores nothing: it changes only which typed name makes a legend, so
+a career's save stays retail both ways.
+
+Checked by emulation (2026-12-13): `legendmatch.py selftest` runs the
+routine over every byte alone, three spellings of Luís A. Cardoso and
+400 random names of the keyboard's letters, 659 names, against the
+retail lower-casing followed by the fold, 0 wrong (a short table and a
+missing `move` are both caught). Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).
+
 ## Combination candidates
 
 `pattern-variants` and `basic-combinations` are the group
@@ -3537,6 +3589,10 @@ python SRC/sponsoreras.py info DAT                 # the sponsors' ratings by er
 python SRC/sponsoreras.py selftest DAT             # the ratings code against the plan, emulated
 python SRC/nexxussponsors.py info DAT              # the Nexxus sponsors' records, words and code
 python SRC/nexxussponsors.py selftest DAT          # their code emulated, their packs and text built
+python SRC/sponsoroffers.py info ISO              # the sponsor-offers and sponsor-shuffle hooks
+python SRC/sponsoroffers.py selftest              # the band and the whole shuffle, emulated
+python SRC/legendmatch.py info ISO                # the legend-accents hook and its folds
+python SRC/legendmatch.py selftest                # the fold against the retail lower-casing, emulated
 python SRC/uniform.py keepers DAT/PLAYER           # the keeper kits of kit-standards, before and after
 python SRC/clubpresets.py check ISO/DLL/CEDITPRG.REL DAT     # the club-creation presets with the standard
 python SRC/clubpresets.py selftest ISO/DLL/CEDITPRG.REL DAT  # patch, decode again, compare

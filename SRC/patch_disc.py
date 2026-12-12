@@ -113,12 +113,14 @@ title-screen (title-banner, credits, intro),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
-pr-costs, camp-costs, tour-costs, fresh-clubs, start-bottom), leagues (league-balance, national-cups,
+pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
+world-standing, transfer-stars, full-growth), even-balance (start-bottom,
+top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
 easter-eggs (nexxus-sponsors),
 graphics (realism, modern-font, modern-badges, wide-money), eras (club-eras, club-kits, sponsor-eras),
-players (player-editor), full-fixes (salesman-coach), and test-tools
+players (player-editor, import-legends, legend-accents), full-fixes (salesman-coach), and test-tools
 (skip-tutorial, launcher) and combination-candidates (pattern-variants,
 basic-combinations), which are in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
@@ -6492,8 +6494,10 @@ def plan_sponsor_eras(f, img, adopted=()):
 
 # sponsor-offers (LMASTER max, the balance group: Nexxus's choice, 2026-12-11, to put them in the balance group; Nexxus's plan "A + C" and
 # choice that the sub-sponsors take the same band, 2026-12-11; sponsoroffers.py,
-# DOC/LMASTER_MOD.md#sponsor-offers). Two changes to how the game draws the sponsors it
-# offers you (pwkSponsor_UpdateStatus, SIMPRG.REL 0x16af40):
+# DOC/LMASTER_MOD.md#sponsor-offers) and sponsor-shuffle (LMASTER classic and up, the
+# sponsor-variety group: split from sponsor-offers on 2026-12-13, Nexxus's choice). Two
+# changes to how the game draws the sponsors it offers you (pwkSponsor_UpdateStatus,
+# SIMPRG.REL 0x16af40), the first sponsor-offers', the second sponsor-shuffle's:
 # - The band. 0x168ea0 counts the status thresholds at 0x1dab78 below your status
 #   (pwkTeam_Status) into $s1, clamps it to 8 at 0x168f18 and picks its row of the main
 #   list's or the sub-sponsors' sizes with it, so both lists share the one band. The
@@ -6594,26 +6598,103 @@ def offer_shuffle_words(build=None, back=None):
 
 
 def plan_sponsor_offers(f, img, adopted=()):
-    """Jobs for --mod sponsor-offers: the code segment, the two routines in it, and the
-    three words of SIMPRG.REL that reach them."""
+    """Jobs for --mod sponsor-offers: the code segment, the band routine and the world
+    position routine in it, and the word of SIMPRG.REL that reaches them."""
     import sponsortiers
+    build = CaveBuild(f, img)
+    ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
+    regions = [(OFFER_BAND, words(*offer_band_words(build.pwork, ranked)), "the offer band from your world rank"),
+               (WORLD_POS, words(*world_pos_words(build.pwork, ranked)), "your world ranking position")]
+    return word_jobs(f, img, "sponsor-offers", list(code_segment_words(f, img)) +
+                     _region_jobs(f, img, regions) + [
+        simprg_word(OFFER_BAND_HOOK, sltiu(V1, S1, 9), jal(OFFER_BAND),
+                    "the offer band: from your world rank once ranked")])
+
+
+def plan_sponsor_shuffle(f, img, adopted=()):
+    """Jobs for --mod sponsor-shuffle: the code segment, the whole shuffle in it, and the two
+    words of SIMPRG.REL that reach it."""
     build = CaveBuild(f, img)
     back = OFFER_SHUFFLE_HOOK + 8 - OFFER_BROADCAST_RET
     if img.port is not None:
         def here(off):
             return img.port.map(NEGO_FILE, off, 4)[1]
         back = here(OFFER_SHUFFLE_HOOK) + 8 - here(OFFER_BROADCAST_RET)
-    ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
-    regions = [(OFFER_SHUFFLE, words(*offer_shuffle_words(build, back)), "the offer list's shuffle"),
-               (OFFER_BAND, words(*offer_band_words(build.pwork, ranked)), "the offer band from your world rank"),
-               (WORLD_POS, words(*world_pos_words(build.pwork, ranked)), "your world ranking position")]
-    return word_jobs(f, img, "sponsor-offers", list(code_segment_words(f, img)) +
+    regions = [(OFFER_SHUFFLE, words(*offer_shuffle_words(build, back)), "the offer list's shuffle")]
+    return word_jobs(f, img, "sponsor-shuffle", list(code_segment_words(f, img)) +
                      _region_jobs(f, img, regions) + [
         simprg_word(OFFER_SHUFFLE_HOOK, SHUFFLE_HEAD[0], j(OFFER_SHUFFLE),
                     "the offer list's shuffle: go to the whole shuffle"),
-        simprg_word(OFFER_SHUFFLE_HOOK + 4, SHUFFLE_HEAD[1], NOP, "its delay slot"),
-        simprg_word(OFFER_BAND_HOOK, sltiu(V1, S1, 9), jal(OFFER_BAND),
-                    "the offer band: from your world rank once ranked")])
+        simprg_word(OFFER_SHUFFLE_HOOK + 4, SHUFFLE_HEAD[1], NOP, "its delay slot")])
+
+
+# legend-accents (LMASTER classic and up, the players group; Nexxus's request, 2026-12-13;
+# legendmatch.py, DOC/PLAYER_EDITOR.md#how-a-name-is-matched). The legend check
+# (YRSTPRG.REL 0x1acd0) lower-cases the name typed with CSE_FONT_UTIL::ChangeSmallLetter
+# (SLES 0x1224a0), which changes only A-Z, before it strcmps it with the legends' strings;
+# so a legend whose string holds an accented letter matched only when that letter was typed
+# small. After the call, `move $s3, $s0` at 0x1ad54 becomes a jal to LEGEND_FOLD (its delay
+# slot, `move $s4, $zero`, still runs, and stays the target of the kana path's branch at
+# 0x1ad24): the routine turns each accented capital of the keyboard in the lower-cased name
+# ($s0) into its small letter, from a table of cp850 pairs, then does the `move` it replaced.
+# Only $t0-$t3 change. The Japanese release matches names in kana (plMisc_HanZenKana), so the
+# switch leaves it alone.
+LEGEND_FOLD_FILE = DISC + "DLL/YRSTPRG.REL"
+LEGEND_FOLD_HOOK = 0x1AD54          # move $s3, $s0, after ChangeSmallLetter
+LEGEND_FOLD_HOOK_OLD = 0x0200982D
+LEGEND_FOLD, LEGEND_FOLD_TABLE = CAVE + 0xF300, CAVE + 0xF380
+LEGEND_ACCENTS = "ÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄÏÖÜÑÇ"   # the keyboard's capitals that have a small letter
+
+
+def legend_fold_table():
+    """The (capital, small) cp850 byte pairs LEGEND_FOLD reads, a 0 after them, padded to words."""
+    out = bytearray()
+    for ch in LEGEND_ACCENTS:
+        out += ch.encode("cp850") + ch.lower().encode("cp850")
+    out += bytes(4 - len(out) % 4)
+    return bytes(out)
+
+
+def legend_fold_words():
+    """The routine at LEGEND_FOLD, as words (legendmatch.cmd_selftest runs them)."""
+    hi = (LEGEND_FOLD_TABLE + 0x8000) >> 16
+    lo = LEGEND_FOLD_TABLE - (hi << 16)
+    out = _asm(LEGEND_FOLD, [
+        addu(T0, S0, ZERO),                                  # the lower-cased name
+        ("label", "next"),
+        lbu(T1, 0, T0), ("beqz", T1, "done"),
+        lui(T2, hi),
+        addiu(T2, T2, lo),
+        ("label", "pair"),
+        lbu(T3, 0, T2), ("beqz", T3, "step"),                # the table's end: no accented capital
+        subu(T3, T3, T1),
+        ("bnez", T3, "pair"), addiu(T2, T2, 2),
+        lbu(T3, -1, T2), sb(T3, 0, T0),                      # its small letter
+        ("label", "step"),
+        ("b", "next"), addiu(T0, T0, 1),
+        ("label", "done"),
+        jr(RA), addu(S3, S0, ZERO)])                         # the move the jal replaced (a 32-bit pointer)
+    if LEGEND_FOLD + 4 * len(out) > LEGEND_FOLD_TABLE:
+        raise ValueError("legend-accents' routine outgrows its space")
+    if LEGEND_FOLD_TABLE + len(legend_fold_table()) > CAVE + CAVE_SIZE:
+        raise ValueError("legend-accents' table outgrows the code segment")
+    return out
+
+
+def plan_legend_accents(f, img, adopted=()):
+    """Jobs for --mod legend-accents: the code segment, the routine and its table in it, and
+    the word of YRSTPRG.REL that reaches them."""
+    if img.port is not None:
+        return [], ["note: legend-accents: the Japanese release matches a legend's name in "
+                    "kana, not through ChangeSmallLetter; nothing to change"]
+    regions = [(LEGEND_FOLD, words(*legend_fold_words()), "the legend check's accented capitals"),
+               (LEGEND_FOLD_TABLE, legend_fold_table(), "their small letters")]
+    return word_jobs(f, img, "legend-accents", list(code_segment_words(f, img)) +
+                     _region_jobs(f, img, regions) + [
+        (LEGEND_FOLD_FILE, LEGEND_FOLD_HOOK, struct.pack("<I", LEGEND_FOLD_HOOK_OLD),
+         struct.pack("<I", jal(LEGEND_FOLD)),
+         "%s 0x%x (the legend check: accented capitals to small letters)"
+         % (LEGEND_FOLD_FILE, LEGEND_FOLD_HOOK))])
 
 
 # top-flight-floor (LMASTER max, the balance group; Ohayoghurt's idea, Nexxus's choice,
@@ -7107,8 +7188,8 @@ def plan_nexxus_sponsors(f, img, adopted=()):
 # +0x49 and +0x4a the socks) and the numbers' colour (+0x4b, +0x4c), from the table of
 # kiteras.py: 4 bytes a club and variant, the variant (era - 1) mod 6.
 KIT_CAVE, STD_CAVE = CAVE + 0x1400, CAVE + 0x1600        # the kit code, the standards' code
-# sponsor-offers' two routines use the ends of the kit code's and the standards' code's 0x200
-# bytes (2026-12-11), so those two may grow to 0x120 and 0x180 bytes.
+# sponsor-shuffle's routine and sponsor-offers' band use the ends of the kit code's and the
+# standards' code's 0x200 bytes (2026-12-11), so those two may grow to 0x120 and 0x180 bytes.
 OFFER_SHUFFLE, OFFER_BAND = CAVE + 0x1520, CAVE + 0x1780
 # The world ranking position routine that sponsor-offers and world-standing share follows the
 # band's 16 words; world-standing's other two routines use the room after the sponsor tiers'
@@ -9090,6 +9171,9 @@ SWITCHES = (
     ("import-legends", plan_import_legends, [IMPORT_LEGENDS_FILE],
      "Player editor: a Virtua Pro Football player whose name, nation and position "
      "match a legend's becomes that legend, as a player built from scratch does"),
+    ("legend-accents", plan_legend_accents, [LEGEND_FOLD_FILE, SLES_FILE],
+     "Player editor: a legend's name matches whatever case its accented letters are typed in "
+     "(Luís, LUÍS), not only small (PAL release)"),
     ("season-status", plan_season_status, [SLES_FILE],
      "Season tickets: bigger clubs sell more of them, as the status bands intend "
      "(every club over 10,000 status was stuck at the second band)"),
@@ -9149,12 +9233,12 @@ SWITCHES = (
      "Balance: your players can grow to their full ability cap (not 87% of it), a growth "
      "spurt can take them past it, and the top clubs play up to their full strength late on"),
     ("top-flight-floor", plan_top_flight, [RANK_FILE],
-     "Balance: a first division's bottom clubs keep a higher club rank (31-14 in the UEFA ranking's "
+     "Even balance: a first division's bottom clubs keep a higher club rank (31-14 in the UEFA ranking's "
      "top three leagues, 30-13 in the next three), so a promoted club is less likely to go straight back "
-     "down"),
+     "down (LMASTER full and max)"),
     ("start-bottom", plan_start_bottom, [NEGO_FILE],
-     "Balance: a new club starts at the foot of the world ranking (441st, 459th with "
-     "the third tier), then climbs by its points"),
+     "Even balance: a new club starts at the foot of the world ranking (441st, 459th with "
+     "the third tier), then climbs by its points (LMASTER full and max)"),
     ("third-tier", plan_third_tier,
      [SLES_FILE, SAVE_FILE, NEGO_FILE, DISC + "DLL/YRSTPRG.REL", OTEAM_FILE, MES_FILE, RANK_FILE]
      + list(TIER_UID_FILES),
@@ -9219,8 +9303,10 @@ SWITCHES = (
     ("sponsor-offers", plan_sponsor_offers, [NEGO_FILE, SLES_FILE],
      "Balance: once your club has a world ranking position, the sponsors offered to you "
      "(main and sub alike) come from the band of that position, eight equal slices, not from "
-     "your status; and the list they are drawn from is shuffled whole, not by 20 swaps "
-     "(LMASTER max)"),
+     "your status (LMASTER max)"),
+    ("sponsor-shuffle", plan_sponsor_shuffle, [NEGO_FILE, SLES_FILE],
+     "Sponsors: the list the sponsors offered to you are drawn from is shuffled whole, not by "
+     "20 swaps, so the same sponsors don't come up again and again (LMASTER classic, full and max)"),
     ("world-standing", plan_world_standing, [NEGO_FILE, SLES_FILE],
      "Balance: once your club has a world ranking position, it stands in for your status in "
      "the scouts' searches, the Transfer List's band, the players who will join "
@@ -9369,7 +9455,8 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "start-bottom", "sponsor-offers", "world-standing", "transfer-stars", "top-flight-floor", "full-growth")),
+      "sponsor-offers", "world-standing", "transfer-stars", "full-growth")),
+    ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
     ("names", "Real names", ("real-names", "own-stadium")),
@@ -9377,11 +9464,12 @@ GROUPS = (       # (name, title, switches)
     ("stadium-capacity", "Stadium capacity", ("special-stadium",)),
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
-    ("players", "Edit players", ("player-editor", "import-legends")),
+    ("players", "Edit players", ("player-editor", "import-legends", "legend-accents")),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),
     ("saves", "Separate saves", ("mod-saves",)),
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
+    ("sponsor-variety", "Sponsor variety", ("sponsor-shuffle",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
@@ -9397,15 +9485,18 @@ GROUPS = (       # (name, title, switches)
 # later switch that is safe both ways goes in classic by default.
 # LMASTER full adds the leagues
 # (the third tier, which changes the schedules, and the national cups' turns),
-# the Special stadium's capacity, the special coach's fix and its own saves;
+# the Special stadium's capacity, the special coach's fix, its own saves and
+# the even-balance group (the balance switches that only even out the retail
+# game, Nexxus's choice, 2026-12-13);
 # LMASTER max adds the difficulty groups to it (Nexxus's split, 2026-10-27).
 # Full and max save careers under their own letters (SAVE_LETTERS), so neither
 # mixes with the retail game's.
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
-CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players")
+CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players",
+                               "sponsor-variety")
 FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves",
-                                "easter-eggs")
+                                "easter-eggs", "even-balance")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),
