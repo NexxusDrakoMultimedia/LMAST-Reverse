@@ -830,6 +830,15 @@ You can build the mod in three editions from named switches
       the top clubs' match strength rises late in a career to keep up.
       Built on both releases with the rest of max; not yet seen in the
       game ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [x] The Japanese editions in LMASTER-Mod (Nexxus's choice,
+      2026-12-10): LMASTER 0.9.0 (2026-12-12) ships lite, classic, full
+      and max for the Japanese disc beside the PAL ones, built from
+      LMAST-Reverse `cf4c73c`. The release tooling builds and checks
+      both discs' patches, the Japanese ones go in the release's `Japan`
+      folder, and the README and `TESTING.md` cover the Japanese disc.
+      The katakana real names are labelled a preview until a reader of
+      Japanese checks them
+      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 
 ## The end point
 

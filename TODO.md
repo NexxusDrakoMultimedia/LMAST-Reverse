@@ -38,18 +38,12 @@ What to work on next, most valuable first. Checks in the game are not
 tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
-1. **The LMASTER Mod: the Japanese editions in LMASTER-Mod**, for the
-   next LMASTER version (Nexxus's choice, 2026-12-11): the release
-   tooling builds them since 2026-12-11 (LMASTER-Mod `7cbeaf2`), the
-   Japanese patches go in their own `Japan` folder, and the README and
-   `TESTING.md` cover the Japanese disc (`f8c991a`); left is the pin
-   ([the task](#the-lmaster-mod)).
-2. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
+1. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
    goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
    `launcher` switch. The four that go straight back are explained,
    and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed
    ([the task](#the-lmaster-mod)).
-3. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
+2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
    in lite since 0.8.0, are seen in context and don't clash. The static
@@ -58,18 +52,18 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-4. **The LMASTER Mod: which `balance` switches are mild enough for
+3. **The LMASTER Mod: which `balance` switches are mild enough for
    full** (Nexxus, 2026-12-11): sort the group into switches that only
    even out the retail game and ones that make it harder, for Nexxus
    to choose ([the task](#the-lmaster-mod)).
-5. **The LMASTER Mod: how the player editor's items work**: what the
+4. **The LMASTER Mod: how the player editor's items work**: what the
    item and item-set bytes do to a new player, read in Ghidra
    (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
-6. **The end point: the Japanese overlays in Ghidra**: open the
+5. **The end point: the Japanese overlays in Ghidra**: open the
    Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
    names, so the Japanese code can be read the same way as PAL's
    ([the task](#the-end-point)).
-7. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+6. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
@@ -87,7 +81,7 @@ in the same order.
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
 | [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
-| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the Japanese editions in LMASTER-Mod (next version), the developer launcher's entries, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
+| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the developer launcher's entries, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
 ## The starting season
@@ -370,8 +364,8 @@ switch tested in PCSX2 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 
 **Works today:** the four editions build, with the switches grouped as
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels) lists them, and
-most are tested in PCSX2. LMASTER 0.8.0 (2026-12-08) shipped lite,
-classic, full and max. Every switch builds on the Japanese release but
+most are tested in PCSX2. LMASTER 0.9.0 (2026-12-12) shipped lite,
+classic, full and max for both releases. Every switch builds on the Japanese release but
 `import-legends`, which has nothing to change there (no VPF import);
 `modern-font` and `title-banner` draw with a font file (`--font`, and
 on the Japanese release `--font-jp` for `modern-font`'s kana and
@@ -383,29 +377,6 @@ released only once the PAL version is stable, the reverse engineering is
 complete ([the end point](#the-end-point)) and no more features are to
 be added (Nexxus's choices, 2026-12-11).
 
-- [ ] **distribute** The Japanese editions in LMASTER-Mod (Nexxus's
-      choice, 2026-12-10): LMASTER lite, classic, full and max for the
-      Japanese disc (SLPM-66316) beside the PAL ones (not as a preview;
-      `nexxus-sponsors` and `modern-font` work there since 2026-12-11,
-      not yet seen in the game).
-      The katakana real names (`real-names`, Claude's draft, unchecked)
-      go in labelled as a preview in the release notes, until a reader of
-      Japanese checks them (Nexxus's choice, 2026-12-10).
-      Done in LMASTER-Mod `7cbeaf2` (2026-12-11): `release.toml` names
-      the Japanese disc and its Redump hashes, `tools/build_release.py`
-      builds and checks eight patches (the Japanese ones named
-      `-Japan-`, with no widescreen patch, which `PNACH/` doesn't
-      have), and the CHANGELOG, `AGENTS.md`, `CONTRIBUTING.md` and
-      `docs/RELEASING.md` cover both discs; the Japanese Lite and Max
-      were built through it and checked. They ship in the next LMASTER
-      version (Nexxus's choice, 2026-12-11). Since LMASTER-Mod
-      `b3fbc19` the Japanese patches and manifests go in the release's
-      `Japan` folder (Nexxus's choice, 2026-12-11), and since `f8c991a`
-      the README and `TESTING.md` cover the Japanese disc (its checks
-      from this repo at `93757d8`). Left for it: a pin at or after
-      `c6931e8` (the Japanese ports), and `TESTING.md` brought up to
-      the pinned commit
-      ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] **distribute** Which `balance` switches are mild enough for
       LMASTER full (Nexxus, 2026-12-11: "we should consider the more
       easier balancing tweaks joining full"). Go through the group's
