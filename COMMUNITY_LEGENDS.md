@@ -26,13 +26,15 @@ on a disc:
   needs a katakana name too.
 - The position fits the row's template. Positions match by group (GK;
   DF; MF, LWB to OM; FW), so an MF member takes a row whose template
-  plays in midfield: rows 78, 88, 90, 91, 92, 93, 94 or 99.
+  plays in midfield: rows 78, 88, 90, 91, 92, 93, 94 or 99, and a GK
+  one of rows 79 to 82.
 
 ## Members
 
 | Discord name | Legend's name | Strings (surname, full name, third) | Position | Row | Agreed |
 |---|---|---|---|---|---|
 | Cloughie | Luís A. Cardoso | `"cardoso"`, `"luís a. cardoso"`, `"cloughie"` | MF | – | yes, implicitly, by Discord DM (Nexxus's report, 2026-12-13) |
+| Nexxus Drako | Vyktory Drake | `"drake"`, `"vyktory drake"`, `"nexxus drako"` | GK | – | yes (Nexxus's own entry, 2026-12-13) |
 
 Cloughie's full name, Luís Alberto Cardoso, is 20 characters, one over
 the limit, so the legend's full name is Luís A. Cardoso (Nexxus's
