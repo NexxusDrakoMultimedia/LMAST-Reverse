@@ -1071,6 +1071,12 @@ Not a goal of their own: these help every other check
       showed and whether you are back in the launcher. In MEMORYCARD
       UTILITY, ✕ also runs the selected memory-card task, so try it
       with no memory card you care about in the slots
+- [ ] *Short.* GAME and BC TEST (entries 172 and 173) on
+      `LMAST-test-launcher.iso`, which used to hang: each should open VS
+      mode's regulation screen, let you pick two clubs and play the
+      match, then return to the launcher. Say where either stops, and
+      whether the match has sound
+      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries))
 - [ ] *Short.* BOOT CHECK (entry 127) on `LMAST-test-launcher.iso`,
       which now loads its overlay: what it shows, and whether it
       returns to the launcher

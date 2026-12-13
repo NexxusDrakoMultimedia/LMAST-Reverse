@@ -3635,7 +3635,10 @@ tier's Information menu did
   overlay, `yrstprg`, which the launcher never loaded: three commands
   added to `RootLauncherSeq.sqb` load it, in place of `vsprg`, for those
   two entries only. Both open in PCSX2 (Nexxus's report, 2026-12-13).
-  A fourth loads `saveprg` for BOOT CHECK; not yet seen.
+  A fourth loads `saveprg` for BOOT CHECK; not yet seen. GAME and BC
+  TEST, which started the match with nothing set up and hung, run VS
+  mode instead (`RootVsModeSeq.sqb`, after the sound data, SimRoot and
+  the player database the title gives it); not yet seen.
   CLUB EDIT MENU's Emblem and Flag choices open nothing in the
   launcher by design: the career's club-edit script starts those
   screens, and the launcher's doesn't; they are entries 87 and 88.

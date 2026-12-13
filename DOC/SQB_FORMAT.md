@@ -786,7 +786,7 @@ the real game screen, opened on its own with the launcher's new game.
 | 128 | Uniform Viewer | **works.** A player in a club's kit (Birmingham in the screenshot, `NO : 3`, with the Japanese label `オリジナルチーム` "original team" printed as `âIâèâWâiâïâ`ü[âÇ`), with the kit settings: FP/GK, Home/Away, Sleeve and Pants (Short), Front/Back Number Color [FP]/[GK] (OFF, A8), Collar Type [FP]/[GK] (`l_nml_bdy_01_el`, `l_nml_bdy_08_el`), Pants Type (Right), Pants Number Color (13, A8) and CaptainMark Color (3, 0). The screenshot had a texture pack on, so the textures aren't vanilla |
 | 129 | Talk Check | a talk scene with its text garbled (Japanese shown in the European font) |
 | 171 | STADIUM VIEWER MK2 | **works.** A menu (CREATE, BUILD, VISIBLE, DRAW_PRIORITY, NODE_CHECK, CLIP_CHECK, AUDIENCE, PROJECTION, FILTER, COLLISION, SAVE, RESET, EXIT). CREATE sets the build parameters: STADIUM_LEVEL, NATION_ID, STAND_LEVEL, TIME_ID (DAY …), WEATHER_ID (FINE …), SEASON_ID, LANDSCAPE_LEVEL, MONTH_ID, TEAM_COLOR1_16/2_16, HOME/AWAY_TEAMCOLOR, HOME/AWAY_SUPPORTER, CIVILIAN_VISITOR (110000 each by default) and ADVERTISE_INDEX. BUILD then shows the stadium, with crowd and adverts, and lets you move the camera |
-| 172, 173 | GAME, BC TEST | hang: both start the match ([below](#the-match-entries)) |
+| 172, 173 | GAME, BC TEST | hung: both start the match with nothing set up; `--mod launcher` sends them to VS mode, not yet seen ([below](#the-match-entries)) |
 
 ### Why entries go straight back
 
@@ -928,7 +928,9 @@ BOOT CHECK (127) is the same case: its setup is in `SAVEPRG.REL` alone
 both releases. `saveprg` is 482 KB, more than `yrstprg`, so whether it
 fits next to `simprg`, `ceditprg` and `testprg` is not yet seen. The
 script grows from 1,872 to 2,040 bytes, 8 bytes short of its 2,048-byte
-sector, so one more command would need the file to move.
+sector. The match entries' path ([below](#the-match-entries)) takes it
+to 2,616 bytes, two sectors, so `patch` moves the file to the end of
+`DATA.ISO` (as the PAL test disc's build log shows).
 
 ### The match entries
 
@@ -940,7 +942,31 @@ GAME (172) and BC TEST (173) take the launcher's `L3` path, which
 `GAMEPRG.REL 0x1cc148`) is a jump to GAME's (`0x998`), so both start the
 match engine itself. With no fixture, no sides chosen and no player
 database, the match has nothing to play; that this is where they hang
-is **inferred**, not yet traced to the wait.
+is **inferred**, not traced to the wait.
+
+The real match gets those from the scripts before it. **Confirmed**
+from the scripts: the title's VS mode (`RootMainSeq.sqb` `0x04f8`-`0x0540`
+and `0x0b60`) starts SimRoot, reads the player database and runs
+`RootVsModeSeq.sqb` (script 14). That script makes the new game, sets up
+the VS schedule (`Sche.Initialize_VsMode`, `Pwk.VS_Start`), runs the
+regulation and schedule screens, starts the fixture (`Sche.MatchStart`)
+and plays it through `RootMatchSeq.sqb`, which reads the match's pwk
+file and starts module 6, the same match module as GAME. It loads and
+frees `vsprg` and file resource 5 itself. The launcher runs before the
+title loads the sound data (`Snd.RequestSetup 0`, `RootMainSeq.sqb`
+`0x0190`), so the launcher has none.
+
+`--mod launcher` sends GAME and BC TEST down that path. At `L3`, three
+commands set `m3[2]` to 1 when `m4[1]` is 101 or 102 (the gameprg tab's
+slots for 172 and 173 on PAL, 171 and 172 on the Japanese release) and
+branch to a new label, 4. There the script frees `testprg`, loads
+`simprg`, sets up the sound data, starts SimRoot, reads the player
+database, runs `RootVsModeSeq.sqb`, then frees all of it, reloads
+`testprg` and goes back to the menu. Both entries then open VS mode's
+own screens (regulation, sides, schedule) and play a full VS match;
+BC TEST is the same as GAME, since its setup is GAME's. Not yet seen in
+PCSX2. GAME INCOME (110) needs a career match set up, which this path
+does not give, so it still goes straight back.
 
 SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its
 first step (`Exec_Init`, `TESTPRG.REL 0xdb08`) lists the folder

@@ -42,9 +42,10 @@ assumes they are being done.
    goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
    `launcher` switch. The four that go straight back are explained,
    and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed; of the
-   17 that hang, 14 are explained or fixed, leaving GAME and BC TEST;
-   SIDE MENU is left as it is (Nexxus's choice, 2026-12-13)
-   ([the task](#the-lmaster-mod)).
+   17 that hang, every one is explained, and GAME and BC TEST now
+   run VS mode (to test); SIDE MENU is left as it is (Nexxus's choice,
+   2026-12-13) ([the task](#the-lmaster-mod)). What is left is the
+   checks in `TESTING.md`.
 2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -602,11 +603,13 @@ are menu and data problems; the match bugs come after them.
       Five more are real tests that leave on ✕ or △
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
       SIDE MENU, which needs a parent screen, is left as it is
-      (Nexxus's choice, 2026-12-13). Left: GAME and BC TEST,
-      which start a match with nothing set up
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries)); and
-      GAME INCOME, which is given a match only if the fix for GAME or
-      BC TEST gives one it can reuse (Nexxus's choice, 2026-12-13).
+      (Nexxus's choice, 2026-12-13). GAME and BC TEST started a
+      match with nothing set up; `--mod launcher` now runs VS mode for
+      them (to test,
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries)). GAME
+      INCOME was to get a match only if that fix gave one it could
+      reuse (Nexxus's choice, 2026-12-13); it doesn't, since GAME
+      INCOME needs a career match, so it stays as it is.
       Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu

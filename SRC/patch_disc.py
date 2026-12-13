@@ -2683,39 +2683,93 @@ LAUNCHER_YRST = ("SEQ/ROOTLAUNCHERSEQ.SQB", (0x328, 0x340, 0x448), 5,
                  ((34, 6), (44, 6), (56, 3)))   # (slot, resource): yrstprg, yrstprg, saveprg
 SQ_REG3, SQ_REG4, SQ_IMM, SQ_RSRC = 3, 4, 0, 7       # argument types: m3[], m4[], a number, k
 
+# GAME and BC TEST (the gameprg tab's slots 101 and 102: modules 172 and 173 on PAL, 171 and
+# 172 on the Japanese release) take the launcher's L3 path, which frees the player database,
+# loads gameprg and starts the match module straight away. Their setup is the match's own
+# (172 and 6 both export pSetupGameModule, GAMEPRG.REL 0x998; 173's setup jumps to it), and
+# the match needs what RootMatchSeq gives it first: a fixture from the schedule, the sides,
+# the player database and the match's pwk file. Nothing in the launcher's new game makes
+# those, so both hang. The fix sends the two slots down the title screen's VS mode path
+# (RootMainSeq.sqb 0x04f8-0x0540 and L11 at 0x0b60): simprg, the sound data the title loads
+# after the launcher (Snd.RequestSetup 0, a ChangeSoundData request, SLES 0x115968), SimRoot,
+# the player database, then RootVsModeSeq.sqb (script 14), which sets up the regulation and
+# the sides and plays the match through RootMatchSeq. On the way back it frees what it took
+# and reloads testprg for the launcher. The script grows past its sector, so the file is moved
+# (see "Moving files" above). The new label is 4.
+LAUNCHER_MATCH_SLOTS = (101, 102)                   # GAME, BC TEST: m4[1] on the L3 path
+LAUNCHER_MATCH_LABEL = 4
+LAUNCHER_VS_SCRIPT = 14                             # RootVsModeSeq.sqb (SqbFilename.tbb)
+
 
 def launcher_script(data):
     """RootLauncherSeq.sqb with the L2 path loading yrstprg for PLAYER CONTRACT and PLAYER
-    EDIT, saveprg for BOOT CHECK and vsprg for the rest (LAUNCHER_YRST); the bytes as they
-    are when it already chooses the resource."""
+    EDIT, saveprg for BOOT CHECK and vsprg for the rest (LAUNCHER_YRST), and GAME and BC
+    TEST playing a VS mode match (LAUNCHER_MATCH_SLOTS); each change is left as it is when
+    the script already holds it."""
     import sqb
     path, offs, old, slots = LAUNCHER_YRST
     cmdset, result = sqb.fit(data)
     if cmdset is None or len(result) != 1:
         raise ValueError("%s: not a single-script file" % path)
     table_off, cmds = result[0]
-    if any(c.name == "Set" and c.args == [(SQ_REG3, 3), (SQ_RSRC, old)] for c in cmds):
-        return data                     # already chooses the resource (the commands moved)
-    at = {c.pos: c for c in cmds}
-    held = [at.get(o) for o in offs]
-    if any(c is None or len(c.args) != 2 for c in held):
-        raise ValueError("%s: no FileRsrc commands at 0x%s" % (path, ", 0x".join("%x" % o for o in offs)))
-    if any(c.args[1] != (SQ_RSRC, old) for c in held):
-        raise ValueError("%s: the L2 path doesn't load resource %d as retail does" % (path, old))
     names = {name: (tab, i) for tab, rows in sqb.SETS[cmdset].items()
              for i, (name, _) in enumerate(rows)}
     def cmd(name, *args):
         tab, i = names[name]
         return sqb.Command(0, tab, i, name, list(args))
-    out = []
-    for c in cmds:
-        if c.pos == offs[0]:
-            out.append(cmd("Set", (SQ_REG3, 3), (SQ_RSRC, old)))
-            out += [cmd("SetIfRange", (SQ_REG3, 3), (SQ_REG4, 1), (SQ_IMM, s), (SQ_IMM, s),
-                        (SQ_RSRC, rsrc)) for s, rsrc in slots]
-        if c.pos in offs:
-            c = sqb.Command(c.pos, c.table, c.cmd, c.name, [c.args[0], (SQ_REG3, 3)])
-        out.append(c)
+    out = list(cmds)
+    if not any(c.name == "Set" and c.args == [(SQ_REG3, 3), (SQ_RSRC, old)] for c in cmds):
+        at = {c.pos: c for c in cmds}
+        held = [at.get(o) for o in offs]
+        if any(c is None or len(c.args) != 2 for c in held):
+            raise ValueError("%s: no FileRsrc commands at 0x%s" % (path, ", 0x".join("%x" % o for o in offs)))
+        if any(c.args[1] != (SQ_RSRC, old) for c in held):
+            raise ValueError("%s: the L2 path doesn't load resource %d as retail does" % (path, old))
+        out = []
+        for c in cmds:
+            if c.pos == offs[0]:
+                out.append(cmd("Set", (SQ_REG3, 3), (SQ_RSRC, old)))
+                out += [cmd("SetIfRange", (SQ_REG3, 3), (SQ_REG4, 1), (SQ_IMM, s), (SQ_IMM, s),
+                            (SQ_RSRC, rsrc)) for s, rsrc in slots]
+            if c.pos in offs:
+                c = sqb.Command(c.pos, c.table, c.cmd, c.name, [c.args[0], (SQ_REG3, 3)])
+            out.append(c)
+    if not any(c.name == "SeqSub.Create" and c.args[1] == (SQ_RSRC, LAUNCHER_VS_SCRIPT)
+               for c in out):
+        lab = LAUNCHER_MATCH_LABEL
+        if any(c.name == "Label" and c.args[1] == (SQ_IMM, lab) for c in out):
+            raise ValueError("%s: label %d is taken" % (path, lab))
+        l3 = [k for k, c in enumerate(out) if c.name == "Label" and c.args[1] == (SQ_IMM, 3)]
+        if len(l3) != 1:
+            raise ValueError("%s: no single L3 label" % path)
+        lo, hi = LAUNCHER_MATCH_SLOTS
+        out[l3[0] + 1:l3[0] + 1] = [
+            cmd("Set", (SQ_REG3, 2), (SQ_IMM, 0)),
+            cmd("SetIfRange", (SQ_REG3, 2), (SQ_REG4, 1), (SQ_IMM, lo), (SQ_IMM, hi), (SQ_IMM, 1)),
+            cmd("BranchIfNotZero", (SQ_REG3, 0), (SQ_REG3, 2), (SQ_IMM, lab))]
+        out += [
+            cmd("Label", (SQ_REG3, 0), (SQ_IMM, lab)),
+            cmd("FileRsrc.Delete", (SQ_REG3, 0), (SQ_RSRC, 7)),            # testprg
+            cmd("FileRsrc.Entry", (SQ_REG3, 0), (SQ_RSRC, 0)),             # simprg
+            cmd("FileRsrc.Get", (SQ_REG3, 0), (SQ_RSRC, 0)),
+            cmd("Set", (SQ_REG3, 1), (SQ_RSRC, 0)),
+            cmd("Snd.RequestSetup", (SQ_REG3, 0), (SQ_REG3, 1)),
+            cmd("Snd.WaitSetup", (SQ_REG3, 0), (SQ_REG3, 1)),
+            cmd("Module.Start", (SQ_REG3, 0), (SQ_RSRC, 24), (SQ_IMM, 0)),  # SimRoot
+            cmd("Module.Wait", (SQ_REG3, 0), (SQ_RSRC, 24)),
+            cmd("Pwk.BpDataReadFile", (SQ_REG3, 0)),
+            cmd("Pwk.BpDataWaitFile", (SQ_REG3, 0)),
+            cmd("SeqSub.Create", (SQ_REG3, 2), (SQ_RSRC, LAUNCHER_VS_SCRIPT)),
+            cmd("SeqSub.Wait", (SQ_REG4, 1), (SQ_REG3, 2)),
+            cmd("Root9", (SQ_REG3, 0), (SQ_REG3, 2)),
+            cmd("Module.Delete", (SQ_REG3, 0), (SQ_RSRC, 24)),
+            cmd("Pwk.BpDataFreeFile", (SQ_REG3, 0)),
+            cmd("FileRsrc.Delete", (SQ_REG3, 0), (SQ_RSRC, 0)),
+            cmd("FileRsrc.Entry", (SQ_REG3, 0), (SQ_RSRC, 7)),
+            cmd("FileRsrc.Get", (SQ_REG3, 0), (SQ_RSRC, 7)),
+            cmd("BranchIfZero", (SQ_REG3, 0), (SQ_IMM, 0), (SQ_IMM, 0))]  # back to L0
+    if out == list(cmds):
+        return data
     script = sqb.encode(out)
     _, problems = sqb.check(sqb.decode(script, cmdset))
     if problems:
@@ -9789,8 +9843,8 @@ SWITCHES = (
      "needs --font <file> and the NDM logo of --logos)"),
     ("launcher", plan_launcher, [LAUNCHER[0], LAUNCHER_YRST[0], TESTPRG_FILE, DISC + "DLL/CEDITPRG.REL"],
      "Debug menu: boot into the developers' launcher of test modules and viewers; its CSE TEST "
-     "shows the credits roll and no longer waits for the French Club Cup, and PLAYER CONTRACT "
-     "and PLAYER EDIT get their overlay"),
+     "shows the credits roll and no longer waits for the French Club Cup, PLAYER CONTRACT "
+     "and PLAYER EDIT get their overlay, and GAME and BC TEST play a VS mode match"),
     ("mod-saves", plan_mod_saves, [SLES_FILE],
      "Separate saves: careers to BESLES-54151-F (M with a difficulty switch), VS data to "
      "-V, which the original game "
