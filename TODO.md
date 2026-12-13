@@ -42,8 +42,9 @@ assumes they are being done.
    goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
    `launcher` switch. The four that go straight back are explained,
    and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed; of the
-   17 that hang, 14 are explained or fixed, leaving SIDE MENU, GAME and
-   BC TEST ([the task](#the-lmaster-mod)).
+   17 that hang, 14 are explained or fixed, leaving GAME and BC TEST;
+   SIDE MENU is left as it is (Nexxus's choice, 2026-12-13)
+   ([the task](#the-lmaster-mod)).
 2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -347,6 +348,10 @@ releases.
       code in the sister project: how VPF numbers a new edit player, the
       record bytes the import doesn't read, and `file.inf`'s check
       ([`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#still-unknown))
+- [ ] **edit** A warning in the save editor when PCSX2 is running,
+      which lets you carry on (Nexxus's choice, 2026-12-13); on
+      Windows and Linux
+      ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md#still-unknown))
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))
@@ -390,7 +395,9 @@ be added (Nexxus's choices, 2026-12-11).
       nation 0xff, so any nation matches), whose names and templates
       could become community members', which also takes the Tsubasa
       names off the disc. Nexxus picks the members (Nexxus's choice,
-      2026-12-04). Needs each member's consent and a name of at most 19
+      2026-12-04), and the rows left over get fictional names Nexxus
+      writes (Nexxus's choice, 2026-12-13). Needs each member's
+      consent and a name of at most 19
       characters, lower case, in all five languages. The members
       so far are in [`COMMUNITY_LEGENDS.md`](COMMUNITY_LEGENDS.md)
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
@@ -423,15 +430,20 @@ be added (Nexxus's choices, 2026-12-11).
       ([`RAM_CAREER.md`](DOC/RAM_CAREER.md)). First how the Information
       menu adds a page and draws its rows
       (`INFORMATION_MODULE::CInformationModule`, `SIMPRG.REL 0x213a40`,
-      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then which
-      strings and numbers the page shows
+      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then the page's
+      strings. The first version shows your club status, status rank and
+      world rank, and more rows come in a later version; it goes in
+      LMASTER lite, if it stores nothing new in the save (Nexxus's
+      choices, 2026-12-13)
 - [ ] **understand** The readers of your club status that
       `world-standing` leaves alone: the supporters' club
       (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),
       `pwkTeam_GetMyClubRank` (`0x259b60`), `pwkUnkei_GetClubStatus`
       (`0x271bb8`) and `SIMPRG.REL 0x1617b8` and `0x161800`. What each
-      decides, so Nexxus can choose whether it should follow your world
-      rank too ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+      decides. Each is then chosen on its own (Nexxus's choices,
+      2026-12-13): one that changes money or difficulty follows your
+      world rank in the `balance` group (max), and the rest follow it in
+      `world-standing` ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** Which stars become free agents during a career,
       and how often: how a club's player is released into the pool,
       whether ranks 12 to 15 ever are, and whether the Transfer List's
@@ -448,12 +460,15 @@ be added (Nexxus's choices, 2026-12-11).
       emblem is drawn at all. A Uniform Viewer or kit editor check with
       save states
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#the-kit-editors-items-and-their-bytes))
-- [ ] **edit** The keeper kits' variety (open question): 225 of the 228
+- [ ] **edit** The keeper kits' variety: 225 of the 228
       converted keeper kits map to keeper design 35, because the game's
       table (`UNIFORM_GK.TBB`) has 6 colour schemes of one design for the
       outfield designs those clubs get, so there are only 9 different home
-      and 6 different away kits. Other designs would need a roll that
-      overrides the table's choice, which the game never does
+      and 6 different away kits. The variety comes from the colours
+      only: the table's six colour schemes are edited, with no new code
+      (Nexxus's choice, 2026-12-13). Other designs would
+      need a roll that overrides the table's choice, which the game never
+      does, so that is set aside
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
 - [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
       (group `combination-candidates`, in no edition) let 38 of the 49
@@ -475,12 +490,14 @@ be added (Nexxus's choices, 2026-12-11).
       writers it can draw on exist: squads and transfers
       (`initteam.py`), players' abilities (`pbdata.py`), where each club
       starts in the leagues, the schedules (`schedule.py`), sponsors,
-      kits and the economy's switches. Still to decide (Nexxus's
-      choices): whether it is a group of LMASTER switches or a tool of
-      its own, which edition it builds on, which things it randomizes
-      and how far (by tier, by position, fully), and which runs it
-      serves first (a seeded challenge run, or fixed categories such as
-      "win the top division" from a random club). A speedrun category
+      kits and the economy's switches. The design (Nexxus's choices,
+      2026-12-13): a tool of its own, `SRC/randomize.py`, that calls
+      the writers and then `patch_disc.py`, with a tab in `editor.py`
+      (a seed box and a tick box for each part); it builds on LMASTER
+      full; it can randomize everything a writer covers, each part on
+      its own toggle; and it serves seeded challenge runs and fixed
+      categories (such as "win the top division" from a random club)
+      from the start. A speedrun category
       also needs a fixed start (no randomness the runner can reroll) and
       a clear end condition the game shows on screen
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
@@ -490,7 +507,9 @@ be added (Nexxus's choices, 2026-12-11).
       LMASTER lite if they can be (Nexxus's choice, 2026-12-05): lite
       takes restorations of cut content when a career's save stays
       retail both ways, otherwise full. Restoring them needs new
-      triggers in the event system and new English text
+      triggers in the event system and new English text. The derby
+      interviews come first, as a trial, and the other 31 are decided
+      after it (Nexxus's choice, 2026-12-13)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
 
@@ -590,10 +609,13 @@ are menu and data problems; the match bugs come after them.
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need)).
       Five more are real tests that leave on ✕ or △
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
-      Left: SIDE MENU, which needs a parent screen; GAME and BC TEST,
+      SIDE MENU, which needs a parent screen, is left as it is
+      (Nexxus's choice, 2026-12-13). Left: GAME and BC TEST,
       which start a match with nothing set up
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries)); and
-      whether GAME INCOME can be given a match. Nexxus's goal (2026-12-11) is every entry working
+      GAME INCOME, which is given a match only if the fix for GAME or
+      BC TEST gives one it can reuse (Nexxus's choice, 2026-12-13).
+      Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
       works (Nexxus's goal, 2026-12-11). Done: CSE TEST (four words of
@@ -682,10 +704,11 @@ Japanese release as on PAL.
 - [ ] **understand** The overlay loader: where the overlay index comes
       from, and whether anything calls `snDllMove` or `snDllGetFreeMemory`
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#still-unknown))
-- [ ] **understand** Decide whether the match-engine sections of
+- [ ] **understand** Move the match-engine sections of
       [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md) (about 900 lines: player
       parameters, who reads each, kick kinds, tendencies, press and
-      carry) move to a doc of their own, linked from
+      carry) to a doc of their own (Nexxus's choice, 2026-12-13),
+      linked from
       [`GAME_DIR.md`](DOC/GAME_DIR.md). Many links point at their
       anchors (`#the-kick-kinds`, `#the-tendencies`,
-      `#who-reads-each-parameter`), so a split needs them updated
+      `#who-reads-each-parameter`), so the split updates them

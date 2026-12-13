@@ -214,8 +214,9 @@ stages above come first.
   a "share this build" string that rebuilds the identical patch from its
   seed and switches, a randomizer (every squad's players random, and each
   team put at a random place within the leagues, among other choices) and
-  a speedrun variant (shorter seasons, no tutorial, fixed events). Each
-  variant is a set of switches over the data writers.
+  a speedrun variant (shorter seasons, no tutorial, fixed events). The
+  randomizer is a tool of its own over the data writers, with a tab in
+  the editor (Nexxus's choices, 2026-12-13; the task holds them).
 - **Custom leagues from a file.** A league pack (clubs, nation, tier,
   kit era) imported from a CSV, so the community can make fantasy
   leagues or historical seasons without the editor. It builds on

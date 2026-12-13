@@ -36,6 +36,14 @@ on a disc:
 | Cloughie | Luís A. Cardoso | `"cardoso"`, `"luís a. cardoso"`, `"cloughie"` | MF | 78 | yes, implicitly, by Discord DM (Nexxus's report, 2026-12-13) |
 | Nexxus Drako | Vyktory Drake | `"drake"`, `"vyktory drake"`, `"nexxus drako"` | GK | 79 | yes (Nexxus's own entry, 2026-12-13) |
 
+An open call for members is posted on the LMAST Discord (Nexxus's
+report, 2026-12-13). A member's implicit yes, such as a reply by
+Discord DM, is enough (Nexxus's choice, 2026-12-13). The rows no
+member takes by 1.0.0 get fictional, masculine names that Nexxus
+writes from their own characters and the Nexxus Drako universe
+(Nexxus's choice, 2026-12-13), so no *Captain Tsubasa* name
+stays on the disc.
+
 Each member takes the first free row whose template fits their
 position (Nexxus's choice, 2026-12-13): row 78 (Oliver Atton, an OM)
 and row 79 (Benjamin Price, a GK) on the retail disc.

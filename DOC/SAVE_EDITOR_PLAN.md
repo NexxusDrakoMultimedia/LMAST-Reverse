@@ -185,8 +185,8 @@ Decided (Nexxus, 2026-10-09):
 - **A running PCSX2.** PCSX2 may keep a folder card's files open or write
   them back while the game runs. The Club page and
   [`INSTALL.md`](../INSTALL.md#editing-a-save) tell you to close the game
-  first; the editor doesn't detect a running PCSX2, and whether it should
-  warn when the card is in use is undecided.
+  first. The editor is to warn when PCSX2 is running, and let you carry
+  on (Nexxus's choice, 2026-12-13); not built yet.
 - **Japanese saves.** The window opens `BISLPM-66316-` saves since
   2026-11-21: the release comes from the folder's name (`saveedit.RELEASES`),
   the game code from `ISO_JP/` and the names from `DAT_JP/` (the Japanese
