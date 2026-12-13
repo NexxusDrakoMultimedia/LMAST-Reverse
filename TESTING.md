@@ -1007,6 +1007,11 @@ never with `--skip-tutorial`, which skips the opening playoffs
       German (the staff no longer call you "Chef"). Say whether any
       changed line runs past its box
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
+- [ ] The Japanese rival calls you さん (`--mod owner-pronouns` on the
+      Japanese disc). Play until the rival's first letter arrives in
+      your mail (he writes after a winning run or a big signing) and
+      say whether it opens 「やあ<your name>さん。」 instead of くん
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
 
 ### Modern badges
 

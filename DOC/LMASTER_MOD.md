@@ -311,7 +311,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Play styles of an imported Virtua Pro Football player | bug (a compare function that subtracts pointers) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record): the import's qsort compare (`SAVEPRG.REL 0x3df00`) never reads the ratings, so slot t keeps style t when rated 70+, and 18 of the 22 VPF styles never come in; G.Binns, rated 86 in a style that doesn't count, came in with none | `--mod vpf-styles`: the compare's 4 words load both ratings and return b − a through the tail of the executable's `strcmp`, and one more rates style 0 ("none") at 0 in the sorted copy so it never takes a slot ([`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record)) | restored, tested in PCSX2: an edited V. Drake came in with four styles in slots 1–4 where the retail import gives one |
 | The moving advert board (advert slot 4) doesn't show at the last ground | bug (data), in PAL | [`STADIUM_DIR.md`](STADIUM_DIR.md#the-request-in-a-match): the style needs boards 43 and 52 on in the ground's row, and the level-4 rows (ids 96–101, the ones `CONV_INFO_BUILD` reaches; the seventh `ho04a` row, 117, isn't in that table and is left as it is) have them off and the LCD set on | `--mod moving-boards` (lite): bytes 42–69 of those rows made like the level-3 grounds' (plain boards on, LCD set off), so the moving board and the LCD board each change something at every level. Computer clubs' level-4 grounds show the plain boards too. 96 bytes in `BUILD_STADIUM.TBB`, no copies | built 2026-11-10 as `LMAST-test-boards.iso`, not yet tested in PCSX2 (Nexxus's report, 2026-11-10) |
 | Retail text: wrong leagues in two Game Over conditions, the Spanish intro's club count, "AL-Hyde" | broken text, in PAL | [Retail text fixes](#retail-text-fixes) | `--mod retail-text` (lite): the messages' own text in `MES.PAC`, and the name's `STATIONMES` copies | tested in PCSX2 with the real names on `LMAST-test-names.iso` (Nexxus's report, 2026-10-30) |
-| The game calls you, the club owner, he and him | the retail text's choice, in PAL | [Owner pronouns](#owner-pronouns) | `--mod owner-pronouns` (lite): 257 messages in five languages, rewritten from `SRC/owner_text.csv`, in `MES.PAC` and the `PRELOAD` copies of the files that have them (Nexxus's choice, 2026-12-13) | built 2026-12-13; not yet seen in the game ([`TESTING.md`](../TESTING.md#newer-switches)) |
+| The game calls you, the club owner, he and him | the retail text's choice, in PAL | [Owner pronouns](#owner-pronouns) | `--mod owner-pronouns` (lite): 257 messages in five languages, rewritten from `SRC/owner_text.csv`, in `MES.PAC` and the `PRELOAD` copies of the files that have them; on the Japanese release, the rival's five letters call you さん (Nexxus's choices, 2026-12-13) | built 2026-12-13; not yet seen in the game ([`TESTING.md`](../TESTING.md#newer-switches)) |
 | Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (classic, full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`, and Bayern's keeper as Oliver Kahn in the player database (2026-12-03; built and read back on both releases; seen as "Oliver Kahn" on every screen Nexxus looked at, Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05); `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
 | Crest presets 4–11 in three tables | broken data (a missing byte) | [`EMBLEM_DIR.md`](EMBLEM_DIR.md): tables 93, 101, 105 of `EDIT_EMBLEM.TBB` | record 4 rewritten as `04 00`, its accessory and the 8 bytes after the stray `00` (adding the key alone would make it 13 bytes), so every table is 12 whole records; the file keeps its size. `--mod crest-layers` (lite), through `emblem.py fixlayers`; the Japanese file is the same | built and read back on both releases (2026-12-03). Not yet seen in the game ([`TESTING.md`](../TESTING.md#data)) |
 | The rival's manager by style | bug (wrong register), in both releases (Japanese `0x25e8e8`) | [`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#the-rival-club-tables-6-7-and-8): the loop at `0x25e6d0` finds the record for the rival's style, but its load reads record 0, so the rival always gets H.Raphanel (898), never I.Ricardo (1,970), L.Alfano (1,247) or L.Nobili (1,246) | one instruction at `0x25e6d8`: `lw $s3, 8($a0)` (`8c930008`) becomes `lw $s3, 4($v1)` (`8c730004`). The rival's style is already the opposite of yours (`0x5531e0`), so its manager then matches it. `--mod rival-manager` | fixed, tested in PCSX2 (Nexxus's report): in a new Teamwork career in England, the rival SC Dunstable's Information screen showed a different policy area (the big blue area on the right, which follows the manager) from the unpatched game. The game never shows the rival manager's name. The other three styles weren't tried |
@@ -833,10 +833,12 @@ the other characters keep their own words. Built 2026-12-13; not yet
 seen in the game.
 
 Every change is a row of `SRC/owner_text.csv`: the category, the
-message id, the language, the retail text and its replacement. 268 rows
-change 257 messages (13 English, 35 French, 45 German, 139 Italian, 25
-Spanish), so a later switch that lets you choose at the start of a
-career can take the same list as one of its versions.
+message id, the language, the retail text and its replacement. 273 rows
+change 262 messages (13 English, 35 French, 45 German, 139 Italian, 25
+Spanish, and 5 Japanese), so a later switch that lets you choose at the
+start of a career can take the same list as one of its versions. The
+rows of language 0 apply to the Japanese release only, and those of 1-5
+to the PAL release only (the PAL release never shows language 0).
 
 | Language | What the retail text does | What the switch writes |
 |---|---|---|
@@ -855,10 +857,15 @@ English; in the other languages the search covered the nouns and
 adjectives above. The other four languages' rewording is Claude's draft,
 unchecked by a native reader.
 
-The Japanese text is left alone: it calls you さん in dialogue and 氏 in
-the news, both used for anyone, and no 彼 in it stands for you. The
-rival writes to you as くん (563:1076-1080), which a senior uses for a
-junior of either sex; see [Still unknown](#still-unknown).
+The Japanese text calls you さん in dialogue and 氏 in the news, both
+used for anyone, and no 彼 in it stands for you. Only the rival's five
+letters (563:1076-1080) address you as くん, which a senior uses for a
+junior and most often for a boy; the switch makes them さん like the
+rest (Nexxus's choice, 2026-12-13). It changes one byte per letter in
+`MES.PAC` and the same byte in its copy in `PRELOAD/MAIL0.PAC`, since
+くん and さん are the same length. The rival's 君 ("you") and the 君
+after the name of a player who joins the rival's club (35107, 35108)
+are left as they are.
 
 Each row's old text is replaced in every copy of its message, and a row
 that finds neither its old text nor its new one stops the build, so a
@@ -3593,7 +3600,7 @@ Possible, for LMASTER full and max, not started:
 
 ## Still unknown
 
-- Owner pronouns: whether the Japanese rival's くん for you (563:1076-1080) should become さん too; and whether a message names you as a man without your name's variable or a word the searches covered ([Owner pronouns](#owner-pronouns)).
+- Owner pronouns: whether a message names you as a man without your name's variable or a word the searches covered ([Owner pronouns](#owner-pronouns)).
 
 The in-game checks still to make are in each row's status above, and
 [`TESTING.md`](../TESTING.md) and [`TODO.md`](../TODO.md#the-lmaster-mod)

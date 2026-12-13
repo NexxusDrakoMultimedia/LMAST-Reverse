@@ -8352,7 +8352,9 @@ def target_retail_text(file, data):
 # Chef, Signor, Caro, Estimado) and masculine forms that stand for you, reworded
 # without them. Each row's old text is replaced in every copy of its message;
 # a row whose old text is in none and whose new text is in none either is refused.
-# The Japanese text is left alone: it calls you さん or 氏, and the rival くん.
+# The Japanese text calls you さん or 氏, which suit anyone; its language-0 rows
+# turn the rival's くん into さん (563:1076-1080; Nexxus's choice, 2026-12-13) and
+# apply to the Japanese release only, as the PAL release never shows language 0.
 # A file with a PRELOAD copy keeps its size, so the copy takes the same bytes; a
 # new line is no longer than the longest retail line of its file, so it fits the
 # same boxes.
@@ -8360,8 +8362,10 @@ OWNER_TEXT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner
 OWNER_COPIES = {500: "TALK_NORMAL", 501: "TALK_NORMAL", 502: "TALK_NORMAL", 503: "TALK_NORMAL",
                 504: "TALK_NORMAL", 522: "TALK_CONTRACT", 541: "TALK_WITHDRAW", 563: "MAIL",
                 832: "NEWS"}
+OWNER_JP_LANGS = (0,)                               # the Japanese release's text
 OWNER_PACKS = sorted({"PRELOAD/%s%d.PAC" % (base, lang)
-                      for base in OWNER_COPIES.values() for lang in TT_LANGS})
+                      for base in OWNER_COPIES.values() for lang in TT_LANGS}
+                     | {"PRELOAD/MAIL0.PAC"})       # 563_0.mbb's copy, on both releases
 
 
 def owner_text_rows():
@@ -8372,11 +8376,17 @@ def owner_text_rows():
                 for row in csv.DictReader(g)]
 
 
-def fix_owner_text(data):
-    """MES.PAC bytes with the owner's they/them text (owner_text.csv). A row
-    already applied (its new text in place, its old gone) is left; any other
-    row that finds no old text is refused, as is a line longer than its file's
-    longest retail line or a copied file that grows."""
+def owner_langs(japanese):
+    """The owner_text.csv languages a release takes."""
+    return OWNER_JP_LANGS if japanese else TT_LANGS
+
+
+def fix_owner_text(data, japanese=False):
+    """MES.PAC bytes with the owner's they/them text (owner_text.csv), the
+    rows of the release's own languages. A row already applied (its new text
+    in place, its old gone) is left; any other row that finds no old text is
+    refused, as is a line longer than its file's longest retail line or a
+    copied file that grows."""
     import mbb
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -8386,7 +8396,8 @@ def fix_owner_text(data):
         pack = mbb.MesPack(path)
     errors, rows = [], {}
     for cat, rid, lang, old, new in owner_text_rows():
-        rows.setdefault((cat, rid, lang), []).append((old, new))
+        if lang in owner_langs(japanese):
+            rows.setdefault((cat, rid, lang), []).append((old, new))
     widest = {}
     for (cat, rid, lang), edits in sorted(rows.items()):
         if (cat, lang) not in widest:
@@ -8424,9 +8435,9 @@ def fix_owner_text(data):
     return out
 
 
-def target_owner_text(file, data):
+def target_owner_text(file, data, japanese=False):
     """A MES.PAC target with the owner's they/them text in its own bytes."""
-    return fix_owner_text(data) if norm(file) == norm(MES_FILE) else data
+    return fix_owner_text(data, japanese) if norm(file) == norm(MES_FILE) else data
 
 
 # credits (every LMASTER edition, the title-screen group; Nexxus's idea and choices,
@@ -8573,20 +8584,19 @@ def plan_retail_text(f, img, adopted=()):
 def plan_owner_text(f, img, adopted=()):
     """Jobs for --mod owner-pronouns: MES.PAC's changed bytes and the PRELOAD
     copies of the files it changes (or a MES.PAC target, `adopted`, that has them)."""
-    if img.port is not None:
-        return [], ["note: owner-pronouns: the Japanese text calls you さん or 氏 and needs "
-                    "no change; it is left alone"]
+    japanese = img.port is not None
     if norm(MES_FILE) in adopted:
         return [], ["note: owner-pronouns: wrote the owner's text into the target's %s" % MES_FILE]
-    why = "owner-pronouns: the game speaks of you as they/them"
+    why = ("owner-pronouns: the rival calls you さん" if japanese
+           else "owner-pronouns: the game speaks of you as they/them")
     path, data = read_file(f, img, MES_FILE)
-    new = fix_owner_text(data)
+    new = fix_owner_text(data, japanese)
     if new == data:
         return [], ["note: %s already has the owner's they/them text" % MES_FILE]
     jobs = diff_jobs(path, 0, data, new, why)
     old_entries, new_entries = mes_entries(data), mes_entries(new)
     for cat, base in sorted(OWNER_COPIES.items()):
-        for lang in TT_LANGS:
+        for lang in owner_langs(japanese):
             name = "%d_%d.mbb" % (cat, lang)
             (o, size), (n, nsize) = old_entries[name], new_entries[name]
             if data[o:o + size] != new[n:n + nsize]:
@@ -9588,7 +9598,9 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor", "owner-pronouns")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor")
+# Hooks that edit each release's own text, so they take whether the image is Japanese.
+HOOKS_WITH_PORT = ("owner-pronouns",)
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
@@ -10005,6 +10017,8 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
             if file in {norm(p) for p in files}:
                 if name in HOOKS_WITH_OLD:
                     new = hook(file, data, original(img.entry(target).path))
+                elif name in HOOKS_WITH_PORT:
+                    new = hook(file, data, img.port is not None)
                 else:
                     new = hook(file, data)
                 # The write names every switch that changed the file ("--mod third-tier,

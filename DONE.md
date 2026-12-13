@@ -132,7 +132,8 @@ You can change any message in any language.
       [`SEQ_DIR.md`](DOC/SEQ_DIR.md))
 - [x] The game speaks of you, the club owner, as they/them in all five
       European languages: 257 messages from `SRC/owner_text.csv`, in
-      `--mod owner-pronouns`; the Japanese text needed no change
+      `--mod owner-pronouns`; on the Japanese release the rival's five
+      letters call you さん instead of くん
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
 
 ## Graphics and sound

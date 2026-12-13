@@ -144,6 +144,7 @@ own with the switches it needs):
 | `nexxus-sponsors` | ported (2026-12-11), with the same ids 233 and 234 (Nexxus's choice, 2026-12-10): the records, accessors and `SIMPRG.REL` words as PAL's; the names in 10000 only; the logos after the packs' own 233, 231 and 233 entries; the boards at `ADT_TEXCMN` 417 and 418 through a routine the board function (`0x1d2508`) calls; your ground's hook at `0x213e90` ([`LMASTER_MOD.md`](LMASTER_MOD.md#nexxus-sponsors)). Built and read back; `nexxussponsors.py selftest DAT_JP` passes. Not yet seen in the game |
 | `import-legends` | nothing to do: the release has no Virtua Pro Football import ([`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players)) |
 | `retail-text` | nothing done: the fixes are to PAL's text |
+| `owner-pronouns` | the rival's five letters call you さん instead of くん (563:1076-1080, and their copy in `PRELOAD/MAIL0.PAC`; Nexxus's choice, 2026-12-13); the rest of the text already calls you さん or 氏 ([`LMASTER_MOD.md`](LMASTER_MOD.md#owner-pronouns)). Built 2026-12-13; not yet seen in the game |
 | the rest | the same bytes, at other addresses |
 
 Every patched spot's surrounding code (8 words either side, immediates
