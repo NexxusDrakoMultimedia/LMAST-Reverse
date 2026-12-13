@@ -4011,6 +4011,31 @@ def plan_rested_clubs(f, img):
                       "computer players' fatigue at most %d" % cap)])
 
 
+# --- preseason-repeats: a pre-season list without a club twice
+# (DOC/SCHEDULE_FORMAT.md#make_list-9-tables) --------------------------------
+# getList_SRC_KIND_LIST (0x20bb50) fills a list slot by slot with a random
+# club from ranks a-b of another list. ListData::getTeam (0x20ab78) hands out
+# each entry once and, when the range is used up, the list's first club. A
+# slot whose pick is already in the list retries up to 100 times and then
+# keeps the repeat (0x20bc60). The pre-season tables ask the domestic list
+# for ranks up to 37, more than it holds, so its first club came twice.
+# The fix: on the 100th miss, skip the slot (beqz $s4 to the next row, 0x20bcc4,
+# setting $s7, the clubs stored, back in the delay slot); a retry goes on to
+# 0x20bc7c as before (getTeam moves to the next free entry by itself).
+PRESEASON_REPEATS = 0x20BC60
+PRESEASON_REPEATS_OLD = (0x16800006, 0x26100001, 0x8EA20000)   # bnez $s4; addiu $s0; lw $v0
+PRESEASON_REPEATS_NEW = (0x12800018,     # beqz  $s4, 0x20bcc4
+                         0x26D7FFFF,     # addiu $s7, $s6, -1
+                         0x10000004)     # b     0x20bc7c (delay: move $s7, $s6, as before)
+
+
+def plan_preseason_repeats(f, img):
+    """Jobs for --mod preseason-repeats."""
+    return word_jobs(f, img, "preseason-repeats", [
+        sles_word_run(PRESEASON_REPEATS, PRESEASON_REPEATS_OLD, PRESEASON_REPEATS_NEW,
+                      "a list slot with no new club is left out, not filled with a repeat")])
+
+
 def plan_fresh_clubs(f, img):
     """--mod fresh-clubs turns on rested-clubs (SWITCH_IMPLIES), whose plan
     writes the lower cap; it has no words of its own."""
@@ -9384,6 +9409,9 @@ SWITCHES = (
     ("pr-cycle", plan_pr_cycle, [SLES_FILE],
      "PR events: the business cycle changes their chance as its table intends "
      "(an average economy took 10% off every event)"),
+    ("preseason-repeats", plan_preseason_repeats, [SLES_FILE],
+     "Pre-season matches: the list of clubs to play has no club twice "
+     "(a slot with no new club was filled with the list's first club again)"),
     ("rested-clubs", plan_rested_clubs, [SLES_FILE],
      "Fatigue: computer clubs' players tire no more than a squad on auto-rest "
      "(at most 500, as auto-rest level 3; it grew all season, to about 870 by June)"),
@@ -9654,7 +9682,7 @@ GROUPS = (       # (name, title, switches)
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",
      ("season-status", "pr-cycle", "overseas-pop", "cup-last16", "moving-boards",
-      "rested-clubs", "crest-layers", "sponsor-rounding")),
+      "rested-clubs", "crest-layers", "sponsor-rounding", "preseason-repeats")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
       "through-balls", "dribble-touchline", "chase-nearest", "pattern-repeats", "vpf-styles",

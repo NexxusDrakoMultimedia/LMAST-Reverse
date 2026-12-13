@@ -537,6 +537,13 @@ You can build the mod in three editions from named switches
       both releases; its check in the game is in `TESTING.md`
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [x] A club twice in the pre-season list, for Nexxus's report of
+      Hannover 96 twice: the fixed-list source keeps a repeat after 100
+      retries, and the pre-season rows ask for more ranks than the
+      domestic list holds. `--mod preseason-repeats` (lite) leaves such
+      a slot out (3 words). Built and read back on both releases; its
+      check in the game is in `TESTING.md`
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#the-fixed-list-source))
 - [x] The Information screen's Competitions tab (2026-12-03): its menu
       is a fixed table of 9 headings × 6 competition ids in `SIMPRG.REL`
       (`0x213a40`), which holds none of the third tier's 50–55, so the

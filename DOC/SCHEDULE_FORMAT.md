@@ -257,9 +257,50 @@ is filled on first use:
 | `0x03` | u8 | option passed to the source function |
 
 Table 1 is `MAKE_UEFA_LIST` (77 × 4 bytes, `initMakeUefaList`
-`0x20ae48`), table 2 has 4 rows, and tables 3–8 are the fixed lists. The
-source functions (`getList_SRC_KIND_*`, `0x20b4a8`–`0x20bb50`) aren't
+`0x20ae48`), table 2 picks the pre-season list, and tables 3–8 are the
+fixed lists. The UEFA and FIFA sources (`0x20b4a8`, `0x20b848`) aren't
 decoded yet.
+
+**Table 2: the pre-season list (confirmed).** 4 rows of
+`{s16 kind, s16 from}`: (70, 18), (69, 12), (68, 6), (67, 0).
+`getMakeList_Preseason` (`0x20ae88`) takes the first row whose `from` is
+at most its argument (the screen's date step), and the last row
+otherwise. The Schedule screen's **Pre-season match** list
+(`SIMPRG.REL 0xa42d4`) is that kind's list, copied before the lists are
+freed. Kinds 67–70 are 12 clubs each from the fixed lists 5–8 (below).
+
+**The club rank source (confirmed):** `getTeamIdFromRegion` (`0x20b028`)
+takes every club 2–440 of the region once with its rank (`+0xa2`), sorts
+them by it, and with the option drops the clubs of the UEFA lists.
+
+**The domestic source (confirmed):** `getList_SRC_KIND_DOMESTIC`
+(`0x20b968`) takes last season's final tables of the player's nation's
+two divisions (`pwkRec_GetCompePastRecord`, 32 places each), drops clubs
+1 and 2 (yours and the rival) and, with the option, the clubs of the
+nation's UEFA list, and keeps the rest in table order. Kind 66 is this
+list, 37 places; with Germany's 36 clubs less those three groups it
+holds about 28.
+
+### The fixed list source
+
+`getList_SRC_KIND_LIST` (`0x20bb50`, **confirmed**) fills a list from
+the rows of a fixed list, `{u8 kind, u8 first, u8 last, u8 0}`: a random
+club from ranks `first`–`last` of that kind's list. `ListData::getTeam`
+(`0x20ab78`) clamps both ranks to the list's end, hands each entry out
+once (a flag per entry), moves on to the next free entry, and when the
+range is used up returns the list's first club. A club already in the
+list is retried with the next rank, up to 100 times; after that the
+retail code keeps the repeat (`0x20bc60`).
+
+The pre-season rows ask the domestic list for ranks up to 37, more than
+it holds (list 5: ranks 1–37, 11–37 and six times 21–37; lists 6–8
+similar), so the late slots use up the range and the list's first club
+comes twice. Seen in the game: Hannover 96 twice, places 7 and 8 of a
+2006-07 pre-season list (Nexxus's report, 2026-12-13, save state read
+back: the list in RAM holds team 98 twice). `--mod preseason-repeats`
+leaves such a slot out ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
+Kinds 64 and 65 use the same source with one rank from a different
+nation's list per row, so they can't repeat a club.
 
 ## `SCHEDULE_COMPETITION.PAC` entry
 
@@ -837,7 +878,8 @@ nation's lower cup by its tier's clubs
   of a team-entry header.
 - In `PeriodName.tbb`: which messages the name ids pick, the regulation
   flag that chooses row A or B, and what the caller passes as the round
-  index; and the `make_list` source functions and tables 1–8. (The
+  index; and the `make_list` UEFA and FIFA sources, tables 1, 3 and
+  4, and what date step the pre-season screen passes. (The
   `savectrl` values are the save pools' types,
   [`UID_LIMITS.md`](UID_LIMITS.md#the-save-pools).)
 - Which code greys an Information-menu entry, and when the game unloads

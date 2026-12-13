@@ -428,6 +428,13 @@ results go into
       report, 2026-12-05)
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
+- [ ] *Short.* `--mod preseason-repeats` (lite): no club twice in the
+      pre-season list. Boot the disc fresh (a save state brings back
+      the old code), load a career save from the end of a season, and
+      open Schedule, then Pre-season match, at the start of the next
+      season, a few times over a few weeks. No club should show twice;
+      a list may now hold 11 clubs instead of 12
+      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#the-fixed-list-source))
 - [ ] `--mod salesman-coach` (full and max) in a career from season 8,
       where the special training coach visits: hire him, check that his
       "worked wonders" follow-up comes and the "has waned" message 8
