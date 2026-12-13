@@ -54,15 +54,11 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The end point: the Japanese overlays in Ghidra**: open the
-   Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
-   names, so the Japanese code can be read the same way as PAL's
-   ([the task](#the-end-point)).
-4. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+3. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
-5. **The end point: `EDIT_PLAYER.TBB` tables 29 to 31**: the last
+4. **The end point: `EDIT_PLAYER.TBB` tables 29 to 31**: the last
    untraced tables of the player editor, the position aptitude blend
    (`YRSTPRG.REL 0x1cde8`) and the hexagon graph's data
    (`0x13a98`, `0x13ce8`) ([the task](#the-end-point)).
@@ -630,12 +626,6 @@ and the Japanese release is extracted and read by the same tools through
 has no effect on the game, on both releases, and the editors work on the
 Japanese release as on PAL.
 
-- [ ] **read** Check the Japanese overlays in Ghidra: `snr2.py ghidra`
-      writes all ten without error and applies every relocation (the
-      `jp_snr2_ghidra_gameprg` check), but only the PAL `GAMEPRG.REL` has
-      been opened in Ghidra. Open the Japanese one, check that its
-      imports and `fb::` methods get their names, and note any
-      difference in [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)
 - [ ] **understand** `EDIT_PLAYER.TBB` tables 29 to 31, the last of
       the player editor's tables not traced: table 29 (8 × 10), read
       by the position aptitude blend `YRSTPRG.REL 0x1cde8`, and

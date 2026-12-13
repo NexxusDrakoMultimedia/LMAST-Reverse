@@ -963,6 +963,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       is shown as that function's, not the symbol below it, so the
       `mDifficulty` reader comes out as the unnamed 0x24b1e8
       ([`README.md`](README.md#tools))
+- [x] The Japanese `GAMEPRG.REL` in Ghidra (2026-12-13): every
+      import, label and method of `snr2.py ghidra`'s table gets its
+      name, the 1,232 `fb::` functions as on PAL, so the Japanese
+      code reads the same way. The two overlays' imports differ in
+      eight PAL names and two Japanese ones
+      ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
 
 ## Tests in PCSX2
 

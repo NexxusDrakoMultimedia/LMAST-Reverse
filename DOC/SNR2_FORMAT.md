@@ -382,7 +382,9 @@ ghidra-emotionengine-reloaded 2.1.39 is the tested pair:
 `analyzeHeadless` (`analyzeHeadless.bat` on Windows) is in the
 `support` folder of the Ghidra install. Put that folder on your PATH, or
 type the full path to it in the command below. The tools never run
-Ghidra themselves and hold no install path.
+Ghidra themselves and hold no install path. On Windows the
+`.bat` splits `-scriptPath` at a `;`, so give it one folder: copy any
+script of your own next to `ApplySnr2.java`.
 
 ```bash
 python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51
@@ -390,6 +392,38 @@ analyzeHeadless <project dir> <project> -import out/GAMEPRG.img \
     -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default \
     -scriptPath SRC/ghidra -preScript ApplySnr2.java out/GAMEPRG.tsv
 ```
+
+**The Japanese release** (2026-12-13, **empirical**). For the Japanese
+`GAMEPRG.REL` the export applies 9,483 external relocations and names
+1,128 imports, 413 labels and 5,080 methods. Every import resolves to
+an address in `SLPM_663.16`, and the labels and methods have the same
+names as PAL's. The imports differ in eight PAL names and two Japanese
+ones:
+
+- Two are the same function with one argument fewer:
+  `GetString__3MsgQ23Msg5eTYPEUi` (PAL's ends `Uib`, with a `bool`)
+  and `ConvertHanToZen__Q24font13CFont_fc_euroPcPCc` (PAL's ends
+  `PcPCci`, with an `int`).
+- `SetGameScore__Q25Param8PlGiTaskii` and `setHeapSwitch__7CLoaderb`
+  are imported by PAL's overlay only; the Japanese executable has
+  neither.
+- `nnSetProjectionPXPlusPS2` and `scene_draw__Q25SCENE13CCameraMotion`
+  are in both executables, but only PAL's overlay imports them.
+- `g_matchPlaySpeedLevel` and `_11FC_EURO_PAD$eKEY_ANY` are data
+  imported by PAL's overlay only. `sles_disasm.py syms` lists
+  functions, so whether the Japanese executable defines them is not
+  checked.
+
+Both were imported into Ghidra 12.2 and analysed (Claude's run,
+2026-12-13). `ApplySnr2.java` applied every name on both, none
+skipped, and the two read the same way:
+
+| | PAL | Japanese |
+|---|---|---|
+| Functions after analysis | 12,618 | 12,597 |
+| Of them with Ghidra's default name (`FUN_`) | 8,981 | 8,966 |
+| Functions named in `fb::` | 1,232 | 1,232 |
+| Imports called, and the calls to them | 838 of 1,134, 4,490 calls | 834 of 1,128, 4,449 calls |
 
 Leave out `-noanalysis` to let Ghidra analyse (the functions the script
 creates seed it), or add it to name only. Keep the project outside the
@@ -410,6 +444,7 @@ python SRC/snr2.py dis    ISO/DLL/GAMEPRG.REL 9bd0 30 --sles ISO/SLES_541.51
 python SRC/snr2.py classes ISO/DLL/GAMEPRG.REL Intention           # classes, vtables, methods
 python SRC/snr2.py callers ISO/DLL/GAMEPRG.REL 9bdb8 fb            # each call, its $a1, the fb:: class
 python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51   # image and names for Ghidra
+python SRC/snr2.py ghidra ISO_JP/DLL/GAMEPRG.REL out_jp --sles ISO_JP/SLPM_663.16   # the same for the Japanese release
 python SRC/sles_disasm.py ISO/SLES_541.51 relocs pSetup            # the module setup functions and their overlays
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 10babc 20           # the overlay-table lookup
 ```
