@@ -104,6 +104,7 @@ python SRC/<tool>.py roundtrip DAT                          # a writer: re-encod
 python SRC/sles_disasm.py ISO/SLES_541.51 syms <text>       # find a symbol by name
 python SRC/sles_disasm.py ISO/SLES_541.51 dis <symbol>      # disassemble matching functions
 python SRC/sles_disasm.py ISO/SLES_541.51 addr <hex address> [n]
+python SRC/sles_disasm.py ISO/SLES_541.51 callers <symbol or hex address>  # who calls it, executable and overlays
 # an overlay
 python SRC/snr2.py dis ISO/DLL/<X>.REL <hex address> <n> --sles ISO/SLES_541.51
 # what references an address or symbol in an overlay

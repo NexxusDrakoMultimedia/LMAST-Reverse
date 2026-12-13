@@ -932,6 +932,13 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       usage, as the other tools do (`combiwatch.py` exited 0 with no
       arguments, `ramcheck.py` 2), and their usage text opens with
       `Usage` like the rest
+- [x] `sles_disasm.py callers` (Nexxus's request, 2026-12-11): every
+      jal and j to a function of the executable, every lui pair that
+      loads its address, the data words that hold it, and the overlays'
+      relocations to its name. A site past an unnamed function's start
+      is shown as that function's, not the symbol below it, so the
+      `mDifficulty` reader comes out as the unnamed 0x24b1e8
+      ([`README.md`](README.md#tools))
 
 ## Tests in PCSX2
 

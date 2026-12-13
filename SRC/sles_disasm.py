@@ -27,6 +27,16 @@ Usage:
     python sles_disasm.py <SLES_541.51> addr   <hex_addr> [n]    # disassemble n instructions at address
     python sles_disasm.py <SLES_541.51> relocs [substring ...]   # sites patched to overlay imports
     python sles_disasm.py <SLES_541.51> fields [substring ...]   # the developers' field names
+    python sles_disasm.py <SLES_541.51> callers <name | hex_addr> ...  # every call and reference
+
+`callers` lists, for a function in .text, every jal and j to it, every
+lui/addiu (or ori) pair that loads its address, every data word that
+holds it, and every relocation to its name in the overlays (the DLL/
+folder beside the executable). Each site in the executable is named by
+the function it sits in. A function starts at a symbol, a jal target or
+a prologue (addiu $sp, $sp, -n), so a site past an unnamed start is
+shown as "unnamed <start>", not as the symbol below it. A name given
+exactly is that symbol; otherwise every symbol containing the text.
 
 `fields` lists the field table of the developers' structure editor
 (PwkEdit): each member's offset, original name, size, range and count,
@@ -305,6 +315,160 @@ class Disassembler:
             print(self._fmt(i))
 
 
+OP_J, OP_JAL, OP_ADDIU, OP_ORI, OP_LUI = 0x02, 0x03, 0x09, 0x0D, 0x0F
+PAIR_REACH = 8                      # instructions after a lui to look for its low half
+
+
+class Callers:
+    """Every reference in the executable to an address in its .text: the
+    jal and j that reach it, the lui/addiu (or ori) pairs that load it (a
+    callback or task function), and the data words that hold it (vtables,
+    jump and function tables).
+
+    Each site is named by the function it sits in. Functions start at a
+    recovered symbol, a jal target or a stack-frame prologue (addiu $sp,
+    $sp, -n), and a site belongs to the nearest start at or below it. A
+    site whose nearest start is not a symbol is in an unnamed function,
+    so it is never given the name of a symbol further down: that is what
+    gave 0x24b3b8 the wrong reader before (DOC/PBDATA_FORMAT.md#a-computer-clubs-players-in-a-match)."""
+
+    def __init__(self, elf, syms):
+        self.elf, self.syms = elf, syms
+        self.tx_lo, tx_size = elf.sections[".text"]
+        self.tx_hi = self.tx_lo + tx_size
+        o = elf.v2f(self.tx_lo)
+        self.words = struct.unpack_from("<%dI" % (tx_size // 4), elf.data, o)
+        self.name = {}
+        for n, a in sorted(syms.items()):
+            self.name.setdefault(a, n)
+        self.jumps = {}                 # site -> (mnemonic, target)
+        starts = set(self.name)
+        for k, w in enumerate(self.words):
+            pc = self.tx_lo + 4 * k
+            op = w >> 26
+            if op in (OP_J, OP_JAL):
+                t = ((pc + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2)
+                self.jumps[pc] = ("jal" if op == OP_JAL else "j", t)
+                if op == OP_JAL and self.tx_lo <= t < self.tx_hi:
+                    starts.add(t)
+            elif w >> 16 == 0x27BD and w & 0x8000:
+                starts.add(pc)          # addiu $sp, $sp, -n
+        self.starts = sorted(starts)
+
+    def where(self, site):
+        """'name+0x10', or 'unnamed 0x24b1e8 (after name+0x2a0)'."""
+        i = bisect.bisect_right(self.starts, site) - 1
+        if i < 0:
+            return "before .text's first function"
+        f = self.starts[i]
+        if f in self.name:
+            return self.name[f] + ("+%#x" % (site - f) if site != f else "")
+        named = [a for a in self.starts[:i] if a in self.name]
+        after = " (after %s+%#x)" % (self.name[named[-1]], f - named[-1]) if named else ""
+        return "unnamed %#x+%#x%s" % (f, site - f, after)
+
+    def loads(self, addr):
+        """Sites of a lui whose register gets addr from the next addiu or ori."""
+        hi, lo = addr >> 16, addr & 0xFFFF
+        out = []
+        for k, w in enumerate(self.words):
+            if w >> 26 != OP_LUI:
+                continue
+            reg, imm = (w >> 16) & 0x1F, w & 0xFFFF
+            if imm not in (hi, (hi + 1) & 0xFFFF):
+                continue
+            for n in self.words[k + 1:k + 1 + PAIR_REACH]:
+                op, rs, rt = n >> 26, (n >> 21) & 0x1F, (n >> 16) & 0x1F
+                if op in (OP_ADDIU, OP_ORI) and rs == reg:
+                    low = n & 0xFFFF
+                    v = (imm << 16) + (low - 0x10000 if op == OP_ADDIU and low & 0x8000 else low)
+                    if v & 0xFFFFFFFF == addr:
+                        out.append(self.tx_lo + 4 * k)
+                    break
+                if op == OP_LUI and rt == reg:
+                    break
+        return out
+
+    def pointers(self, addr):
+        """(address, section) of every aligned word outside .text equal to
+        addr, but the export table's own entries {name, addr, hash}."""
+        d, out = self.elf.data, []
+        names = {n for n, a2 in self.syms.items() if a2 == addr}
+        sn_lo, sn_size = self.elf.sections[".sndata"]
+        key = struct.pack("<I", addr)
+        for va, off, size in self.elf.segments:
+            o = d.find(key, off, off + size)
+            while o >= 0:
+                a = o - off + va
+                export = (sn_lo <= a < sn_lo + sn_size and o >= 4
+                          and self.elf.cstr(struct.unpack_from("<I", d, o - 4)[0]) in names)
+                if (o - off) % 4 == 0 and not self.tx_lo <= a < self.tx_hi and not export:
+                    sec = next((n for n, (s, z) in self.elf.sections.items()
+                                if n and s <= a < s + z), "?")
+                    out.append((a, sec))
+                o = d.find(key, o + 1, off + size)
+        return out
+
+    def refs(self, addr):
+        """[(site, kind, where)] for addr in the executable, in address order."""
+        out = [(s, m, self.where(s)) for s, (m, t) in self.jumps.items() if t == addr]
+        out += [(s, "lui", self.where(s)) for s in self.loads(addr)]
+        out += [(a, "word", sec) for a, sec in self.pointers(addr)]
+        return sorted(out)
+
+
+def overlay_refs(dll_dir, name):
+    """[(file, site, type, function start)] of every overlay relocation to
+    the imported symbol `name` (DLL/*.REL); the function start is the
+    nearest jal target or prologue at or below the site, as in Callers."""
+    import glob
+    import snr2
+    out = []
+    for path in sorted(glob.glob(os.path.join(dll_dir, "*.REL"))):
+        m = snr2.Snr2(path)
+        idx = {i for i, s in enumerate(m.syms) if s[0] == name and s[3] == snr2.SYM_IMPORT}
+        if not idx:
+            continue
+        tg, kinds = m.targets(), dict(m.local)
+        starts = {t for s, t in tg.items() if kinds.get(s) == snr2.L_J26}
+        starts |= {o for o in range(0, m.h["name_off"] - 3, 4)
+                   if m.word(o) >> 16 == 0x27BD and m.word(o) & 0x8000}
+        starts = sorted(starts)
+        for site, t, s, _ in m.ext:
+            if s in idx:
+                i = bisect.bisect_right(starts, site) - 1
+                out.append((os.path.basename(path), site, snr2.R_NAMES.get(t, t),
+                            starts[i] if i >= 0 else None))
+    return out
+
+
+def cmd_callers(path, elf, syms, args):
+    """Every reference to each target: a hex address, an exact symbol name,
+    or else every symbol containing the text."""
+    c = Callers(elf, syms)
+    dll_dir = os.path.join(os.path.dirname(os.path.abspath(path)), "DLL")
+    for arg in args:
+        try:
+            targets = [(c.name.get(int(arg, 16)), int(arg, 16))]
+        except ValueError:
+            targets = ([(arg, syms[arg])] if arg in syms else
+                       sorted((n, a) for n, a in syms.items() if arg in n))
+            if not targets:
+                print("no symbol matches %r" % arg)
+        for name, addr in targets:
+            print("\n### %s @ %#x" % (name or "(no symbol)", addr))
+            refs = c.refs(addr)
+            for site, kind, where in refs:
+                print("  %#08x  %-4s  %s" % (site, kind, where))
+            over = overlay_refs(dll_dir, name) if name and os.path.isdir(dll_dir) else []
+            for f, site, t, start in over:
+                func = "function %#x" % start if start is not None else "before any function"
+                print("  %s %#08x  %s  %s" % (f, site, t, func))
+            calls = sum(1 for _, k, _ in refs if k == "jal")
+            print("  %d calls, %d other references in the executable; %d overlay relocations"
+                  % (calls, len(refs) - calls, len(over)))
+
+
 def main(argv):
     if len(argv) < 3 or (argv[2] not in ("relocs", "fields") and len(argv) < 4):
         print(__doc__)
@@ -338,6 +502,8 @@ def main(argv):
             what = "%d-%d" % (mn, mx) if kind is None else "structure %d" % kind
             print("%#x  +%#-6x %-40s size %d  %s%s" % (
                 a, off, name, size, what, "  x%d" % count if count else ""))
+    elif cmd == "callers":
+        cmd_callers(argv[1], elf, syms, args)
     elif cmd == "relocs":
         links = Links(elf)
         if not links.symbols:

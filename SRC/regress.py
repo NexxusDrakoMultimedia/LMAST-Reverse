@@ -386,6 +386,11 @@ def checks():
          ["ISO/SLES_541.51"]),
         ("sles_relocs", ["sles_disasm.py", "ISO/SLES_541.51", "relocs"], ["ISO/SLES_541.51"]),
         ("sles_fields", ["sles_disasm.py", "ISO/SLES_541.51", "fields"], ["ISO/SLES_541.51"]),
+        # A reader in an unnamed function, a callback loaded by a lui pair, and a
+        # function the overlays call 218 times.
+        ("sles_callers", ["sles_disasm.py", "ISO/SLES_541.51", "callers",
+                          "pwkGen_GetDifficultyPointer__5Paramv", "VsyncInterruptFunction__8graphicsi",
+                          "fcEuroPad_IsPress"], ["ISO/SLES_541.51", "ISO/DLL"]),
         # Every executable and overlay address the tools use, translated into
         # the build by gamever.py (in PAL each must come out as itself).
         ("gamever", ["gamever.py", "check", "ISO"], ["ISO/SLES_541.51", "ISO/DLL"]),
