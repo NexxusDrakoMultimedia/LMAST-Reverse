@@ -8757,6 +8757,48 @@ def target_rival_owners(file, data):
     return fix_rival_owners(data) if norm(file) == norm(MES_FILE) else data
 
 
+# nexxus-arena (the nexxus-streams group; Nexxus's choice, 2026-12-13): your stadium is
+# Nexxus Drako Multimedia Arena, PAL only. VarBuf_MakeMyStadium (0x11eaf8) fills slot
+# 9 with snprintf("%s %s", slot 3 or, with own-stadium, slot 0, "Stadium"); the switch
+# rewrites its body after own-stadium's word (0x11eafc) to SetVariableBuffer(9, the
+# name, 0), the 29-letter name in 8 of the freed words (slot 9 holds 32). own-stadium's
+# words, and its jump here from SetOwnerName_Keyboard, stay as they are.
+ARENA_NAME = "Nexxus Drako Multimedia Arena"
+ARENA_FUNC = 0x11EB10
+ARENA_OLD = (0x0C04798E, 0x2610B910, 0x0040882D, 0x24040028, 0x24050052, 0x0C0803AA,
+             0x0000302D, 0x0220382D, 0x0200302D, 0x03A0202D, 0x0040402D, 0x0C0C6DC8,
+             0x24050021, 0x24040009, 0x03A0282D, 0x0C04795C, 0x0000302D)
+ARENA_TEXT = 0x11EB2C
+
+
+def arena_words():
+    """The new body of VarBuf_MakeMyStadium from ARENA_FUNC: the call, then the name."""
+    text = ARENA_NAME.encode("ascii")
+    assert len(text) < 0x20, "slot 9 takes 32 bytes with the terminator"
+    data = struct.unpack("<8I", text.ljust(0x20, b"\0"))
+    lo = ARENA_TEXT & 0xFFFF
+    hi = (ARENA_TEXT + 0x8000) >> 16
+    code = (0x3C050000 | hi,           # lui   $a1, hi(name)
+            0x24A50000 | lo,           # addiu $a1, $a1, lo(name)
+            0x24040009,                # addiu $a0, $zero, 9   (slot 9, your stadium)
+            0x0C04795C,                # jal   SetVariableBuffer (0x11e570)
+            0x0000302D,                # move  $a2, $zero
+            0x1000000B,                # b     0x11eb54        (the retail epilogue)
+            0x00000000)
+    words = code + data + (0, 0)
+    assert len(words) == len(ARENA_OLD) and ARENA_FUNC + 4 * len(code) == ARENA_TEXT
+    return words
+
+
+def plan_nexxus_arena(f, img):
+    """Jobs for --mod nexxus-arena."""
+    if img.port is not None:
+        return [], ["note: nexxus-arena: built for Nexxus's PAL streams; the Japanese "
+                    "release is left alone"]
+    return word_jobs(f, img, "nexxus-arena", [
+        sles_word_run(ARENA_FUNC, ARENA_OLD, arena_words(), "your stadium is %s" % ARENA_NAME)])
+
+
 def plan_nexxus_rival(f, img, adopted=()):
     """Jobs for --mod nexxus-rival: the rival-name function in the executable, MES.PAC's
     owner names and their STATIONMES copies."""
@@ -9651,6 +9693,9 @@ SWITCHES = (
     ("nexxus-rival", plan_nexxus_rival, [SLES_FILE, MES_FILE] + STATIONMES,
      "Rival: the rival club and its owner are both called The FRC "
      "(lmaster-max-nexxus, for Nexxus's streams; PAL)"),
+    ("nexxus-arena", plan_nexxus_arena, [SLES_FILE],
+     "Arena: your stadium is Nexxus Drako Multimedia Arena "
+     "(lmaster-max-nexxus, for Nexxus's streams; PAL)"),
     ("nexxus-commentator", plan_stream_name, [MES_FILE, STREAM_NAME_COPY],
      "Commentator: the English match commentator is credited as Nexxus Drako, "
      "not Alan Green (lmaster-max-nexxus, for Nexxus's streams)"),
@@ -9875,7 +9920,7 @@ GROUPS = (       # (name, title, switches)
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("sponsor-variety", "Sponsor variety", ("sponsor-shuffle",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
-    ("nexxus-streams", "Nexxus Drako streams", ("nexxus-commentator", "nexxus-rival")),
+    ("nexxus-streams", "Nexxus Drako streams", ("nexxus-commentator", "nexxus-rival", "nexxus-arena")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
 # rule, 2026-11-21): nothing that changes the balance, the look or the schedules,

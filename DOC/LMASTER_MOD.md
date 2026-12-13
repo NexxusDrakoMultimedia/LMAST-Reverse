@@ -64,7 +64,7 @@ feature and belongs in one switch.
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)) | – | – | – | yes |
 | `even-balance` (title "Even balance") | start-bottom, top-flight-floor ([below](#improvements)) | – | – | yes | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
-| `nexxus-streams` (title "Nexxus Drako streams") | nexxus-commentator, nexxus-rival ([below](#nexxus-drako-streams)); only in `lmaster-max-nexxus` | – | – | – | – |
+| `nexxus-streams` (title "Nexxus Drako streams") | nexxus-commentator, nexxus-rival, nexxus-arena ([below](#nexxus-drako-streams)); only in `lmaster-max-nexxus` | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
@@ -2203,6 +2203,15 @@ python SRC/patch_disc.py patch "<your disc>.iso" LMAST-max-nexxus.iso --mod lmas
   FRC in every PAL language, and their `STATIONMES` copies with them.
   The rival's stadium has a list of its own (category 37) and keeps its
   name.
+- **`nexxus-arena`**: your stadium is Nexxus Drako Multimedia Arena.
+  `VarBuf_MakeMyStadium` (`0x11eaf8`) builds the name into slot 9
+  ([Real names](#real-names): `own-stadium` makes it "\<your name\>
+  Stadium"). The switch rewrites its body from `0x11eb10` (17 words) to
+  put the name in slot 9 in every language, the 29 letters in 8 of its
+  own words (the slot holds 32). It starts after `own-stadium`'s word at
+  `0x11eafc`, so the two never write the same bytes, and
+  `own-stadium`'s jump from `SetOwnerName_Keyboard` still rebuilds the
+  name at a new career's start.
 
 Built and read back on 2026-12-13 (every copy, and the function as it
 disassembles); not yet seen in the game

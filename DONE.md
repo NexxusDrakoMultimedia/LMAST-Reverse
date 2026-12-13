@@ -882,7 +882,9 @@ You can build the mod in three editions from named switches
       the `nexxus-streams` group, whose `nexxus-commentator` credits the
       English commentator as Nexxus Drako and whose `nexxus-rival` names
       the rival club and its owner The FRC (the club's name in the
-      function that builds it, the owner's in the 24 owner names). Built
+      function that builds it, the owner's in the 24 owner names), and
+      whose `nexxus-arena` makes your stadium Nexxus Drako Multimedia
+      Arena. Built
       and read back; its check in the game is in `TESTING.md`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams))
 

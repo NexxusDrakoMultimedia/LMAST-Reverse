@@ -1066,8 +1066,11 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
       boot it fresh and load a max career. The rival club shows as The
       FRC everywhere its name appears (news, the league table, a match
       against it), its owner is The FRC in the event dialogue, and the
-      English match commentator is credited as Nexxus Drako. Your own
-      club's name choices at a new career are unchanged.
+      English match commentator is credited as Nexxus Drako. Your
+      stadium is Nexxus Drako Multimedia Arena (on its screen and in a
+      home match's introduction), in a loaded career and from the start
+      of a new one. Your own club's name choices at a new career are
+      unchanged.
 
 ## The end point
 
