@@ -991,7 +991,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       `text-fixes`; on `LMAST-test-omnibus.iso`). Play a few months in English and say whether any line
       still calls you he, his or Mr. Lines to look for: the fans'
       comments on the Information screen, the news after a stadium is
-      built or at a season's end on the club's finances, and the
+      built or at a season's end on the club's finances, the new
+      club's newspapers at the start of a career ("says they are
+      positive", "As far as they're concerned"; the rival's owner
+      stays "he"), and the
       secretary's "One of our players has been called up". If you can,
       also try Italian (the staff greet you without "Signor") or
       German (the staff no longer call you "Chef"). Say whether any

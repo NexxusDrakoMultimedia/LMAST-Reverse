@@ -1,4 +1,8 @@
 category,id,language,old,new
+494,60,1,says he is positive about the,says they are positive about the
+494,63,1,As far as he's concerned,As far as they're concerned
+494,69,1,said of his club's chances of,said of the club's chances of
+494,203,1,experiences his first Playoff,in their first Playoff
 1022,10403,1,"make changes, he's got to!","make changes, and fast!"
 1022,11203,1,he's got my vote,they've got my vote
 1022,11401,1,He's what's made,They're what's made
@@ -21,6 +25,9 @@ category,id,language,old,new
 1022,11902,2,Il doit réagir ou,Il faut réagir ou
 487,700,2,êtes-vous prêt pour,tout est prêt pour
 494,186,2,dirigeant du club,à la tête du club
+494,56,2,est confiant à propos de la,a bon espoir pour la
+494,59,2,Il pense qu'une promotion en,"À ses yeux, une promotion en"
+494,62,2,Le manager {var:1:10} ,{var:1:10} 
 522,1,2,Dès que vous vous serez occupé de {var:522:1}.,Dès que la question de {var:522:1} sera réglée.
 541,0,2,"vous êtes occupé,","c'est chargé,"
 563,1061,2,"Cher {var:1:10},","{var:1:10},"
@@ -58,6 +65,8 @@ category,id,language,old,new
 487,902,3,Sie sind als Besitzer nicht mehr tragbar.,Sie sind an der Vereinsspitze nicht mehr tragbar.
 494,186,3,"{var:1:10}, Be-","{var:1:10}, an der"
 494,187,3,sitzer des Fußballvereins,Spitze des Fußballvereins
+494,69,3,Manager des Fußballvereins,an der Spitze des Vereins
+494,191,3,Verkaufsgerüchten äußern. Er,Verkaufsgerüchten äußern und
 500,40,3,"Haben Sie kurz Zeit, Chef?",Haben Sie kurz Zeit?
 501,2,3,"Ach, Chef. Ich","Ach, hallo. Ich"
 501,40,3,"Guten Tag, Chef.",Guten Tag.
@@ -104,6 +113,9 @@ category,id,language,old,new
 487,700,4,è pronto per la conferenza,è tutto pronto per la conferenza
 487,902,4,Non puoi restare in carica come proprietario.,Non puoi restare alla guida del club.
 494,185,4,"{var:1:10}, proprietario della squadra","{var:1:10}, alla guida della squadra"
+494,56,4,fiducioso riguardo la,fiducia riguardo la
+494,59,4,Egli ritiene che la promozione,Ritiene che la promozione
+494,63,4,manager della squadra {var:1:1},alla guida della squadra {var:1:1}
 563,1019,4,e sarai probabilmente sollevato dalla carica di proprietario del club.,e probabilmente perderai la guida del club.
 563,1061,4,"Caro {var:1:10},","Salve {var:1:10},"
 563,1064,4,"Caro {var:1:10},","Salve {var:1:10},"
@@ -135,6 +147,7 @@ category,id,language,old,new
 487,700,5,¿Está listo para,¿Todo listo para
 487,902,5,como dueño del equipo.,al frente del equipo.
 494,185,5,"{var:1:10}, propietario del","{var:1:10}, al frente del"
+494,63,5,El técnico del {var:1:1},al frente del {var:1:1}
 563,1082,5,Estimado {var:1:10}.,Hola {var:1:10}.
 563,1083,5,Estimado {var:1:10}.,Hola {var:1:10}.
 563,1084,5,Estimado {var:1:10}.,Hola {var:1:10}.
