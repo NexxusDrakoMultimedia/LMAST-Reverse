@@ -366,19 +366,6 @@ the untouched retail disc to hand. Both use the same memory card. The
 results go into
 [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game).
 
-- [ ] **A classic save on the retail disc** (the key check). On the
-      classic disc, start a career and play into the season: past a
-      league game day, with a PR event booked, and money above
-      £9,999,999,999 if the save editor can set it. Make an edit player
-      in the editor at the year start, and save. Load the career on
-      the retail disc: it must be listed, load, and play several turns
-      and a match. Then save, and load it again on the classic disc
-- [ ] **A retail save on the classic disc.** Load a mid-season retail
-      career (a `G` save), play to the season's end and the next year
-      start, save, and load it again
-- [ ] **A lite save on the retail disc**: lite promises it too, and
-      every lite switch is in classic, so the first check covers it; a
-      lite disc is needed only to narrow down a failure there
 - [ ] **Camp Nou at 110,000** on the classic disc: Barcelona's ground
       is the `ho04a` bowl and shows 110,000, as the Special stadium
       holds without `special-stadium`
@@ -1024,9 +1011,10 @@ digits in Roboto Condensed and shows a player's main position in detail
 on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
 [`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
-`LMAST-test-omnibus.iso`, the Japanese one `LMAST-test-omnibus-jp.iso`
-and the save check `LMAST-test-classic.iso`
-([the test discs](#the-test-discs)).
+`LMAST-test-omnibus.iso` and the Japanese one `LMAST-test-omnibus-jp.iso`
+([the test discs](#the-test-discs)). Its save check passed with
+classic's (Nexxus's report, 2026-12-14,
+[`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
 
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
@@ -1034,8 +1022,6 @@ and the save check `LMAST-test-classic.iso`
 - [ ] *Short.* On `LMAST-test-omnibus-jp.iso`, look at the
       detail page and a squad list: SB, OM and CAP in the new letters,
       and the detailed badges as in the first check.
-- [ ] A career on `LMAST-test-classic.iso` saves and loads on
-      the original disc and back (the switch stores nothing in a save).
 
 ### Nexxus Drako streams
 

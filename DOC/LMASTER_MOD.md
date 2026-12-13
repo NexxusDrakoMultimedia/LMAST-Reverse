@@ -169,7 +169,10 @@ group of full that keeps a career's save as the retail game has it,
 both ways: the real names, the real grounds and sponsor boards, the
 graphics, the club eras, the edit players and the sponsor shuffle,
 50 of full's 59 switches. Its careers stay in the retail folders, and a
-career moves between it and the retail disc either way. Of the nine it
+career moves between it and the retail disc either way (tested in
+PCSX2: Nexxus's report, 2026-12-14,
+[`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
+Of the nine it
 leaves out, six change the save's layout or folders, or store what the
 retail disc can't handle: `third-tier`, `league-balance`,
 `national-cups`, `special-stadium` (group `stadium-capacity`),

@@ -234,23 +234,15 @@ out, as it holds only fixes that fail the rule
 
 ## Checks in the game
 
-None of the "both ways" claims for a mod save on the retail disc has
-been seen. The key one is the first. All use the folder card, the classic
-disc (`LMAST-test-classic2.iso`, [`TESTING.md`](../TESTING.md#lmaster-classics-saves))
-and the untouched retail disc.
+Tested in PCSX2 (Nexxus's report, 2026-12-14, on
+`LMAST-test-classic.iso`, a classic test build, and the untouched
+retail disc, on one memory card): a career moves between the two
+both ways. A career saved on the classic disc loads and plays on
+the retail disc and loads again on the classic disc, and a retail
+career loads and plays on the classic disc.
 
-1. **A classic save on the retail disc** (the key check). On a classic disc,
-   start a career, play into the season (past a league game day, with a
-   PR event booked and money above £9,999,999,999 if it can be set with
-   the save editor), make an edit player in the editor at the year
-   start, and save. Load it on the retail disc: it must be listed, load,
-   and play several turns and a match; then save and load again on
-   classic.
-2. **A retail save on the classic disc.** Load a mid-season retail career
-   (Nexxus's `G` saves), play to the season's end and the next year
-   start, save, and load again.
-3. **A lite save on the retail disc**, the same as check 1 on a lite
-   disc, since lite now promises it too.
+Every lite switch is in classic, so this covers lite's promise too;
+a lite disc would be needed only to narrow down a later failure.
 
 Offline, a classic save is checked with `save.py info`: its folder must be
 `-G` and its layout CRC `0xa225`.

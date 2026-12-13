@@ -974,6 +974,11 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-classic.iso` and the retail disc (Nexxus's report,
+      2026-12-14): a career moves between LMASTER classic and the
+      retail disc both ways, which covers lite's promise and
+      `modern-badges`' too
+      ([`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game))
 - [x] `LMAST-test-classic.iso` (Nexxus's report, 2026-12-14):
       `--mod rested-clubs` keeps the computer clubs' players fresher
       late in the season, with a spring career save
