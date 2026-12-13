@@ -62,6 +62,10 @@ assumes they are being done.
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
+5. **The end point: `EDIT_PLAYER.TBB` tables 29 to 31**: the last
+   untraced tables of the player editor, the position aptitude blend
+   (`YRSTPRG.REL 0x1cde8`) and the hexagon graph's data
+   (`0x13a98`, `0x13ce8`) ([the task](#the-end-point)).
 
 ## The goals, and what each still needs
 
@@ -632,6 +636,15 @@ Japanese release as on PAL.
       been opened in Ghidra. Open the Japanese one, check that its
       imports and `fb::` methods get their names, and note any
       difference in [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)
+- [ ] **understand** `EDIT_PLAYER.TBB` tables 29 to 31, the last of
+      the player editor's tables not traced: table 29 (8 × 10), read
+      by the position aptitude blend `YRSTPRG.REL 0x1cde8`, and
+      tables 30 and 31 (13 × 16, 13 × 19), the hexagon graph's data
+      by position, read by `WP::CPlayerEditWindowHexagonGraphTask`
+      (`0x13a98`, `0x13ce8`). Say what each byte does, label the rows
+      in `emblem.py`'s Player editor titles, and take them off the
+      "Still unknown" list
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
 - [ ] **read** Decide `snr2.py`'s future now that Ghidra reads the R5900
       code (Nexxus, 2026-12-10: use Ghidra for future reverse
       engineering, or deprecate or enhance `snr2.py`). It stays for now:
