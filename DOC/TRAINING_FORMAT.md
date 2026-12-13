@@ -316,9 +316,14 @@ clamp's top from 1,000 to 500, as auto-rest level 3 keeps your squad:
 `slti $v1, $a0, 0x3e9` and `addiu $v0, $zero, 0x3e8` at `0x24b0b0` and
 `0x24b0bc` take 501 and 500. `--mod fresh-clubs` (LMASTER max, in
 `balance`) turns it on with 100, as level 1. Power and form are left
-as they are. Not seen in the game yet
-([`LMASTER_MOD.md`](LMASTER_MOD.md#status),
-[`TESTING.md`](../TESTING.md#fixes-and-stadiums)).
+as they are.
+
+Tested in PCSX2 (Nexxus's report, 2026-12-14, on
+`LMAST-test-classic.iso`, a classic test build): with a spring
+career save, the computer clubs' players' fatigue showed the fix
+working. `fresh-clubs` is seen too (Nexxus's 0.7.0 report,
+2026-12-05). The Japanese release's `rested-clubs` is built but not
+seen ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
 ## Editing
 

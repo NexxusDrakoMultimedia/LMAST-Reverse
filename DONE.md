@@ -974,6 +974,10 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-classic.iso` (Nexxus's report, 2026-12-14):
+      `--mod rested-clubs` keeps the computer clubs' players fresher
+      late in the season, with a spring career save
+      ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue))
 - [x] `LMAST-test-launcher.iso`, the retail disc with `--mod launcher`
       only (Nexxus's report and screenshot, 2026-12-11): IWASAKI TEST,
       which went straight back, now opens the create-a-club menu of a

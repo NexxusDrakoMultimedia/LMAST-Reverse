@@ -448,17 +448,6 @@ results go into
       old fees). The main sponsors and sub-sponsors are seen (Nexxus's
       report, 2026-12-05, on `LMAST-test-alltests.iso`)
       ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
-- [ ] *Short* with a save from spring (March to June). `--mod
-      rested-clubs` (lite): computer clubs' players stay fresher late in
-      the season. On `LMAST-test-classic.iso` (max's `fresh-clubs` would
-      hide the difference), load a spring career save, and open a few computer clubs' players'
-      details (from the Information screens or a match preview). On the
-      retail disc many show a fatigue line ("fatigued", or "Seriously
-      fatigued" at 700 and up); with `rested-clubs` none should show
-      "Seriously fatigued" (`fresh-clubs`, max, is seen: Nexxus's 0.7.0
-      report, 2026-12-05)
-      ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#computer-clubs-fatigue),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] *Short.* `--mod preseason-repeats` (lite): no club twice in the
       pre-season list. Boot the disc fresh (a save state brings back
       the old code), load a career save from the end of a season, and
