@@ -863,6 +863,14 @@ You can build the mod in three editions from named switches
       Checked by emulation (`legendmatch.py selftest`); PAL only, as the
       Japanese release matches names in kana
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legend-names-with-accents))
+- [x] **understand** How the player editor's items work (Nexxus's
+      idea): every byte of an item (table 19) and of an item set's
+      bonus (table 21) is traced in `YRSTPRG.REL 0x1c078` and
+      `0x1c5d0`: overrides, signed amounts with caps, random ranges,
+      skills, play styles and abilities. The first item of each body
+      part counts as worn, so every new player has a default outfit.
+      Seven items (the brains, pens, phone) lift some or all of the
+      understandings to 99 ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
 
 ## The end point
 

@@ -89,6 +89,12 @@ record in the layout of [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md).
    four. Both then get the club-rank factor (`0x1cc08`, table 25),
    which scales abilities 0–32 by 94% to 100% by your club's rank.
 
+Every slot counts, with no skip: the editor starts each slot on its
+body part's first item, so a player made without touching Param Edit
+still gets that default outfit (tone 2, some abilities up to +16,
+three skills and two play styles). What each item and set gives is in
+[`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-items).
+
 So a legend wears items but gains nothing from them, and a legend made
 at a low-ranked club comes out up to 6% weaker in abilities 0–32, as
 any edit player does (**confirmed** from the code; not seen in the
@@ -259,6 +265,8 @@ in [`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-call-names).
 |---|---|---|
 | `0x1a9c8` | (first build driver) | the legend check (`0x1ac80`); a legend gets `+0x58` = 1 and only `0x1ba58`, any other player `+0x58` = 0, the table builders `0x1ae98`–`0x1b9b8` and rank 12 |
 | `0x1aa70` | (second build driver) | with `+0x58` 0 the items, the item sets and the position's tendencies and skills (`0x1c078`, `0x1c5d0`, `0x1cb18`, `0x1cb88`); the club-rank factor (`0x1cc08`) in both cases |
+| `0x1c078` | (the items) | all 8 slots, 7 down to 0, with no skip; each row of table 19 through `0x1d280` ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-items)) |
+| `0x1c5d0` | (the item sets) | the first of table 20's rows that matches the worn rows adds table 21's row; none matching adds nothing ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-item-sets)) |
 | `0x1acd0` | (name check) | the name, lower-cased, against 2000:9000–9299 with `strcmp`; `+0x60` = *i* mod 100, −1 for no match |
 | `0x1ade0`, `0x1ae38` | (nation and position check) | table 26 bytes 0 (0xff any) and 6, by position group |
 | `0x1ba58` | (legend template) | copies table 26's row into the `PlPbase`, byte by byte ([The template](#the-template-table-26)) |
@@ -318,12 +326,9 @@ The other 98 legends haven't each been tried.
 - What the third hundred of names (9200–9299) is for: for the real
   players it repeats the surname, for the *Captain Tsubasa* rows it
   holds a third spelling.
-- The items: what the rest of each item's 144 bytes in table 19 sets,
-  what the 116 bytes of an item set's bonus (table 21) hold, and so
-  what wearing an item does to a player
-  ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-items)). Whether the first item
-  of each body part, where the editor starts, counts as worn isn't
-  known either.
+- That the items change a player in the game as the code reads them,
+  for example that the Artificial brain gives the understandings 99
+  ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-items)).
 - Which field each Appearance Edit choice sets.
 - That a template's abilities show in the game as the table holds
   them (the club-rank factor applies on top).

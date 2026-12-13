@@ -133,6 +133,14 @@ the other records show in the game as the editor says they will.
       table 15's {min, max} for one ability raised to {90, 90}, so every
       new player gets 90 there
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
+- [ ] *Short.* The player editor's items (any disc that reaches the
+      editor, such as `LMAST-test-editor4.iso` above): make one player
+      in the default outfit and one with the Artificial brain on the
+      head (slot A), the rest left as they start. The code reads it that
+      the brain player's understandings (the system, tactic and
+      attack-pattern abilities) all show 99, and the default player's
+      come out at 51–80. Say what each player's understandings show
+      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
 - [ ] *Short.* Potential and the starting abilities: in a career on
       the retail disc, save a state (any slot) while a computer club's
       player is on screen, for example T.Langerak (id 11605) or Lionel

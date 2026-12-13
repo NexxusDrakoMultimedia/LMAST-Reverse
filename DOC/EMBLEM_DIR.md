@@ -62,6 +62,15 @@ given by address.
 | `SIMPRG.REL 0x40208`, `0x10fb20` | (uniform editor, `COPerson::makeInitParam`) | more `color_table.tbb` loads |
 | `GAMEPRG.REL 0x56d4` | (`GAME_MODULE`) | `color_table.tbb` for the match |
 | `YRSTPRG.REL 0x31430`, `0x331d0` | load lists of `PLAYEREDIT_MODULE` | `edit_player.tbb` (folder 8) with message category 2000 |
+| `YRSTPRG.REL 0x1b660` | (table 13's reader) | the record offsets of the personality fields: tone `+0x36`, then `+0x3f`–`+0x43`, `+0x47`–`+0x49`, `+0x4d`–`+0x53`, `+0x55`, `+0x56` |
+| `YRSTPRG.REL 0x1c078` | (the items) | the 8 worn rows of table 19, 7 down to 0, no skip; every one of the 144 bytes read ([The items](#the-items)) |
+| `YRSTPRG.REL 0x1cef0`, `0x1cf10` | (field helpers) | an override that keeps the field on `0xff`; an add clamped to 0 and a cap |
+| `YRSTPRG.REL 0x1bf10`, `0x1d800` | (dissatisfaction) | a random amount from {min, max} added to each weight, clamped to 0–3 |
+| `YRSTPRG.REL 0x1d730` | (abilities 0–32) | a signed amount added, clamped to 0–99 |
+| `YRSTPRG.REL 0x1bf88`, `0x1c000` | (abilities 45–63) | a random amount from {min, max} added to each |
+| `YRSTPRG.REL 0x1d950`, `0x1d928` | (play styles) | is the style in a slot already; put a style into slot *n* (< 5) |
+| `YRSTPRG.REL 0x33e50`, `0x33ed0`, `0x33f80`, `0x34000` | (data) | {row byte, skill} and {row byte, style} pairs for tables 19 and 21 |
+| `YRSTPRG.REL 0x1c5d0` | (the item sets) | the first matching row of table 20 adds the same row of table 21 ([The item sets](#the-item-sets)) |
 | `TESTPRG.REL 0x2d110` | the Uniform Viewer's load list | `edit_emblem.tbb` and `color_table.tbb` |
 | `TESTPRG.REL 0xb428` | `SUGIO_TEST::CEditTextureTestTask` | `color_table.tbb` and `edit_emblem_p.hed`/`.pac` |
 
@@ -316,8 +325,8 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 | 16 | 11 × 2 | `0x1b8b8` | {min, max} of the 11 tendencies (all 0–1) |
 | 17 | 16 × 1 | `0x1b940` | the 16 skills (all 0) |
 | 18 | 22 × 1 | `0x1b9b8` | the 22 play styles, for the 5 style slots (all 0) |
-| 19 | 319 × 144 | `0x1c078` | the 319 items a player can wear ([below](#the-items)): byte 0 the body part (0–7), then overrides of the fields in table 13's order (byte 1 tone, 5 star, 6 `explodetype`, 7 moti_type, 9 the growth types …) and further fields, `0xff` leaving a field as it is (`0x1cef0`). Applied for each of the 8 worn items, the rows at `+0x38` |
-| 20, 21 | 28 × 16, 28 × 116 | `0x1c5d0` | 28 item sets and their bonus: a table 20 row is 8 s16 item rows, one per body part, −1 for any; the first row whose 8 entries all match the worn items applies the same row of table 21 as overrides |
+| 19 | 319 × 144 | `0x1c078` | the 319 items a player can wear, one row each: overrides and signed amounts added to his personality, dissatisfaction weights, skills, play styles and abilities ([below](#the-items)). Applied for each of the 8 worn items, the rows at `+0x38` |
+| 20, 21 | 28 × 16, 28 × 116 | `0x1c5d0` | 28 item sets and their bonus: a table 20 row is 8 s16 item rows, one per body part, −1 for any; the first row whose 8 entries all match the worn items adds the same row of table 21 ([below](#the-item-sets)) |
 | 22 | 13 × 11 | `0x1cb18` | added to the 11 tendencies by the player's position (13 positions), clamped to 0–4 |
 | 23 | 13 × 16 | `0x1cb88` (`0x1cda0`) | the 16 skills by position |
 | 24 | 22 × 16 | none | its accessor (`0x1d320`) has no caller |
@@ -331,10 +340,8 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 So the editor makes a player from his nation and position (tables 0–11,
 14, 22, 23), personality and growth ranges (12, 13, 15–18, 28), the
 items he wears (19–21), his name (26) and your club's rank (25), with ±2
-randomness (27). Whether this runs for a player brought in from Virtua
-Pro Football (whose import fills the same edit work,
-[`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md)) or only for one made in the
-editor isn't traced.
+randomness (27). A player brought in from Virtua Pro Football skips the
+build ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-editors-steps)).
 
 The edit work is the object at the global pointer `YRSTPRG.REL
 0x24790`; its setup (`0x1a7c0`) and setters (`0x1a8c0`–`0x1a9c0`) fill
@@ -366,10 +373,98 @@ the counts of byte 0 match every block):
 | H | lower leg | 271–318 | 48 | Jet boots |
 
 The items run from the plain (a vest, jeans) to the joke (a chef's hat,
-night-vision goggles, a rocket launcher). Each sets some of the
-player's personality and growth fields. A full set, such as the gold
-hat, face mask, armour, bracelet, ring, belt and bandage, is one of the
-28 sets of table 20, and adds that set's bonus from table 21.
+night-vision goggles, a rocket launcher). Most shift a handful of
+abilities by a few points; a few are worth far more (below). A full
+set, such as the gold hat, face mask, armour, bracelet, ring, belt and
+bandage, is one of the 28 sets of table 20, and adds that set's bonus
+from table 21 ([The item sets](#the-item-sets)).
+
+**What an item does (confirmed, `YRSTPRG.REL 0x1c078`).** The function
+runs over all 8 worn slots, 7 down to 0, with no skip, and reads each
+slot's row of table 19 through `0x1d280`. All 144 bytes are read. The
+fields are those of the player's record at work `+4`
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)), at the offsets table 13's
+reader `0x1b660` writes (tone `+0x36`, professionalism `+0x3f` on to
+adapt `+0x56`):
+
+| Bytes | How it is read | What it does |
+|---|---|---|
+| 0 | `lbu` | the body part, 0–7 |
+| 1, 5, 6, 7, 9, 10, 11, 17 | `lbu`, through `0x1cef0` | overrides tone, star, the first `explodetype`, moti_type, the three growth types (physical, skill, mental) and policy; `0xff` keeps the field. With several items the last one read (the lowest slot) wins |
+| 2, 3, 4, 8, 12–16, 18 | `lb` (signed) | amounts added to professionalism, pressure, loyalty, potential, travel, injury_res, recovery, foul_avoid, weak_foot and adapt. They are summed over the 8 items and added once through `0x1cf10`, which clamps to 0 and a cap: 15, 15, 15, 31, 7, 7, 7, 15, 15 and 6 |
+| `0x13`–`0x22` | `lb`, 8 × {min, max} | a random amount from min to max added to each dissatisfaction weight (`0x1bf10`), clamped to 0–3 by `0x1d800` |
+| `0x23`–`0x32` | `lbu`, 16 flags | skills 0–15 (the {byte, skill} table at `YRSTPRG.REL 0x33e50`): a non-zero byte switches the skill on through `0x1d8c0`; an item never takes a skill away |
+| `0x33`–`0x48` | `lbu`, 22 flags | play styles 1–22 (the table at `0x33ed0`): each set style goes into the 5 style slots at `+0x5e` through `0x1d928`, unless it is there already (`0x1d950`). The slot counter starts at 0 once, before the loop (`0x1c098`), so the items' styles overwrite the styles from table 18, and any past the fifth are dropped |
+| `0x49`–`0x69` | `lb`, 33 amounts | added to abilities 0–32 (`0x1d730`, clamped to 0–99) |
+| `0x6a`–`0x8f` | `lb`, 19 × {min, max} | a random amount from min to max added to abilities 45–63, the system, tactic and attack-pattern understandings (`0x1bf88`, `0x1c000`: the same code twice) |
+
+**What the items hold (empirical, all 319 rows).** Only three
+overrides are used: tone in the 46 head items (values 0–3), star in 15
+items (1, 2 and 13) and policy in one (12); the other five override
+bytes are `0xff` in every row. The added personality amounts run from
+−1 to +3. 67 skill flags and 70 play-style flags are set, and the
+amounts for abilities 0–32 run from −3 to +6. The dissatisfaction
+ranges are all within −1 to 1.
+
+Seven items are much stronger: the Paper helmet, Genius brain and
+Artificial brain (rows 14, 17 and 19), the Broken watch (136), the
+Ballpoint pen and Fountain pen (179, 180) and the Mobile phone (197)
+add 81 to 90 to some or all of abilities 45–63, and those start at
+51–80 (table 15), so they come out at 99:
+
+| Items | Rows | Abilities raised |
+|---|---|---|
+| Artificial brain, Broken watch, Fountain pen | 19, 136, 180 | all of 45–63 |
+| Paper helmet, Ballpoint pen, Mobile phone | 14, 179, 197 | 45–52, the system understandings |
+| Genius brain | 17 | 53–58, the tactic understandings |
+
+**The default outfit.** The editor starts each slot on its block's
+first item (rows 0, 46, 86, 132, 160, 202, 246 and 271), and the loop
+applies those like any other, so a player made without changing an
+item still wears them. Together they match no set. They set tone to 2,
+add to abilities 0–32 (+16 trap, +14 heading accuracy and stamina, +12
+to several others, −3 to tackle, intercept, ball winning and marking),
+switch on skills 8, 11 and 15 and give play styles 4 and 5
+(**empirical**, the rows; **confirmed** that they apply, `0x1c078`).
+
+### The item sets
+
+`0x1c5d0` (**confirmed**) compares the 8 worn rows (work `+0x38`) with
+each of table 20's 28 rows in turn. A row matches when each of its 8
+s16 entries is −1 or equals the worn row of that slot; the first match
+adds the same row of table 21, and with no match nothing happens. A
+table 21 row has the item layout without byte 0, so its offsets are one
+lower, with two differences: the dissatisfaction and abilities 45–63
+amounts are fixed, not {min, max}.
+
+| Bytes | What it does |
+|---|---|
+| 0, 4, 5, 6, 8, 9, 10, 16 | overrides, as an item's bytes 1, 5, 6, 7, 9, 10, 11, 17 (`0xff` keeps) |
+| 1, 2, 3, 7, 11–15, 17 | added, as an item's, with the same caps |
+| `0x12`–`0x19` | fixed amounts added to the 8 dissatisfaction weights (clamped 0–3) |
+| `0x1a`–`0x29` | skill flags (the table at `0x33f80`) |
+| `0x2a`–`0x3f` | play-style flags (the table at `0x34000`); the slot counter starts at 0 again, so a set's styles overwrite the items' |
+| `0x40`–`0x60` | added to abilities 0–32 |
+| `0x61`–`0x73` | fixed amounts added to abilities 45–63 |
+
+The bonuses (**empirical**, all 28 rows):
+
+| Sets | Bonus |
+|---|---|
+| 0, 1 (the gold sets) | star 15, potential +2, dissatisfaction weights 0 and 7 +3 |
+| 3, 5 | `explodetype` 15 |
+| 4, 6 | moti_type 15 |
+| 7, 8 | every dissatisfaction weight −1 |
+| 9, 10 | every dissatisfaction weight −2 |
+| 2, 11–16, 19, 21, 24 | one to three play styles |
+| 17, 18 | loyalty +15 and a play style |
+| 20 | travel, injury_res and recovery +7 |
+| 25 | growth type (mental) 15, and +10 to abilities 46–63 |
+| 27 | weak_foot +10 |
+| 22, 23, 26 | nothing |
+
+Tables 19, 20 and 21 are identical on the PAL and the Japanese
+release.
 
 ### The legends
 
@@ -382,9 +477,10 @@ names in English and Japanese in [`LEGEND_LIST.md`](LEGEND_LIST.md).
 `python SRC/emblem.py info DAT/EMBLEM`
 checks every table's shape, that the {min, max} rows (12, 13, 15, 16)
 are in order and that the cumulative rows (14, 28) never fall, on both
-releases. Every cell is an unsigned byte (`lbu` at `0x1aef8`,
-`0x1cb54`). Apart from the legends, no table has been checked in the
-game. `emblem.py set`
+releases. Most cells are unsigned bytes (`lbu` at `0x1aef8`,
+`0x1cb54`), but the amounts in tables 19 and 21 are signed (`lb`, as
+above), so 255 there is −1. Apart from the legends, no table has been
+checked in the game. `emblem.py set`
 edits the tables ([below](#editing)).
 
 ### The call names
@@ -488,7 +584,7 @@ game's readers above use:
 | `start:<row>:<field>` | `sample` (table 10), `color1`, `color2` (table 11) | a row of table 7; 32-colour ids |
 | `flag:pattern:<row>:<field>` | `base`, `rev` | 0–48; 0–3 |
 | `flag:place:<row>:<field>` | `pos_x`, `pos_y`, `size_x`, `size_y` | −128–127; 0–255 |
-| `player:<table>:<row>:<column>` | one byte of `EDIT_PLAYER.TBB` | 0–99 in the ability tables (0–8, 10, 11, 15; the setter `0x1d700` caps at 99), 0–4 in the tendency tables (16, 22; clamped by `0x1d870`), 0–255 elsewhere |
+| `player:<table>:<row>:<column>` | one byte of `EDIT_PLAYER.TBB` | 0–99 in the ability tables (0–8, 10, 11, 15; the setter `0x1d700` caps at 99), 0–4 in the tendency tables (16, 22; clamped by `0x1d870`), 0–255 elsewhere. In tables 19 and 21 a signed amount is given as its byte: 255 for −1, 253 for −3 |
 
 `rev` is limited to 0–3, the values the flag patterns use, as long as
 what it does is unchecked. Nexxus's report (2026-10-31): flag patterns
@@ -574,11 +670,9 @@ seen in the game.
   becomes a layer key.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
-- `EDIT_PLAYER.TBB`: the rest of table 19's 144 bytes and table 21's
-  116, and tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)). Whether the
-  tables apply to a player brought in from Virtua Pro Football, or only
-  to one made in the editor, isn't traced either, nor whether the
-  default first item of each body part is shown as worn.
+- `EDIT_PLAYER.TBB`: tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)).
+  No item or item set has been seen to change a player in the game
+  ([The items](#the-items)).
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
 - The call names: what the clips not yet heard say (252 of 2,238
@@ -591,7 +685,8 @@ seen in the game.
 ```bash
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1a960 26 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1acd0 70 --sles ISO/SLES_541.51
-python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c5d0 60 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c078 360 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c5d0 300 --sles ISO/SLES_541.51
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 2000 --lang 1
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x11878 40 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1b89cc 20 --sles ISO/SLES_541.51

@@ -54,14 +54,11 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: how the player editor's items work**: what the
-   item and item-set bytes do to a new player, read in Ghidra
-   (`YRSTPRG.REL 0x1c078`, `0x1c5d0`) ([the task](#the-lmaster-mod)).
-4. **The end point: the Japanese overlays in Ghidra**: open the
+3. **The end point: the Japanese overlays in Ghidra**: open the
    Japanese `GAMEPRG.REL` that `snr2.py ghidra` writes and check its
    names, so the Japanese code can be read the same way as PAL's
    ([the task](#the-end-point)).
-5. **The LMASTER Mod: the 32 cut dialogue categories**: find what
+4. **The LMASTER Mod: the 32 cut dialogue categories**: find what
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
@@ -379,16 +376,6 @@ released only once the PAL version is stable, the reverse engineering is
 complete ([the end point](#the-end-point)) and no more features are to
 be added (Nexxus's choices, 2026-12-11).
 
-- [ ] **understand** How the player editor's items work (Nexxus's
-      idea, 2026-12-05): what the rest of each item's 144 bytes in
-      `EDIT_PLAYER.TBB` table 19 sets (only byte 0, the body part, and
-      the personality overrides from byte 1 are known), what the 116
-      bytes of an item set's bonus (table 21) hold, whether the first
-      item of each body part counts as worn, and so what wearing an
-      item does to a new player; the code is `YRSTPRG.REL 0x1c078`
-      and `0x1c5d0`
-      ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#still-unknown),
-      [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
 - [ ] **write** The LMAST community in the legends (Nexxus's idea,
       2026-12-03): for 1.0.0, Discord-community easter eggs, starting
       with the player editor's *Captain Tsubasa* legends (rows 78–99,
