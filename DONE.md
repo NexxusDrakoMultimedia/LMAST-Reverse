@@ -972,9 +972,8 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 - [x] `EDIT_PLAYER.TBB`'s last tables: 29 scales and sums the position
       aptitudes for one, two or three position cells, and 30 and 31
       choose the skills and the weakness the player editor's comment
-      names, by main position. The European text's weakness for shot
-      technique is "dummy" and its acceleration sentence is missing.
-      `emblem.py` labels their rows and columns for the Player editor
+      names, by main position; this confirms the order the
+      `player-editor` switch's comment fix follows. `emblem.py` labels their rows and columns for the Player editor
       tab ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-aptitude-blend-table-29))
 
 ## Tests in PCSX2

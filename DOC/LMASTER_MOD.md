@@ -3463,8 +3463,11 @@ call name "Carter" is called "Carter" by the commentator in a match.
 Not yet seen: the offer with VPF Import on
 ([`TESTING.md`](../TESTING.md#newer-switches)). Open: whether every
 name fits its clip, whether the translated labels fit their boxes, and
-whether the comments block's shift (above) is the game's own reading
-(the order of the Japanese lines says so, **empirical**).
+whether the comments block's shift (above) is the game's own reading.
+The code now confirms it: each id is 6017 + ability for the weaknesses
+of abilities 0–18, 6037 + (ability − 19) and 6047 + (ability − 19) for
+the physical strengths and weaknesses
+([`EMBLEM_DIR.md`](EMBLEM_DIR.md#the-player-comment-tables-30-and-31)).
 
 ### Legends for imported players
 

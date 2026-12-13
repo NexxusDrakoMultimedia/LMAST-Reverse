@@ -73,8 +73,8 @@ given by address.
 | `YRSTPRG.REL 0x1c5d0` | (the item sets) | the first matching row of table 20 adds the same row of table 21 ([The item sets](#the-item-sets)) |
 | `YRSTPRG.REL 0x1af68`, `0x33d00` | (position aptitudes) | the three positions' cells weighted 2, 1, 1; the largest total picks the table 29 rows ([The aptitude blend](#the-aptitude-blend-table-29)) |
 | `YRSTPRG.REL 0x1cde8` | (table 29's reader) | five s16 a row: (value + rand(`+0`) + `+2`) × `+4` / 100 + rand(`+6`) + `+8` |
-| `YRSTPRG.REL 0x13a98`, `0x13ce8`, `0x13df8` | (in `WP::CPlayerEditWindowHexagonGraphTask`) | the comment's skill, weakness and physical sentences, ids 6000–6047 of category 2000 ([The player comment](#the-player-comment-tables-30-and-31)) |
-| `YRSTPRG.REL 0x141e8`–`0x14264` | (the comment's caller) | the four pickers' ids put into one `MSG_UTIL::CMsgWildCard` message, at most two skills |
+| `YRSTPRG.REL 0x13a98`, `0x13ce8`, `0x13df8`, `0x13ee8` | (in `WP::CPlayerEditWindowHexagonGraphTask`) | the comment's skill, weakness, physical strength and physical weakness sentences, ids 6000–6055 of category 2000 ([The player comment](#the-player-comment-tables-30-and-31)) |
+| `YRSTPRG.REL 0x141e8`–`0x14264` | (the comment's caller) | the pickers' ids put into one `MSG_UTIL::CMsgWildCard` message, at most two skills |
 | `TESTPRG.REL 0x2d110` | the Uniform Viewer's load list | `edit_emblem.tbb` and `color_table.tbb` |
 | `TESTPRG.REL 0xb428` | `SUGIO_TEST::CEditTextureTestTask` | `color_table.tbb` and `edit_emblem_p.hed`/`.pac` |
 
@@ -388,8 +388,9 @@ three cells.
 The editor's hexagon graph window (`WP::CPlayerEditWindowHexagonGraphTask`)
 shows sentences about the player from message category 2000, which the
 module loads with the table. **Confirmed** from `0x141e8`–`0x14264`:
-four pickers each give message ids, which go into one
-`MSG_UTIL::CMsgWildCard` message. Each picker reads the row of its table
+pickers each give message ids, which go into one
+`MSG_UTIL::CMsgWildCard` message (a fifth call, `0x13fd8`, is not
+traced). Each picker reads the row of its table
 for the player's main position (`PlPbase +0x1c`).
 
 - **Skills (table 30, `0x13a98`).** Each byte is a priority for one of
@@ -409,19 +410,21 @@ for the player's main position (`PlPbase +0x1c`).
 - **Physical (no table, `0x13df8`).** The highest of abilities 19–25
   above 80, ties picked at random, gives 6037 + (ability − 19); with none
   above 80, 6044 or 6045 at random, both "no noteworthy strengths".
+- **Physical weakness (no table, `0x13ee8`).** The lowest of abilities
+  19–25 below 50 gives 6047 + (ability − 19); with none, 6054 or 6055 at
+  random.
 
 The goalkeeper's row of table 31 counts only abilities 15–18, the
 goalkeeping ones; the outfield rows count 0–14, and the wingers' and
 forward's rows leave out tackle, ball winning and marking (10, 12, 13).
 
-**Empirical**, from `MES.PAC`: in all six European languages message
-6020, the weakness for ability 3 (shot technique), is the word
-"dummy", and 6038, the strength for ability 20 (acceleration), is
-missing. The Japanese text has both, in the PAL release's Japanese
-file and in the Japanese release. So a European player whose weakest
-counted ability is shot technique would be described with "dummy",
-and one whose best physical ability is acceleration would get no
-sentence or a wrong one. Neither has been seen in the game. A player brought in from Virtua Pro Football skips the
+The European text of this block is broken in retail and fixed by
+`--mod player-editor`
+([`LMASTER_MOD.md`](LMASTER_MOD.md#the-player-editor)): 6020 (the shot
+technique weakness) is "dummy", English 6021 holds that shot technique
+line instead of the short pass one, and 6038, 6048 and 6049 have no
+text. The pickers above show which ability each of those ids is for,
+matching the order the switch's fix follows. A player brought in from Virtua Pro Football skips the
 build ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-editors-steps)).
 
 The edit work is the object at the global pointer `YRSTPRG.REL
@@ -752,9 +755,8 @@ seen in the game.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
 - `EDIT_PLAYER.TBB`: no item or item set has been seen to change a
-  player in the game ([The items](#the-items)). What the European
-  comment shows for messages 6020 ("dummy") and 6038 (missing), and
-  where on the hexagon graph window the comment appears
+  player in the game ([The items](#the-items)). Where on the hexagon graph window the
+  comment appears, and what the fifth call (`0x13fd8`) adds
   ([The player comment](#the-player-comment-tables-30-and-31)).
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
