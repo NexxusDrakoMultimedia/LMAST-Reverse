@@ -26,7 +26,8 @@ The switches come in three levels, and `--mod` takes a name of any
 level:
 
 1. **Editions**: `lmaster-lite` (also `lmaster`), `lmaster-classic`,
-   `lmaster-full` and `lmaster-max`, each a list of groups.
+   `lmaster-full` and `lmaster-max`, each a list of groups, and
+   `lmaster-max-nexxus`, Nexxus's stream build ([below](#nexxus-drako-streams)).
 2. **Groups**: features that each work alone. Every switch is in
    exactly one group.
 3. **Switches**: one feature each. Parts that need each other are one
@@ -63,6 +64,7 @@ feature and belongs in one switch.
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)) | – | – | – | yes |
 | `even-balance` (title "Even balance") | start-bottom, top-flight-floor ([below](#improvements)) | – | – | yes | yes |
 | `test-tools` | skip-tutorial, launcher | – | – | – | – |
+| `nexxus-streams` (title "Nexxus Drako streams") | nexxus-commentator, nexxus-rival ([below](#nexxus-drako-streams)); only in `lmaster-max-nexxus` | – | – | – | – |
 | `combination-candidates` | pattern-variants, basic-combinations ([below](#combination-candidates)) | – | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
@@ -2170,6 +2172,41 @@ moving boards of places 1–4 (where they take the blank second frame),
 the names, descriptions and fees on the Sponsor screen, the discounts
 on an audio room and a base's set-up, and saving and loading a career
 with either signed.
+
+## Nexxus Drako streams
+
+`lmaster-max-nexxus` is max plus the `nexxus-streams` group, built for
+Nexxus's own streams and in no other edition (Nexxus's choice,
+2026-12-13). It saves to max's M folders, so a max career loads on it,
+and its title banner says Max. The group is for the stream's own names,
+and more of them will join it. Both switches are PAL only.
+
+```bash
+python SRC/patch_disc.py patch "<your disc>.iso" LMAST-max-nexxus.iso --mod lmaster-max-nexxus --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf"
+```
+
+- **`nexxus-commentator`**: the English match commentator's credit
+  (`MES.PAC` category 900, message 307, language 1) reads Nexxus Drako
+  instead of Alan Green. The other languages' commentators and the
+  ending's credits roll (493:386) keep their names. `900_1.mbb` keeps
+  its size (the two extra letters fit its padding), so its copy in
+  `PRELOAD/GAMEFILE1.PAC` takes the same bytes.
+- **`nexxus-rival`**: the rival club and its owner are both called The
+  FRC. The club's name has no text of its own: `VarBuf_MakeRivalTeamName`
+  (`0x11e850`) builds it each time from the rival's name preset (one of
+  category 441's 23 patterns, which your own club's name is also picked
+  from) and the rival's city ([`MBB_FORMAT.md`](MBB_FORMAT.md#global-variables)).
+  The switch rewrites the function's body (`0x11e85c`, 12 words) to put
+  The FRC in the rival's name slot, the text in two of its own words,
+  so the presets you choose from stay as they are. The owner is one of
+  the 24 owner names, category 1 messages 760 to 783; all 24 become The
+  FRC in every PAL language, and their `STATIONMES` copies with them.
+  The rival's stadium has a list of its own (category 37) and keeps its
+  name.
+
+Built and read back on 2026-12-13 (every copy, and the function as it
+disassembles); not yet seen in the game
+([`TESTING.md`](../TESTING.md#nexxus-drako-streams)).
 
 ## The code segment
 

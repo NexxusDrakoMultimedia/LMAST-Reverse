@@ -159,7 +159,7 @@ and the patcher finds those copies through `DAT/`.
 
 `--mod` takes an edition, a group or a single switch, or several
 separated by commas (`--mod lmaster-lite,harder-economy`). There are
-four editions:
+four editions, and Nexxus's stream build:
 
 | Edition | What it is |
 |---|---|
@@ -167,6 +167,7 @@ four editions:
 | `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras`, `players` and `sponsor-variety`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
 | `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves`, `easter-eggs` and `even-balance` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
+| `lmaster-max-nexxus` | max, plus `nexxus-streams`: Nexxus's own stream build ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
 
 LMASTER max is the hard edition, made to punish mistakes: money is
 tight, reputation is slow to earn and quick to lose, and a bad season

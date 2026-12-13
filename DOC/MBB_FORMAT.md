@@ -131,6 +131,7 @@ example, `{var:1:7}` is the name you typed for yourself at the start.
 | `SIMPRG.REL 0x171f88` | `Msg::GetGlobalVarIndex` | type 2 and up: runs case *source* of the switch at `0x1706d8` (441 cases, table `0x243360`) for a number |
 | `0x201c28` | `MSG_UTIL::CMsgWildCard::getString` | turns that number into text with entry *type* of the 266 records at `0x38f4b0`: {u32, u32 converter, u32 wildcard id, u32} |
 | `0x11e570`, `0x11e6c0`, `0x11e638` | `Msg::SetVariableBuffer`, (no symbol), `GetVariableBuffer` | 50 text slots of 0x28 bytes. The string cases read a slot, and the `VarBuf_*` and `Set*` functions fill them |
+| `0x11e850` | `VarBuf_MakeRivalTeamName` | slot 2, the rival club, is built each time: the rival's name preset (rival work `+0x28`, `pwkTeam_GetRivalTeamNamePreset` `0x25b118`) picks one of category 441's 23 patterns (`{city} Utd`, `FC {city}`, ...), the same your own club's name is picked from, and `0x11e6c0` fills in the rival's city (wildcard 130) |
 
 The converters are named in the executable: `getPlayerName`,
 `getTeamName`, `getNumber`, `getMoney`, `getCompeName`, `getNational`,

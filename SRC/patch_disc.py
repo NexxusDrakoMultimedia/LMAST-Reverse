@@ -8631,6 +8631,160 @@ def plan_owner_text(f, img, adopted=()):
     return jobs, []
 
 
+# nexxus-commentator (the nexxus-streams group, only in the lmaster-max-nexxus
+# edition, max for Nexxus's own streams; Nexxus's idea, 2026-12-13): the English
+# match commentator's credit, MES.PAC 900:307 language 1, reads Nexxus Drako instead
+# of Alan Green. Only that message:
+# the other languages' commentators and the ending's credits roll (493:386) stay.
+# 900_1.mbb has a copy in PRELOAD/GAMEFILE1.PAC that keeps its size (the name's two
+# extra letters fit the file's padding), so the copy takes the same bytes.
+STREAM_NAME = (900, 307, 1, "Alan Green", "Nexxus Drako")
+STREAM_NAME_COPY = "PRELOAD/GAMEFILE1.PAC"
+
+
+def fix_stream_name(data):
+    """MES.PAC bytes with the English commentator's credit as STREAM_NAME's new name;
+    ValueError if the message holds neither name or the file changes size."""
+    import mbb
+    import tempfile
+    cat, rid, lang, old, new = STREAM_NAME
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    text = pack.text(cat, lang, rid, 0)
+    if new in text:
+        return data
+    if old not in text:
+        raise ValueError("nexxus-commentator: %d:%d language %d holds %r, not %r" % (cat, rid, lang, text, old))
+    pack.set(cat, lang, rid, 0, text.replace(old, new))
+    need, size, _ = pack.room(cat, lang)
+    if need != size:
+        raise ValueError("nexxus-commentator: %d_%d.mbb would change size (%d bytes, was %d), but its "
+                         "copy in %s must keep it" % (cat, lang, need, size, STREAM_NAME_COPY))
+    out, _, _, errors = pack.build()
+    if errors or pack.moved:
+        raise ValueError("nexxus-commentator: " + "; ".join(errors or ["the file moved in %s" % MES_FILE]))
+    return out
+
+
+def target_stream_name(file, data):
+    """A MES.PAC target with the stream commentator's name in its own bytes."""
+    return fix_stream_name(data) if norm(file) == norm(MES_FILE) else data
+
+
+def plan_stream_name(f, img, adopted=()):
+    """Jobs for --mod nexxus-commentator: MES.PAC's changed bytes and the GAMEFILE1.PAC copy."""
+    if img.port is not None:
+        return [], ["note: nexxus-commentator: the English commentator is PAL's; the Japanese "
+                    "release is left alone"]
+    if norm(MES_FILE) in adopted:
+        return [], ["note: nexxus-commentator: wrote the name into the target's %s" % MES_FILE]
+    why = "nexxus-commentator: the English commentator credited as %s" % STREAM_NAME[4]
+    path, data = read_file(f, img, MES_FILE)
+    new = fix_stream_name(data)
+    if new == data:
+        return [], ["note: %s already credits %s" % (MES_FILE, STREAM_NAME[4])]
+    jobs = diff_jobs(path, 0, data, new, why)
+    name = "%d_%d.mbb" % (STREAM_NAME[0], STREAM_NAME[2])
+    (o, size), (n, nsize) = mes_entries(data)[name], mes_entries(new)[name]
+    jobs += pack_copy_jobs(f, img, STREAM_NAME_COPY, name, "%s#%s" % (MES_FILE, name),
+                           data[o:o + size], new[n:n + nsize], why)
+    return jobs, []
+
+
+# nexxus-rival (the nexxus-streams group; Nexxus's choice, 2026-12-13): the rival club
+# and its owner are both called The FRC, PAL only.
+# The club: VarBuf_MakeRivalTeamName (0x11e850) fills message slot 2 from the rival's
+# name preset (one of category 441's 23 patterns, "{city} Utd" and so on, the same
+# patterns your own club's name is picked from) with the rival's city. The switch
+# rewrites its body to SetVariableBuffer(2, "The FRC", 0) (0x11e570, which copies the
+# text), the text held in two of the freed words; the presets stay as they are.
+# The owner: category 1 messages 760-783, the 24 owner names the rival's owner is
+# picked from (4 per league), all The FRC in every PAL language; each file has a
+# copy in its STATIONMES pack, which takes the same bytes (the files shrink).
+RIVAL_NAME = "The FRC"
+RIVAL_NAME_FUNC = 0x11E85C
+RIVAL_NAME_OLD = (0x0C096C50, 0x00000000, 0x0C096C46, 0x0040802D, 0x0040282D, 0x2402FFFF,
+                  0x50A20006, 0x7BB00010, 0x12000003, 0x0200302D, 0x0C0479B0, 0x24040002)
+RIVAL_NAME_NEW = (0x3C050012,     # lui   $a1, 0x12
+                  0x24A5E87C,     # addiu $a1, $a1, -0x1784   (0x11e87c, the text)
+                  0x24040002,     # addiu $a0, $zero, 2       (slot 2, the rival club)
+                  0x0C04795C,     # jal   SetVariableBuffer (0x11e570)
+                  0x0000302D,     # move  $a2, $zero
+                  0x10000006,     # b     0x11e88c            (the retail epilogue)
+                  0x00000000, 0x00000000,
+                  0x20656854,     # "The "
+                  0x00435246,     # "FRC\0"
+                  0x00000000, 0x00000000)
+RIVAL_OWNERS = (1, range(760, 784))
+
+
+def fix_rival_owners(data):
+    """MES.PAC bytes with the 24 rival owner names as RIVAL_NAME in every PAL language;
+    ValueError if a file grows."""
+    import mbb
+    import tempfile
+    cat, ids = RIVAL_OWNERS
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    errors = []
+    for lang in TT_LANGS:
+        for rid in ids:
+            if pack.text(cat, lang, rid, 0) != RIVAL_NAME:
+                pack.set(cat, lang, rid, 0, RIVAL_NAME)
+        if (cat, lang) in pack.changed:
+            need, size, _ = pack.room(cat, lang)
+            if need > size:
+                errors.append("%d_%d.mbb grows by %d bytes, but its STATIONMES copy must keep "
+                              "its size" % (cat, lang, need - size))
+    if not pack.changed:
+        return data
+    out, _, _, build_errors = pack.build()
+    if errors or build_errors:
+        raise ValueError("nexxus-rival: " + "; ".join(errors + build_errors))
+    if pack.moved:
+        raise ValueError("nexxus-rival: a message file outgrows its slot in %s" % MES_FILE)
+    return out
+
+
+def target_rival_owners(file, data):
+    """A MES.PAC target with the rival owners' names in its own bytes."""
+    return fix_rival_owners(data) if norm(file) == norm(MES_FILE) else data
+
+
+def plan_nexxus_rival(f, img, adopted=()):
+    """Jobs for --mod nexxus-rival: the rival-name function in the executable, MES.PAC's
+    owner names and their STATIONMES copies."""
+    if img.port is not None:
+        return [], ["note: nexxus-rival: built for Nexxus's PAL streams; the Japanese "
+                    "release is left alone"]
+    jobs, notes = word_jobs(f, img, "nexxus-rival", [
+        sles_word_run(RIVAL_NAME_FUNC, RIVAL_NAME_OLD, RIVAL_NAME_NEW,
+                      "the rival club is called %s" % RIVAL_NAME)])
+    if norm(MES_FILE) in adopted:
+        return jobs, notes + ["note: nexxus-rival: wrote the owners' names into the target's %s"
+                              % MES_FILE]
+    why = "nexxus-rival: the rival's owner is called %s" % RIVAL_NAME
+    path, data = read_file(f, img, MES_FILE)
+    new = fix_rival_owners(data)
+    if new == data:
+        return jobs, notes + ["note: %s already names the rival's owners %s" % (MES_FILE, RIVAL_NAME)]
+    jobs += diff_jobs(path, 0, data, new, why)
+    old_entries, new_entries = mes_entries(data), mes_entries(new)
+    for lang, pack in zip(TT_LANGS, STATIONMES):
+        name = "%d_%d.mbb" % (RIVAL_OWNERS[0], lang)
+        (o, size), (n, nsize) = old_entries[name], new_entries[name]
+        if data[o:o + size] != new[n:n + nsize]:
+            jobs += pack_copy_jobs(f, img, pack, name, "%s#%s" % (MES_FILE, name),
+                                   data[o:o + size], new[n:n + nsize], why)
+    return jobs, notes
+
+
 # real-names: every league, competition, club and national team under its
 # real name of the era (LMASTER classic, full and max; DOC/LMASTER_MOD.md#real-names).
 # realnames.py holds the names and writes them into MES.PAC's name lists
@@ -9494,6 +9648,12 @@ SWITCHES = (
     ("owner-pronouns", plan_owner_text, [MES_FILE] + OWNER_PACKS,
      "Text: the game speaks of you, the club owner, as they/them in all five languages "
      "(no he or his, no Mr., Herr, Signor or Cher, no masculine forms for you)"),
+    ("nexxus-rival", plan_nexxus_rival, [SLES_FILE, MES_FILE] + STATIONMES,
+     "Rival: the rival club and its owner are both called The FRC "
+     "(lmaster-max-nexxus, for Nexxus's streams; PAL)"),
+    ("nexxus-commentator", plan_stream_name, [MES_FILE, STREAM_NAME_COPY],
+     "Commentator: the English match commentator is credited as Nexxus Drako, "
+     "not Alan Green (lmaster-max-nexxus, for Nexxus's streams)"),
     ("real-names", plan_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE],
      "Names: every league, competition, club, stadium and national team under its "
      "real name of the era, in five languages, and Bayern's keeper as Oliver Kahn; "
@@ -9621,6 +9781,8 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "player-editor": (target_player_editor, [MES_FILE], []),
                 # After real-names and the tier's text: its rows hold no names.
                 "owner-pronouns": (target_owner_text, [MES_FILE], OWNER_PACKS),
+                "nexxus-commentator": (target_stream_name, [MES_FILE], [STREAM_NAME_COPY]),
+                "nexxus-rival": (target_rival_owners, [MES_FILE], STATIONMES),
                 "special-stadium": (target_special_stadium, [COMMON_FILE, STADIUM_DATA_FILE],
                                     [STATION_FILE] + STADIUM_DATA_PACKS),
                 "real-grounds": (target_real_grounds,
@@ -9637,7 +9799,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival")
 # Hooks that edit each release's own text, so they take whether the image is Japanese.
 HOOKS_WITH_PORT = ("owner-pronouns",)
 # Hooks that also take the file as DAT holds it (or the image, without
@@ -9674,7 +9836,8 @@ SWITCH_ALIASES.update({"fee-tiers": "transfer-fees", "tier3-eras": "club-eras"})
 # The switch levels: editions are made of groups, groups of switches, and
 # --mod takes a name of any level. A group holds features that each work
 # alone; every switch is in exactly one group. The test tools are a group
-# of their own, in no edition. editor.py's Build tab draws this tree.
+# of their own, in no edition; nexxus-streams is only in lmaster-max-nexxus.
+# editor.py's Build tab draws this tree.
 GROUPS = (       # (name, title, switches)
     ("training-fixes", "Training fixes",
      ("camp-types", "camp-cities", "camp-santiago", "camp-clubs", "drill-names",
@@ -9712,6 +9875,7 @@ GROUPS = (       # (name, title, switches)
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("sponsor-variety", "Sponsor variety", ("sponsor-shuffle",)),
     ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
+    ("nexxus-streams", "Nexxus Drako streams", ("nexxus-commentator", "nexxus-rival")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's
 # rule, 2026-11-21): nothing that changes the balance, the look or the schedules,
@@ -9747,6 +9911,8 @@ EDITIONS = (     # (name, title, groups)
      FULL_GROUPS),
     ("lmaster-max", "LMASTER max (full and the difficulty groups; M saves)",
      FULL_GROUPS + DIFFICULTY_GROUPS),
+    ("lmaster-max-nexxus", "LMASTER max for Nexxus Drako streams (max and nexxus-streams; M saves)",
+     FULL_GROUPS + DIFFICULTY_GROUPS + ("nexxus-streams",)),
 )
 GROUP_SWITCHES = {name: switches for name, _, switches in GROUPS}
 EDITION_GROUPS = {name: groups for name, _, groups in EDITIONS}

@@ -1059,6 +1059,16 @@ python SRC/patch_disc.py patch "<retail>.iso" LMAST-test-max3.iso --mod lmaster-
 - [ ] A career on `lmaster-classic` with the switch saves and loads on
       the original disc and back (the switch stores nothing in a save).
 
+### Nexxus Drako streams
+
+- [ ] *Short.* `--mod lmaster-max-nexxus`, Nexxus's stream edition: build
+      it as in [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams),
+      boot it fresh and load a max career. The rival club shows as The
+      FRC everywhere its name appears (news, the league table, a match
+      against it), its owner is The FRC in the event dialogue, and the
+      English match commentator is credited as Nexxus Drako. Your own
+      club's name choices at a new career are unchanged.
+
 ## The end point
 
 What these prove: the runtime memory map

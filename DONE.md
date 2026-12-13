@@ -878,6 +878,13 @@ You can build the mod in three editions from named switches
       part counts as worn, so every new player has a default outfit.
       Seven items (the brains, pens, phone) lift some or all of the
       understandings to 99 ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-items))
+- [x] **edit** Nexxus's stream edition, `lmaster-max-nexxus`: max plus
+      the `nexxus-streams` group, whose `nexxus-commentator` credits the
+      English commentator as Nexxus Drako and whose `nexxus-rival` names
+      the rival club and its owner The FRC (the club's name in the
+      function that builds it, the owner's in the 24 owner names). Built
+      and read back; its check in the game is in `TESTING.md`
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams))
 
 ## The end point
 
