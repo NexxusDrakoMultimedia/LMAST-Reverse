@@ -969,6 +969,13 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       code reads the same way. The two overlays' imports differ in
       eight PAL names and two Japanese ones
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
+- [x] `EDIT_PLAYER.TBB`'s last tables: 29 scales and sums the position
+      aptitudes for one, two or three position cells, and 30 and 31
+      choose the skills and the weakness the player editor's comment
+      names, by main position. The European text's weakness for shot
+      technique is "dummy" and its acceleration sentence is missing.
+      `emblem.py` labels their rows and columns for the Player editor
+      tab ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-aptitude-blend-table-29))
 
 ## Tests in PCSX2
 

@@ -493,8 +493,9 @@ EDIT_PLAYER_TITLES = ["base abilities 0-32, position cell %d, by nation" % c for
     "item set bonuses (signed amounts: 255 is -1)", "tendencies added by position",
     "skills by position", "unused (its accessor has no caller)", "ability factor (byte / 100)",
     "player templates", "base ability spread", "growth types (cumulative)",
-    "position aptitude blend", "hexagon graph data by position (1 of 2)",
-    "hexagon graph data by position (2 of 2)"]
+    "position aptitude blend, by how the player's positions fall in cells",
+    "skills the player comment names, by main position (0 none, 1-3 priority)",
+    "abilities 0-18 the player comment may call weak, by main position (0/1)"]
 NATION_ROWS = ["England", "France", "Germany", "Italy", "Spain", "the Netherlands",
                "the rest of the first region"] + ["other regions, row %d" % r for r in range(7, 14)]
 POSITION_ROWS = ["GK", "LSB", "RSB", "CB", "LWB", "RWB", "DM", "LSM", "RSM", "OM", "LWG",
@@ -503,9 +504,19 @@ PERSONALITY_ROWS = ["tone", "professionalism", "pressure", "loyalty", "star", "e
                     "moti_type", "cond_type", "potential", "unused", "unused", "unused",
                     "travel", "injury_res", "recovery", "foul_avoid", "weak_foot", "policy",
                     "adapt", "ball_touch", "dribble_style"]
+# Table 29's rows as the blend (YRSTPRG.REL 0x1af68) uses them; it reads rows 0-3 only.
+BLEND_ROWS = ["second and third position cells", "two cells, equal weight; or the main of three",
+              "main cell of two", "a single position cell"] + ["unused"] * 4
 EDIT_PLAYER_ROW_LABELS = dict([(i, NATION_ROWS) for i in range(9)] + [
-    (13, PERSONALITY_ROWS), (15, ["ability %d" % a for a in range(45, 64)])] +
+    (13, PERSONALITY_ROWS), (15, ["ability %d" % a for a in range(45, 64)]), (29, BLEND_ROWS)] +
     [(i, POSITION_ROWS) for i in (22, 23, 30, 31)])
+# Column names where a table's bytes aren't one value each or a {min, max} pair: table 29 is
+# five s16 per row (0x1cde8), 30 one byte per skill, 31 one per ability 0-18.
+EDIT_PLAYER_COLUMNS = {
+    29: ["%s, %s byte" % (f, b) for f in ("spread before", "added before", "percent",
+                                          "spread after", "added after") for b in ("low", "high")],
+    30: ["skill %d" % s for s in range(16)],
+    31: ["ability %d" % a for a in range(19)]}
 
 
 def player_records(table):
@@ -524,7 +535,7 @@ def player_fields(record):
     _, table, row = record.split(":")
     table = int(table)
     line = EDIT_PLAYER_SHAPES[table][1]
-    names = ("min", "max") if table in EDIT_PLAYER_RANGES else ()
+    names = ("min", "max") if table in EDIT_PLAYER_RANGES else EDIT_PLAYER_COLUMNS.get(table, ())
     return [("%s:%d" % (record, c), names[c] if names else "column %d" % c,
              ("range",) + player_range(table)) for c in range(line)]
 

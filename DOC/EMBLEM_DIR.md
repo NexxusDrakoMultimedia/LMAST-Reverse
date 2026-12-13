@@ -71,6 +71,10 @@ given by address.
 | `YRSTPRG.REL 0x1d950`, `0x1d928` | (play styles) | is the style in a slot already; put a style into slot *n* (< 5) |
 | `YRSTPRG.REL 0x33e50`, `0x33ed0`, `0x33f80`, `0x34000` | (data) | {row byte, skill} and {row byte, style} pairs for tables 19 and 21 |
 | `YRSTPRG.REL 0x1c5d0` | (the item sets) | the first matching row of table 20 adds the same row of table 21 ([The item sets](#the-item-sets)) |
+| `YRSTPRG.REL 0x1af68`, `0x33d00` | (position aptitudes) | the three positions' cells weighted 2, 1, 1; the largest total picks the table 29 rows ([The aptitude blend](#the-aptitude-blend-table-29)) |
+| `YRSTPRG.REL 0x1cde8` | (table 29's reader) | five s16 a row: (value + rand(`+0`) + `+2`) × `+4` / 100 + rand(`+6`) + `+8` |
+| `YRSTPRG.REL 0x13a98`, `0x13ce8`, `0x13df8` | (in `WP::CPlayerEditWindowHexagonGraphTask`) | the comment's skill, weakness and physical sentences, ids 6000–6047 of category 2000 ([The player comment](#the-player-comment-tables-30-and-31)) |
+| `YRSTPRG.REL 0x141e8`–`0x14264` | (the comment's caller) | the four pickers' ids put into one `MSG_UTIL::CMsgWildCard` message, at most two skills |
 | `TESTPRG.REL 0x2d110` | the Uniform Viewer's load list | `edit_emblem.tbb` and `color_table.tbb` |
 | `TESTPRG.REL 0xb428` | `SUGIO_TEST::CEditTextureTestTask` | `color_table.tbb` and `edit_emblem_p.hed`/`.pac` |
 
@@ -316,7 +320,7 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 |---|---|---|---|
 | 0–8 | 14 × 33 | `0x1ae98` | the base abilities 0–32: the table by the main position's cell (`plMisc_Apos2Epos`, 9 cells), the row by the nation (`0x1d040`: rows 0–5 England, France, Germany, Italy, Spain, the Netherlands; 6 the rest of the first scouting region; 7–13 the other regions by `plMisc_Nati2DRegion`, several sharing a row) |
 | 9 | 4 × 13 | `WP::CPlayerEditWindowPositionSettingTask` (`0x128e8`, `0x12f58`) | which of the 13 positions (GK, LSB, RSB, CB, LWB, RWB, DM, LSM, RSM, OM, LWG, RWG, FW) belong to each of 4 groups: GK; LSB–CB; LWB–OM; LWG–FW (**empirical** reading of the 0/1 grid) |
-| 10 | 9 × 9 | `0x1af68` | the 9 position aptitudes (abilities 33–41) by the cell of each of the player's positions (`+0x1c`–`+0x24`), 50 on its own cell; with two or three positions the rows are blended through `0x1cde8` (weights 3; 2 and 0; 1 and 1) |
+| 10 | 9 × 9 | `0x1af68` | the 9 position aptitudes (abilities 33–41) by the cell of each of the player's positions (`+0x1c`–`+0x24`), 50 on its own cell; with two or three positions the rows are blended through table 29 ([below](#the-aptitude-blend-table-29)) |
 | 11 | 3 × 3 | `0x1b2d0` | the same for the 3 side aptitudes (42–44), by `plMisc_Apos2Side` |
 | 12 | 8 × 2 | `0x1b5d8` | the 8 dissatisfaction weights: {min, max}, min + rand(max − min + 1) (all 0–1) |
 | 13 | 21 × 2 | `0x1b660` (`0x1cea0`) | {min, max} of single fields, in this order: tone, professionalism, pressure, loyalty, star, the first `explodetype`, moti_type, cond_type, potential, three unused rows (the growth types come from table 28), travel, injury_res, recovery, foul_avoid, weak_foot, policy, adapt, ball_touch, dribble_style |
@@ -334,13 +338,90 @@ or added, 0–4), `0x1d8c0` a skill (< 16), `0x1d928` a play-style slot
 | 26 | 100 × 151 | `0x1ade0`, `0x1ae38`, `0x1ba58` | 100 legends' templates, picked by the player's name and copied into him byte by byte ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-template-table-26)): byte 0 a nation and byte 6 a position, which must match the player's (`0x1ade0`, `0x1ae38`); the row is `+0x60`, and `0x1a9c8` stores the result at `+0x58` |
 | 27 | 1 × 2 | `0x1ae98` | the spread of the base abilities: each gets rand(5) − 2 |
 | 28 | 3 × 16 | `0x1cd08` | the three growth types (physical, skill, mental, `+0x4a`–`+0x4c`), 0–15, drawn from cumulative weights like table 14 |
-| 29 | 8 × 10 | `0x1cde8` | used by the position aptitude blend (`+4` 100–160 and `+6` 3–6 in steps); not traced further |
-| 30, 31 | 13 × 16, 13 × 19 | `WP::CPlayerEditWindowHexagonGraphTask` (`0x13a98`, `0x13ce8`) | data for the editor's hexagon graph, one row per position; not traced further |
+| 29 | 8 × 10 | `0x1cde8` | how table 10's aptitudes are scaled and summed for one, two or three position cells; rows 4–7 are never read ([below](#the-aptitude-blend-table-29)) |
+| 30 | 13 × 16 | `0x13a98` | by the main position, a priority 0–3 for each of the 16 skills: which of the player's skills the editor's comment names ([below](#the-player-comment-tables-30-and-31)) |
+| 31 | 13 × 19 | `0x13ce8` | by the main position, 0 or 1 for each of abilities 0–18: which the comment may call his weakness ([below](#the-player-comment-tables-30-and-31)) |
 
 So the editor makes a player from his nation and position (tables 0–11,
 14, 22, 23), personality and growth ranges (12, 13, 15–18, 28), the
 items he wears (19–21), his name (26) and your club's rank (25), with ±2
-randomness (27). A player brought in from Virtua Pro Football skips the
+randomness (27). Table 29 blends his aptitudes when he has more than one
+position, and tables 30 and 31 choose what the editor says about him.
+
+### The aptitude blend (table 29)
+
+A made player has up to three positions (edit work `+0x2c`, `+0x30`,
+`+0x34`). **Confirmed** from `YRSTPRG.REL 0x1af68`: each position's
+cell (`plMisc_Apos2Epos`) gets a weight from `0x33d00`, 2 for the main
+position and 1 for each other, and the weights of positions on the same
+cell add up. The largest total says which rows of table 29 apply, to
+which cell's row of table 10:
+
+| Largest total | The positions | Table 29 rows |
+|---|---|---|
+| 4 | all on one cell | row 3 on that cell |
+| 3 | the main and one other on one cell, the third elsewhere | row 2 on the main cell, row 0 on the other |
+| 2 | the second and third on one cell, the main on another | row 1 on each |
+| 2 | three cells | row 1 on the main cell, row 0 on each of the others |
+
+For each of the 9 aptitudes (abilities 33–41), the rows' results are
+summed and stored through `0x1d700`, which caps at 99. **Confirmed**
+from `0x1cde8`: a row is five s16, and its result from a table 10 value
+*v* is (*v* + rand(`+0`) + `+2`) × `+4` / 100 + rand(`+6`) + `+8`,
+where rand(*n*) is 0 to *n* − 1 (`fcEuroRand_Get0toI`, 0 for *n* < 2).
+On the disc, **empirical**:
+
+| Row | `+0` | `+2` | `+4` | `+6` | `+8` |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 100 | 3 | 0 |
+| 1 | 2 | 0 | 120 | 4 | 0 |
+| 2 | 2 | 0 | 140 | 5 | 0 |
+| 3 | 2 | 0 | 160 | 6 | 0 |
+
+Rows 4–7 repeat rows 0–3, and the code never asks for them. So a player
+with one position gets 1.6 times his cell's aptitudes (50 on his own
+cell becomes 80 to 86), and the blends share about 2.4 between two or
+three cells.
+
+### The player comment (tables 30 and 31)
+
+The editor's hexagon graph window (`WP::CPlayerEditWindowHexagonGraphTask`)
+shows sentences about the player from message category 2000, which the
+module loads with the table. **Confirmed** from `0x141e8`–`0x14264`:
+four pickers each give message ids, which go into one
+`MSG_UTIL::CMsgWildCard` message. Each picker reads the row of its table
+for the player's main position (`PlPbase +0x1c`).
+
+- **Skills (table 30, `0x13a98`).** Each byte is a priority for one of
+  the 16 skills, 0 for none. The picker takes the skills the player has
+  (`plPinfo_IsSkill`) at priority 3; if he has none there, at 2, then 1.
+  When it finds more than two at that level, it keeps two at random.
+  Each gives message 6000 + skill (6000–6015, a sentence praising it);
+  with none, 6016, "Sadly, there isn't much to say about this player's
+  skills."
+- **Weakness (table 31, `0x13ce8`).** Each byte says whether one of
+  abilities 0–18 counts. Of those that count, the picker finds the
+  lowest below 50 and picks one at random from it and any earlier,
+  higher ones it passed (the list it keeps is not cleared when a lower
+  value turns up). It gives 6017 + ability (6017–6035, "However, ...");
+  with none below 50, 6036, "He doesn't appear to have any particular
+  weaknesses in terms of skills."
+- **Physical (no table, `0x13df8`).** The highest of abilities 19–25
+  above 80, ties picked at random, gives 6037 + (ability − 19); with none
+  above 80, 6044 or 6045 at random, both "no noteworthy strengths".
+
+The goalkeeper's row of table 31 counts only abilities 15–18, the
+goalkeeping ones; the outfield rows count 0–14, and the wingers' and
+forward's rows leave out tackle, ball winning and marking (10, 12, 13).
+
+**Empirical**, from `MES.PAC`: in all six European languages message
+6020, the weakness for ability 3 (shot technique), is the word
+"dummy", and 6038, the strength for ability 20 (acceleration), is
+missing. The Japanese text has both, in the PAL release's Japanese
+file and in the Japanese release. So a European player whose weakest
+counted ability is shot technique would be described with "dummy",
+and one whose best physical ability is acceleration would get no
+sentence or a wrong one. Neither has been seen in the game. A player brought in from Virtua Pro Football skips the
 build ([`PLAYER_EDITOR.md`](PLAYER_EDITOR.md#the-editors-steps)).
 
 The edit work is the object at the global pointer `YRSTPRG.REL
@@ -670,9 +751,11 @@ seen in the game.
   becomes a layer key.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
-- `EDIT_PLAYER.TBB`: tables 29–31 ([`EDIT_PLAYER.TBB`](#edit_playertbb)).
-  No item or item set has been seen to change a player in the game
-  ([The items](#the-items)).
+- `EDIT_PLAYER.TBB`: no item or item set has been seen to change a
+  player in the game ([The items](#the-items)). What the European
+  comment shows for messages 6020 ("dummy") and 6038 (missing), and
+  where on the hexagon graph window the comment appears
+  ([The player comment](#the-player-comment-tables-30-and-31)).
 - Why the 4bpp part textures' palette indices map to the chosen colours
   (the palette build wasn't traced).
 - The call names: what the clips not yet heard say (252 of 2,238
@@ -687,6 +770,11 @@ python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1a960 26 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1acd0 70 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c078 360 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1c5d0 300 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1af68 220 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x1cde8 46 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x13a98 270 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x141e8 32 --sles ISO/SLES_541.51
+python SRC/tbb.py dump DAT/EMBLEM/EDIT_PLAYER.TBB 29
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --cat 2000 --lang 1
 python SRC/snr2.py dis ISO/DLL/YRSTPRG.REL 0x11878 40 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1b89cc 20 --sles ISO/SLES_541.51
