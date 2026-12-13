@@ -355,8 +355,10 @@ build's font 0 and 1 tables differ from PAL's.
   visible text.
 - The tracking flags: `GetFontTrack` (`0x122688`) was read as bits 16–23
   and 24–31, but the neighbouring helpers use other bit pairs.
-- What the draw styles of the escape code 1 do (shadow, outline; the
-  routines at `0x3115d8`, `0x311a98`, `0x3116f0`, `0x311cd0`).
+- What faces 2 and 0 with style bit 0 draw (the routines at
+  `0x311a98`, `0x3116f0`, `0x311cd0`), and whether the escape code 1
+  picks a face. Face 1 is a fake bold, `0x3115d8`
+  ([`LMASTER_MOD.md`](LMASTER_MOD.md#modern-font)).
 - What `Msg::CMsgManager::Print` does with a byte outside the list (it
   skips `CheckErrorCode`), and a stray byte 1 to 3 in a string.
 - Whether any overlay holds its own widths or draws glyphs another way.

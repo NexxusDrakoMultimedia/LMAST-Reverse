@@ -8756,6 +8756,15 @@ FONT_JP_NAME = "NotoSansJP[wght].ttf"
 font_face_jp = None                      # set by main from --font-jp
 font_named = False                       # set by main: modern-font named, not only in an edition
 FONT_RECORDS = 0x563990                  # font 0's glyph records (fontmod.py, FONT_FORMAT.md)
+# Bold text (face 1: the news headlines, layouts with flag 0x10) is the glyph
+# drawn n + 1 times, from 2n units right of the pen back to it in steps of 2
+# (sbFontPuts 0x312898 -> 0x3115d8), n = 1 from sbFontSetFaceDetailDefault.
+# The retail strokes are wide enough to fill the 2-unit gap; the new face's
+# are not, so thin glyphs ("!", ".") show twice. The switch draws n = 2
+# copies 1 unit apart instead: the same span, x to x + 2, filled.
+FONT_BOLD = ((0x311610, 0x46000000, 0x00000000, "bold starts n units right, not 2n"),
+             (0x311674, 0x3C014000, 0x3C013F80, "bold steps 1 unit, not 2"),
+             (0x312DF0, 0x24020001, 0x24020002, "bold draws n = 2 extra copies, not 1"))
 FONT_FACE_NAME = "RobotoCondensed[wght].ttf"
 font_face = None                         # set by main from --font
 # Where the face is looked for when --font isn't given: a clone of the
@@ -8838,9 +8847,10 @@ def file_modern_font(f, img, dat):
 def plan_modern_font(f, img, adopted=()):
     """Jobs for --mod modern-font: font 0's glyph records rewritten to the
     new picture's rectangles and widths (the picture is written whole by
-    file_modern_font)."""
+    file_modern_font), and bold text drawn as one filled span (FONT_BOLD)."""
     import fontmod
     result = font_build(f, img)
+    bold = [sles_word_run(addr, (old,), (new,), what) for addr, old, new, what in FONT_BOLD]
     if img.port is not None:
         if result is None:
             if font_named:
@@ -8851,13 +8861,14 @@ def plan_modern_font(f, img, adopted=()):
         notes = ["note: modern-font: the kana and kanji in %s%s" % (os.path.normpath(font_jp_found()),
                  "" if font_face_jp else " (--font-jp picks another)"),
                  "note: modern-font: FONT_ASCII and FONT_KANJI redrawn (%s)" % result["lines"][0]]
-        return [], notes + ["note: modern-font: " + p for p in result["problems"]]
+        jobs, more = word_jobs(f, img, "modern-font", bold)
+        return jobs, notes + more + ["note: modern-font: " + p for p in result["problems"]]
     new = fontmod.records_bytes(result)
     off = FONT_RECORDS - 0xff000
     words = [(SLES_FILE, off, read_at(f, img, SLES_FILE, off, len(new)), new,
               "%s 0x%x (the %d glyph records of font 0)" % (SLES_FILE, FONT_RECORDS,
                                                           len(result["records"])))]
-    return word_jobs(f, img, "modern-font", words)
+    return word_jobs(f, img, "modern-font", words + bold)
 
 
 # title-banner: a banner on the title screen that names the LMASTER Mod, its

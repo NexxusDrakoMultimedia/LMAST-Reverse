@@ -578,6 +578,11 @@ results go into
       and no stray dots beside the letters. Note any sign that looks
       wrong (the euro and pound signs, the voiced half-width katakana)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
+- [ ] *Short.* Bold headlines in the new font (`--mod modern-font`,
+      any build from 2026-12-13 on). Boot the disc fresh (a save state
+      brings back the old code) and load a career save, open the
+      newspaper, and look at the headlines: one solid bold line, no
+      doubled "!" or "." ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 
 ### The third tier's rules text in Japanese (in need of a checker)
 

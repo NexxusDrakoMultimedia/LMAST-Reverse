@@ -2872,8 +2872,8 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   `FONT_ASCII` and `FONT_KANJI`, fixed cells with no records and no
   per-glyph widths
   ([`FONT_FORMAT.md`](FONT_FORMAT.md#the-japanese-builds-fonts-language-0)).
-  The switch redraws every cell of both pictures in place and changes
-  nothing in the executable. Roboto Condensed has no Japanese glyphs (no
+  The switch redraws every cell of both pictures in place; in the
+  executable it changes only the bold drawing (below). Roboto Condensed has no Japanese glyphs (no
   hiragana, katakana, kanji or full-width forms, checked 2026-12-10 by
   drawing them with Pillow), so Latin, Greek and Cyrillic letters are
   drawn in Roboto Condensed and everything else in Noto Sans JP
@@ -2950,6 +2950,22 @@ python SRC/patch_disc.py patch <retail iso> out.iso --mod modern-font --font "Ro
   the two facing edge columns is blank (otherwise one blank column is
   left between them), and `fontmod.py info` reports any rectangle with ink
   in its ring (it reports none).
+- **Bold text** (face 1: the newspaper headlines, and layout text with
+  flag `0x10`) is no font of its own: `sbFontPuts` (`0x312898`) sends it
+  to `0x3115d8`, which draws each glyph n + 1 times, from 2n units right
+  of the pen back to it in steps of 2, with n = 1 from
+  `sbFontSetFaceDetailDefault` (`0x312de8`) (**confirmed**; n = 1 read
+  in a save state, Nexxus's, 2026-12-13). The retail strokes fill the
+  2-unit gap. Roboto Condensed's do not, so the headlines looked doubled
+  and a "!" or "." showed twice (Nexxus's report, 2026-12-13,
+  screenshots of "Second division promotion decided!" and "SV Berlin to
+  join second division."). The switch now draws 3 copies 1 unit
+  apart (n = 2), the same span filled: 3 words, `0x311610` (`add.s` to `nop`:
+  start n units right), `0x311674` (step 1.0) and `0x312df0` (n = 2).
+  The width code doesn't read the face, so measured widths don't
+  change. On the Japanese release the same 3 words are written
+  (`SLPM_663.16 0x30ea30`, `0x30ea94`, `0x310210`). Not yet seen in the
+  game ([`TESTING.md`](../TESTING.md)).
 - **Tested in PCSX2** (Nexxus's report, 2026-11-13,
   `LMAST-test-font.iso`): the game boots and the new face shows. The
   video-mode menu, the pre-match screen (menu, league name, club names,
