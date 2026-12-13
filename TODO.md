@@ -62,6 +62,10 @@ assumes they are being done.
    untraced tables of the player editor, the position aptitude blend
    (`YRSTPRG.REL 0x1cde8`) and the hexagon graph's data
    (`0x13a98`, `0x13ce8`) ([the task](#the-end-point)).
+5. **The LMASTER Mod: a Team Stats page**: how the Information menu
+   adds a page and draws its rows (`SIMPRG.REL 0x213a40`), for a page
+   that shows your club status, status rank and world rank, in lite if
+   it stores nothing new in the save ([the task](#the-lmaster-mod)).
 
 ## The goals, and what each still needs
 
@@ -302,7 +306,7 @@ chosen folders are seen on a disc in the game.
       captain and set-piece badges and the shirt-number digits in Roboto
       Condensed and the detailed main position on the player's detail
       page, on both releases. Play the checks of
-      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-max3.iso`
+      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-omnibus.iso`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
@@ -396,7 +400,7 @@ be added (Nexxus's choices, 2026-12-11).
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
       checked by emulation, on both releases. Left: everything in the
-      game, on `LMAST-test-max3.iso` and a Japanese disc
+      game, on `LMAST-test-omnibus.iso` and `LMAST-test-omnibus-jp.iso`
       ([`TESTING.md`](TESTING.md#newer-switches),
       [`TESTING.md`](TESTING.md#the-japanese-release),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
@@ -465,7 +469,7 @@ be added (Nexxus's choices, 2026-12-11).
       (Nexxus's choice, 2026-12-05: they restore unused records), else
       full
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
-- [ ] **test** The combination candidates on `LMAST-test-max3.iso`:
+- [ ] **test** The combination candidates on `LMAST-test-omnibus.iso`:
       `combiwatch.py watch pine` through a match, judging each new
       record as it starts ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **write** A game randomizer for challenge runs and possible
@@ -520,14 +524,14 @@ are menu and data problems; the match bugs come after them.
 - [ ] **test** Who chases a pass: `--mod chase-nearest` (lite, in
       `match-fixes`) sends the team-mate who reaches a pass in flight
       0.3 s sooner than its receiver; watch passes that run on on
-      `LMAST-test-max3.iso`. The code says the receiver should then
+      `LMAST-test-omnibus.iso`. The code says the receiver should then
       stand: only the collector gets a chase duty, so a state where he
       still runs is the one to save
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
-      both halves on `LMAST-test-max3.iso`
+      both halves on `LMAST-test-omnibus.iso`
       ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
@@ -548,7 +552,7 @@ are menu and data problems; the match bugs come after them.
       ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
       (lite, in `match-fixes`) keeps a dribble 3 m inside the lines;
-      watch throw-ins and wing play on `LMAST-test-max3.iso`
+      watch throw-ins and wing play on `LMAST-test-omnibus.iso`
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
@@ -578,7 +582,8 @@ are menu and data problems; the match bugs come after them.
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
 - [ ] **understand** Why each developer launcher entry that hangs or
-      goes straight back fails (about 20 of the 61, listed in
+      goes straight back fails (21 of the 61: 17 that hang and 4 that
+      go straight back, listed in
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)): what
       each test module expects that the launcher's new game doesn't set
       up (a file, an overlay, a task, a heap, a competition under way).
