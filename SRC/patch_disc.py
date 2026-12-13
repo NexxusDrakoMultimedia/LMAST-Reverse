@@ -8344,6 +8344,91 @@ def target_retail_text(file, data):
     return fix_retail_text(data) if norm(file) == norm(MES_FILE) else data
 
 
+# owner-pronouns (LMASTER lite, the text-fixes group; Nexxus's choice, 2026-12-13;
+# DOC/LMASTER_MOD.md#owner-pronouns): the game speaks of you, the club owner, as
+# they/them. SRC/owner_text.csv lists every change, one row per (category, id,
+# language, old text, new text): English he/his become they/their, "Mr." goes, and
+# French, German, Italian and Spanish lose the pronouns, titles (Cher, Lieber, Herr,
+# Chef, Signor, Caro, Estimado) and masculine forms that stand for you, reworded
+# without them. Each row's old text is replaced in every copy of its message;
+# a row whose old text is in none and whose new text is in none either is refused.
+# The Japanese text is left alone: it calls you さん or 氏, and the rival くん.
+# A file with a PRELOAD copy keeps its size, so the copy takes the same bytes; a
+# new line is no longer than the longest retail line of its file, so it fits the
+# same boxes.
+OWNER_TEXT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_text.csv")
+OWNER_COPIES = {500: "TALK_NORMAL", 501: "TALK_NORMAL", 502: "TALK_NORMAL", 503: "TALK_NORMAL",
+                504: "TALK_NORMAL", 522: "TALK_CONTRACT", 541: "TALK_WITHDRAW", 563: "MAIL",
+                832: "NEWS"}
+OWNER_PACKS = sorted({"PRELOAD/%s%d.PAC" % (base, lang)
+                      for base in OWNER_COPIES.values() for lang in TT_LANGS})
+
+
+def owner_text_rows():
+    """[(category, id, language, old, new)] from SRC/owner_text.csv."""
+    import csv
+    with open(OWNER_TEXT_CSV, encoding="utf-8", newline="") as g:
+        return [(int(row["category"]), int(row["id"]), int(row["language"]), row["old"], row["new"])
+                for row in csv.DictReader(g)]
+
+
+def fix_owner_text(data):
+    """MES.PAC bytes with the owner's they/them text (owner_text.csv). A row
+    already applied (its new text in place, its old gone) is left; any other
+    row that finds no old text is refused, as is a line longer than its file's
+    longest retail line or a copied file that grows."""
+    import mbb
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    errors, rows = [], {}
+    for cat, rid, lang, old, new in owner_text_rows():
+        rows.setdefault((cat, rid, lang), []).append((old, new))
+    widest = {}
+    for (cat, rid, lang), edits in sorted(rows.items()):
+        if (cat, lang) not in widest:
+            m = pack.files[(cat, lang)][4]
+            widest[(cat, lang)] = max(len(line) for _, raw in m.records
+                                      for line in mbb.decode(raw, lang).split("\n"))
+        copies = sum(1 for r, _ in pack.files[(cat, lang)][4].records if r == rid)
+        found = [False] * len(edits)
+        for copy in range(copies):
+            text = pack.text(cat, lang, rid, copy)
+            for k, (old, new) in enumerate(edits):
+                if old in text:
+                    text, found[k] = text.replace(old, new), True
+                elif new in text:
+                    found[k] = True                     # applied before
+            for line in text.split("\n"):
+                if len(line) > widest[(cat, lang)]:
+                    errors.append("%d:%d language %d: a line of %d characters, the file's "
+                                  "longest is %d" % (cat, rid, lang, len(line), widest[(cat, lang)]))
+            pack.set(cat, lang, rid, copy, text)
+        for (old, _), hit in zip(edits, found):
+            if not hit:
+                errors.append("%d:%d language %d: %r is not in the message" % (cat, rid, lang, old))
+    out, _, _, build_errors = pack.build()
+    for cat, lang in sorted(pack.changed):
+        if cat in OWNER_COPIES:
+            need, size, _ = pack.room(cat, lang)
+            if need > size:
+                errors.append("%d_%d.mbb grows by %d bytes, but its %s copy must keep its size"
+                              % (cat, lang, need - size, OWNER_COPIES[cat]))
+    if errors or build_errors:
+        raise ValueError("owner-pronouns: " + "; ".join(errors + build_errors))
+    if pack.moved:
+        raise ValueError("owner-pronouns: a message file outgrows its slot in %s" % MES_FILE)
+    return out
+
+
+def target_owner_text(file, data):
+    """A MES.PAC target with the owner's they/them text in its own bytes."""
+    return fix_owner_text(data) if norm(file) == norm(MES_FILE) else data
+
+
 # credits (every LMASTER edition, the title-screen group; Nexxus's idea and choices,
 # 2026-12-08; credits.py, DOC/LMASTER_MOD.md#credits): the credits roll after an ending
 # (MES.PAC category 493) gains the repository's own credits after the retail ones, where
@@ -8482,6 +8567,32 @@ def plan_retail_text(f, img, adopted=()):
             for pack in CHARISMA_COPIES[lang]:
                 jobs += pack_copy_jobs(f, img, pack, name, "%s#%s" % (MES_FILE, name),
                                        data[o:o + size], new[n:n + nsize], why)
+    return jobs, []
+
+
+def plan_owner_text(f, img, adopted=()):
+    """Jobs for --mod owner-pronouns: MES.PAC's changed bytes and the PRELOAD
+    copies of the files it changes (or a MES.PAC target, `adopted`, that has them)."""
+    if img.port is not None:
+        return [], ["note: owner-pronouns: the Japanese text calls you さん or 氏 and needs "
+                    "no change; it is left alone"]
+    if norm(MES_FILE) in adopted:
+        return [], ["note: owner-pronouns: wrote the owner's text into the target's %s" % MES_FILE]
+    why = "owner-pronouns: the game speaks of you as they/them"
+    path, data = read_file(f, img, MES_FILE)
+    new = fix_owner_text(data)
+    if new == data:
+        return [], ["note: %s already has the owner's they/them text" % MES_FILE]
+    jobs = diff_jobs(path, 0, data, new, why)
+    old_entries, new_entries = mes_entries(data), mes_entries(new)
+    for cat, base in sorted(OWNER_COPIES.items()):
+        for lang in TT_LANGS:
+            name = "%d_%d.mbb" % (cat, lang)
+            (o, size), (n, nsize) = old_entries[name], new_entries[name]
+            if data[o:o + size] != new[n:n + nsize]:
+                jobs += pack_copy_jobs(f, img, "PRELOAD/%s%d.PAC" % (base, lang), name,
+                                       "%s#%s" % (MES_FILE, name), data[o:o + size],
+                                       new[n:n + nsize], why)
     return jobs, []
 
 
@@ -9331,6 +9442,9 @@ SWITCHES = (
      "Text: the Game Over conditions for Spain and the Netherlands name their own leagues, "
      "the Spanish intro's 216 clubs are 26, AL-Hyde is Al-Hyde, and a youth candidate's "
      "second comment rates charisma, not potential"),
+    ("owner-pronouns", plan_owner_text, [MES_FILE] + OWNER_PACKS,
+     "Text: the game speaks of you, the club owner, as they/them in all five languages "
+     "(no he or his, no Mr., Herr, Signor or Cher, no masculine forms for you)"),
     ("real-names", plan_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE],
      "Names: every league, competition, club, stadium and national team under its "
      "real name of the era, in five languages, and Bayern's keeper as Oliver Kahn; "
@@ -9456,6 +9570,8 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "third-tier": (target_tier_text, [MES_FILE], []),
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
+                # After real-names and the tier's text: its rows hold no names.
+                "owner-pronouns": (target_owner_text, [MES_FILE], OWNER_PACKS),
                 "special-stadium": (target_special_stadium, [COMMON_FILE, STADIUM_DATA_FILE],
                                     [STATION_FILE] + STADIUM_DATA_PACKS),
                 "real-grounds": (target_real_grounds,
@@ -9472,7 +9588,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "owner-pronouns")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
@@ -9522,7 +9638,7 @@ GROUPS = (       # (name, title, switches)
       "vpf-positions")),
     ("combination-candidates", "Combination candidates (under test)",
      ("pattern-variants", "basic-combinations")),
-    ("text-fixes", "Text fixes", ("retail-text",)),
+    ("text-fixes", "Text fixes", ("retail-text", "owner-pronouns")),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",
       "season-demand")),

@@ -181,7 +181,7 @@ Each group holds the switches of one feature:
 | `injury-fixes` | lite | two injury-table errors fixed |
 | `club-fixes` | lite | season tickets, PR event odds, popularity, moving advert boards, the crest editor's missing layer parts, computer clubs' fatigue capped as auto-rest caps yours, and sponsor fees in whole £20,000s |
 | `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, the manager's match policy, a much stronger club's tactics, through balls for both sides, a dribble kept 3 m inside the lines (so a throw-in's receiver no longer pushes the ball straight out), a pass that runs past its receiver chased by the nearest team-mate, attack patterns drawn without repeats, and the Virtua Pro Football import |
-| `text-fixes` | lite | wrong lines in the game's text |
+| `text-fixes` | lite | wrong lines in the game's text, and the game speaking of you, the club owner, as they/them in every language |
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition, the project's contributors and Ko-fi supporters at the end of the credits roll, and LMASTER intro screens before the title |
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |
 | `leagues` | full | a third tier under each second division, shown in the Information menu, balanced league schedules, and the national cups a turn earlier |

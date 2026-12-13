@@ -996,6 +996,17 @@ never with `--skip-tutorial`, which skips the opening playoffs
       language you played in
       ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
+- [ ] The club owner as they/them (`--mod owner-pronouns`, group
+      `text-fixes`, built 2026-12-13 as `LMAST-test-owner.iso`, a max
+      build). Play a few months in English and say whether any line
+      still calls you he, his or Mr. Lines to look for: the fans'
+      comments on the Information screen, the news after a stadium is
+      built or at a season's end on the club's finances, and the
+      secretary's "One of our players has been called up". If you can,
+      also try Italian (the staff greet you without "Signor") or
+      German (the staff no longer call you "Chef"). Say whether any
+      changed line runs past its box
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
 
 ### Modern badges
 

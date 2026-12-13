@@ -130,6 +130,10 @@ You can change any message in any language.
       ([`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md),
       [`GAME_FLOW.md`](DOC/GAME_FLOW.md),
       [`SEQ_DIR.md`](DOC/SEQ_DIR.md))
+- [x] The game speaks of you, the club owner, as they/them in all five
+      European languages: 257 messages from `SRC/owner_text.csv`, in
+      `--mod owner-pronouns`; the Japanese text needed no change
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
 
 ## Graphics and sound
 

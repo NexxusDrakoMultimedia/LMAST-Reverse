@@ -1,0 +1,269 @@
+category,id,language,old,new
+1022,10403,1,"make changes, he's got to!","make changes, and fast!"
+1022,11203,1,he's got my vote,they've got my vote
+1022,11401,1,He's what's made,They're what's made
+1022,11504,1,looks like he's pretty,looks like they're pretty
+1022,11902,1,He's got to turn,They've got to turn
+1022,12003,1,what he's doing!,what they're doing!
+1022,12400,1,when he starts thinking,when they start thinking
+832,276,1,has expressed his delight .,is delighted.
+832,279,1,which he declared essential,which they declared essential
+832,333,1,praised for his astute,praised for their astute
+832,334,1,at his handling,at their handling
+35518,0,1,Mr.{var:1:7},{var:1:7}
+35574,0,1,Mr. {var:1:7},{var:1:7}
+1022,10403,2,que le patron intervienne,que la direction intervienne
+1022,11203,2,- il a mon soutien à vie,- mon soutien lui est acquis à vie
+1022,11401,2,Le meilleur patron que l'équipe ait jamais eu !,Une direction comme on n'en a jamais eu !
+1022,11401,2,C'est grâce à lui si l'équipe,C'est grâce à ce travail que l'équipe
+1022,11403,2,Il fait du super boulot !,Quel super boulot !
+1022,11504,2,semble lui aussi y être très attaché maintenant.,semble aussi beaucoup s'y plaire maintenant.
+1022,11902,2,Il doit réagir ou,Il faut réagir ou
+487,700,2,êtes-vous prêt pour,tout est prêt pour
+494,186,2,dirigeant du club,à la tête du club
+522,1,2,Dès que vous vous serez occupé de {var:522:1}.,Dès que la question de {var:522:1} sera réglée.
+541,0,2,"vous êtes occupé,","c'est chargé,"
+563,1061,2,"Cher {var:1:10},","{var:1:10},"
+563,1064,2,"Cher {var:1:10},","{var:1:10},"
+563,1082,2,"Cher {var:1:10},","{var:1:10},"
+563,1083,2,"Cher {var:1:10},","{var:1:10},"
+563,1084,2,"Cher {var:1:10},","{var:1:10},"
+832,276,2,"{var:1:10}, le propriétaire du club, s'est montré ravi.","{var:1:10}, à la tête du club, exprime sa joie."
+832,277,2,"au propriétaire du club, {var:1:10}.","à {var:1:10}, à la tête du club."
+832,278,2,"Le propriétaire, {var:1:10}, a donné une conférence de presse au cours de laquelle il a annoncé","{var:1:10}, à la tête du club, a annoncé en conférence de presse"
+832,279,2,"Le propriétaire, {var:1:10}, a déclaré que les travaux, indispensables selon lui,","{var:1:10}, à la tête du club, a déclaré que les travaux, jugés indispensables,"
+832,280,2,"le propriétaire, {var:1:10}, a annoncé","{var:1:10}, à la tête du club, a annoncé"
+832,281,2,du propriétaire {var:1:10},de {var:1:10}
+832,287,2,"Le propriétaire du club, {var:1:10}, a déclaré","{var:1:10}, à la tête du club, a déclaré"
+832,333,2,en raison de la finesse dont il a fait preuve pour gérer les finances du club,pour la finesse de sa gestion des finances du club
+832,334,2,en raison de la façon dont il a géré les finances du club,en raison de sa gestion des finances du club
+832,337,2,"a déclaré {var:1:10}, le propriétaire.",a déclaré {var:1:10}.
+832,338,2,Le propriétaire de l'équipe {var:1:10} en paraît extrêmement préoccupé.,"{var:1:10}, à la tête de l'équipe, s'en inquiète beaucoup."
+832,398,2,"{var:1:10}, le propriétaire du club ({var:1:1}) était ravi du résultat","{var:1:10}, à la tête du club ({var:1:1}), a salué le résultat"
+832,519,2,"{var:1:10}, le propriétaire du club.","{var:1:10}, à la tête du club."
+832,519,2,pour lui prouver qu'il ne s'est pas trompé en hissant,pour prouver que cette confiance est méritée en hissant
+832,564,2,"Le propriétaire de l'équipe ({var:1:1}), {var:1:10}, a refusé","{var:1:10}, à la tête de l'équipe ({var:1:1}), a refusé"
+832,565,2,"{var:1:10}, le propriétaire du club ({var:1:1}) s'est refusé à tout commentaire.","{var:1:10}, à la tête du club ({var:1:1}), n'a fait aucun commentaire."
+1085,31,2,vous seriez certain de vendre tous,vous vendriez à coup sûr tous
+35004,0,2,j'ai pensé que vous seriez intéressé par notre article du jour,j'ai pensé que notre article du jour vous intéresserait
+35004,0,2,Intéressé ?,Ça vous tente ?
+35518,0,2,Mr.{var:1:7},{var:1:7}
+35568,0,2,Vous pouvez être sûr que les fans,"Croyez-moi, les fans"
+35574,0,2,Mr. {var:1:7},{var:1:7}
+1022,10303,3,"Unser Herr {var:1:7} sollte sich sputen, wenn er keine Fans","{var:1:7} sollte sich sputen, wenn der Verein keine Fans"
+1022,11203,3,"- der hat meine Stimme,","- meine Stimme ist sicher,"
+1022,11401,3,"Der beste Chef, den der Verein je hatte!","Die beste Führung, die der Verein je hatte!"
+1022,11401,3,"Er hat die Mannschaft zu dem gemacht, was sie ist!","Erst so ist die Mannschaft geworden, was sie ist!"
+1022,12400,3,wenn er neue Spieler unter Vertrag nehmen möchte.,bevor neue Spieler unter Vertrag kommen.
+487,902,3,Sie sind als Besitzer nicht mehr tragbar.,Sie sind an der Vereinsspitze nicht mehr tragbar.
+494,186,3,"{var:1:10}, Be-","{var:1:10}, an der"
+494,187,3,sitzer des Fußballvereins,Spitze des Fußballvereins
+500,40,3,"Haben Sie kurz Zeit, Chef?",Haben Sie kurz Zeit?
+501,2,3,"Ach, Chef. Ich","Ach, hallo. Ich"
+501,40,3,"Guten Tag, Chef.",Guten Tag.
+502,2,3,"Hören Sie, Chef!",Hören Sie mal!
+502,40,3,"Haben Sie kurz Zeit, Chef?",Haben Sie kurz Zeit?
+504,40,3,", Chef?",?
+504,1209,3,", Chef?",?
+504,1501,3,", Chef?",?
+504,1502,3,", Chef?",?
+504,1504,3,", Chef?",?
+504,1506,3,", Chef?",?
+504,1609,3,", Chef?",?
+504,2001,3,", Chef?",?
+504,2002,3,", Chef?",?
+504,2004,3,", Chef?",?
+504,2006,3,", Chef?",?
+504,2109,3,", Chef?",?
+563,1019,3,und Sie werden wohl als Vereinseigentümer gefeuert.,und Sie werden den Verein wohl abgeben müssen.
+563,1061,3,"Lieber {var:1:10},","Hallo {var:1:10},"
+563,1064,3,"Lieber {var:1:10},","Hallo {var:1:10},"
+563,1082,3,"Lieber {var:1:10},","Hallo {var:1:10},"
+563,1083,3,"Lieber {var:1:10},","Hallo {var:1:10},"
+563,1084,3,"Lieber {var:1:10},","Hallo {var:1:10},"
+832,276,3,"{var:1:10}, der Besitzer des Vereins, hat seine Freude zum Ausdruck gebracht.",{var:1:10} von der Vereinsspitze zeigte sich hocherfreut.
+832,277,3,"und soll {var:1:10}, den Besitzer des Vereins {var:1:3007} gekostet haben.","und soll {var:1:3007} gekostet haben, wie {var:1:10} von der Vereinsspitze mitteilt."
+832,278,3,Vereinsbesitzer {var:1:10},{var:1:10} von der Vereinsspitze
+832,279,3,"Vereinsbesitzer {var:1:10} hat die Arbeitskosten, die er als unerlässlich bezeichnete, mit",{var:1:10} von der Vereinsspitze hat die Kosten der als unerlässlich bezeichneten Arbeiten mit
+832,280,3,"Der Besitzer des Vereins {var:1:1}, {var:1:10}, hat gestern",{var:1:10} von der Spitze des Vereins {var:1:1} hat gestern
+832,287,3,Der Vereinsbesitzer {var:1:10} sagte,{var:1:10} von der Vereinsspitze sagte
+832,333,3,"{var:1:10}, der Besitzer des {var:1:1000}-Vereins {var:1:1}, wurde für seine kluge",{var:1:10} von der Spitze des {var:1:1000}-Vereins {var:1:1} wurde für die kluge
+832,334,3,"{var:1:10}, der Besitzer des Vereins {var:1:1}, ist Berichten zufolge für seine Handhabung",{var:1:10} von der Spitze des Vereins {var:1:1} ist Berichten zufolge für die Handhabung
+832,337,3,"{var:1:10}, der Besitzer des {var:1:1000}-Vereins {var:1:1}, hat allen Grund",{var:1:10} von der Spitze des {var:1:1000}-Vereins {var:1:1} hat allen Grund
+832,337,3,Vereinsbesitzer {var:1:10} sagte:,{var:1:10} sagte:
+832,398,3,"Der Besitzer von {var:1:1}, {var:1:10}, frohlockte",An der Spitze von {var:1:1} frohlockte {var:1:10}
+832,519,3,"dass der Vorsitzende der {var:1:10}, an mich glaubt",dass {var:1:10} an mich glaubt
+832,564,3,{var:1:1}s Besitzer {var:1:10} verweigerte,{var:1:10} von der Vereinsspitze verweigerte
+832,565,3,{var:1:1}s Besitzer {var:1:10} machte,{var:1:10} von der Vereinsspitze machte
+35518,0,3,Mr.{var:1:7},{var:1:7}
+35574,0,3,Mr. {var:1:7},{var:1:7}
+1022,10403,4,"Il proprietario deve cambiare qualcosa, per forza!","Qualcosa deve cambiare ai vertici, per forza!"
+1022,11401,4,{var:1:7} è fantastico! Il miglior proprietario di sempre!,{var:1:7} è grande! Nessuno ha mai guidato meglio il club!
+1022,11401,4,È grazie a lui che,È grazie a questa guida che
+1022,11504,4,Anche {var:1:7} le sembra molto legato adesso.,"Sembra che anche {var:1:7} ci tenga molto, adesso."
+487,700,4,è pronto per la conferenza,è tutto pronto per la conferenza
+487,902,4,Non puoi restare in carica come proprietario.,Non puoi restare alla guida del club.
+494,185,4,"{var:1:10}, proprietario della squadra","{var:1:10}, alla guida della squadra"
+563,1019,4,e sarai probabilmente sollevato dalla carica di proprietario del club.,e probabilmente perderai la guida del club.
+563,1061,4,"Caro {var:1:10},","Salve {var:1:10},"
+563,1064,4,"Caro {var:1:10},","Salve {var:1:10},"
+563,1076,4,che ti sarai accorto della nostra,che avrai notato la nostra
+832,276,4,"{var:1:10}, il proprietario della squadra, ha espresso","{var:1:10}, alla guida della squadra, ha espresso"
+832,277,4,"sia costato al proprietario della squadra, {var:1:10}, {var:1:3007}.","sia costato {var:1:3007} a {var:1:10}, alla guida della squadra."
+832,278,4,Il proprietario {var:1:10} ha convocato,"{var:1:10}, alla guida della squadra, ha convocato"
+832,279,4,Il proprietario {var:1:10} ha annunciato,"{var:1:10}, alla guida della squadra, ha annunciato"
+832,280,4,"Il proprietario della squadra {var:1:1}, {var:1:10}, ha annunciato","{var:1:10}, alla guida della squadra {var:1:1}, ha annunciato"
+832,281,4,il proprietario {var:1:10} considera,{var:1:10} considera
+832,287,4,Il proprietario della squadra {var:1:10} ha riferito,"{var:1:10}, alla guida della squadra, ha riferito"
+832,333,4,"proprietario della squadra di {var:1:1} ({var:1:1000}), è stato lodato per","alla guida della squadra di {var:1:1} ({var:1:1000}), riceve elogi per"
+832,334,4,"proprietario della squadra {var:1:1}, è stato criticato da più parti per","alla guida della squadra {var:1:1}, riceve critiche da più parti per"
+832,337,4,"{var:1:10}, proprietario della squadra di","{var:1:10}, alla guida della squadra di"
+832,337,4,"ha riferito il proprietario, {var:1:10}.",ha riferito {var:1:10}.
+832,338,4,"il proprietario della squadra di {var:1:1000}, {var:1:10}, sarebbe comprensibilmente preoccupato.","{var:1:10}, alla guida della squadra di {var:1:1000}, sarebbe comprensibilmente in ansia."
+832,398,4,"il proprietario della squadra {var:1:1}, {var:1:10}, era","{var:1:10}, alla guida della squadra {var:1:1}, era"
+832,519,4,"che il proprietario, {var:1:10}, abbia",che {var:1:10} abbia
+832,564,4,"Il proprietario della società {var:1:1}, {var:1:10}, si è rifiutato di rilasciare","{var:1:10}, alla guida della società {var:1:1}, non ha voluto rilasciare"
+832,565,4,Il proprietario {var:1:10} della squadra {var:1:1} si è rifiutato di fornire,"{var:1:10}, alla guida della squadra {var:1:1}, non ha voluto fornire"
+35001,5,4,per essere stato così comprensivo.,per la sua comprensione.
+35002,0,4,a cui lei potrebbe essere interessato.,che potrebbe interessarle.
+35518,0,4,Mr.{var:1:7},{var:1:7}
+35574,0,4,Sig. {var:1:7},{var:1:7}
+1022,10403,5,¡El dueño tendría,¡La directiva tendría
+1022,11401,5,{var:1:7} es fantástico! ¡El mejor!,{var:1:7} es genial! ¡Lo mejor!
+1022,11401,5,¡Él es la razón,¡Es la razón
+1022,11504,5,parece estar muy apegado a ella.,parece haberle tomado mucho cariño.
+487,700,5,¿Está listo para,¿Todo listo para
+487,902,5,como dueño del equipo.,al frente del equipo.
+494,185,5,"{var:1:10}, propietario del","{var:1:10}, al frente del"
+563,1082,5,Estimado {var:1:10}.,Hola {var:1:10}.
+563,1083,5,Estimado {var:1:10}.,Hola {var:1:10}.
+563,1084,5,Estimado {var:1:10}.,Hola {var:1:10}.
+832,276,5,"{var:1:10}, propietario del club, ha afirmado que está muy feliz.","{var:1:10}, al frente del club, ha expresado su alegría."
+832,277,5,"al dueño del club, {var:1:10}, {var:1:3007}.","a {var:1:10}, al frente del club, {var:1:3007}."
+832,278,5,"El propietario, {var:1:10}, dio","{var:1:10}, al frente del club, dio"
+832,279,5,"El propietario, {var:1:10}, ha anunciado que las obras, según él necesarias,","{var:1:10}, al frente del club, ha anunciado que las obras, que considera necesarias,"
+832,280,5,"El propietario del {var:1:1}, {var:1:10}, anunció","{var:1:10}, al frente del {var:1:1}, anunció"
+832,281,5,"Según el propietario, {var:1:10},","Según {var:1:10},"
+832,287,5,"El propietario, {var:1:10}, comentó","{var:1:10}, al frente del club, comentó"
+832,333,5,"propietario del {var:1:1} ({var:1:1000}), ha sido alabado por","al frente del {var:1:1} ({var:1:1000}), recibe elogios por"
+832,334,5,"propietario del {var:1:1}, ha sido criticado duramente por","al frente del {var:1:1}, recibe duras críticas por"
+832,337,5,"{var:1:10}, propietario del {var:1:1}","{var:1:10}, al frente del {var:1:1}"
+832,338,5,"El propietario del equipo, {var:1:10} ({var:1:1000}), parece estar lógicamente preocupado.","{var:1:10}, al frente del equipo ({var:1:1000}), muestra lógica preocupación."
+832,398,5,"El propietario del {var:1:1}, {var:1:10}, rebosaba","{var:1:10}, al frente del {var:1:1}, rebosaba"
+832,519,5,"que el propietario, {var:1:10}, haya",que {var:1:10} haya
+832,564,5,"El propietario del {var:1:1}, {var:1:10}, no ha querido","{var:1:10}, al frente del {var:1:1}, no ha querido"
+832,565,5,"El propietario del {var:1:1}, {var:1:10}, se ha negado","{var:1:10}, al frente del {var:1:1}, se ha negado"
+36004,0,5,vino a verlo.,vino a verte.
+0,0,4,signor {var:1:7},{var:1:7}
+0,0,4,Signor {var:1:7},{var:1:7}
+500,1,4,Signor {var:1:7},{var:1:7}
+500,3,4,Signor {var:1:7},{var:1:7}
+500,12,4,Signor {var:1:7},{var:1:7}
+500,21,4,signor {var:1:7},{var:1:7}
+500,22,4,Signor {var:1:7},{var:1:7}
+500,32,4,Signor {var:1:7},{var:1:7}
+500,42,4,Signor {var:1:7},{var:1:7}
+500,43,4,signor {var:1:7},{var:1:7}
+501,1,4,Signor {var:1:7},{var:1:7}
+501,3,4,Signor {var:1:7},{var:1:7}
+501,12,4,Signor {var:1:7},{var:1:7}
+501,21,4,signor {var:1:7},{var:1:7}
+501,22,4,Signor {var:1:7},{var:1:7}
+501,32,4,Signor {var:1:7},{var:1:7}
+501,42,4,Signor {var:1:7},{var:1:7}
+501,43,4,signor {var:1:7},{var:1:7}
+502,1,4,Signor {var:1:7},{var:1:7}
+502,3,4,Signor {var:1:7},{var:1:7}
+502,12,4,Signor {var:1:7},{var:1:7}
+502,21,4,signor {var:1:7},{var:1:7}
+502,22,4,Signor {var:1:7},{var:1:7}
+502,32,4,Signor {var:1:7},{var:1:7}
+502,42,4,signor {var:1:7},{var:1:7}
+502,43,4,signor {var:1:7},{var:1:7}
+503,12,4,Signor {var:1:7},{var:1:7}
+503,21,4,signor {var:1:7},{var:1:7}
+503,32,4,Signor {var:1:7},{var:1:7}
+503,42,4,Signor {var:1:7},{var:1:7}
+1022,12304,4,signor {var:1:7},{var:1:7}
+1022,12707,4,signor {var:1:7},{var:1:7}
+1022,12709,4,signor {var:1:7},{var:1:7}
+35000,6,4,signor {var:1:7},{var:1:7}
+35001,0,4,Signor {var:1:7},{var:1:7}
+35001,5,4,signor {var:1:7},{var:1:7}
+35002,0,4,Signor {var:1:7},{var:1:7}
+35003,0,4,Signor {var:1:7},{var:1:7}
+35004,0,4,Signor {var:1:7},{var:1:7}
+35005,0,4,signor {var:1:7},{var:1:7}
+35006,0,4,Signor {var:1:7},{var:1:7}
+35009,0,4,Signor {var:1:7},{var:1:7}
+35100,1,4,Signor {var:1:7},{var:1:7}
+35100,2,4,Signor {var:1:7},{var:1:7}
+35101,1,4,Signor {var:1:7},{var:1:7}
+35101,2,4,Signor {var:1:7},{var:1:7}
+35102,1,4,Signor {var:1:7},{var:1:7}
+35102,2,4,Signor {var:1:7},{var:1:7}
+35103,1,4,Signor {var:1:7},{var:1:7}
+35103,2,4,Signor {var:1:7},{var:1:7}
+35104,1,4,Signor {var:1:7},{var:1:7}
+35104,2,4,Signor {var:1:7},{var:1:7}
+35105,1,4,Signor {var:1:7},{var:1:7}
+35105,2,4,Signor {var:1:7},{var:1:7}
+35106,1,4,Signor {var:1:7},{var:1:7}
+35106,2,4,Signor {var:1:7},{var:1:7}
+35400,1,4,Signor {var:1:7},{var:1:7}
+35400,2,4,Signor {var:1:7},{var:1:7}
+35400,3,4,Signor {var:1:7},{var:1:7}
+35400,4,4,Signor {var:1:7},{var:1:7}
+35401,3,4,Signor {var:1:7},{var:1:7}
+35402,1,4,Signor {var:1:7},{var:1:7}
+35402,2,4,Signor {var:1:7},{var:1:7}
+35402,3,4,signor {var:1:7},{var:1:7}
+35402,4,4,Signor {var:1:7},{var:1:7}
+35407,1,4,Signor {var:1:7},{var:1:7}
+35407,2,4,Signor {var:1:7},{var:1:7}
+35407,3,4,Signor {var:1:7},{var:1:7}
+35407,4,4,Signor {var:1:7},{var:1:7}
+35408,1,4,Signor {var:1:7},{var:1:7}
+35408,2,4,Signor {var:1:7},{var:1:7}
+35408,3,4,Signor {var:1:7},{var:1:7}
+35408,4,4,Signor {var:1:7},{var:1:7}
+35409,1,4,Signor {var:1:7},{var:1:7}
+35409,2,4,Signor {var:1:7},{var:1:7}
+35409,3,4,Signor {var:1:7},{var:1:7}
+35409,4,4,Signor {var:1:7},{var:1:7}
+35412,1,4,Signor {var:1:7},{var:1:7}
+35412,2,4,Signor {var:1:7},{var:1:7}
+35412,3,4,Signor {var:1:7},{var:1:7}
+35412,4,4,Signor {var:1:7},{var:1:7}
+35515,0,4,Signor {var:1:7},{var:1:7}
+35516,0,4,Signor {var:1:7},{var:1:7}
+35517,0,4,Signor {var:1:7},{var:1:7}
+35524,0,4,Signor {var:1:7},{var:1:7}
+35525,0,4,Signor {var:1:7},{var:1:7}
+35526,0,4,Signor {var:1:7},{var:1:7}
+35527,0,4,signor {var:1:7},{var:1:7}
+35528,0,4,signor {var:1:7},{var:1:7}
+35546,0,4,Signor {var:1:7},{var:1:7}
+35547,0,4,Signor {var:1:7},{var:1:7}
+35548,0,4,Signor {var:1:7},{var:1:7}
+35549,0,4,signor {var:1:7},{var:1:7}
+35550,0,4,Signor {var:1:7},{var:1:7}
+35551,0,4,Signor {var:1:7},{var:1:7}
+35552,0,4,signor {var:1:7},{var:1:7}
+35553,0,4,Signor {var:1:7},{var:1:7}
+35554,0,4,Signor {var:1:7},{var:1:7}
+35555,0,4,signor {var:1:7},{var:1:7}
+35556,0,4,Signor {var:1:7},{var:1:7}
+35557,0,4,Signor {var:1:7},{var:1:7}
+35558,0,4,signor {var:1:7},{var:1:7}
+35563,0,4,Signor {var:1:7},{var:1:7}
+35564,0,4,Signor {var:1:7},{var:1:7}
+35565,0,4,Signor {var:1:7},{var:1:7}
+35566,0,4,Signor {var:1:7},{var:1:7}
+35567,0,4,Signor {var:1:7},{var:1:7}
+35568,0,4,Signor {var:1:7},{var:1:7}
+35569,0,4,signor {var:1:7},{var:1:7}
+35907,0,4,signor {var:1:7},{var:1:7}
+35908,0,4,signor {var:1:7},{var:1:7}
+35909,0,4,signor {var:1:7},{var:1:7}
+35910,0,4,signor {var:1:7},{var:1:7}
