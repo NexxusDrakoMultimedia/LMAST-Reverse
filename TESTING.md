@@ -1023,19 +1023,6 @@ classic's (Nexxus's report, 2026-12-14,
       detail page and a squad list: SB, OM and CAP in the new letters,
       and the detailed badges as in the first check.
 
-### Nexxus Drako streams
-
-- [ ] *Short.* `--mod lmaster-max-nexxus`, Nexxus's stream edition, whose
-      `nexxus-streams` group is on `LMAST-test-omnibus.iso`: boot it fresh and
-      load a max career. The rival club shows as The
-      FRC everywhere its name appears (news, the league table, a match
-      against it), its owner is The FRC in the event dialogue, and the
-      English match commentator is credited as Nexxus Drako. Your
-      stadium is Nexxus Drako Multimedia Arena (on its screen and in a
-      home match's introduction), in a loaded career and from the start
-      of a new one. Your own club's name choices at a new career are
-      unchanged.
-
 ## The end point
 
 What these prove: the runtime memory map

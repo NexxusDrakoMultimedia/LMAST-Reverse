@@ -2217,8 +2217,12 @@ python SRC/patch_disc.py patch "<your disc>.iso" LMAST-max-nexxus.iso --mod lmas
   name at a new career's start.
 
 Built and read back on 2026-12-13 (every copy, and the function as it
-disassembles); not yet seen in the game
-([`TESTING.md`](../TESTING.md#nexxus-drako-streams)).
+disassembles). Tested in PCSX2 (Nexxus's report, 2026-12-14, on
+`LMAST-test-omnibus.iso`): the stream texts work. The newspaper still
+calls the rival's owner, The FRC, "he" and "his" (832:282, 284,
+285, 314, 335, 377 and 379, through the rival owner's name,
+`{var:1:131}`), since `owner-pronouns` rewrites only what is said
+of you ([Owner pronouns](#owner-pronouns)).
 
 ## The code segment
 

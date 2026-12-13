@@ -974,6 +974,9 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-omnibus.iso` (Nexxus's report, 2026-12-14): the
+      `nexxus-streams` texts of `lmaster-max-nexxus` work
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams))
 - [x] `LMAST-test-classic.iso` and the retail disc (Nexxus's report,
       2026-12-14): a career moves between LMASTER classic and the
       retail disc both ways, which covers lite's promise and
