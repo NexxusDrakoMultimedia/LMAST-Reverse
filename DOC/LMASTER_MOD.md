@@ -56,6 +56,7 @@ feature and belongs in one switch.
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
 | `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)), legend-accents ([below](#legend-names-with-accents)) | – | yes | yes | yes |
+| `information` (title "Information menu") | team-stats ([below](#team-stats)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
@@ -2235,13 +2236,13 @@ of you ([Owner pronouns](#owner-pronouns)).
 
 ## The code segment
 
-The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf400` bytes
+The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf800` bytes
 (`patch_disc.CAVE`, `CAVE_SIZE`), loaded from the zero bytes after the
 executable's first segment (`0x57d58` of them from the segment's start
 to `0x4c20a8`, on the PAL and the Japanese file alike). The program
-header loads `0xc500` bytes (`CAVE_LOAD`), and all `0xf400` only in a
-build with a switch that uses the part past it, `nexxus-sponsors` or
-`legend-accents` (`FULL_LOAD_MODS`, `cave_load`), so every
+header loads `0xc500` bytes (`CAVE_LOAD`), and all of it only in a
+build with a switch that uses the part past that, `nexxus-sponsors`,
+`legend-accents` or `team-stats` (`FULL_LOAD_MODS`, `cave_load`), so every
 other build's executable keeps its bytes and its PCSX2 CRC. Until
 2026-12-15 only `nexxus-sponsors` raised it, so a classic build, which
 has `legend-accents` but not the Easter eggs, left the routine at
@@ -2284,6 +2285,7 @@ offset is meant.
 | `+0xf200` | `0xef200` | the Japanese release's board routine (`NEXXUS_JP_BOARD`), 16 words, which its `GAMEPRG.REL 0x1d250c` calls ([`nexxus-sponsors`](#nexxus-sponsors)); unused on PAL (a discount hook of `nexxus-sponsors` until 2026-12-06) |
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
 | `+0xf300` | `0xef300` | the legend check's accented capitals (`LEGEND_FOLD`), 16 words, and their table at `+0xf380` (`LEGEND_FOLD_TABLE`), 44 bytes ([`legend-accents`](#legend-names-with-accents)); the test builds' sponsor starter was here until 2026-12-11 |
+| `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 78 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 63 words), to `+0xf800` ([`team-stats`](#team-stats)) |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
@@ -2292,7 +2294,7 @@ table, to `0xc000` for the sponsor tiers' routine and tables, to
 third tiers' records, to `0xc400` for the training plan, the first lite
 switch to load the segment, to `0xc500` for the sponsors' ratings, and
 to `0xf400` for the Nexxus sponsors (2026-12-05; RAM to `0x100000` is
-free, above). A
+free, above), and to `0xf800` for Team Stats (2026-12-15). A
 switch that is off leaves its part zero.
 
 ## Real names
@@ -3549,6 +3551,40 @@ routine over every byte alone, three spellings of Luís A. Cardoso and
 retail lower-casing followed by the fold, 0 wrong (a short table and a
 missing `move` are both caught). Not yet seen in the game
 ([`TESTING.md`](../TESTING.md#newer-switches)).
+
+## Team Stats
+
+`--mod team-stats` (group `information`, title "Information menu",
+LMASTER classic, full and max; built 2026-12-15, Nexxus's request and
+choices of 2026-12-13 and 14; `plan_team_stats` in `patch_disc.py`,
+the text in `SRC/teamstats.csv`; PAL release) adds a fifth top-level
+heading to the Information menu, Team Stats, after Club Info, Match
+Schedule, Standings and Trophy. It shows three numbers the retail game
+keeps hidden, each with a line on what it means and its range: your
+club status and the most your status rank allows, your status rank
+(shown 1 to 8, 1 the best), and your world ranking position out of the
+ranked clubs (441, or 459 with `third-tier`), or a line saying your
+club isn't ranked yet. It is not on lite: lite is the fixes and the
+restorations, and a lite player may not want the hidden numbers shown
+(Nexxus's choice, 2026-12-14). It stores nothing, so a career's save
+stays retail both ways.
+
+The page is a copy of Match description's window. How it is reached,
+opened and filled is in
+[`INFORMATION_MENU.md`](INFORMATION_MENU.md#adding-a-page): the menu's
+code 1 lists five items from a new run of labels (category 1001, 61 to
+65), the hidden page 20 entry becomes code 14, slot 20 of the page
+tables points at the switch's open and close routines in the code
+segment (`+0xf400` and `+0xf580`), and a hook at `SIMPRG.REL 0x960d8`
+fills wildcards 70 to 74 for message 200 or 201 of category 30001. The
+seven messages go into `MES.PAC` in five languages with
+`mbb.MesPack.add`; the Spanish 30001 file then passes its slot, so the
+build needs `--copies`. The Japanese release's addresses are not
+traced, so the switch does nothing there and says so.
+
+Checked by building (2026-12-15): the routines disassemble as written
+and every word the switch changes held its retail value. Not yet seen
+in the game ([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Combination candidates
 

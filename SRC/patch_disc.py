@@ -5776,7 +5776,7 @@ def plan_full_growth(f, img):
 # to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
 # to 0xc400 for the coach's training plan's 8 rows (training-plan), to 0xc500 for the sponsors'
 # ratings code (sponsor-eras), to 0xf400 for the Easter egg sponsors' records, logo tables
-# and code (nexxus-sponsors),
+# and code (nexxus-sponsors), to 0xf800 for Team Stats' routines (team-stats),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes from the cave's start are zero for 0x57d58, to 0x4c20a8, on the PAL and
@@ -5784,12 +5784,12 @@ def plan_full_growth(f, img):
 # The program header loads CAVE_LOAD bytes, and all CAVE_SIZE only in a build with
 # nexxus-sponsors (cave_load, set by cmd_patch), so every other build's executable keeps
 # its bytes and its PCSX2 CRC.
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xF400
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xF800
 CAVE_LOAD = 0xC500
 cave_load = CAVE_LOAD
 # The switches with code or data past CAVE_LOAD: a build with any of them loads the
 # whole segment (cmd_patch), or their code would sit in RAM the program header leaves zero.
-FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents")
+FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats")
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
@@ -6853,6 +6853,213 @@ def plan_legend_accents(f, img, adopted=()):
          struct.pack("<I", jal(LEGEND_FOLD)),
          "%s 0x%x (the legend check: accented capitals to small letters)"
          % (LEGEND_FOLD_FILE, LEGEND_FOLD_HOOK))])
+
+
+# team-stats (LMASTER classic, full and max; Nexxus's choices, 2026-12-13 and 14;
+# DOC/INFORMATION_MENU.md#adding-a-page): a fifth top-level heading of the Information menu,
+# Team Stats, shows your club status with its limit, your status rank and your world
+# ranking position, each with what it means, in a copy of Match description's window
+# (WP::CRegulationPlate_Task). The menu: code 1 (0x212f00) lists 5 items from label 61, a
+# new run in category 1001 (61-64 copies of its four labels, 65 "Team Stats"), and the
+# hidden page 20 entry for code 130 (0x213000) becomes code 14; the walker finds an entry
+# by its code. Slot 20 of the page tables (0x1ccb4c open, 0x1ccb9c close) is 0 with no
+# relocation, so it takes the address of code here: the open routine finds the overlay
+# from its return address (the jalr at 0x3820, so $ra - 0x3828), builds the window as
+# page 5's 0x14b0 does, and in place of 0x95e78 fills it with your main league (+0x3cc),
+# 100 or 101 as its competition (+0x3c8: ranked or not yet) and no title (+0x3c4); the
+# close routine jumps to page 5's (0x15d0, $ra - 0x3344 + 0x15d0). The body (0x96020)
+# shows message 100 + +0x3c8 of category 30001, so 200 or 201 (SRC/teamstats.csv, added
+# with MesPack.add). Its `lui $at, 0x4190; mtc1 $at, $f12` (0x960d8, the 18.0 for
+# CalcEntry, no relocation from 0x960d0 to 0x960e8) becomes a jal to TS_HOOK, which sets
+# $f12 and, for a window whose +0x3c8 is 100 or more, sets wildcards 70-74 on the
+# window's category ($s3) and converts, after the body's own convert and before
+# SetMessage. Nothing is stored, so a career's save stays retail both ways. PAL only:
+# the Japanese addresses are not traced.
+TS_OPEN = CAVE + 0xF400
+TS_CLOSE = TS_OPEN + 0x180
+TS_HOOK = TS_OPEN + 0x1A0
+TS_END = TS_OPEN + 0x400
+TS_MENU_ROOT = 0x212F00 + 8            # code 1: u8 count, u8 kind, u16 first label
+TS_MENU_ROOT_OLD, TS_MENU_ROOT_NEW = bytes.fromhex("04000000"), bytes.fromhex("05003d00")
+TS_MENU_ITEM = 0x213000 + 4            # the hidden page 20 entry's code: 130 -> 14
+TS_OPEN_SLOT, TS_CLOSE_SLOT = 0x1CCB00 + 19 * 4, 0x1CCB50 + 19 * 4
+TS_BODY_HOOK = 0x960D8
+TS_BODY_OLD = (0x3C014190, 0x44816000)     # lui $at, 0x4190; mtc1 $at, $f12
+TS_OPEN_RA, TS_CLOSE_RA = 0x3828, 0x3344   # the overlay offsets the tables' jalrs return to
+TS_ALLOC, TS_CTOR, TS_CALLBACK, TS_PAGE5_CLOSE = 0xFAE88, 0x95A70, 0x14A8, 0x15D0
+TS_MSG_FIRST = 100                    # +0x3c8 for "ranked"; the body shows 30001:(100 + it)
+TS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "teamstats.csv")
+# the executable's functions the routines call
+TS_MAIN_LEAGUE = 0x22BF00              # plTeam_GetTeamMainLeague(team)
+TS_WORLD_RANK = 0x24BF70               # pwkOteam_GetWorldClubRank(team): 0 before the first
+TS_STATUS = 0x26E2F0                   # pwkTeam_Status(): u16 at block 1 + 0x1126a
+TS_PWORK, TS_PWORK_GET = 0x21D6E0, 0x21D928    # plPwork_GetPwork, PlPworkTask::get(int)
+TS_STATUS_RANK = 0x11264               # s32 in block 1, 0-8 (DOC/RAM_CAREER.md)
+TS_STATUS_CAP = 0x555150               # u16 x 9: the status limit at each rank
+TS_WC_NEW, TS_WC_SET, TS_WC_CONVERT, TS_WC_DELETE = 0x201AA0, 0x201BA8, 0x201D00, 0x201B28
+TS_WC_SIZE = 0x110                     # sizeof CMsgWildCard (0x96074 allocates it)
+
+
+def _ts_far(rd, base, off):
+    """$rd = $base + off, for an offset past 16 bits (lui, ori, addu through $at)."""
+    return [lui(AT, off >> 16), ori(AT, AT, off & 0xFFFF), addu(rd, base, AT)]
+
+
+def team_stats_words(ranked_clubs):
+    """(open, close, hook) routines' words, at TS_OPEN, TS_CLOSE and TS_HOOK."""
+    S4 = 20
+    F12 = 12
+    mtc1_f12 = 0x44800000 | AT << 16 | F12 << 11
+    opener = _asm(TS_OPEN, [
+        addiu(SP, SP, -0x50), sq(S0, 0x10, SP), sq(S1, 0x20, SP), sq(S2, 0x30, SP),
+        sq(S4, 0x40, SP), sd(RA, 0, SP),
+        addiu(S2, RA, -TS_OPEN_RA),                     # the overlay's base
+        move(S4, A1),                                   # the module
+        *_ts_far(T9, S2, TS_ALLOC),
+        jalr(T9), addiu(A0, ZERO, 0x3D0),               # the window's memory
+        *_ts_far(T9, S2, TS_CTOR),
+        jalr(T9), move(A0, V0),                         # WP::CRegulationPlate_Task
+        move(S1, V0),
+        ("beqz", S1, "fail"), move(A1, ZERO),
+        # as 0x14fc-0x1548: the window's place
+        lw(V1, 0x14, S1), addiu(S0, S1, 0x18), lh(A0, 0x38, V1), lw(V0, 0x3C, V1),
+        jalr(V0), addu(A0, S1, A0),
+        lw(V1, 0x18, S1), lui(AT, 0x4260), mtc1_f12, lh(A0, 0x138, V1), lw(V0, 0x13C, V1),
+        jalr(V0), addu(A0, S0, A0),
+        lw(V1, 0x18, S1), lui(AT, 0x42D2), mtc1_f12, lh(A0, 0x140, V1), lw(V0, 0x144, V1),
+        jalr(V0), addu(A0, S0, A0),
+        # in place of 0x95e78: the league, the message, no title
+        jal(TS_MAIN_LEAGUE), addiu(A0, ZERO, 1),
+        sw(V0, 0x3CC, S1),
+        jal(TS_WORLD_RANK), addiu(A0, ZERO, 1),
+        sltiu(V0, V0, 1),                               # 1 before the first ranking
+        addiu(V0, V0, TS_MSG_FIRST), sw(V0, 0x3C8, S1),
+        sw(ZERO, 0x3C4, S1),
+        # as 0x155c-0x15a4: its callback and start
+        lw(V1, 0x18, S1), addiu(A2, S2, TS_CALLBACK), move(T2, S4), lh(A0, 0xF8, V1),
+        move(A3, ZERO), lw(V0, 0xFC, V1), move(T0, ZERO), addu(A0, S0, A0), move(T1, ZERO),
+        jalr(V0), move(A1, ZERO),
+        lw(V1, 0x184, S1), addiu(A2, S1, 0x4C), addiu(A1, ZERO, 1), lh(A0, 0x10, V1),
+        lw(V0, 0x14, V1), jalr(V0), addu(A0, A2, A0),
+        ("b", "out"), move(V0, S0),
+        ("label", "fail"),
+        move(V0, ZERO),
+        ("label", "out"),
+        lq(S0, 0x10, SP), lq(S1, 0x20, SP), lq(S2, 0x30, SP), lq(S4, 0x40, SP), ld(RA, 0, SP),
+        jr(RA), addiu(SP, SP, 0x50)])
+    closer = [addiu(T9, RA, TS_PAGE5_CLOSE - TS_CLOSE_RA), jr(T9), NOP]
+    wc = 0x10                                           # the wildcard object on the stack
+    frame = (wc + TS_WC_SIZE + 0xF) // 0x10 * 0x10 + 0x20
+    hook = _asm(TS_HOOK, [
+        lui(AT, 0x4190), lw(V0, 0x3C8, A0),
+        slti(V0, V0, TS_MSG_FIRST),
+        ("bnez", V0, "done"), mtc1_f12,                 # 18.0, as the two words did
+        addiu(SP, SP, -frame), sd(RA, 0, SP), sq(S0, frame - 0x20, SP), sq(S1, frame - 0x10, SP),
+        addiu(S0, SP, wc),
+        move(A0, S0), move(A1, S3), jal(TS_WC_NEW), addiu(A2, ZERO, 8),
+        jal(TS_STATUS), NOP,
+        move(A0, S0), addiu(A1, ZERO, 70), jal(TS_WC_SET), move(A2, V0),
+        jal(TS_PWORK), NOP,
+        move(A0, V0), jal(TS_PWORK_GET), addiu(A1, ZERO, 1),
+        lui(AT, TS_STATUS_RANK >> 16), addu(V0, V0, AT), lw(S1, TS_STATUS_RANK & 0xFFFF, V0),
+        sll(V0, S1, 1), lui(AT, TS_STATUS_CAP >> 16), addu(V0, V0, AT),
+        lhu(A2, TS_STATUS_CAP & 0xFFFF, V0),
+        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 71),
+        move(A0, S0), addiu(A1, ZERO, 72), jal(TS_WC_SET), addiu(A2, S1, 1),     # shown 1-9
+        jal(TS_WORLD_RANK), addiu(A0, ZERO, 1),
+        move(A0, S0), addiu(A1, ZERO, 73), jal(TS_WC_SET), move(A2, V0),
+        move(A0, S0), addiu(A1, ZERO, 74), jal(TS_WC_SET), addiu(A2, ZERO, ranked_clubs),
+        jal(TS_WC_CONVERT), move(A0, S0),
+        move(A0, S0), jal(TS_WC_DELETE), addiu(A1, ZERO, 2),     # its table, not itself
+        lui(AT, 0x4190), mtc1_f12,
+        ld(RA, 0, SP), lq(S0, frame - 0x20, SP), lq(S1, frame - 0x10, SP),
+        jr(RA), addiu(SP, SP, frame),
+        ("label", "done"),
+        jr(RA), NOP])
+    if TS_OPEN + 4 * len(opener) > TS_CLOSE or TS_CLOSE + 4 * len(closer) > TS_HOOK \
+            or TS_HOOK + 4 * len(hook) > TS_END:
+        raise ValueError("team-stats' routines outgrow their space")
+    return opener, closer, hook
+
+
+def plan_team_stats(f, img, adopted=()):
+    """Jobs for --mod team-stats: the code segment, the three routines in it, and the
+    words of SIMPRG.REL that reach them. The text is MES.PAC's (file_team_stats,
+    target_team_stats)."""
+    if img.port is not None:
+        return [], ["note: team-stats: the Japanese release's addresses are not traced; "
+                    "nothing to change"]
+    if cave_load != CAVE_SIZE:
+        raise ValueError("team-stats needs the whole code segment loaded (cave_load "
+                         "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
+    opener, closer, hook = team_stats_words(459 if third_tier else 441)
+    regions = [(TS_OPEN, words(*opener), "Team Stats: the page's open routine"),
+               (TS_CLOSE, words(*closer), "Team Stats: its close routine"),
+               (TS_HOOK, words(*hook), "Team Stats: its numbers")]
+    menu = [(NEGO_FILE, TS_MENU_ROOT, TS_MENU_ROOT_OLD, TS_MENU_ROOT_NEW,
+             "%s 0x%x (Information menu: five headings, labels from 1001:61)"
+             % (NEGO_FILE, TS_MENU_ROOT)),
+            (NEGO_FILE, TS_MENU_ITEM, words(130), words(14),
+             "%s 0x%x (Information menu: page 20 is heading 5, Team Stats)"
+             % (NEGO_FILE, TS_MENU_ITEM)),
+            (NEGO_FILE, TS_OPEN_SLOT, words(0), words(TS_OPEN),
+             "%s 0x%x (page 20 opens Team Stats)" % (NEGO_FILE, TS_OPEN_SLOT)),
+            (NEGO_FILE, TS_CLOSE_SLOT, words(0), words(TS_CLOSE),
+             "%s 0x%x (page 20 closes it)" % (NEGO_FILE, TS_CLOSE_SLOT)),
+            (NEGO_FILE, TS_BODY_HOOK, words(*TS_BODY_OLD), words(jal(TS_HOOK), move(A0, S2)),
+             "%s 0x%x (Match description's body: Team Stats' numbers)"
+             % (NEGO_FILE, TS_BODY_HOOK))]
+    return word_jobs(f, img, "team-stats", list(code_segment_words(f, img))
+                     + _region_jobs(f, img, regions) + menu)
+
+
+def team_stats_rows():
+    """[(category, id, language, text)] from SRC/teamstats.csv, the five European languages."""
+    import csv
+    import mbb
+    with open(TS_CSV, encoding="utf-8", newline="") as g:
+        rows = list(csv.reader(g))
+    head, out = rows[0], []
+    for row in rows[1:]:
+        for lang in range(1, 6):
+            text = row[head.index(mbb.LANGS[lang])]
+            if text:
+                out.append((int(row[0]), int(row[1]), lang, text))
+    return out
+
+
+def target_team_stats(file, data):
+    """A MES.PAC with the Team Stats messages added (mbb.MesPack.add); one that has them
+    already is returned as it is."""
+    import mbb
+    import tempfile
+    if norm(file) != norm(MES_FILE):
+        return data
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    errors = []
+    for cat, rid, lang, text in team_stats_rows():
+        try:
+            pack.add(cat, lang, rid, text)
+        except ValueError as e:
+            errors.append(str(e))
+    if not pack.changed and not errors:
+        return data
+    out, _, _, build_errors = pack.build()
+    if errors or build_errors:
+        raise ValueError("team-stats text: " + "; ".join(errors + build_errors))
+    return out
+
+
+def file_team_stats(f, img, dat):
+    """[(target, data)] for --mod team-stats: MES.PAC as the disc has it, for
+    target_team_stats to add the messages to (PAL only)."""
+    if img.port is not None:
+        return []
+    return [(MES_FILE, read_file(f, img, MES_FILE)[1])]
 
 
 # top-flight-floor (LMASTER max, the balance group; Ohayoghurt's idea, Nexxus's choice,
@@ -9657,6 +9864,10 @@ SWITCHES = (
     ("import-legends", plan_import_legends, [IMPORT_LEGENDS_FILE],
      "Player editor: a Virtua Pro Football player whose name, nation and position "
      "match a legend's becomes that legend, as a player built from scratch does"),
+    ("team-stats", plan_team_stats, [NEGO_FILE, SLES_FILE, MES_FILE],
+     "Information menu: a Team Stats heading shows your club status and its limit, your "
+     "status rank and your world ranking position, each with what it means (PAL release; "
+     "needs --copies)"),
     ("legend-accents", plan_legend_accents, [LEGEND_FOLD_FILE, SLES_FILE],
      "Player editor: a legend's name matches whatever case its accented letters are typed in "
      "(Luís, LUÍS), not only small (PAL release)"),
@@ -9885,6 +10096,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "third-tier": (target_tier_text, [MES_FILE], []),
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
+                "team-stats": (target_team_stats, [MES_FILE], []),
                 # After real-names and the tier's text: its rows hold no names.
                 "owner-pronouns": (target_owner_text, [MES_FILE], OWNER_PACKS),
                 "nexxus-commentator": (target_stream_name, [MES_FILE], [STREAM_NAME_COPY]),
@@ -9923,9 +10135,9 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
                 "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges,
-                "launcher": file_launcher}
+                "launcher": file_launcher, "team-stats": file_team_stats}
 SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors",
-                 "modern-badges")
+                 "modern-badges", "team-stats")
 # Switches whose plan writes no bytes (their files are all whole files above).
 WHOLE_FILES_ONLY = ("realism",)
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
@@ -9975,6 +10187,7 @@ GROUPS = (       # (name, title, switches)
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor", "import-legends", "legend-accents")),
+    ("information", "Information menu", ("team-stats",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),
     ("saves", "Separate saves", ("mod-saves",)),
@@ -10005,7 +10218,7 @@ GROUPS = (       # (name, title, switches)
 LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "match-fixes",
                "text-fixes", "title-screen")
 CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players",
-                               "sponsor-variety")
+                               "sponsor-variety", "information")
 FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves",
                                 "easter-eggs", "even-balance")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")

@@ -140,7 +140,9 @@ Trophy (13, page 7).
 
 ## Adding a page
 
-What a Team Stats page needs, from the above (not built):
+What a Team Stats page needs, from the above. The switch `team-stats`
+builds it ([`LMASTER_MOD.md`](LMASTER_MOD.md#team-stats)); not yet
+seen in the game.
 
 - An entry the menu reaches: a top-level heading, the fifth after
   Club Info, Match Schedule, Standings and Trophy (Nexxus's choice,
@@ -255,6 +257,16 @@ What a Team Stats page needs, from the above (not built):
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
   would give a real badge and regulations to read.
+- Rows for a later version (Nexxus's choice, 2026-12-13, to add
+  more): the club rank (0 to 31, `pwkTeam_GetMyClubRank`) and the
+  popularity rank (0 to 5, the s32 at block 1 `+0x11228`), both kept
+  out of every screen ([`RAM_CAREER.md`](RAM_CAREER.md)). The fan
+  count per region is already on the club supporters screen, worked
+  out from the popularity values (block 1 `+0x11248`), which is
+  enough, so they are no candidate (Nexxus's report and choice,
+  2026-12-15). A player's home and overseas popularity
+  belongs in Club Info, not here, once it is traced (Nexxus's choice,
+  2026-12-15).
 - The edition: LMASTER classic and above, not lite (Nexxus's choice,
   2026-12-14): lite is the bug fixes and the restorations of cut
   content only, and a player who chooses it may not want the hidden

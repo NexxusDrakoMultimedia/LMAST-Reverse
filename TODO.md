@@ -59,13 +59,10 @@ assumes they are being done.
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: a Team Stats page**: the menu's pages are
-   traced, slot 20 is free, and Match description shows a message
-   by id with numbers filled in through wildcards; left is the page
-   itself, a copy of it with a new message giving your club status,
-   status rank, club rank and world rank, each with what it means and
-   its range, on
-   LMASTER classic and above (Nexxus's choices, 2026-12-14)
+4. **The LMASTER Mod: a Team Stats page**: built as
+   `--mod team-stats` (LMASTER classic and above, Nexxus's choices,
+   2026-12-14) on `LMAST-test-teamstats.iso`; left is to see it in
+   the game ([`TESTING.md`](TESTING.md#newer-switches))
    ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
 5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
@@ -440,13 +437,20 @@ be added (Nexxus's choices, 2026-12-11).
       adds the new messages (ids 200 and 201, clear of `third-tier`'s
       150 to 155). The page code is designed (the open and close handlers
       in the executable's free space, a hook in the body, in
-      `INFORMATION_MENU.md`). Next, writing it: the menu entries, the
-      labels, the messages and the open and close code. The first
-      version shows your club status, status rank and
+      `INFORMATION_MENU.md`), and built as `--mod team-stats`
+      (2026-12-15); what is left is to see it in the game
+      ([`TESTING.md`](TESTING.md#newer-switches)) and the Japanese
+      release's addresses. The first version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's
       choices, 2026-12-13); it goes on LMASTER classic and above, as a
       copy of Match description with new messages (Nexxus's choices,
-      2026-12-14)
+      2026-12-14). Candidates for the later rows, the club rank and the
+      popularity rank, are in
+      [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)
+- [ ] **understand** Each player's home and overseas popularity in Club
+      Info (Nexxus's choice, 2026-12-15): what the two values
+      (`slot+0x238`, [`RAM_CAREER.md`](DOC/RAM_CAREER.md)) mean in
+      the game and how Club Info's pages could show them
 - [ ] **understand** The readers of your club status that
       `world-standing` leaves alone: the supporters' club
       (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),

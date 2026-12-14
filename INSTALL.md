@@ -164,7 +164,7 @@ four editions, and Nexxus's stream build:
 | Edition | What it is |
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
-| `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras`, `players` and `sponsor-variety`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
+| `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras`, `players`, `sponsor-variety` and `information`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
 | `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves`, `easter-eggs` and `even-balance` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 | `lmaster-max-nexxus` | max, plus `nexxus-streams`: Nexxus's own stream build ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
@@ -192,6 +192,7 @@ Each group holds the switches of one feature:
 | `graphics` | classic | LMAST Realism's crests and match pictures, the game's main text and the position badges in Roboto Condensed (with the player's main position in detail on his page), and up to 12 digits of money |
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | at the year start the game offers to make an edit player in its own editor, as the Japanese release does, whatever VPF Import is set to (answering No to loading a Virtua Pro Football player builds one from scratch); a loaded Virtua Pro Football player whose name, nation and position match a legend's becomes that legend; and a legend's name matches whatever case its accented letters are typed in |
+| `information` | classic | a Team Stats heading in the Information menu shows your club status and its limit, your status rank and your world ranking position, each with what it means |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `even-balance` | full | a new club starting last in the world ranking, and first divisions whose weakest clubs keep a higher club rank, so promoted clubs go straight back down less often ([details](DOC/LMASTER_MOD.md#improvements)) |
 | `sponsor-variety` | classic | the sponsors offered to you drawn from a list shuffled whole, so the same ones don't come up again and again (`sponsor-shuffle`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |

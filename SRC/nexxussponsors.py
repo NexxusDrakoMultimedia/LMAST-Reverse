@@ -97,8 +97,9 @@ RECORDS = CAVE + 0xC580         # record 233, then 234 at +0x48
 TABLES = {5: CAVE + 0xC620, 6: CAVE + 0xD4C0, 7: CAVE + 0xE360}   # the logo index tables
 # CAVE + 0xF200-0xF270 stays zero (an earlier discount hook's room).
 HOMEBOARD_CODE = CAVE + 0xF270  # InitStadium's hook
-# CAVE + 0xF300 to the end is free (the test builds' starter, removed 2026-12-11).
-CAVE_END = CAVE + 0xF400
+# CAVE + 0xF300 holds legend-accents' routine and table, CAVE + 0xF400 Team Stats' routines
+# (patch_disc.py; the test builds' starter was at 0xF300 until 2026-12-11).
+CAVE_END = CAVE + 0xF800
 
 # --- SIMPRG.REL: the records ------------------------------------------------------------
 REC_TABLE, REC_SIZE, RETAIL_RECORDS = 0x23D978, 0x48, 212
