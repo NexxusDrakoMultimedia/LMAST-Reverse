@@ -43,9 +43,14 @@ assumes they are being done.
    `launcher` switch. The four that go straight back are explained,
    and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed; of the
    17 that hang, every one is explained, and GAME and BC TEST now
-   run VS mode (to test); SIDE MENU is left as it is (Nexxus's choice,
-   2026-12-13) ([the task](#the-lmaster-mod)). What is left is the
-   checks in `TESTING.md`.
+   run VS mode; SIDE MENU is left as it is (Nexxus's choice,
+   2026-12-13) ([the task](#the-lmaster-mod)). Tried in PCSX2
+   (Nexxus's report, 2026-12-15): five leave as planned; still failing
+   are GAME (music, no picture), BC TEST, SAKAUE TEST, ARRAY BLOCK
+   TEST and HAYASI TEST (hang), CSE TEST (hangs after the roll), BOOT
+   CHECK (crashes to the BIOS) and INITIAL PERSONNEL AFFAIRS (crashes
+   deeper in its menu)
+   ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
 2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
@@ -635,6 +640,14 @@ are menu and data problems; the match bugs come after them.
       INCOME was to get a match only if that fix gave one it could
       reuse (Nexxus's choice, 2026-12-13); it doesn't, since GAME
       INCOME needs a career match, so it stays as it is.
+      Tried in PCSX2 (Nexxus's report, 2026-12-15): 3D TEST, TOUMURA
+      TEST, MANA PLAN TEST, INOUE TEST and SPANVERSE TEST leave as
+      planned. Still to explain: GAME plays VS mode's music with no
+      picture and BC TEST hangs; SAKAUE TEST and ARRAY BLOCK TEST hang
+      on ✕ and HAYASI TEST on △ instead of leaving; CSE TEST hangs
+      after the roll; BOOT CHECK runs the memory card check, then
+      crashes to the BIOS; INITIAL PERSONNEL AFFAIRS opens (a Financial
+      support box, then an early Personnel menu) but crashes deeper in.
       Nexxus's goal (2026-12-11) is every entry working
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu

@@ -742,22 +742,22 @@ the real game screen, opened on its own with the launcher's new game.
 |---|---|---|
 | – | MAIN GAME START | starts the normal game |
 | 71 | BPINFO CHECK | the training-ground background and the debug text `CBpinfoCheckModule( return X button ), m_bra` / `0 all=27949 0=18871 1mil=8063`, plus a few garbled characters. The counts match the player database (below) |
-| 72 | 3D TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
+| 72 | 3D TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): leaves on ✕ as planned |
 | 73 | MODEL VIEWER | a shaded test triangle with red and green axis lines. The buttons do nothing |
-| 74 | CSE TEST | stays on "NOW LOADING", then hangs after Decide (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its update (`TESTPRG.REL 0x12c8`) steps through the state at `+0x190` (table `0x28d80`): 0, 1, 13, 14 (NOW LOADING, Decide), 7, 8 (the French Club Cup's bracket), 9, 10 (a simple list), 11, 12 (your player list), 17 (Decide), 18. State 7 returns without moving on while `SetTournamentCompeData(10)` fails, which it does until the French Club Cup is under way, so on the launcher's new game it waits forever (Nexxus's states: state 7 after Decide, frames passing). States 15 and 16, the credits roll (message category 493, `WP::CScrollPlate_Task` at `0x1a40`) and its Decide, are in the table but nothing leads to them. The roll repeats until Decide (its last argument is -1, where the ending's is 1). `--mod launcher` fixes all three ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). Tested in PCSX2 (Nexxus's report, 2026-12-11): the roll starts after Decide and shows the LMASTER credits, then repeated; playing once is built, not yet seen |
+| 74 | CSE TEST | stays on "NOW LOADING", then hangs after Decide (Nexxus's report, 2026-12-11, on an LMASTER max disc). Its update (`TESTPRG.REL 0x12c8`) steps through the state at `+0x190` (table `0x28d80`): 0, 1, 13, 14 (NOW LOADING, Decide), 7, 8 (the French Club Cup's bracket), 9, 10 (a simple list), 11, 12 (your player list), 17 (Decide), 18. State 7 returns without moving on while `SetTournamentCompeData(10)` fails, which it does until the French Club Cup is under way, so on the launcher's new game it waits forever (Nexxus's states: state 7 after Decide, frames passing). States 15 and 16, the credits roll (message category 493, `WP::CScrollPlate_Task` at `0x1a40`) and its Decide, are in the table but nothing leads to them. The roll repeats until Decide (its last argument is -1, where the ending's is 1). `--mod launcher` fixes all three ([`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)). Tested in PCSX2 (Nexxus's report, 2026-12-11): the roll starts after Decide and shows the LMASTER credits, then repeated; playing once is built, not yet seen. Tested in PCSX2 (Nexxus's report, 2026-12-15): the roll plays, then the screen hangs; the states after it (the bracket, the lists) are not reached |
 | 75 | BG CONTROL | goes straight back to the launcher ([why](#why-entries-go-straight-back)) |
-| 76, 77 | INOUE TEST, SAKAUE TEST | a black screen. INOUE TEST is an empty test that waits for ✕ with L1 and R1 held ([below](#empty-tests-that-wait-for-a-button)). SAKAUE TEST, a newspaper texture test (`SAKAUETEST_MODULE::CNewsTextureTestTask`, next to `news_ad.pac`), leaves on ✕ ([below](#tests-that-leave-on-a-button)) |
+| 76, 77 | INOUE TEST, SAKAUE TEST | a black screen. INOUE TEST is an empty test that waits for ✕ with L1 and R1 held ([below](#empty-tests-that-wait-for-a-button)). SAKAUE TEST, a newspaper texture test (`SAKAUETEST_MODULE::CNewsTextureTestTask`, next to `news_ad.pac`), leaves on ✕ ([below](#tests-that-leave-on-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): INOUE TEST leaves on ✕ with L1 and R1 held as planned; SAKAUE TEST hangs on ✕ instead of leaving |
 | 78 | SATO TEST | **a head viewer** for `FC_EURO_FACEPACK_01` (below). The debug text shows `ID`, `NAME` and `ADD`. IDs run from 0 to 214, and `ADD` is the step for each press |
 | 79 | SIDE MENU | hangs. Its setup (`SIMPRG.REL 0x5468`) asks the module's controller for a parameter before it builds the module, so it is the side menu of another screen, not a screen of its own (**inferred**); left as it is (Nexxus's choice, 2026-12-13) |
 | 80 | IWASAKI TEST | goes straight back to the launcher: its setup is a stub. With `--mod launcher` it shows the create-a-club menu that opens a career ([why](#why-entries-go-straight-back)) |
-| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | SPANVERSE TEST, an ACROBATA scene viewer, leaves on ✕ ([below](#tests-that-leave-on-a-button)). EMBLEM EDIT TEST hangs and can never leave: its update is empty ([below](#empty-tests-that-wait-for-a-button)) |
+| 81, 82 | SPANVERSE TEST, EMBLEM EDIT TEST | SPANVERSE TEST, an ACROBATA scene viewer, leaves on ✕ ([below](#tests-that-leave-on-a-button)). EMBLEM EDIT TEST hangs and can never leave: its update is empty ([below](#empty-tests-that-wait-for-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): SPANVERSE TEST leaves on ✕ as planned |
 | 83 | PERSONAL AFFAIRS | a squad list (Num, Pos, Name, Age, Country), with Num and Pos empty. Choosing any row returns to the launcher. The players are from database IDs 25591–25615 (below) |
 | 84 | YAMAZAKI TEST | not recorded |
 | 85 | CLUB EDIT MENU | **works** like the real screen: club name, 1st and 2nd kit, emblem and flag. The club is called "CITY_NONE Utd". `CITY_NONE` is message 0 of the city-name categories 961 and 962 (and 100961), in all 7 languages, so the launcher's new game leaves the club with city 0 |
 | 86–88 | UNIFORM EDIT, EMBLEM EDIT, FLAG EDIT | **work**: the club edit menu's own sub-screens |
 | 89 | SUGIO TEST | a plain teal screen |
-| 90 | TOUMURA TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
-| 91 | INITIAL PERSONNEL AFFAIRS | goes straight back to the launcher: its setup is a stub; `--mod launcher` restores it ([why](#why-entries-go-straight-back)) |
+| 90 | TOUMURA TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): leaves on ✕ as planned |
+| 91 | INITIAL PERSONNEL AFFAIRS | goes straight back to the launcher: its setup is a stub; `--mod launcher` restores it ([why](#why-entries-go-straight-back)). Tested in PCSX2 (Nexxus's report, 2026-12-15): opens on a black screen with a lone Financial support box (£1,500,000); ✕ sets it to 0 and opens an early Personnel menu (View players, Sell players, Buy players, Exit), which crashes a few screens deeper |
 | 92–100 | Talk … NEWS | Talk not recorded. SEASON END, MONTH END, MAIL, MATCH RESULT, SCHEDULE, SCOUTING MENU, PERSONNEL AFFAIRS MENU and NEWS are menu tests |
 | 101 | SPRITE TEST | hangs: it lists the folder `host0:./Data/Test3D` on the developers' PC ([below](#empty-tests-that-wait-for-a-button)) |
 | 102, 103 | TACTICS, TRAINING | menu tests |
@@ -770,23 +770,23 @@ the real game screen, opened on its own with the launcher's new game.
 | 111 | SELECT UNIFORM | the shirt-number selection screen |
 | 112 | SPONSOR | a sponsor menu test |
 | 113 | CSE TEST 2 | a separate news viewer |
-| 114 | HAYASI TEST | a parameter test menu, left with △ from its first page ([below](#tests-that-leave-on-a-button)) |
+| 114 | HAYASI TEST | a parameter test menu, left with △ from its first page ([below](#tests-that-leave-on-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): hangs on △ instead of leaving |
 | 115 | PLAYER EDIT | hangs: its overlay, `YRSTPRG`, is never loaded. With it loaded, the editor's first question, and both answers return to the launcher ([below](#the-overlay-the-player-entries-need)). In a career the same module (63, `YRSTPRG.REL`) is opened by an event and brings in a Virtua Pro Football edit player ([`SAVE_FORMAT.md`](SAVE_FORMAT.md#the-edit-player-from-virtua-pro-football)); Nexxus's view is that the Japanese version also edited players in it |
 | 116 | BG LIGHT TEST | not recorded |
 | 117 | TICKET SET TEST | shows a block of text |
 | 118 | TICKET SET | the mid-year competition ticket-price screen, in a loop |
-| 119 | MANA PLAN TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)) |
+| 119 | MANA PLAN TEST | a black screen: an empty test that waits for ✕ ([below](#empty-tests-that-wait-for-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): leaves on ✕ as planned |
 | 120 | MANA PLAN | the management-plan menu test |
 | 121 | TV SELECT | the TV-sponsor selection menu test |
-| 122 | ARRAY BLOCK TEST | a memory-block test, left with ✕; its other buttons are on controller 2 ([below](#tests-that-leave-on-a-button)) |
+| 122 | ARRAY BLOCK TEST | a memory-block test, left with ✕; its other buttons are on controller 2 ([below](#tests-that-leave-on-a-button)). Tested in PCSX2 (Nexxus's report, 2026-12-15): hangs on ✕ instead of leaving |
 | 123 | COLOR TEST | a test pattern: two grey ramps (0–255) and red, green and blue swatches |
 | 124 | GOODS | the goods screen test |
 | 125, 126 | HDD INSTALL, HDD UTIL(FORMATER) | disabled, probably the Japanese version's hard-drive features |
-| 127 | BOOT CHECK | hangs: its overlay, `SAVEPRG`, is never loaded; `--mod launcher` loads it for this entry, not yet seen ([below](#the-overlay-the-player-entries-need)) |
+| 127 | BOOT CHECK | hangs: its overlay, `SAVEPRG`, is never loaded; `--mod launcher` loads it for this entry ([below](#the-overlay-the-player-entries-need)). Tested in PCSX2 (Nexxus's report, 2026-12-15): with `saveprg` loaded it runs the memory card boot check, then crashes to the PS2 BIOS's memory card screen |
 | 128 | Uniform Viewer | **works.** A player in a club's kit (Birmingham in the screenshot, `NO : 3`, with the Japanese label `オリジナルチーム` "original team" printed as `âIâèâWâiâïâ`ü[âÇ`), with the kit settings: FP/GK, Home/Away, Sleeve and Pants (Short), Front/Back Number Color [FP]/[GK] (OFF, A8), Collar Type [FP]/[GK] (`l_nml_bdy_01_el`, `l_nml_bdy_08_el`), Pants Type (Right), Pants Number Color (13, A8) and CaptainMark Color (3, 0). The screenshot had a texture pack on, so the textures aren't vanilla |
 | 129 | Talk Check | a talk scene with its text garbled (Japanese shown in the European font) |
 | 171 | STADIUM VIEWER MK2 | **works.** A menu (CREATE, BUILD, VISIBLE, DRAW_PRIORITY, NODE_CHECK, CLIP_CHECK, AUDIENCE, PROJECTION, FILTER, COLLISION, SAVE, RESET, EXIT). CREATE sets the build parameters: STADIUM_LEVEL, NATION_ID, STAND_LEVEL, TIME_ID (DAY …), WEATHER_ID (FINE …), SEASON_ID, LANDSCAPE_LEVEL, MONTH_ID, TEAM_COLOR1_16/2_16, HOME/AWAY_TEAMCOLOR, HOME/AWAY_SUPPORTER, CIVILIAN_VISITOR (110000 each by default) and ADVERTISE_INDEX. BUILD then shows the stadium, with crowd and adverts, and lets you move the camera |
-| 172, 173 | GAME, BC TEST | hung: both start the match with nothing set up; `--mod launcher` sends them to VS mode, not yet seen ([below](#the-match-entries)) |
+| 172, 173 | GAME, BC TEST | hung: both start the match with nothing set up; `--mod launcher` sends them to VS mode ([below](#the-match-entries)). Tested in PCSX2 (Nexxus's report, 2026-12-15): GAME plays VS mode's music with no picture; BC TEST hangs |
 
 ### Why entries go straight back
 
@@ -821,9 +821,9 @@ create-a-club menu of a new career, the HOMETOWN screen with its five
 icons (nation, name, a grid, a player, faces), the first selected. So
 scene `0x1e9` is that menu's ACROBATA scene, and IWASAKI TEST was the
 developers' viewer for it (**inferred**; the career's own create-a-club
-module is not yet traced to the same scene). What its buttons do, and
-INITIAL PERSONNEL AFFAIRS, are not yet seen
-([`TESTING.md`](../TESTING.md)).
+module is not yet traced to the same scene). What its buttons do is
+not yet seen ([`TESTING.md`](../TESTING.md)). INITIAL PERSONNEL
+AFFAIRS now opens, but crashes deeper in its menu (the table above).
 
 ### Empty tests that wait for a button
 
@@ -964,8 +964,10 @@ branch to a new label, 4. There the script frees `testprg`, loads
 database, runs `RootVsModeSeq.sqb`, then frees all of it, reloads
 `testprg` and goes back to the menu. Both entries then open VS mode's
 own screens (regulation, sides, schedule) and play a full VS match;
-BC TEST is the same as GAME, since its setup is GAME's. Not yet seen in
-PCSX2. GAME INCOME (110) needs a career match set up, which this path
+BC TEST is the same as GAME, since its setup is GAME's. Tested in
+PCSX2 (Nexxus's report, 2026-12-15): GAME plays VS mode's music with
+no picture, and BC TEST hangs, so the path is not yet right. GAME
+INCOME (110) needs a career match set up, which this path
 does not give, so it still goes straight back.
 
 SPRITE TEST (`CSprTestModule`) is a sprite viewer, not empty. Its

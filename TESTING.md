@@ -410,10 +410,6 @@ results go into
       Late in a career (`mDifficulty` 8 or more), a rank-31 club should
       play noticeably stronger than on a retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
-- [ ] *Short.* The launcher's CSE TEST plays the roll once and then
-      goes on to its other screens (a list, your player list) without
-      hanging; on `LMAST-test-launcher.iso`
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
 - [ ] *Short.* `--mod league-balance` in another rebuilt league: a
       season of a 22-club league, or VS, alternates home and away on the
       Schedule screen. An English career's season is seen (Nexxus's
@@ -1018,36 +1014,13 @@ Not a goal of their own: these help every other check
 - [ ] *Short.* The tutorial skip in France, Italy, Spain or the
       Netherlands (`--skip-nation`; England and Germany are played)
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#skipping-the-tutorial-the-opening-playoffs))
-- [ ] *Short.* The launcher entries not yet tried: YAMAZAKI TEST, Talk
-      and BG LIGHT TEST, on `LMAST-test-launcher.iso`
-- [ ] *Short.* Nine launcher entries recorded as hanging should
-      leave on a button (`LMAST-test-launcher.iso`). Black screens: 3D TEST,
-      TOUMURA TEST and MANA PLAN TEST on ✕, and INOUE TEST on ✕ with
-      L1 and R1 held
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
-      Real tests: SAKAUE TEST, SPANVERSE TEST, MEMORYCARD UTILITY and
-      ARRAY BLOCK TEST on ✕, and HAYASI TEST on △ from its first page
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
-      Open each, wait a few seconds, press its button, and say what it
-      showed and whether you are back in the launcher. In MEMORYCARD
-      UTILITY, ✕ also runs the selected memory-card task, so try it
-      with no memory card you care about in the slots
-- [ ] *Short.* GAME and BC TEST (entries 172 and 173) on
-      `LMAST-test-launcher.iso`, which used to hang: each should open VS
-      mode's regulation screen, let you pick two clubs and play the
-      match, then return to the launcher. Say where either stops, and
-      whether the match has sound
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries))
-- [ ] *Short.* BOOT CHECK (entry 127) on `LMAST-test-launcher.iso`,
-      which now loads its overlay: what it shows, and whether it
-      returns to the launcher
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need))
-- [ ] *Short.* INITIAL PERSONNEL AFFAIRS (entry 91) opens instead of
-      going straight back, on `LMAST-test-launcher.iso`: what it shows, which buttons
-      do what, and whether leaving returns to the launcher. For
-      IWASAKI TEST (entry 80, which opens): whether the icons respond
-      and how it is left
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back))
+- [ ] *Short.* MEMORYCARD UTILITY (leaves on ✕, which also runs the
+      selected memory-card task, so try it with no memory card you care
+      about in the slots), IWASAKI TEST (entry 80: whether the icons
+      respond and how it is left) and the entries not yet tried, YAMAZAKI
+      TEST, Talk and BG LIGHT TEST, on `LMAST-test-launcher.iso`. The
+      others were tried on 2026-12-15 (Nexxus's report); the results
+      are in [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)
 - [ ] Automated in-game verification: a harness that loads a save state
       and reads fields over PINE (`p2state.py` is the start), then checks
       them against what a mod expects, so a check here that only needs a

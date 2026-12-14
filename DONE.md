@@ -980,6 +980,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+The developer launcher's empty tests and SPANVERSE TEST leave on their
+button: 3D TEST, TOUMURA TEST and MANA PLAN TEST on ✕, INOUE TEST on ✕
+with L1 and R1 held, SPANVERSE TEST on ✕ (Nexxus's report,
+2026-12-15; the entries that still fail are in `TODO.md`)
+([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
+
 - [x] LMASTER Mod 0.9.0 max in English (Nexxus's reports, 2026-12-14
       and 15): the retail adidas board, the title banner in the other
       languages, the stadium boards by sponsor tier with the rival's
