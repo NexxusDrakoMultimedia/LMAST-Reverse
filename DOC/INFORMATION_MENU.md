@@ -81,7 +81,8 @@ tables have 20 slots, and slot 20 is empty (0) in both.
 The three page 20 entries can't be reached: their parents show fewer
 items (code 13 is itself a page, code 21 shows 7 items, 210 to 216,
 and code 31 shows 6). They look like a cut page whose handlers were
-removed.
+removed. What it showed is unknown, so a new page in its slot, such
+as Team Stats, is a new feature, not a restoration.
 
 **Empirical** (from the table, not traced in the code): the codes
 each page serves, listed above, and the 160 entries.
