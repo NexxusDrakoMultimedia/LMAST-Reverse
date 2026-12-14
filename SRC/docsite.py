@@ -36,6 +36,11 @@ import doclint                                                    # noqa: E402
 ROOT = doclint.ROOT
 REPO_URL = "https://github.com/NexxusDrakoMultimedia/LMAST-Reverse/blob/master/"
 SITE_TITLE = "LMAST-Reverse"
+SITE_URL = "https://lmaster.nexxusdrako.au/"
+# The link-preview card: the Nexxus Drako Multimedia one, from the main site (1200x630).
+SHARE_IMAGE = "https://nexxusdrako.au/assets/brand/og-1200x630.png"
+DESCRIPTION_MAX = 155                      # search results cut a longer description
+TITLE_MAX = 60                             # and a longer title
 # The guides, in the sidebar's order (the rest of the top folder's Markdown follows them).
 GUIDES = ("README.md", "INSTALL.md", "USAGE.md", "GOALS.md", "TODO.md", "TESTING.md",
           "DONE.md", "CONTRIBUTING.md", "CONTRIBUTORS.md", "AGENTS.md")
@@ -68,6 +73,84 @@ def title_of(lines, rel):
 def strip_markup(text):
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     return text.replace("`", "").replace("**", "").replace("*", "")
+
+
+def description(lines, title):
+    """The page's meta description: the text under its title, up to the next heading (list
+    items included, code and tables left out), as plain text, cut at a sentence (or failing
+    that a word) to fit DESCRIPTION_MAX."""
+    para, seen_title, fenced = [], False, False
+    for line in lines:
+        text = line.strip()
+        if not seen_title:
+            seen_title = bool(re.match(r"^#\s", text))
+            continue
+        if text.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or not text or text.startswith(("<!--", "|", ">")):
+            continue
+        if text.startswith("#"):
+            break
+        para.append(re.sub(r"^([-*+]|\d+\.)\s+(\[[ xX]\]\s+)?", "", text))
+        if sum(len(p) + 1 for p in para) > DESCRIPTION_MAX * 2:
+            break
+    text = re.sub(r"<(https?://[^>\s]+)>", r"\1", " ".join(para))
+    text = re.sub(r"\s+", " ", strip_markup(text)).strip()
+    if not text:
+        return "%s, from the %s docs: notes and tools for Let's Make a Soccer Team!" % (title, SITE_TITLE)
+    if len(text) <= DESCRIPTION_MAX:
+        return text
+    fit = ""
+    # Split at full stops only: the game's name ends in "!" mid-sentence.
+    for sentence in re.split(r"(?<=\.)\s+(?=[A-Z])", text):
+        if len(fit) + len(sentence) + 1 > DESCRIPTION_MAX:
+            break
+        fit = (fit + " " + sentence).strip()
+    if len(fit) >= DESCRIPTION_MAX // 2:
+        return fit
+    return text[:DESCRIPTION_MAX - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+
+
+def page_title(title):
+    """The <title>: the page's title and the site's, or the page's alone when both won't fit."""
+    full = "%s - %s" % (title, SITE_TITLE)
+    return full if len(full) <= TITLE_MAX else title
+
+
+def head_meta(title, here, desc):
+    """Search and link-preview details: description, canonical address, Open Graph and X card
+    tags, and JSON-LD naming the page, the site and Nexxus Drako Multimedia."""
+    url = SITE_URL + ("" if here == "index.html" else here)
+    graph = [
+        {"@type": "Organization", "@id": "https://nexxusdrako.au/#organization",
+         "name": "Nexxus Drako Multimedia", "url": "https://nexxusdrako.au/",
+         "logo": "https://nexxusdrako.au/assets/brand/ndm-horizontal-gold.webp"},
+        {"@type": "WebSite", "@id": SITE_URL + "#website", "url": SITE_URL, "name": SITE_TITLE,
+         "inLanguage": "en-AU", "publisher": {"@id": "https://nexxusdrako.au/#organization"}},
+        {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title,
+         "description": desc, "inLanguage": "en-AU", "isPartOf": {"@id": SITE_URL + "#website"}},
+    ]
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    tags = [('name="description"', desc), ('property="og:type"', "website"),
+            ('property="og:site_name"', SITE_TITLE), ('property="og:locale"', "en_AU"),
+            ('property="og:title"', title), ('property="og:description"', desc),
+            ('property="og:url"', url), ('property="og:image"', SHARE_IMAGE),
+            ('property="og:image:width"', "1200"), ('property="og:image:height"', "630"),
+            ('name="twitter:card"', "summary_large_image"), ('name="twitter:title"', title),
+            ('name="twitter:description"', desc), ('name="twitter:image"', SHARE_IMAGE)]
+    out = ['<meta %s content="%s">' % (k, html.escape(v, quote=True)) for k, v in tags]
+    out.insert(1, '<link rel="canonical" href="%s">' % html.escape(url, quote=True))
+    out.append('<script type="application/ld+json">%s</script>' % ld.replace("</", "<\\/"))
+    return "\n".join(out)
+
+
+def sitemap(rels):
+    """sitemap.xml: every page's address."""
+    urls = "".join("  <url><loc>%s</loc></url>\n" % html.escape(
+        SITE_URL + ("" if page_path(rel) == "index.html" else page_path(rel))) for rel in rels)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
 
 
 # --- inline markup -----------------------------------------------------------------------------
@@ -624,12 +707,13 @@ def toc(headings):
     return '<nav id="toc" aria-label="On this page"><h2>On this page</h2><ul>%s</ul></nav>' % lis
 
 
-def page_html(rel, title, body, here, entries, headings):
+def page_html(rel, title, body, here, entries, headings, desc):
     up = "../" * here.count("/")
     return """<!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s - %s</title>
+<title>%s</title>
+%s
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="%s">
 <link rel="stylesheet" href="%sstyle.css">
@@ -659,7 +743,7 @@ def page_html(rel, title, body, here, entries, headings):
 </main>
 <script src="%ssearch.js"></script><script src="%ssite.js"></script>
 </body></html>
-""" % (html.escape(title), SITE_TITLE, FONTS, up, up, sidebar(here, entries), body, toc(headings),
+""" % (html.escape(page_title(title)), head_meta(title, here, desc), FONTS, up, up, sidebar(here, entries), body, toc(headings),
        up, ABORIGINAL_FLAG, ABORIGINAL_CREDIT, html.escape(ACKNOWLEDGEMENT),
        up, FLAG, FLAG_CREDIT, html.escape(QUEER),
        AI_BADGE % "dark", AI_BADGE_ALT, AI_BADGE % "light", AI_BADGE_ALT, AI_CREDIT,
@@ -727,13 +811,18 @@ def build(out_dir=None):
             path = os.path.join(out_dir, here)
             os.makedirs(os.path.dirname(path) or out_dir, exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(page_html(rel, title, body, here, entries, page.headings))
+                f.write(page_html(rel, title, body, here, entries, page.headings,
+                                  description(lines[rel], title)))
         for name in (ABORIGINAL_FLAG, FLAG):
             shutil.copyfile(os.path.join(ROOT, "SRC", name), os.path.join(out_dir, name))
         with open(os.path.join(out_dir, "style.css"), "w", encoding="utf-8", newline="\n") as f:
             f.write(CSS.lstrip())
         with open(os.path.join(out_dir, "site.js"), "w", encoding="utf-8", newline="\n") as f:
             f.write(SITE_JS.lstrip())
+        with open(os.path.join(out_dir, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(sitemap(rels))
+        with open(os.path.join(out_dir, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE_URL)
         with open(os.path.join(out_dir, "search.js"), "w", encoding="utf-8", newline="\n") as f:
             f.write("var SEARCH = %s;\n" % json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     return converted, index, problems
