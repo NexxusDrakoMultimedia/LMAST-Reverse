@@ -59,10 +59,12 @@ assumes they are being done.
    would trigger each in the event system and whether a career's save
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: a Team Stats page**: how the Information menu
-   adds a page and draws its rows (`SIMPRG.REL 0x213a40`), for a page
-   that shows your club status, status rank and world rank, in lite if
-   it stores nothing new in the save ([the task](#the-lmaster-mod)).
+4. **The LMASTER Mod: a Team Stats page**: the menu's pages are
+   traced, and slot 20 is free; left is how the Records window draws
+   its rows, then the page itself, showing your club status, status
+   rank and world rank, in lite if it stores nothing new in the save
+   ([the task](#the-lmaster-mod),
+   [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
 5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
    2026-12-11; design settled 2026-12-13): `SRC/randomize.py` and its
    `editor.py` tab, on LMASTER full, every part on its own toggle,
@@ -420,11 +422,12 @@ be added (Nexxus's choices, 2026-12-11).
       (Nexxus's idea, 2026-12-11): a screen that shows your club's
       hidden numbers, such as the club status and status rank, the club
       rank and the world ranking position
-      ([`RAM_CAREER.md`](DOC/RAM_CAREER.md)). First how the Information
-      menu adds a page and draws its rows
-      (`INFORMATION_MODULE::CInformationModule`, `SIMPRG.REL 0x213a40`,
-      [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md)), then the page's
-      strings. The first version shows your club status, status rank and
+      ([`RAM_CAREER.md`](DOC/RAM_CAREER.md)). How the menu opens a
+      page is traced: page slot 20 is empty and three unreachable
+      entries already point at it
+      ([`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)).
+      Next, how `WP::CLeagueRecord_Task` (the Records page) fills its
+      rows, the labels' message category, then the page's strings. The first version shows your club status, status rank and
       world rank, and more rows come in a later version; it goes in
       LMASTER lite, if it stores nothing new in the save (Nexxus's
       choices, 2026-12-13)
