@@ -60,9 +60,10 @@ assumes they are being done.
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: a Team Stats page**: the menu's pages are
-   traced, and slot 20 is free; left is how the Match description
-   window gets its text, then the page itself, a copy of it with new
-   messages showing your club status, status rank and world rank, on
+   traced, slot 20 is free, and Match description's window shows any
+   text put at its `+0x3c4`; left is the page itself, a copy of it
+   with text built at run time showing your club status, status rank
+   and world rank, on
    LMASTER classic and above (Nexxus's choices, 2026-12-14)
    ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
@@ -427,9 +428,11 @@ be added (Nexxus's choices, 2026-12-11).
       page is traced: page slot 20 is empty and three unreachable
       entries already point at it
       ([`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)).
-      Next, how `WP::CRegulationPlate_Task` (Match description, the
-      page's model) gets its text, the labels' message category, then
-      the page's messages. The first version shows your club status, status rank and
+      Match description's window (`WP::CRegulationPlate_Task`) takes
+      its text as a pointer, and no message variable holds these
+      numbers, so the page writes its own text. Next, the badge the
+      window draws from its uid, how long the text must live, the
+      menu labels' category, then the open and close code. The first version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's
       choices, 2026-12-13); it goes on LMASTER classic and above, as a
       copy of Match description with new messages (Nexxus's choices,

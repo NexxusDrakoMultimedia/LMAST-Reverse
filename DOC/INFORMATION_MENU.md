@@ -87,6 +87,39 @@ as Team Stats, is a new feature, not a restoration.
 **Empirical** (from the table, not traced in the code): the codes
 each page serves, listed above, and the 160 entries.
 
+### Match description (page 5)
+
+The page shows a competition's rules as free text: its structure, the
+player rules, and who is promoted or relegated.
+
+**Confirmed.** The open handler `0x14b0` allocates 0x3d0 bytes, builds
+`WP::CRegulationPlate_Task` in them (`0x95a70`), places it, and calls
+`0x95e78(window, 1, uid)`. The uid is the chosen competition's
+schedule, read from the module's list at `+0x5098`, indexed by the
+chosen slot at `+0x59f4`. `0x95e78` keeps the uid at `+0x3cc`, finds
+the competition (`getScheCompe_FromTBB`), and, when its second
+argument is 0 or 1, fetches the whole text with `Msg::GetString`
+(type 0x30) and keeps the pointer at `+0x3c4` and the competition at
+`+0x3c8`. `Msg::GetString` (`SLES 0x200ea8`) reads a type above 0x28
+from global message category type − 0x28, here 8
+(`fcEuroRootTask_pGetGlobalMessageCategory`). The window's methods hand
+the pointer at `+0x3c4` to its text drawing (`0x95c60`, `0x95d10`,
+`0x95da0`). The draw at `0x96170` also reads the uid at `+0x3cc` for
+a texture (`GetDmaTagPtr`, `GetTexListPtr`), likely the competition's
+badge.
+
+**Empirical** (from the text, not the code): the texts are
+`MES.PAC` category 30001, one entry per competition from id 100 (the
+category's lower ids hold other lines, such as the secretary's notice
+that a tournament starts). They use
+`{color:4}` headings, line breaks and global variables such as
+`{var:1:3155}` (a competition's name), so the window's text drawing
+expands the same control codes as other message windows
+([`MBB_FORMAT.md`](MBB_FORMAT.md)).
+
+No global variable gives your club status, status rank or world rank:
+none of the 92 number variables reads them (`python SRC/mbb.py vars`).
+
 ## Adding a page
 
 What a Team Stats page needs, from the above (not built):
@@ -103,6 +136,14 @@ What a Team Stats page needs, from the above (not built):
   with new messages that carry the numbers (Nexxus's choice,
   2026-12-14). `WP::CLeagueRecord_Task` (page 6), which draws rows of
   a club and a value, is the other model, not chosen.
+- The text, built at run time. The open handler can build the window
+  as `0x14b0` does, then, in place of `0x95e78`, write the text into a
+  buffer of its own and put its address at `+0x3c4`. The text can use
+  the message control codes for headings and line breaks, with the
+  numbers written as digits, since no variable holds them. The
+  labels (such as "Club status") can be new entries of category 30001,
+  in every language, so they are translated like the rest.
+- A value for `+0x3cc`, the uid the draw reads for its texture.
 - The edition: LMASTER classic and above, not lite (Nexxus's choice,
   2026-12-14): lite is the bug fixes and the restorations of cut
   content only, and a player who chooses it may not want the hidden
@@ -116,9 +157,13 @@ What a Team Stats page needs, from the above (not built):
 - The labels' message category, so the new entry's name can be set.
 - What pages 5, 7 and 10 to 19 show on screen.
 - What `+0x0` and `+0xc` of an entry do.
-- How `WP::CRegulationPlate_Task` gets its text (`0x95e78`): which
-  message it reads, and whether it can take a message built at run
-  time with the club's numbers in it.
+- What the draw at `0x96170` shows from the uid at `+0x3cc`, and what
+  a Team Stats page should put there (a value that draws no badge, or
+  your league's).
+- Whether the text drawing at `+0x3c4` reads the string once or every
+  frame, which decides how long the page's buffer must live.
+- Which global message category 8 is, checked in the code: the texts'
+  category 30001 is read from the data only.
 - The Japanese addresses: nothing here is checked on the Japanese
   release yet.
 
@@ -130,4 +175,9 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x3418 40 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x32c0 40 --sles ISO/SLES_541.51
 python SRC/snr2.py relocs ISO/DLL/SIMPRG.REL 1ccb00 1ccba0
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x1618 72 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x14b0 72 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x95e78 30 --sles ISO/SLES_541.51
+python SRC/sles_disasm.py ISO/SLES_541.51 dis GetString__3MsgQ23Msg5eTYPEUib
+python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --lang 1 --cat 30001
+python SRC/mbb.py vars DAT/MESSAGE/MES.PAC ISO
 ```
