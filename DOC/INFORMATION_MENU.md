@@ -37,7 +37,9 @@ fill.
 
 **Confirmed.** The tree is a table of 16-byte entries at `0x212f00`,
 160 of them, ended by an entry with code 0 at `0x213900`. The walker
-at `0x478` finds a code's entry. A child's code is its parent's code ×
+at `0x478` works out the code to show, then finds its entry by
+searching the table for that code (`0x744`–`0x768`, 0xa1 slots), so an
+entry's place in the table doesn't matter. A child's code is its parent's code ×
 10 + its index, so code 21 has the children 210 to 216
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-third-tier-in-the-information-menu)
 has the headings).
@@ -140,10 +142,18 @@ Trophy (13, page 7).
 
 What a Team Stats page needs, from the above (not built):
 
-- An entry the menu reaches: a parent with a free item (its `+0x8`
-  raised by one) and a child code with page 20 in `+0xe`. Code 130, 217
-  or 316 is already a page 20 entry; raising the parent's count would
-  show it. Its name is a label of category 1001.
+- An entry the menu reaches: a top-level heading, the fifth after
+  Club Info, Match Schedule, Standings and Trophy (Nexxus's choice,
+  2026-12-14). That is code 14 under code 1. No entry has code 14, so
+  the hidden page 20 entry for code 130 (`0x213000`) can be given code
+  14, since the walker finds entries by searching; code 1's entry
+  (`0x212f00`) then shows 5 items instead of 4.
+- Its name: code 1 is a list of kind 0, which takes its labels in
+  order from its first (label 0), so a fifth item would read label 4,
+  "Your Club Info", which Club Info's own list uses. So code 1 needs a
+  new run of five labels in category 1001 after its last id (60): 61 to
+  64 copies of labels 0 to 3, and 65 "Team Stats", with code 1's first
+  label (`+0xa`) set to 61. No existing label changes.
 - Open and close handlers in slot 20 of both tables (`0x1ccb4c` and
   `0x1ccb9c`), new code in the overlay. The close handler must delete
   the window and clear `+0x59e4`, as `0x1738` does.
@@ -201,8 +211,9 @@ What a Team Stats page needs, from the above (not built):
   category's own (114). Not yet seen in the game; the Japanese text is
   not written.
 - Adding the messages: `mbb.py import` only changes messages that
-  exist, and ids 150 and 151 don't ("no such message"), so `mbb.py`'s
-  writer must learn to add an id to a category first.
+  exist, and ids 150 and 151 of category 30001 and 61 to 65 of
+  category 1001 don't ("no such message"), so `mbb.py`'s writer must
+  learn to add an id to a category first.
 - The title and badge: a string for `+0x3c4` (the window draws
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
@@ -224,11 +235,8 @@ What a Team Stats page needs, from the above (not built):
   in the game.
 - How the number pattern (message type 0x12, entry 5) writes 65,535
   in each language, seen in the game.
-- The menu label: a list of kind 0 takes consecutive labels from its
-  first, so a third item under Club Info (labels 4 and 5) would read
-  label 6, "Your Country". The entry needs its parent's labels moved
-  to a new run of three in category 1001, or another place in the
-  menu. Where the page goes in the menu is still to choose.
+- Whether code 1's list has room for a fifth item on screen. Other
+  lists show up to 7, so it likely does; not seen in the game.
 - Which category global message category 8 is, the source of the
   title line (`Msg::GetString` type 0x30, likely the competitions'
   names). The title is read every frame (`0x95bd8`), so a string of the

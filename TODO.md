@@ -435,8 +435,10 @@ be added (Nexxus's choices, 2026-12-11).
       Every stat has a getter and number wildcards 70 to 73 print
       them. The messages are drafted in `SRC/teamstats.csv` (each stat
       with what it means and its range, Nexxus's request,
-      2026-12-14). Next, where the page goes in the menu, `mbb.py`
-      adding new message ids, and the open and close code. The first version shows your club status, status rank and
+      2026-12-14). It is a fifth top-level heading, code 14 (Nexxus's
+      choice, 2026-12-14), with a new run of labels. Next, `mbb.py`
+      adding new message ids, then the switch: the menu entries, the
+      labels, the messages and the open and close code. The first version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's
       choices, 2026-12-13); it goes on LMASTER classic and above, as a
       copy of Match description with new messages (Nexxus's choices,
