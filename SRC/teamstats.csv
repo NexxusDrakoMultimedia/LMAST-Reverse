@@ -1,0 +1,161 @@
+category,id,copy,jp,en,fr,de,it,es,x6
+30001,150,0,,"{color:4}Club Status{/color}
+{var:30001:70} (the most your status rank allows: {var:30001:71})
+Your club's hidden reputation, from 0 to 65,535.
+It changes with your results, and it can't go above
+the limit for your status rank.
+
+{color:4}Status Rank{/color}
+{var:30001:72} (1 is the best)
+How far your club's status has come, from 1 to 8.
+A new club starts at 8. It never drops, and each
+step up raises your club status limit.
+
+{color:4}World Ranking{/color}
+{var:30001:73} of {var:30001:74}
+Your club's place among the world's clubs, 1 being
+the best. It changes each time new world club
+rankings are announced.","{color:4}Statut du club{/color}
+{var:30001:70} (maximum pour votre rang de statut : {var:30001:71})
+La réputation cachée de votre club, de 0 à 65 535.
+Elle évolue avec vos résultats et ne peut pas
+dépasser la limite de votre rang de statut.
+
+{color:4}Rang de statut{/color}
+{var:30001:72} (1 est le meilleur)
+Le niveau atteint par le statut de votre club,
+de 1 à 8. Un nouveau club commence au rang 8.
+Ce rang ne baisse jamais, et chaque progrès
+relève la limite du statut.
+
+{color:4}Classement mondial{/color}
+{var:30001:73} sur {var:30001:74}
+La place de votre club parmi les clubs du monde,
+1 étant la meilleure. Elle change à chaque
+nouveau classement mondial des clubs.","{color:4}Vereinsstatus{/color}
+{var:30001:70} (Höchstwert für Ihren Statusrang: {var:30001:71})
+Der verborgene Ruf Ihres Vereins, von 0 bis 65.535.
+Er ändert sich mit Ihren Ergebnissen und kann die
+Grenze Ihres Statusrangs nicht überschreiten.
+
+{color:4}Statusrang{/color}
+{var:30001:72} (1 ist der beste)
+Wie weit der Status Ihres Vereins gekommen ist,
+von 1 bis 8. Ein neuer Verein beginnt bei 8. Der
+Rang sinkt nie, und jeder Schritt nach oben hebt
+die Grenze des Vereinsstatus an.
+
+{color:4}Weltrang{/color}
+{var:30001:73} von {var:30001:74}
+Der Platz Ihres Vereins unter den Vereinen der
+Welt, 1 ist der beste. Er ändert sich mit jeder
+neuen Weltrangliste der Vereine.","{color:4}Status del club{/color}
+{var:30001:70} (massimo per il tuo grado di status: {var:30001:71})
+La reputazione nascosta del tuo club, da 0 a 65.535.
+Cambia con i tuoi risultati e non può superare
+il limite del tuo grado di status.
+
+{color:4}Grado di status{/color}
+{var:30001:72} (1 è il migliore)
+Il livello raggiunto dallo status del tuo club,
+da 1 a 8. Un nuovo club parte da 8. Il grado non
+scende mai, e ogni passo avanti alza il limite
+dello status.
+
+{color:4}Classifica mondiale{/color}
+{var:30001:73} su {var:30001:74}
+Il posto del tuo club tra i club del mondo, dove
+1 è il migliore. Cambia a ogni nuova classifica
+mondiale dei club.","{color:4}Estatus del club{/color}
+{var:30001:70} (máximo para tu rango de estatus: {var:30001:71})
+La reputación oculta de tu club, de 0 a 65.535.
+Cambia con tus resultados y no puede superar
+el límite de tu rango de estatus.
+
+{color:4}Rango de estatus{/color}
+{var:30001:72} (1 es el mejor)
+Lo lejos que ha llegado el estatus de tu club,
+de 1 a 8. Un club nuevo empieza en 8. El rango
+nunca baja, y cada paso adelante sube el límite
+de estatus.
+
+{color:4}Ránking mundial{/color}
+{var:30001:73} de {var:30001:74}
+El puesto de tu club entre los clubes del mundo,
+siendo 1 el mejor. Cambia con cada nuevo ránking
+mundial de clubes.",
+30001,151,0,,"{color:4}Club Status{/color}
+{var:30001:70} (the most your status rank allows: {var:30001:71})
+Your club's hidden reputation, from 0 to 65,535.
+It changes with your results, and it can't go above
+the limit for your status rank.
+
+{color:4}Status Rank{/color}
+{var:30001:72} (1 is the best)
+How far your club's status has come, from 1 to 8.
+A new club starts at 8. It never drops, and each
+step up raises your club status limit.
+
+{color:4}World Ranking{/color}
+Not ranked yet. Your club gets its place when
+the next world club rankings are announced.","{color:4}Statut du club{/color}
+{var:30001:70} (maximum pour votre rang de statut : {var:30001:71})
+La réputation cachée de votre club, de 0 à 65 535.
+Elle évolue avec vos résultats et ne peut pas
+dépasser la limite de votre rang de statut.
+
+{color:4}Rang de statut{/color}
+{var:30001:72} (1 est le meilleur)
+Le niveau atteint par le statut de votre club,
+de 1 à 8. Un nouveau club commence au rang 8.
+Ce rang ne baisse jamais, et chaque progrès
+relève la limite du statut.
+
+{color:4}Classement mondial{/color}
+Pas encore classé. Votre club obtiendra sa place
+au prochain classement mondial des clubs.","{color:4}Vereinsstatus{/color}
+{var:30001:70} (Höchstwert für Ihren Statusrang: {var:30001:71})
+Der verborgene Ruf Ihres Vereins, von 0 bis 65.535.
+Er ändert sich mit Ihren Ergebnissen und kann die
+Grenze Ihres Statusrangs nicht überschreiten.
+
+{color:4}Statusrang{/color}
+{var:30001:72} (1 ist der beste)
+Wie weit der Status Ihres Vereins gekommen ist,
+von 1 bis 8. Ein neuer Verein beginnt bei 8. Der
+Rang sinkt nie, und jeder Schritt nach oben hebt
+die Grenze des Vereinsstatus an.
+
+{color:4}Weltrang{/color}
+Noch nicht eingestuft. Ihr Verein erhält seinen
+Platz mit der nächsten Weltrangliste der Vereine.","{color:4}Status del club{/color}
+{var:30001:70} (massimo per il tuo grado di status: {var:30001:71})
+La reputazione nascosta del tuo club, da 0 a 65.535.
+Cambia con i tuoi risultati e non può superare
+il limite del tuo grado di status.
+
+{color:4}Grado di status{/color}
+{var:30001:72} (1 è il migliore)
+Il livello raggiunto dallo status del tuo club,
+da 1 a 8. Un nuovo club parte da 8. Il grado non
+scende mai, e ogni passo avanti alza il limite
+dello status.
+
+{color:4}Classifica mondiale{/color}
+Non ancora in classifica. Il tuo club avrà il suo
+posto alla prossima classifica mondiale dei club.","{color:4}Estatus del club{/color}
+{var:30001:70} (máximo para tu rango de estatus: {var:30001:71})
+La reputación oculta de tu club, de 0 a 65.535.
+Cambia con tus resultados y no puede superar
+el límite de tu rango de estatus.
+
+{color:4}Rango de estatus{/color}
+{var:30001:72} (1 es el mejor)
+Lo lejos que ha llegado el estatus de tu club,
+de 1 a 8. Un club nuevo empieza en 8. El rango
+nunca baja, y cada paso adelante sube el límite
+de estatus.
+
+{color:4}Ránking mundial{/color}
+Todavía sin clasificar. Tu club obtendrá su puesto
+con el próximo ránking mundial de clubes.",

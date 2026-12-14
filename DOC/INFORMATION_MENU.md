@@ -185,6 +185,24 @@ What a Team Stats page needs, from the above (not built):
   type 0x12, entry 5, through `wpMoney_GetStringRightValue`, so a
   number is written in each language's style. Wildcards 70 to 73 are
   enough for the four stats.
+- The draft text is `SRC/teamstats.csv` (written 2026-12-14, in
+  `mbb.py`'s csv layout): category 30001, id 150 when your club has a
+  world ranking position and id 151 before it has one, in English,
+  French, German, Italian and Spanish. Each stat has a heading, its
+  number, what it means and its range. Wildcards: 70 the club status,
+  71 the club status limit for your status rank (the u16 table at
+  `SLES 0x555150`), 72 the status rank, 73 the world ranking position,
+  74 the number of ranked clubs. The status rank is shown as the
+  stored value + 1, 1 to 8 (1 the best, 8 for a new club), so the page
+  must add 1 before it sets wildcard 72. The world ranking's heading
+  uses the game's own name for it (category 100001, id 903, in each
+  language). Every text encodes and decodes unchanged with `mbb.py`,
+  and its longest line (67 characters with markup) is shorter than the
+  category's own (114). Not yet seen in the game; the Japanese text is
+  not written.
+- Adding the messages: `mbb.py import` only changes messages that
+  exist, and ids 150 and 151 don't ("no such message"), so `mbb.py`'s
+  writer must learn to add an id to a category first.
 - The title and badge: a string for `+0x3c4` (the window draws
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
@@ -206,6 +224,11 @@ What a Team Stats page needs, from the above (not built):
   in the game.
 - How the number pattern (message type 0x12, entry 5) writes 65,535
   in each language, seen in the game.
+- The menu label: a list of kind 0 takes consecutive labels from its
+  first, so a third item under Club Info (labels 4 and 5) would read
+  label 6, "Your Country". The entry needs its parent's labels moved
+  to a new run of three in category 1001, or another place in the
+  menu. Where the page goes in the menu is still to choose.
 - Which category global message category 8 is, the source of the
   title line (`Msg::GetString` type 0x30, likely the competitions'
   names). The title is read every frame (`0x95bd8`), so a string of the
