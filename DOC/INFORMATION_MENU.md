@@ -166,6 +166,25 @@ What a Team Stats page needs, from the above (not built):
   and 8); the status rank, 0 to 8, 0 the best, 7 for a new club and
   only ever lowered; the club rank, the status divided by 2,048, 0 to
   31; and the world rank, your place among the ranked clubs.
+- The numbers, from the executable's getters (all **confirmed**
+  symbols; the ranges are in [`RAM_CAREER.md`](RAM_CAREER.md) and
+  [`RAM_SEASON.md`](RAM_SEASON.md)):
+
+  | Stat | Read with |
+  |---|---|
+  | Club status | `pwkTeam_Status` (`0x26e2f0`): the u16 at block 1 `+0x1126a` |
+  | Status rank | no getter: the s32 at block 1 `+0x11264`, reached as `pwkTeam_Status` does (`plPwork_GetPwork`, then `PlPworkTask::get(1)`) |
+  | Club rank | `pwkTeam_GetMyClubRank` (`0x259b60`), or `pwkOteam_GetRank` (`0x24bec8`) for team 1 |
+  | World rank | `pwkOteam_GetWorldClubRank` (`0x24bf70`) for team 1: 1 the best of 441, 0 before the first ranking, so the text needs a line for "not yet ranked" |
+
+- The wildcards: ids 70 to 80, 90, 91, 100 and 101 all print a number
+  (**confirmed**: their records at `SLES 0x38f4b0` hold `getNumber`,
+  `0x201fd8`, and a `set` type equal to the id). `getNumber` calls
+  `Msg::ConvertValueToString(buffer, value, 5, 0)` (`0x201740`), which
+  takes a 32-bit value and formats it with the pattern of message
+  type 0x12, entry 5, through `wpMoney_GetStringRightValue`, so a
+  number is written in each language's style. Wildcards 70 to 73 are
+  enough for the four stats.
 - The title and badge: a string for `+0x3c4` (the window draws
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
@@ -185,12 +204,8 @@ What a Team Stats page needs, from the above (not built):
 - What `+0x0` and `+0xc` of an entry do.
 - What the draw at `0x96170` shows from the uid at `+0x3cc`, checked
   in the game.
-- Which wildcard ids 71 and up print a plain number in this category
-  (the record table at `SLES 0x38f4b0`), and how many digits they
-  allow.
-- Where the world rank is read: [`RAM_CAREER.md`](RAM_CAREER.md) and
-  the `world-standing` switch hold the club rank and status, but the
-  page needs the function that gives your place in the world ranking.
+- How the number pattern (message type 0x12, entry 5) writes 65,535
+  in each language, seen in the game.
 - Which category global message category 8 is, the source of the
   title line (`Msg::GetString` type 0x30, likely the competitions'
   names). The title is read every frame (`0x95bd8`), so a string of the
@@ -211,4 +226,7 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x95e78 30 --sles ISO/SLES_541.51
 python SRC/sles_disasm.py ISO/SLES_541.51 dis GetString__3MsgQ23Msg5eTYPEUib
 python SRC/mbb.py dump DAT/MESSAGE/MES.PAC --lang 1 --cat 30001
 python SRC/mbb.py vars DAT/MESSAGE/MES.PAC ISO
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x201fd8 15
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x26e2f0 12
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkOteam_GetWorldClubRank
 ```
