@@ -5767,7 +5767,7 @@ def plan_full_growth(f, img):
 # ends at file offset 0x46a2dc; the .DVP.overlay sections after it are
 # never loaded. A second PT_LOAD program header (the gap after the first,
 # at 0x54, is zero) loads cave_load bytes of them (CAVE_LOAD, or all CAVE_SIZE with
-# nexxus-sponsors) at CAVE, in EE RAM below
+# a switch of FULL_LOAD_MODS) at CAVE, in EE RAM below
 # the executable that the game leaves zero, above the BIOS's EELOAD
 # (0x82000). Code there is reached from the executable and from every
 # overlay with plain j/jal. The file keeps its size.
@@ -5787,6 +5787,9 @@ def plan_full_growth(f, img):
 CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xF400
 CAVE_LOAD = 0xC500
 cave_load = CAVE_LOAD
+# The switches with code or data past CAVE_LOAD: a build with any of them loads the
+# whole segment (cmd_patch), or their code would sit in RAM the program header leaves zero.
+FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents")
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
@@ -6838,6 +6841,10 @@ def plan_legend_accents(f, img, adopted=()):
     if img.port is not None:
         return [], ["note: legend-accents: the Japanese release matches a legend's name in "
                     "kana, not through ChangeSmallLetter; nothing to change"]
+    if cave_load != CAVE_SIZE:
+        # The routine sits past CAVE_LOAD (FULL_LOAD_MODS).
+        raise ValueError("legend-accents needs the whole code segment loaded (cave_load "
+                         "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
     regions = [(LEGEND_FOLD, words(*legend_fold_words()), "the legend check's accented capitals"),
                (LEGEND_FOLD_TABLE, legend_fold_table(), "their small letters")]
     return word_jobs(f, img, "legend-accents", list(code_segment_words(f, img)) +
@@ -10263,9 +10270,9 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
     img = Image(image)
     global save_letter, board_fees, cave_load
     save_letter = edition_letter(mods)
-    # The whole code segment only with nexxus-sponsors: every other build's executable
-    # keeps the size it had before the segment grew.
-    cave_load = CAVE_SIZE if "nexxus-sponsors" in mods else CAVE_LOAD
+    # The whole code segment only with a switch that uses its top part (FULL_LOAD_MODS):
+    # every other build's executable keeps the size it had before the segment grew.
+    cave_load = CAVE_SIZE if any(m in mods for m in FULL_LOAD_MODS) else CAVE_LOAD
     if "sponsor-boards" in mods:
         with open(image, "rb") as g:
             board_fees = read_board_fees(g, img)     # the target hook has no image of its own

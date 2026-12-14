@@ -2240,8 +2240,12 @@ The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf400` bytes
 executable's first segment (`0x57d58` of them from the segment's start
 to `0x4c20a8`, on the PAL and the Japanese file alike). The program
 header loads `0xc500` bytes (`CAVE_LOAD`), and all `0xf400` only in a
-build with `nexxus-sponsors` (`cave_load`), so every
-other build's executable keeps its bytes and its PCSX2 CRC. It was at
+build with a switch that uses the part past it, `nexxus-sponsors` or
+`legend-accents` (`FULL_LOAD_MODS`, `cave_load`), so every
+other build's executable keeps its bytes and its PCSX2 CRC. Until
+2026-12-15 only `nexxus-sponsors` raised it, so a classic build, which
+has `legend-accents` but not the Easter eggs, left the routine at
+`+0xf300` unloaded; full and max were not affected. It was at
 `0xf8000` until 2026-11-19: it moved down for room, as RAM from `0x94000` to `0x100000` is zero in every
 PCSX2 state read (2026-11-19) and the executable starts at `0x100000`.
 Every address below is `CAVE`-relative, so a test result recorded before
