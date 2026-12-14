@@ -63,6 +63,12 @@ assumes they are being done.
    adds a page and draws its rows (`SIMPRG.REL 0x213a40`), for a page
    that shows your club status, status rank and world rank, in lite if
    it stores nothing new in the save ([the task](#the-lmaster-mod)).
+5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
+   2026-12-11; design settled 2026-12-13): `SRC/randomize.py` and its
+   `editor.py` tab, on LMASTER full, every part on its own toggle,
+   drawing on the existing writers, with one seed string that rebuilds
+   the identical disc for challenge runs and speedrun categories
+   ([the task](#the-lmaster-mod)).
 
 ## The goals, and what each still needs
 
