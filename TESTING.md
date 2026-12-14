@@ -448,6 +448,15 @@ results go into
       English is tested): the advisor's intro, the Game Over help, the
       2nd German League's rules screen and its season-start news
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-text))
+- [ ] *Long.* The game over in your first real season (`--mod
+      third-tier`, full and max; a new max disc). Since 2026-12-15 the
+      check starts from 2006: before, a club last in the second division
+      in 2006-07 dropped into the third tier instead (Nexxus's report,
+      LMASTER Mod 0.9.0 max). Finish 2006-07 last in a second division:
+      the warning should come near the end and the game should end at
+      the season's end. A save state from just before the last match
+      helps
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-third-tier))
 
 ### The Japanese release
 
@@ -807,14 +816,18 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legend-names-with-accents))
 - [ ] Team Stats in the Information menu (`--mod team-stats`, in the
       `information` group, LMASTER classic and up; on
-      `LMAST-test-teamstats.iso`, a classic build). Open Information:
+      `LMAST-test-teamstats2.iso`, a classic build). Seen on the first
+      disc (Nexxus's report, 2026-12-15): the heading, and the page with
+      club status 65,535 and status rank 1. Left, on the second disc:
+      open Information:
       the top list should read Club Info, Match Schedule, Standings,
       Trophy and Team Stats. Open Team Stats: the page should show
       your club status with its limit, your status rank (8 for a new
-      club) and either your world ranking position "of 441" or the
-      not-ranked line, each with its explanation, and close back to
-      the menu. Check it in a new career and again after the first
-      world rankings, and open Match description too, which should
+      club), your club rank, your popularity rank (6 for a new club)
+      with its limit, your world ranking points and the difficulty,
+      each with its explanation, and close back to the menu. Check it
+      in a new career and again after a season, and open Match
+      description too, which should
       look as before. Say how the page looks (a missing title, the
       text's fit) and the language played
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))

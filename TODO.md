@@ -61,8 +61,8 @@ assumes they are being done.
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: a Team Stats page**: built as
    `--mod team-stats` (LMASTER classic and above, Nexxus's choices,
-   2026-12-14) on `LMAST-test-teamstats.iso`; left is to see it in
-   the game ([`TESTING.md`](TESTING.md#newer-switches))
+   2026-12-14) on `LMAST-test-teamstats2.iso`, with the rows added
+   2026-12-15; left is to see them in the game ([`TESTING.md`](TESTING.md#newer-switches))
    ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
 5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
@@ -440,15 +440,16 @@ be added (Nexxus's choices, 2026-12-11).
       `INFORMATION_MENU.md`), and built as `--mod team-stats`
       (2026-12-15); what is left is to see it in the game
       ([`TESTING.md`](TESTING.md#newer-switches)) and the Japanese
-      release's addresses. The first version shows your club status, status rank and
-      world rank, and more rows come in a later version (Nexxus's
-      choices, 2026-12-13); it goes on LMASTER classic and above, as a
-      copy of Match description with new messages (Nexxus's choices,
-      2026-12-14). Candidates for the later rows, the club rank and the
-      popularity rank, are in
-      [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)
-- [ ] **understand** Each player's home and overseas popularity in Club
-      Info (Nexxus's choice, 2026-12-15): what the two values
+      release's addresses. It shows your club status, status rank,
+      club rank, popularity rank, world ranking points and difficulty,
+      not the world ranking's position, which other screens show
+      (Nexxus's choices, 2026-12-13 to 15); it goes on LMASTER classic
+      and above, as a copy of Match description with a new message
+      (Nexxus's choices, 2026-12-14)
+      ([`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page))
+- [ ] **understand** Each player's hidden numbers, such as home and
+      overseas popularity, in Your Player Info (Nexxus's choice,
+      2026-12-15): what the two values
       (`slot+0x238`, [`RAM_CAREER.md`](DOC/RAM_CAREER.md)) mean in
       the game and how Club Info's pages could show them
 - [ ] **understand** The readers of your club status that

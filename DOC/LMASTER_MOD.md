@@ -425,7 +425,14 @@ What the code and data show, and how it was built:
   makes both decide on one season (Nexxus's report, LMASTER Mod 0.7.0
   max, 2026-12-05: both follow the final table, as seen in earlier
   testing). With the
-  down count at 1, the line is the last place.
+  down count at 1, the line is the last place. Both checks test the
+  year with `year < 2007` (`0x15d978`, `0x15da80`), and the year end
+  reads the season's own year, so retail spares 2006-07, your first
+  real season. Under the third tier a club last in 2006-07 dropped
+  into the tier instead of losing (Nexxus's report, LMASTER Mod 0.9.0
+  max, 2026-12-15), so `third-tier` starts both from 2006 (Nexxus's
+  choice, 2026-12-15). The opening playoffs (2005) stay outside the
+  check. Not yet seen in the game.
 - **A third tier was planned.** **Empirical**: every second division's
   `REGULATION.TBB` rows, own-nation and other-nation versions (UIDs 1
   and 2, 11–12, 20–21, 29–30, 39–40, 48–49), send their bottom two
@@ -3568,12 +3575,15 @@ LMASTER classic, full and max; built 2026-12-15, Nexxus's request and
 choices of 2026-12-13 and 14; `plan_team_stats` in `patch_disc.py`,
 the text in `SRC/teamstats.csv`; PAL release) adds a fifth top-level
 heading to the Information menu, Team Stats, after Club Info, Match
-Schedule, Standings and Trophy. It shows three numbers the retail game
+Schedule, Standings and Trophy. It shows six numbers the retail game
 keeps hidden, each with a line on what it means and its range: your
 club status and the most your status rank allows, your status rank
-(shown 1 to 8, 1 the best), and your world ranking position out of the
-ranked clubs (441, or 459 with `third-tier`), or a line saying your
-club isn't ranked yet. It is not on lite: lite is the fixes and the
+(shown 1 to 8, 1 the best), your club rank (0 to 31), your popularity
+rank (shown 1 to 6) and the most popularity it allows in a region,
+your world ranking points (0 to 1,023) and the difficulty (0 to 16).
+The world ranking's position is left out, since the All Clubs Ranking
+list and the club profile show it (Nexxus's choices, 2026-12-15). It
+is not on lite: lite is the fixes and the
 restorations, and a lite player may not want the hidden numbers shown
 (Nexxus's choice, 2026-12-14). It stores nothing, so a career's save
 stays retail both ways.
@@ -3585,15 +3595,19 @@ code 1 lists five items from a new run of labels (category 1001, 61 to
 65), the hidden page 20 entry becomes code 14, slot 20 of the page
 tables points at the switch's open and close routines in the code
 segment (`+0xf400` and `+0xf580`), and a hook at `SIMPRG.REL 0x960d8`
-fills wildcards 70 to 74 for message 200 or 201 of category 30001. The
-seven messages go into `MES.PAC` in five languages with
+fills wildcards 70 to 77 for message 200 of category 30001. The
+six messages go into `MES.PAC` in five languages with
 `mbb.MesPack.add`; the Spanish 30001 file then passes its slot, so the
 build needs `--copies`. The Japanese release's addresses are not
 traced, so the switch does nothing there and says so.
 
-Checked by building (2026-12-15): the routines disassemble as written
-and every word the switch changes held its retail value. Not yet seen
-in the game ([`TESTING.md`](../TESTING.md#newer-switches)).
+Checked by building (2026-12-15): the routines disassemble as
+written, and `LMAST-test-teamstats2.iso` reads back every changed
+word, routine and message as planned. Seen in the game on the first
+build, with three rows: the heading opens the page, which showed club
+status 65,535 and status rank 1 (Nexxus's report, 2026-12-15). The
+current rows are not yet seen
+([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Combination candidates
 

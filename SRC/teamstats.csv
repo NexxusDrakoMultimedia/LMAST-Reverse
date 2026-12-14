@@ -11,11 +11,30 @@ How far your club's status has come, from 1 to 8.
 A new club starts at 8. It never drops, and each
 step up raises your club status limit.
 
-{color:4}World Ranking{/color}
-{var:30001:73} of {var:30001:74}
-Your club's place among the world's clubs, 1 being
-the best. It changes each time new world club
-rankings are announced.","{color:4}Statut du club{/color}
+{color:4}Club Rank{/color}
+{var:30001:73} (31 is the best)
+Your club's standing among all clubs, from 0 to 31.
+It goes up one step for every 2,048 of club status,
+so it rises and falls with your results.
+
+{color:4}Popularity Rank{/color}
+{var:30001:74} (the most popularity it allows in a region: {var:30001:75})
+How far your club's fame has come, from 1 to 6.
+A new club starts at 6. It never drops, and big
+results such as promotion, titles and cups raise it.
+
+{color:4}World Ranking Points{/color}
+{var:30001:76} (the most is 1,023)
+The points that place your club in the world ranking.
+They are worked out again at the end of each season
+from your results, your club rank and your nation.
+
+{color:4}Difficulty{/color}
+{var:30001:77} (0 is the easiest)
+How strong the other clubs' players are against you,
+from 0 to 16. At the start of each season it goes up
+with the years played, titles and promotion, and
+down by 1 after relegation.","{color:4}Statut du club{/color}
 {var:30001:70} (maximum pour votre rang de statut : {var:30001:71})
 La réputation cachée de votre club, de 0 à 65 535.
 Elle évolue avec vos résultats et ne peut pas
@@ -28,11 +47,31 @@ de 1 à 8. Un nouveau club commence au rang 8.
 Ce rang ne baisse jamais, et chaque progrès
 relève la limite du statut.
 
-{color:4}Classement mondial{/color}
-{var:30001:73} sur {var:30001:74}
-La place de votre club parmi les clubs du monde,
-1 étant la meilleure. Elle change à chaque
-nouveau classement mondial des clubs.","{color:4}Vereinsstatus{/color}
+{color:4}Rang du club{/color}
+{var:30001:73} (31 est le meilleur)
+La place de votre club parmi tous les clubs,
+de 0 à 31. Il monte d'un cran tous les 2 048
+points de statut, et suit donc vos résultats.
+
+{color:4}Rang de popularité{/color}
+{var:30001:74} (popularité maximale par région : {var:30001:75})
+Le chemin parcouru par la renommée de votre club,
+de 1 à 6. Un nouveau club commence au rang 6.
+Ce rang ne baisse jamais ; une promotion, un titre
+ou une coupe le font progresser.
+
+{color:4}Points au classement mondial{/color}
+{var:30001:76} (1 023 au maximum)
+Les points qui placent votre club au classement
+mondial. Ils sont recalculés à la fin de chaque saison
+selon vos résultats, le rang du club et votre pays.
+
+{color:4}Difficulté{/color}
+{var:30001:77} (0 est le plus facile)
+La force des joueurs adverses face à vous, de 0 à 16.
+Au début de chaque saison, elle monte avec les années,
+les titres et les promotions, et baisse de 1 après
+une relégation.","{color:4}Vereinsstatus{/color}
 {var:30001:70} (Höchstwert für Ihren Statusrang: {var:30001:71})
 Der verborgene Ruf Ihres Vereins, von 0 bis 65.535.
 Er ändert sich mit Ihren Ergebnissen und kann die
@@ -45,11 +84,30 @@ von 1 bis 8. Ein neuer Verein beginnt bei 8. Der
 Rang sinkt nie, und jeder Schritt nach oben hebt
 die Grenze des Vereinsstatus an.
 
-{color:4}Weltrang{/color}
-{var:30001:73} von {var:30001:74}
-Der Platz Ihres Vereins unter den Vereinen der
-Welt, 1 ist der beste. Er ändert sich mit jeder
-neuen Weltrangliste der Vereine.","{color:4}Status del club{/color}
+{color:4}Vereinsrang{/color}
+{var:30001:73} (31 ist der beste)
+Die Stellung Ihres Vereins unter allen Vereinen,
+von 0 bis 31. Er steigt um eine Stufe je 2.048
+Punkte Vereinsstatus und folgt so Ihren Ergebnissen.
+
+{color:4}Beliebtheitsrang{/color}
+{var:30001:74} (Höchstwert der Beliebtheit je Region: {var:30001:75})
+Wie weit der Ruhm Ihres Vereins gekommen ist,
+von 1 bis 6. Ein neuer Verein beginnt bei 6. Der
+Rang sinkt nie; Aufstiege, Titel und Pokale heben ihn.
+
+{color:4}Weltranglistenpunkte{/color}
+{var:30001:76} (höchstens 1.023)
+Die Punkte, die Ihren Verein in der Weltrangliste
+einordnen. Sie werden am Ende jeder Saison neu
+berechnet, aus Ergebnissen, Vereinsrang und Land.
+
+{color:4}Schwierigkeit{/color}
+{var:30001:77} (0 ist am leichtesten)
+Wie stark die Spieler der Gegner sind, von 0 bis 16.
+Zu Beginn jeder Saison steigt sie mit den Jahren,
+Titeln und Aufstiegen und sinkt nach einem Abstieg
+um 1.","{color:4}Status del club{/color}
 {var:30001:70} (massimo per il tuo grado di status: {var:30001:71})
 La reputazione nascosta del tuo club, da 0 a 65.535.
 Cambia con i tuoi risultati e non può superare
@@ -62,11 +120,30 @@ da 1 a 8. Un nuovo club parte da 8. Il grado non
 scende mai, e ogni passo avanti alza il limite
 dello status.
 
-{color:4}Classifica mondiale{/color}
-{var:30001:73} su {var:30001:74}
-Il posto del tuo club tra i club del mondo, dove
-1 è il migliore. Cambia a ogni nuova classifica
-mondiale dei club.","{color:4}Estatus del club{/color}
+{color:4}Grado del club{/color}
+{var:30001:73} (31 è il migliore)
+La posizione del tuo club tra tutti i club,
+da 0 a 31. Sale di un passo ogni 2.048 punti
+di status, quindi segue i tuoi risultati.
+
+{color:4}Grado di popolarità{/color}
+{var:30001:74} (popolarità massima per regione: {var:30001:75})
+Il livello raggiunto dalla fama del tuo club,
+da 1 a 6. Un nuovo club parte da 6. Il grado non
+scende mai; promozioni, titoli e coppe lo alzano.
+
+{color:4}Punti nel ranking mondiale{/color}
+{var:30001:76} (al massimo 1.023)
+I punti che collocano il tuo club nel ranking
+mondiale. Vengono ricalcolati a fine stagione dai
+tuoi risultati, dal grado del club e dalla nazione.
+
+{color:4}Difficoltà{/color}
+{var:30001:77} (0 è la più facile)
+Quanto sono forti i giocatori avversari, da 0 a 16.
+All'inizio di ogni stagione sale con gli anni, i
+titoli e le promozioni, e scende di 1 dopo una
+retrocessione.","{color:4}Estatus del club{/color}
 {var:30001:70} (máximo para tu rango de estatus: {var:30001:71})
 La reputación oculta de tu club, de 0 a 65.535.
 Cambia con tus resultados y no puede superar
@@ -79,86 +156,29 @@ de 1 a 8. Un club nuevo empieza en 8. El rango
 nunca baja, y cada paso adelante sube el límite
 de estatus.
 
-{color:4}Ránking mundial{/color}
-{var:30001:73} de {var:30001:74}
-El puesto de tu club entre los clubes del mundo,
-siendo 1 el mejor. Cambia con cada nuevo ránking
-mundial de clubes.",
-30001,201,0,,"{color:4}Club Status{/color}
-{var:30001:70} (the most your status rank allows: {var:30001:71})
-Your club's hidden reputation, from 0 to 65,535.
-It changes with your results, and it can't go above
-the limit for your status rank.
+{color:4}Rango del club{/color}
+{var:30001:73} (31 es el mejor)
+La posición de tu club entre todos los clubes,
+de 0 a 31. Sube un paso por cada 2.048 puntos
+de estatus, así que sigue tus resultados.
 
-{color:4}Status Rank{/color}
-{var:30001:72} (1 is the best)
-How far your club's status has come, from 1 to 8.
-A new club starts at 8. It never drops, and each
-step up raises your club status limit.
+{color:4}Rango de popularidad{/color}
+{var:30001:74} (popularidad máxima por región: {var:30001:75})
+Lo lejos que ha llegado la fama de tu club,
+de 1 a 6. Un club nuevo empieza en 6. El rango
+nunca baja; ascensos, títulos y copas lo suben.
 
-{color:4}World Ranking{/color}
-Not ranked yet. Your club gets its place when
-the next world club rankings are announced.","{color:4}Statut du club{/color}
-{var:30001:70} (maximum pour votre rang de statut : {var:30001:71})
-La réputation cachée de votre club, de 0 à 65 535.
-Elle évolue avec vos résultats et ne peut pas
-dépasser la limite de votre rang de statut.
+{color:4}Puntos del ranking mundial{/color}
+{var:30001:76} (como máximo 1.023)
+Los puntos que sitúan a tu club en el ranking
+mundial. Se recalculan al final de cada temporada
+según tus resultados, el rango del club y tu país.
 
-{color:4}Rang de statut{/color}
-{var:30001:72} (1 est le meilleur)
-Le niveau atteint par le statut de votre club,
-de 1 à 8. Un nouveau club commence au rang 8.
-Ce rang ne baisse jamais, et chaque progrès
-relève la limite du statut.
-
-{color:4}Classement mondial{/color}
-Pas encore classé. Votre club obtiendra sa place
-au prochain classement mondial des clubs.","{color:4}Vereinsstatus{/color}
-{var:30001:70} (Höchstwert für Ihren Statusrang: {var:30001:71})
-Der verborgene Ruf Ihres Vereins, von 0 bis 65.535.
-Er ändert sich mit Ihren Ergebnissen und kann die
-Grenze Ihres Statusrangs nicht überschreiten.
-
-{color:4}Statusrang{/color}
-{var:30001:72} (1 ist der beste)
-Wie weit der Status Ihres Vereins gekommen ist,
-von 1 bis 8. Ein neuer Verein beginnt bei 8. Der
-Rang sinkt nie, und jeder Schritt nach oben hebt
-die Grenze des Vereinsstatus an.
-
-{color:4}Weltrang{/color}
-Noch nicht eingestuft. Ihr Verein erhält seinen
-Platz mit der nächsten Weltrangliste der Vereine.","{color:4}Status del club{/color}
-{var:30001:70} (massimo per il tuo grado di status: {var:30001:71})
-La reputazione nascosta del tuo club, da 0 a 65.535.
-Cambia con i tuoi risultati e non può superare
-il limite del tuo grado di status.
-
-{color:4}Grado di status{/color}
-{var:30001:72} (1 è il migliore)
-Il livello raggiunto dallo status del tuo club,
-da 1 a 8. Un nuovo club parte da 8. Il grado non
-scende mai, e ogni passo avanti alza il limite
-dello status.
-
-{color:4}Classifica mondiale{/color}
-Non ancora in classifica. Il tuo club avrà il suo
-posto alla prossima classifica mondiale dei club.","{color:4}Estatus del club{/color}
-{var:30001:70} (máximo para tu rango de estatus: {var:30001:71})
-La reputación oculta de tu club, de 0 a 65.535.
-Cambia con tus resultados y no puede superar
-el límite de tu rango de estatus.
-
-{color:4}Rango de estatus{/color}
-{var:30001:72} (1 es el mejor)
-Lo lejos que ha llegado el estatus de tu club,
-de 1 a 8. Un club nuevo empieza en 8. El rango
-nunca baja, y cada paso adelante sube el límite
-de estatus.
-
-{color:4}Ránking mundial{/color}
-Todavía sin clasificar. Tu club obtendrá su puesto
-con el próximo ránking mundial de clubes.",
+{color:4}Dificultad{/color}
+{var:30001:77} (0 es la más fácil)
+Lo fuertes que son los jugadores rivales, de 0 a 16.
+Al empezar cada temporada sube con los años, los
+títulos y los ascensos, y baja 1 tras un descenso.",
 1001,61,0,,Club Info,Infos sur le club,Vereinsinformation,Informazioni su club,Información sobre el club,
 1001,62,0,,Match Schedule,Calendrier des matches,Spielplan,Calendario incontri,Calendario de encuentros,
 1001,63,0,,Standings,Classements,Tabelle,Graduatorie,Posiciones,

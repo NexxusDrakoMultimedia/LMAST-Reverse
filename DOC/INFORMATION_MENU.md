@@ -169,8 +169,7 @@ seen in the game.
   overlay's allocator (`0xfae88`), the window's constructor (`0x95a70`)
   and its callback (`0x14a8`) at the base plus their offsets. In place
   of `0x95e78` it fills the window itself: `+0x3cc` your main league
-  (`plTeam_GetTeamMainLeague`), `+0x3c8` 100 when your club has a
-  world ranking position and 101 before it has one, and `+0x3c4` the
+  (`plTeam_GetTeamMainLeague`), `+0x3c8` 100, and `+0x3c4` the
   title. The close handler jumps to page 5's (`0x15d0`), which deletes
   the window and clears `+0x59e4`.
 - The numbers go in through a hook in the body (`0x96020`): `0x960d8`
@@ -181,11 +180,14 @@ seen in the game.
   `0x960d8`, after its own `convert` and before `CalcEntry` and
   `SetMessage`. The new code always sets `$f12` to 18.0; when the
   window's `+0x3c8` is 100 or more it builds a `CMsgWildCard` on the
-  window's category (`$s3`), sets wildcards 70 to 74 and converts.
+  window's category (`$s3`), sets wildcards 70 to 77 and converts.
+  The object holds as many values as its constructor is given
+  (`0x201aa0`: `n` slots of 16 bytes) and `set` drops one past that
+  without a sign (`0x201bf8`), so the hook asks for 12.
   `convert` (`0x201d00`) writes each value into the category's
   variables (its `+0x104`, method `+0x54`), so they replace the 70 the
-  body set. `SetMessage` then shows 100 + `+0x3c8`: message 200 or
-  201. Every other Match description window has `+0x3c8` below 100 and
+  body set. `SetMessage` then shows 100 + `+0x3c8`: message 200.
+  Every other Match description window has `+0x3c8` below 100 and
   is left as it was.
 - The window: a copy of Match description (page 5,
   `WP::CRegulationPlate_Task`), filled with new messages that carry the
@@ -196,7 +198,7 @@ seen in the game.
   The ids 100 + a competition's number belong to the competitions'
   descriptions: retail uses 100 to 149, and `third-tier` adds 150 to
   155 for its tiers (`TT_TIER_RULES` in `patch_disc.py`). The page
-  calls `SetMessage` with its own id, so it takes 200 and 201, clear of
+  calls `SetMessage` with its own id, so it takes 200, clear of
   any competition a later switch might add. The page sets the
   numbers with `CMsgWildCard::set` and `convert` before
   `SetMessage(category, new id, ...)`, as `0x96020` does; the hook
@@ -207,7 +209,11 @@ seen in the game.
   capped by the status rank (65,535 at rank 0 down to 7,000 at ranks 7
   and 8); the status rank, 0 to 8, 0 the best, 7 for a new club and
   only ever lowered; the club rank, the status divided by 2,048, 0 to
-  31; and the world rank, your place among the ranked clubs.
+  31; the popularity rank, 0 to 5, 5 for a new club and only ever
+  lowered; the world ranking points, 0 to 1,023; and the difficulty
+  (`mDifficulty`), 0 to 16. The world ranking's position is left out:
+  the All Clubs Ranking list and the club profile show it already
+  (Nexxus's choice, 2026-12-15).
 - The numbers, from the executable's getters (all **confirmed**
   symbols; the ranges are in [`RAM_CAREER.md`](RAM_CAREER.md) and
   [`RAM_SEASON.md`](RAM_SEASON.md)):
@@ -216,8 +222,10 @@ seen in the game.
   |---|---|
   | Club status | `pwkTeam_Status` (`0x26e2f0`): the u16 at block 1 `+0x1126a` |
   | Status rank | no getter: the s32 at block 1 `+0x11264`, reached as `pwkTeam_Status` does (`plPwork_GetPwork`, then `PlPworkTask::get(1)`) |
-  | Club rank | `pwkTeam_GetMyClubRank` (`0x259b60`), or `pwkOteam_GetRank` (`0x24bec8`) for team 1 |
-  | World rank | `pwkOteam_GetWorldClubRank` (`0x24bf70`) for team 1: 1 the best of 441, 0 before the first ranking, so the text needs a line for "not yet ranked" |
+  | Club rank | the u8 at block 1 `+0x46ac`: PlTeamData (`pwkTeam_GetMyTeamData`, `0x259898`, block 1 + `0x4b4`) + `0x41f8`, the copy of `pwkOteam_GetRank`'s `+0xa0` for your club |
+  | Popularity rank | no getter: the s32 at block 1 `+0x11228`; its region limit is the u16 table at `SLES 0x554df0` |
+  | World ranking points | the u16 at block 1 `+0x46ae`: PlTeamData + `0x41fa`, written by `SIMPRG.REL 0x151f9c` |
+  | Difficulty | `mDifficulty`, the u8 at block 0 `+0x1344` |
 
 - The wildcards: ids 70 to 80, 90, 91, 100 and 101 all print a number
   (**confirmed**: their records at `SLES 0x38f4b0` hold `getNumber`,
@@ -225,20 +233,19 @@ seen in the game.
   `Msg::ConvertValueToString(buffer, value, 5, 0)` (`0x201740`), which
   takes a 32-bit value and formats it with the pattern of message
   type 0x12, entry 5, through `wpMoney_GetStringRightValue`, so a
-  number is written in each language's style. Wildcards 70 to 73 are
-  enough for the four stats.
+  number is written in each language's style. Wildcards 70 to 77 hold
+  the page's eight numbers.
 - The draft text is `SRC/teamstats.csv` (written 2026-12-14, in
-  `mbb.py`'s csv layout): category 30001, id 200 when your club has a
-  world ranking position and id 201 before it has one, in English,
+  `mbb.py`'s csv layout): category 30001, id 200, in English,
   French, German, Italian and Spanish. Each stat has a heading, its
   number, what it means and its range. Wildcards: 70 the club status,
   71 the club status limit for your status rank (the u16 table at
-  `SLES 0x555150`), 72 the status rank, 73 the world ranking position,
-  74 the number of ranked clubs. The status rank is shown as the
-  stored value + 1, 1 to 8 (1 the best, 8 for a new club), so the page
-  must add 1 before it sets wildcard 72. The world ranking's heading
-  uses the game's own name for it (category 100001, id 903, in each
-  language). Every text encodes and decodes unchanged with `mbb.py`,
+  `SLES 0x555150`), 72 the status rank, 73 the club rank, 74 the
+  popularity rank, 75 a region's popularity limit at it, 76 the world
+  ranking points, 77 the difficulty. The two ranks that count down are
+  shown as the stored value + 1 (status rank 1 to 8, popularity rank 1
+  to 6, 1 the best), so the hook adds 1 before it sets wildcards 72
+  and 74. Every text encodes and decodes unchanged with `mbb.py`,
   and its longest line (67 characters with markup) is shorter than the
   category's own (114). Not yet seen in the game; the Japanese text is
   not written.
@@ -246,8 +253,8 @@ seen in the game.
   exist ("no such message" for these ids), but `mbb.MesPack.add`
   appends one, as `third-tier` does for its rules, so the switch adds
   the rows of `SRC/teamstats.csv` with it. Tested 2026-12-14 on a
-  copy of `MES.PAC`: all 35 messages (ids 200 and 201 of 30001, 61 to
-  65 of 1001, five languages) read back unchanged and `mbb.py info`
+  copy of `MES.PAC`: the 35 messages of the first version (ids 200
+  and 201 of 30001, 61 to 65 of 1001, five languages) read back unchanged and `mbb.py info`
   finds no problem. The five 1001 files and four of the 30001 files
   grow within their slots; Spanish 30001 (`30001_5.mbb`, 19,528 to
   20,688 bytes) passes its slot by one sector, so `MES.PAC` grows and
@@ -257,16 +264,16 @@ seen in the game.
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
   would give a real badge and regulations to read.
-- Rows for a later version (Nexxus's choice, 2026-12-13, to add
-  more): the club rank (0 to 31, `pwkTeam_GetMyClubRank`) and the
-  popularity rank (0 to 5, the s32 at block 1 `+0x11228`), both kept
-  out of every screen ([`RAM_CAREER.md`](RAM_CAREER.md)). The fan
+- Rows added after the first build (Nexxus's choices, 2026-12-15):
+  the club rank, the popularity rank, the world ranking points and the
+  difficulty, all kept out of every screen
+  ([`RAM_CAREER.md`](RAM_CAREER.md)). The fan
   count per region is already on the club supporters screen, worked
   out from the popularity values (block 1 `+0x11248`), which is
   enough, so they are no candidate (Nexxus's report and choice,
-  2026-12-15). A player's home and overseas popularity
-  belongs in Club Info, not here, once it is traced (Nexxus's choice,
-  2026-12-15).
+  2026-12-15). A player's hidden numbers, such as home and overseas
+  popularity, belong in Your Player Info, not here, once they are
+  traced (Nexxus's choice, 2026-12-15).
 - The edition: LMASTER classic and above, not lite (Nexxus's choice,
   2026-12-14): lite is the bug fixes and the restorations of cut
   content only, and a player who chooses it may not want the hidden

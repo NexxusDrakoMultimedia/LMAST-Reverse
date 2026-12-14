@@ -5631,7 +5631,14 @@ def plan_start_bottom(f, img):
 # warning before it (0x15da60: this season's live rank and last season's)
 # likewise warns on this season alone: the last-season record is neither
 # required nor read. Branches only, since the overlay is relocated.
+# Both also start from 2006, not 2007: the year end reads the season's own
+# year (2006 for 2006-07), so retail spares your first real season; with a
+# third tier to fall into, finishing last in it now ends the game too
+# (Nexxus's report and choice, LMASTER Mod 0.9.0 max, 2026-12-15). The
+# opening playoffs (2005) stay outside the check.
 ONE_SEASON_END = (
+    simprg_word(0x15d978, 0x2c6307d7, 0x2c6307d6, "game over: from 2006"),
+    simprg_word(0x15da80, 0x2c6307d7, 0x2c6307d6, "warning: from 2006"),
     simprg_word(0x15da08, 0x5200000f, 0x00000000, "game over: no earlier season needed"),
     simprg_word(0x15da34, 0x92030004, 0x10000004, "game over: the latest season decides"),
     simprg_word(0x15da38, 0x0083182a, 0x24020001, "game over: the latest season decides"),
@@ -6857,8 +6864,11 @@ def plan_legend_accents(f, img, adopted=()):
 
 # team-stats (LMASTER classic, full and max; Nexxus's choices, 2026-12-13 and 14;
 # DOC/INFORMATION_MENU.md#adding-a-page): a fifth top-level heading of the Information menu,
-# Team Stats, shows your club status with its limit, your status rank and your world
-# ranking position, each with what it means, in a copy of Match description's window
+# Team Stats, shows your club status with its limit, your status rank, your club rank, your
+# popularity rank with its limit, your world ranking points and the difficulty, each with
+# what it means (the world ranking's position is on
+# the All Clubs Ranking list and the club profile already, Nexxus's choice, 2026-12-15),
+# in a copy of Match description's window
 # (WP::CRegulationPlate_Task). The menu: code 1 (0x212f00) lists 5 items from label 61, a
 # new run in category 1001 (61-64 copies of its four labels, 65 "Team Stats"), and the
 # hidden page 20 entry for code 130 (0x213000) becomes code 14; the walker finds an entry
@@ -6866,12 +6876,12 @@ def plan_legend_accents(f, img, adopted=()):
 # relocation, so it takes the address of code here: the open routine finds the overlay
 # from its return address (the jalr at 0x3820, so $ra - 0x3828), builds the window as
 # page 5's 0x14b0 does, and in place of 0x95e78 fills it with your main league (+0x3cc),
-# 100 or 101 as its competition (+0x3c8: ranked or not yet) and no title (+0x3c4); the
+# 100 as its competition (+0x3c8) and no title (+0x3c4); the
 # close routine jumps to page 5's (0x15d0, $ra - 0x3344 + 0x15d0). The body (0x96020)
-# shows message 100 + +0x3c8 of category 30001, so 200 or 201 (SRC/teamstats.csv, added
+# shows message 100 + +0x3c8 of category 30001, so 200 (SRC/teamstats.csv, added
 # with MesPack.add). Its `lui $at, 0x4190; mtc1 $at, $f12` (0x960d8, the 18.0 for
 # CalcEntry, no relocation from 0x960d0 to 0x960e8) becomes a jal to TS_HOOK, which sets
-# $f12 and, for a window whose +0x3c8 is 100 or more, sets wildcards 70-74 on the
+# $f12 and, for a window whose +0x3c8 is 100 or more, sets wildcards 70-77 on the
 # window's category ($s3) and converts, after the body's own convert and before
 # SetMessage. Nothing is stored, so a career's save stays retail both ways. PAL only:
 # the Japanese addresses are not traced.
@@ -6887,15 +6897,20 @@ TS_BODY_HOOK = 0x960D8
 TS_BODY_OLD = (0x3C014190, 0x44816000)     # lui $at, 0x4190; mtc1 $at, $f12
 TS_OPEN_RA, TS_CLOSE_RA = 0x3828, 0x3344   # the overlay offsets the tables' jalrs return to
 TS_ALLOC, TS_CTOR, TS_CALLBACK, TS_PAGE5_CLOSE = 0xFAE88, 0x95A70, 0x14A8, 0x15D0
-TS_MSG_FIRST = 100                    # +0x3c8 for "ranked"; the body shows 30001:(100 + it)
+TS_MSG_FIRST = 100                    # the page's +0x3c8; the body shows 30001:(100 + it)
 TS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "teamstats.csv")
 # the executable's functions the routines call
 TS_MAIN_LEAGUE = 0x22BF00              # plTeam_GetTeamMainLeague(team)
-TS_WORLD_RANK = 0x24BF70               # pwkOteam_GetWorldClubRank(team): 0 before the first
 TS_STATUS = 0x26E2F0                   # pwkTeam_Status(): u16 at block 1 + 0x1126a
 TS_PWORK, TS_PWORK_GET = 0x21D6E0, 0x21D928    # plPwork_GetPwork, PlPworkTask::get(int)
 TS_STATUS_RANK = 0x11264               # s32 in block 1, 0-8 (DOC/RAM_CAREER.md)
 TS_STATUS_CAP = 0x555150               # u16 x 9: the status limit at each rank
+TS_CLUB_RANK = 0x46AC                  # u8 in block 1, 0-31: status >> 11 (DOC/RAM_CAREER.md)
+TS_POP_RANK = 0x11228                  # s32 in block 1, 0-5, a new club 5
+TS_POP_CAP = 0x554DF0                  # u16 x 6: a region's popularity limit at each rank
+TS_WORLD_POINTS = 0x46AE               # u16 in block 1: PlTeamData (block 1 + 0x4b4) + 0x41fa,
+                                       # written by SIMPRG.REL 0x151f9c, capped at 1,023
+TS_DIFFICULTY = 0x1344                 # u8 in block 0: mDifficulty, 0-16 (DOC/RAM_CAREER.md)
 TS_WC_NEW, TS_WC_SET, TS_WC_CONVERT, TS_WC_DELETE = 0x201AA0, 0x201BA8, 0x201D00, 0x201B28
 TS_WC_SIZE = 0x110                     # sizeof CMsgWildCard (0x96074 allocates it)
 
@@ -6905,7 +6920,7 @@ def _ts_far(rd, base, off):
     return [lui(AT, off >> 16), ori(AT, AT, off & 0xFFFF), addu(rd, base, AT)]
 
 
-def team_stats_words(ranked_clubs):
+def team_stats_words():
     """(open, close, hook) routines' words, at TS_OPEN, TS_CLOSE and TS_HOOK."""
     S4 = 20
     F12 = 12
@@ -6931,9 +6946,7 @@ def team_stats_words(ranked_clubs):
         # in place of 0x95e78: the league, the message, no title
         jal(TS_MAIN_LEAGUE), addiu(A0, ZERO, 1),
         sw(V0, 0x3CC, S1),
-        jal(TS_WORLD_RANK), addiu(A0, ZERO, 1),
-        sltiu(V0, V0, 1),                               # 1 before the first ranking
-        addiu(V0, V0, TS_MSG_FIRST), sw(V0, 0x3C8, S1),
+        addiu(V0, ZERO, TS_MSG_FIRST), sw(V0, 0x3C8, S1),
         sw(ZERO, 0x3C4, S1),
         # as 0x155c-0x15a4: its callback and start
         lw(V1, 0x18, S1), addiu(A2, S2, TS_CALLBACK), move(T2, S4), lh(A0, 0xF8, V1),
@@ -6956,19 +6969,36 @@ def team_stats_words(ranked_clubs):
         ("bnez", V0, "done"), mtc1_f12,                 # 18.0, as the two words did
         addiu(SP, SP, -frame), sd(RA, 0, SP), sq(S0, frame - 0x20, SP), sq(S1, frame - 0x10, SP),
         addiu(S0, SP, wc),
-        move(A0, S0), move(A1, S3), jal(TS_WC_NEW), addiu(A2, ZERO, 8),
+        move(A0, S0), move(A1, S3), jal(TS_WC_NEW), addiu(A2, ZERO, 12),   # room for 12; a value past it is dropped (0x201bf8)
         jal(TS_STATUS), NOP,
         move(A0, S0), addiu(A1, ZERO, 70), jal(TS_WC_SET), move(A2, V0),
         jal(TS_PWORK), NOP,
         move(A0, V0), jal(TS_PWORK_GET), addiu(A1, ZERO, 1),
-        lui(AT, TS_STATUS_RANK >> 16), addu(V0, V0, AT), lw(S1, TS_STATUS_RANK & 0xFFFF, V0),
-        sll(V0, S1, 1), lui(AT, TS_STATUS_CAP >> 16), addu(V0, V0, AT),
+        move(S1, V0),                                   # block 1
+        # 71: the status limit at your status rank; 72: the rank, shown 1-8
+        lui(AT, TS_STATUS_RANK >> 16), addu(V0, S1, AT), lw(V0, TS_STATUS_RANK & 0xFFFF, V0),
+        sll(V0, V0, 1), lui(AT, TS_STATUS_CAP >> 16), addu(V0, V0, AT),
         lhu(A2, TS_STATUS_CAP & 0xFFFF, V0),
         move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 71),
-        move(A0, S0), addiu(A1, ZERO, 72), jal(TS_WC_SET), addiu(A2, S1, 1),     # shown 1-9
-        jal(TS_WORLD_RANK), addiu(A0, ZERO, 1),
-        move(A0, S0), addiu(A1, ZERO, 73), jal(TS_WC_SET), move(A2, V0),
-        move(A0, S0), addiu(A1, ZERO, 74), jal(TS_WC_SET), addiu(A2, ZERO, ranked_clubs),
+        lui(AT, TS_STATUS_RANK >> 16), addu(V0, S1, AT), lw(A2, TS_STATUS_RANK & 0xFFFF, V0),
+        move(A0, S0), addiu(A1, ZERO, 72), jal(TS_WC_SET), addiu(A2, A2, 1),
+        # 73: the club rank, 0-31
+        lbu(A2, TS_CLUB_RANK, S1),
+        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 73),
+        # 74: the popularity rank, shown 1-6; 75: a region's limit at it
+        lui(AT, TS_POP_RANK >> 16), addu(V0, S1, AT), lw(A2, TS_POP_RANK & 0xFFFF, V0),
+        move(A0, S0), addiu(A1, ZERO, 74), jal(TS_WC_SET), addiu(A2, A2, 1),
+        lui(AT, TS_POP_RANK >> 16), addu(V0, S1, AT), lw(V0, TS_POP_RANK & 0xFFFF, V0),
+        sll(V0, V0, 1), lui(AT, TS_POP_CAP >> 16), addu(V0, V0, AT),
+        lhu(A2, TS_POP_CAP & 0xFFFF, V0),
+        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 75),
+        # 76: the world ranking points; 77: the difficulty (block 0)
+        lhu(A2, TS_WORLD_POINTS, S1),
+        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 76),
+        jal(TS_PWORK), NOP,
+        move(A0, V0), jal(TS_PWORK_GET), addiu(A1, ZERO, 0),
+        lbu(A2, TS_DIFFICULTY, V0),
+        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 77),
         jal(TS_WC_CONVERT), move(A0, S0),
         move(A0, S0), jal(TS_WC_DELETE), addiu(A1, ZERO, 2),     # its table, not itself
         lui(AT, 0x4190), mtc1_f12,
@@ -6992,7 +7022,7 @@ def plan_team_stats(f, img, adopted=()):
     if cave_load != CAVE_SIZE:
         raise ValueError("team-stats needs the whole code segment loaded (cave_load "
                          "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
-    opener, closer, hook = team_stats_words(459 if third_tier else 441)
+    opener, closer, hook = team_stats_words()
     regions = [(TS_OPEN, words(*opener), "Team Stats: the page's open routine"),
                (TS_CLOSE, words(*closer), "Team Stats: its close routine"),
                (TS_HOOK, words(*hook), "Team Stats: its numbers")]
@@ -9866,8 +9896,8 @@ SWITCHES = (
      "match a legend's becomes that legend, as a player built from scratch does"),
     ("team-stats", plan_team_stats, [NEGO_FILE, SLES_FILE, MES_FILE],
      "Information menu: a Team Stats heading shows your club status and its limit, your "
-     "status rank and your world ranking position, each with what it means (PAL release; "
-     "needs --copies)"),
+     "status rank, your club rank, your popularity rank and its limit, your world ranking "
+     "points and the difficulty, each with what it means (PAL release; needs --copies)"),
     ("legend-accents", plan_legend_accents, [LEGEND_FOLD_FILE, SLES_FILE],
      "Player editor: a legend's name matches whatever case its accented letters are typed in "
      "(Luís, LUÍS), not only small (PAL release)"),
