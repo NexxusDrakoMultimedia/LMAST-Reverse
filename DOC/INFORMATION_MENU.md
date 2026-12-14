@@ -68,7 +68,7 @@ tables have 20 slots, and slot 20 is empty (0) in both.
 |---|---|---|---|---|
 | 1 | `0x1fe0` | `0x2380` | 210, 310, … (29) | the competition's own page: `WP::CTournamentPlate_Task` and `WP::CMatchCardList_Task` |
 | 2–4 | `0x2460` | `0x26b8` | 211–213, … (6 each) | a player ranking, `WP::CPlayerItemList_Task` (`PlayerItemList_MakeDataPlayerRanking`) |
-| 5 | `0x14b0` | `0x15d0` | 214, 221, … (23) | – |
+| 5 | `0x14b0` | `0x15d0` | 214, 221, … (23) | Match description: `WP::CRegulationPlate_Task` (built at `0x95a70`, its text set by `0x95e78`) |
 | 6 | `0x1618` | `0x1738` | 206, 216 | Records: `WP::CLeagueRecord_Task` (built at `0x65f10`, filled by `0x665a8` from the chosen competition) |
 | 7 | `0x3098` | `0x31e8` | 13 | – (asks `CBackgroundManager` for a background and sets a message) |
 | 8 | `0x1ea0` | `0x1f98` | 101 | the map, `WP::CMapWindow_Task` |
@@ -97,17 +97,23 @@ What a Team Stats page needs, from the above (not built):
 - Open and close handlers in slot 20 of both tables (`0x1ccb4c` and
   `0x1ccb9c`), new code in the overlay. The close handler must delete
   the window and clear `+0x59e4`, as `0x1738` does.
-- A window that draws rows of a label and a value.
-  `WP::CLeagueRecord_Task` (page 6) does that for the records, and is
-  the nearest model.
+- A window for the text. The page copies Match description (page 5,
+  `WP::CRegulationPlate_Task`), a free-form text window, and fills it
+  with new messages that carry the numbers (Nexxus's choice,
+  2026-12-14). `WP::CLeagueRecord_Task` (page 6), which draws rows of
+  a club and a value, is the other model, not chosen.
+- The edition: LMASTER classic and above (Nexxus's choice,
+  2026-12-14), so the switch must leave a career's save safe both
+  ways ([`LMASTER_MOD.md`](LMASTER_MOD.md)).
 
 ## Still unknown
 
 - The labels' message category, so the new entry's name can be set.
 - What pages 5, 7 and 10 to 19 show on screen.
 - What `+0x0` and `+0xc` of an entry do.
-- How `WP::CLeagueRecord_Task` lays out and fills its rows (`0x665a8`),
-  and whether it can take rows that aren't a competition's.
+- How `WP::CRegulationPlate_Task` gets its text (`0x95e78`): which
+  message it reads, and whether it can take a message built at run
+  time with the club's numbers in it.
 - The Japanese addresses: nothing here is checked on the Japanese
   release yet.
 

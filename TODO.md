@@ -60,9 +60,10 @@ assumes they are being done.
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: a Team Stats page**: the menu's pages are
-   traced, and slot 20 is free; left is how the Records window draws
-   its rows, then the page itself, showing your club status, status
-   rank and world rank, in lite if it stores nothing new in the save
+   traced, and slot 20 is free; left is how the Match description
+   window gets its text, then the page itself, a copy of it with new
+   messages showing your club status, status rank and world rank, on
+   LMASTER classic and above (Nexxus's choices, 2026-12-14)
    ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
 5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
@@ -426,11 +427,13 @@ be added (Nexxus's choices, 2026-12-11).
       page is traced: page slot 20 is empty and three unreachable
       entries already point at it
       ([`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)).
-      Next, how `WP::CLeagueRecord_Task` (the Records page) fills its
-      rows, the labels' message category, then the page's strings. The first version shows your club status, status rank and
-      world rank, and more rows come in a later version; it goes in
-      LMASTER lite, if it stores nothing new in the save (Nexxus's
-      choices, 2026-12-13)
+      Next, how `WP::CRegulationPlate_Task` (Match description, the
+      page's model) gets its text, the labels' message category, then
+      the page's messages. The first version shows your club status, status rank and
+      world rank, and more rows come in a later version (Nexxus's
+      choices, 2026-12-13); it goes on LMASTER classic and above, as a
+      copy of Match description with new messages (Nexxus's choices,
+      2026-12-14)
 - [ ] **understand** The readers of your club status that
       `world-standing` leaves alone: the supporters' club
       (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),
