@@ -438,7 +438,9 @@ be added (Nexxus's choices, 2026-12-11).
       2026-12-14). It is a fifth top-level heading, code 14 (Nexxus's
       choice, 2026-12-14), with a new run of labels; `MesPack.add`
       adds the new messages (ids 200 and 201, clear of `third-tier`'s
-      150 to 155). Next, the switch: the menu entries, the
+      150 to 155). The page code is designed (the open and close handlers
+      in the executable's free space, a hook in the body, in
+      `INFORMATION_MENU.md`). Next, writing it: the menu entries, the
       labels, the messages and the open and close code. The first
       version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's

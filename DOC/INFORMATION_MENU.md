@@ -155,8 +155,36 @@ What a Team Stats page needs, from the above (not built):
   64 copies of labels 0 to 3, and 65 "Team Stats", with code 1's first
   label (`+0xa`) set to 61. No existing label changes.
 - Open and close handlers in slot 20 of both tables (`0x1ccb4c` and
-  `0x1ccb9c`), new code in the overlay. The close handler must delete
-  the window and clear `+0x59e4`, as `0x1738` does.
+  `0x1ccb9c`). The overlay is loaded at a different address each time
+  and its own pointers are fixed up by its relocations, but these two
+  words have none (`snr2.py relocs`), so they can hold the address of
+  code in the executable's free space, which never moves. That code
+  finds the overlay from its return address (**confirmed** call sites):
+  the open table is called by the `jalr` at `0x3820`, so the overlay's
+  base is `$ra - 0x3828`, and the close table by the one at `0x333c`,
+  so it is `$ra - 0x3344`. The open handler gets the module in `$a1`.
+- The open handler repeats Match description's (`0x14b0`), calling the
+  overlay's allocator (`0xfae88`), the window's constructor (`0x95a70`)
+  and its callback (`0x14a8`) at the base plus their offsets. In place
+  of `0x95e78` it fills the window itself: `+0x3cc` your main league
+  (`plTeam_GetTeamMainLeague`), `+0x3c8` 100 when your club has a
+  world ranking position and 101 before it has one, and `+0x3c4` the
+  title. The close handler jumps to page 5's (`0x15d0`), which deletes
+  the window and clears `+0x59e4`.
+- The numbers go in through a hook in the body (`0x96020`): `0x960d8`
+  and `0x960dc` (`lui $at, 0x4190`, `mtc1 $at, $f12`, the 18.0 for
+  `CalcEntry`) become a `jal` to new code with `move $a0, $s2` in its
+  delay slot. No relocation touches `0x960d0` to `0x960e8`, and both
+  paths through the body (with and without its wildcard object) pass
+  `0x960d8`, after its own `convert` and before `CalcEntry` and
+  `SetMessage`. The new code always sets `$f12` to 18.0; when the
+  window's `+0x3c8` is 100 or more it builds a `CMsgWildCard` on the
+  window's category (`$s3`), sets wildcards 70 to 74 and converts.
+  `convert` (`0x201d00`) writes each value into the category's
+  variables (its `+0x104`, method `+0x54`), so they replace the 70 the
+  body set. `SetMessage` then shows 100 + `+0x3c8`: message 200 or
+  201. Every other Match description window has `+0x3c8` below 100 and
+  is left as it was.
 - The window: a copy of Match description (page 5,
   `WP::CRegulationPlate_Task`), filled with new messages that carry the
   numbers (Nexxus's choice, 2026-12-14). `WP::CLeagueRecord_Task`
@@ -169,10 +197,8 @@ What a Team Stats page needs, from the above (not built):
   calls `SetMessage` with its own id, so it takes 200 and 201, clear of
   any competition a later switch might add. The page sets the
   numbers with `CMsgWildCard::set` and `convert` before
-  `SetMessage(category, new id, ...)`, as `0x96020` does, so the window
-  needs a setup of its own in place of `0x96020` (the class's setup
-  method is in its vtable at `0x1f6bd0`, so a page could use a subclass
-  vtable, or set the text after the setup has run).
+  `SetMessage(category, new id, ...)`, as `0x96020` does; the hook
+  below sets them inside `0x96020` itself.
 - What the text says (Nexxus's request, 2026-12-14): each stat with a
   line on what it means and its range. From
   [`RAM_CAREER.md`](RAM_CAREER.md): the club status, 0 to 65,535,
