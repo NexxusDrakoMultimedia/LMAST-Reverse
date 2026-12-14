@@ -162,8 +162,12 @@ What a Team Stats page needs, from the above (not built):
   numbers (Nexxus's choice, 2026-12-14). `WP::CLeagueRecord_Task`
   (page 6), which draws rows of a club and a value, is the other model,
   not chosen.
-- The text: a new message in category 30001, at an id the competitions
-  don't use (150 or above), in all five languages. The page sets the
+- The text: a new message in category 30001, in all five languages.
+  The ids 100 + a competition's number belong to the competitions'
+  descriptions: retail uses 100 to 149, and `third-tier` adds 150 to
+  155 for its tiers (`TT_TIER_RULES` in `patch_disc.py`). The page
+  calls `SetMessage` with its own id, so it takes 200 and 201, clear of
+  any competition a later switch might add. The page sets the
   numbers with `CMsgWildCard::set` and `convert` before
   `SetMessage(category, new id, ...)`, as `0x96020` does, so the window
   needs a setup of its own in place of `0x96020` (the class's setup
@@ -196,8 +200,8 @@ What a Team Stats page needs, from the above (not built):
   number is written in each language's style. Wildcards 70 to 73 are
   enough for the four stats.
 - The draft text is `SRC/teamstats.csv` (written 2026-12-14, in
-  `mbb.py`'s csv layout): category 30001, id 150 when your club has a
-  world ranking position and id 151 before it has one, in English,
+  `mbb.py`'s csv layout): category 30001, id 200 when your club has a
+  world ranking position and id 201 before it has one, in English,
   French, German, Italian and Spanish. Each stat has a heading, its
   number, what it means and its range. Wildcards: 70 the club status,
   71 the club status limit for your status rank (the u16 table at
@@ -211,9 +215,16 @@ What a Team Stats page needs, from the above (not built):
   category's own (114). Not yet seen in the game; the Japanese text is
   not written.
 - Adding the messages: `mbb.py import` only changes messages that
-  exist, and ids 150 and 151 of category 30001 and 61 to 65 of
-  category 1001 don't ("no such message"), so `mbb.py`'s writer must
-  learn to add an id to a category first.
+  exist ("no such message" for these ids), but `mbb.MesPack.add`
+  appends one, as `third-tier` does for its rules, so the switch adds
+  the rows of `SRC/teamstats.csv` with it. Tested 2026-12-14 on a
+  copy of `MES.PAC`: all 35 messages (ids 200 and 201 of 30001, 61 to
+  65 of 1001, five languages) read back unchanged and `mbb.py info`
+  finds no problem. The five 1001 files and four of the 30001 files
+  grow within their slots; Spanish 30001 (`30001_5.mbb`, 19,528 to
+  20,688 bytes) passes its slot by one sector, so `MES.PAC` grows and
+  the later files move, which `patch_disc.py` handles on a whole disc
+  image, as for `third-tier`.
 - The title and badge: a string for `+0x3c4` (the window draws
   nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
   league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)

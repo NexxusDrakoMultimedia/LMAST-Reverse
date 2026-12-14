@@ -1,5 +1,5 @@
 category,id,copy,jp,en,fr,de,it,es,x6
-30001,150,0,,"{color:4}Club Status{/color}
+30001,200,0,,"{color:4}Club Status{/color}
 {var:30001:70} (the most your status rank allows: {var:30001:71})
 Your club's hidden reputation, from 0 to 65,535.
 It changes with your results, and it can't go above
@@ -84,7 +84,7 @@ de estatus.
 El puesto de tu club entre los clubes del mundo,
 siendo 1 el mejor. Cambia con cada nuevo ránking
 mundial de clubes.",
-30001,151,0,,"{color:4}Club Status{/color}
+30001,201,0,,"{color:4}Club Status{/color}
 {var:30001:70} (the most your status rank allows: {var:30001:71})
 Your club's hidden reputation, from 0 to 65,535.
 It changes with your results, and it can't go above

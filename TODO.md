@@ -436,9 +436,11 @@ be added (Nexxus's choices, 2026-12-11).
       them. The messages are drafted in `SRC/teamstats.csv` (each stat
       with what it means and its range, Nexxus's request,
       2026-12-14). It is a fifth top-level heading, code 14 (Nexxus's
-      choice, 2026-12-14), with a new run of labels. Next, `mbb.py`
-      adding new message ids, then the switch: the menu entries, the
-      labels, the messages and the open and close code. The first version shows your club status, status rank and
+      choice, 2026-12-14), with a new run of labels; `MesPack.add`
+      adds the new messages (ids 200 and 201, clear of `third-tier`'s
+      150 to 155). Next, the switch: the menu entries, the
+      labels, the messages and the open and close code. The first
+      version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's
       choices, 2026-12-13); it goes on LMASTER classic and above, as a
       copy of Match description with new messages (Nexxus's choices,
