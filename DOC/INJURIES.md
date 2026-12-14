@@ -188,7 +188,9 @@ were; a heavy match injury is then six months or longer this often:
 
 The practice column becomes 2, 2, 2, 2, 8, 12, 20, 30, 44, 58, 62.
 The command in [Checking the claims](#checking-the-claims) prints both
-tables before and after. Not checked in the game.
+tables before and after. Seen in the game (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15): a squad trained
+hard and left fatigued got a two-year injury; not counted against a
+rested squad.
 
 **Row 11 is out of bounds.** Fatigue 1000 with an age of 35 or more gives
 row 11, which neither table has. The game then reads the next bytes: for
@@ -309,8 +311,8 @@ have no spare bytes, so each line fits the 32 bytes of the placeholder:
 | Spanish | Lesión grave: 2 meses de cura. | Lesión grave: 9 meses de cura. |
 
 The Italian lines lack the full stop the others have: with it the file
-is 4 bytes over its size. Not checked in the game: it needs a heavy
-injury in the right range on the Squad screen.
+is 4 bytes over its size. Seen in the game in English (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15); the
+four lines above are not seen.
 
 ## Still unknown
 

@@ -980,6 +980,22 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] LMASTER Mod 0.9.0 max in English (Nexxus's reports, 2026-12-14
+      and 15): the retail adidas board, the title banner in the other
+      languages, the stadium boards by sponsor tier with the rival's
+      own, the lower cups' brackets, `crest-layers`' extra crest
+      elements, the cut transfer-fee tiers, an English season's
+      fixtures, fresh computer clubs, `injury-odds`' long injuries, the
+      generated keeper kits, the kit suppliers' rounded fees, the two-
+      and nine-month injury lines, 12-digit money on the other screens,
+      `pattern-repeats`, the match policy by eye, sponsor eras over a
+      career, the computer clubs' sponsors and kit makers, and the youth
+      academy's charisma comment
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
+      [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3),
+      [`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#editing),
+      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees),
+      [`INJURIES.md`](DOC/INJURIES.md))
 - [x] `LMAST-test-omnibus.iso` (Nexxus's report, 2026-12-14): the
       `nexxus-streams` texts of `lmaster-max-nexxus` work
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams))

@@ -740,8 +740,9 @@ The old padding byte had room for it, so the file keeps its size (183
 bytes change). It refuses a table that holds neither layout and writes
 nothing when all three are mended already. `patch_disc.py --mod
 crest-layers` (LMASTER lite, group `club-fixes`) puts it on a disc, on
-either release, and mends a Crests-tab target the same way. Not yet
-seen in the game.
+either release, and mends a Crests-tab target the same way. Seen in
+the game (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15): in the club editor the mended samples' second layer
+offers extra elements to choose from.
 
 ## Still unknown
 
@@ -749,9 +750,8 @@ seen in the game.
   the same in the flag editor, Nexxus's report), what
   `chunk`, `texture_id` and `aLayer` hold, and which code reads `mask_num`
   (its match with the mask groups is empirical).
-- Whether the three short layer tables lose visible parts in the
-  editor, and so what `crest-layers` brings back: which editor choice
-  becomes a layer key.
+- Which editor choice each layer key that `crest-layers` brings back
+  becomes.
 - What the 33rd sample (32, the rival crest's) is, given table 7 has 29
   rows.
 - `EDIT_PLAYER.TBB`: no item or item set has been seen to change a

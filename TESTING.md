@@ -147,14 +147,6 @@ the other records show in the game as the editor says they will.
       on an edit player made with the GK Style page's Hat, in the
       editor's preview and in a match
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#kit-style))
-- [ ] *Short.* The crest editor: whether the three short `EDIT_EMBLEM`
-      layer tables lose visible parts, and whether `--mod crest-layers`
-      (`LMAST-test-classic.iso`) brings them back. In the club editor's
-      crest screen pick the samples that use tables 93, 101 and 105
-      (samples 20, 22 and 23 in the game's count from 0) and step
-      through the second layer's choices on the retail disc and on the
-      test disc
-      ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-layer-tables-12143))
 - [ ] *Short.* The Crests tab's other tables (only the starting crest
       is tested): one edit each to a preset's position, a layer record
       and a flag crest placement, seen in the club editor's crest and
@@ -206,7 +198,9 @@ match AI behaves.
       match policy 0 ("act boldly") and then 7 ("rarely change") in the
       editor, play a match against it while behind or ahead late, and
       see whether its tactics changes and substitutions follow (policy
-      0 should change more and take more players off)
+      0 should change more and take more players off). By eye the
+      managers' changes vary (Nexxus's report, LMASTER Mod 0.9.0 max,
+      2026-12-14); setting the policy tells the two apart
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
 - [ ] *Short.* The coach's training plan, `--mod training-plan`, for the
       man-marking policy: give your club's coach training policy 3
@@ -377,11 +371,13 @@ results go into
       `injury-value` and `pr-cycle`, on a `--mod lmaster-max` disc: each
       row marked "not checked in the game" in
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements) (the injury
-      lines and odds, a fee above £120M, `fanbase`'s crowds, TV offers
+      lines in the other four languages, a fee above £120M, `fanbase`'s crowds, TV offers
       and big-fanbase merchandise, the tours' cost; `transfer-fees`' fee
       tiers at the low end, `pr-costs`, lower merchandise income and
       `slow-reputation` after a win are seen, and the camps' cost,
-      Nexxus's 0.7.0 report, 2026-12-05). Overseas bases: setting one up
+      Nexxus's 0.7.0 report, 2026-12-05; the English injury lines,
+      `injury-odds`' long injuries and the cut fee tiers, Nexxus's 0.9.0
+      reports, 2026-12-14 and 15). Overseas bases: setting one up
       costs twice as much, but the investment and upkeep seemed
       unchanged, where the code doubles all three; note one region's
       set-up, investment step and upkeep at a level, with the figures
@@ -418,23 +414,15 @@ results go into
       goes on to its other screens (a list, your player list) without
       hanging; on `LMAST-test-launcher.iso`
       ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
-- [ ] *Short.* `--mod league-balance` seen further than the first 16
-      games: a season of an English second-division club's home and away
-      runs on the Schedule screen, and another rebuilt league (a 22-club
-      one, or VS); only the first 16 games in a new England career are
-      seen. A German season (Nexxus's 0.7.0 report, 2026-12-05)
-      alternated home and away, but the 2nd German League isn't a league
-      this switch rebuilds
+- [ ] *Short.* `--mod league-balance` in another rebuilt league: a
+      season of a 22-club league, or VS, alternates home and away on the
+      Schedule screen. An English career's season is seen (Nexxus's
+      0.9.0 report, 2026-12-14); a German season isn't a test, since the
+      2nd German League isn't a league this switch rebuilds
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 
 ### Fixes and stadiums
 
-- [ ] *Short.* `--mod sponsor-rounding` (lite) for the kit suppliers:
-      are their fees whole £20,000s too? Use `LMAST-test-classic.iso`,
-      at a Sponsor screen whose list is new (a list already built keeps its
-      old fees). The main sponsors and sub-sponsors are seen (Nexxus's
-      report, 2026-12-05, on `LMAST-test-alltests.iso`)
-      ([`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#rounding-the-fees))
 - [ ] *Short.* `--mod preseason-repeats` (lite): no club twice in the
       pre-season list. Boot the disc fresh (a save state brings back
       the old code), load a career save from the end of a season, and
@@ -456,25 +444,6 @@ results go into
 
 ### The third tier
 
-- [ ] The third tier's lower cups, rebuilt so the bracket screen can
-      draw them (on 0.7.0 they played to their finals but drew as a
-      tangle of crossed lines: Nexxus's 0.7.0 report, 2026-12-05, with
-      screenshots of six cups and the save,
-      [`UID_LIMITS.md`](DOC/UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
-      The disc is `LMAST-test-omnibus.iso` (the rebuilt cups, read back from
-      `LMAST-test-cups2.iso` on 2026-12-05, had no crossed ties and no tie
-      on the row of the tie on its left). Seen on the first rebuild,
-      `LMAST-test-cups.iso` (Nexxus's screenshots, 2026-12-05): after
-      the first round all six cups drew as trees with the right number
-      of first-round ties, but the 9 and 11-club cups drew a semi-final
-      level with a quarter-final. Start a new German career (a 0.7.0
-      save keeps its old draw until the next December) and play from
-      December week 1 to April. Check: every round of every lower cup
-      is on a row of its own (a quarter-final between two clubs with a
-      bye stays on the first round's row: the screen can't raise it),
-      the cups play to their finals, and the round names on the end of
-      tournament screen
-      ([`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md#building-a-knockout))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
       2nd German League's rules screen and its season-start news
@@ -729,23 +698,6 @@ disc is `LMAST-test-omnibus.iso` (offset 2, [the test discs](#the-test-discs)),
 never built with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
-- [ ] Stadium boards by sponsor tier (`--mod sponsor-boards`, in the
-      `stadiums` group; on `LMAST-test-omnibus.iso`). In
-      matches at a big ground (60,000 or more) and a small one (15,000
-      or less), the big ground's boards should show big companies and
-      the small ground's small ones, with no board blank or wrong.
-      `python SRC/stadium.py boards DAT` lists every ground's boards
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
-- [ ] Sponsor eras over a career (`--mod sponsor-eras`, in the eras
-      group; on `LMAST-test-omnibus.iso`, built with
-      `--eras-offset 2`). The first Sponsor screen passed (Nexxus's
-      report, 2026-12-05). Left: over a few seasons, that sponsors'
-      Operation lines change as `python SRC/sponsoreras.py expect DAT
-      <id> <season> 2` says (the screen shows "Very Good" to "Very Bad"
-      for the rating and the economy together,
-      [`SPONSOR_NEGOTIATION.md`](DOC/SPONSOR_NEGOTIATION.md#how-much-a-sponsor-accepts)),
-      and whether negotiations feel different
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-eras))
 - [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
       the balance group, max only; on `LMAST-test-omnibus.iso`). In the first season, before any world ranking, the offers
       should look like the retail game's. After the first year end,
@@ -780,7 +732,11 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       with `world-standing`), free agents of rank 12 to 15, the stars
       out of contract in the news, should show on the Transfer List and
       can be signed; note whether the list of 30 shows them often
-      enough. A new small club should see only players up to rank 3
+      enough. A new small club should see only players up to rank 3.
+      On LMASTER Mod 0.9.0 max (Nexxus's report, 2026-12-15) a club saw
+      "the same players as a small club": say your club's world
+      position (World Ranking screen) and the best players the list
+      shows, or save a state at the Transfer List
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; on `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-11
@@ -862,21 +818,11 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       look as before. Say how the page looks (a missing title, the
       text's fit) and the language played
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
-- [ ] Computer clubs' sponsors, suppliers and the unlicensed kits
-      (the sponsors part of `--mod club-kits`, on `LMAST-test-omnibus.iso`).
-      Real Betis shows the chest sponsor and the
-      supplier logo, and England's national team shows its kit maker
-      and no main sponsor (Nexxus's screenshots, 2026-11-10). Still to
-      check: the other clubs of other leagues (each logo real, none
-      blank, broken or oversized, two clubs differing, all seven
-      suppliers' colours right); the Italian, Spanish and Dutch clubs
-      (Milan, Barcelona, Ajax and some smaller ones), whose kit is now a
-      generated one in the club's colours from `SRC/kits.csv`, so say
-      which clubs look wrong (wrong colours, wrong pattern) and what
-      they should be; after a season, that the sponsors changed; and the
-      other shirt designs, checked in the launcher's Uniform Viewer
-      (`LMAST-test-launcher.iso`, entry 128,
-      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher))
+- [ ] The other shirt designs of `--mod club-kits`, in the launcher's
+      Uniform Viewer (`LMAST-test-launcher.iso`, entry 128,
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)). The
+      computer clubs' sponsors, suppliers and kits looked right over a
+      season (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-14)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#random-sponsors))
 - [ ] A whole LMASTER max disc, with every group together (the third tier,
       real names, graphics, Club eras, the economy and balance groups, the
@@ -970,15 +916,6 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       slice of each tier. Its sponsor should come from the tier of its new
       place (place 1 to 28 is tier 0, the biggest, and every 27 or 28
       places one tier lower)
-- [ ] Transfer fees on a max disc after the cut to the lower tiers (the fee
-      tiers part of `--mod transfer-fees`, 2026-11-19): in the Post Player list the estimate for a
-      player of rank 0 to 5 should be the retail game's, and for rank 6 to
-      11 1.5 times it, half of what the same players showed before
-      (the 18-year-old rank 10 at €12.3M should show about €6.2M, the
-      33-year-old rank 8 at €4.8M about €2.4M, in the same career and
-      week). Ranks 12 to 15 are as before. On
-      `LMAST-test-omnibus.iso`
-      ([`ECONOMY.md`](DOC/ECONOMY.md#transfer-fees))
 - [ ] The moving advert board at the last ground (`--mod moving-boards`,
       in the `club-fixes` group; on `LMAST-test-omnibus.iso`): in a
       career with the moving board bought and a level-4 stadium, check
@@ -989,15 +926,13 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       what it does
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
-- [ ] A youth candidate's second comment (`--mod retail-text`, group
-      `text-fixes`; on `LMAST-test-omnibus.iso`). Messages 8657 to 8663 rated star quality in the
-      Japanese but said "potential" in the European texts, so the two
-      lines could contradict each other (a great player with a lot of
-      potential, then almost none); 8659 alone said charisma, and German
-      8659 was wrong. `retail-text` now rewords all seven as charisma in
-      all five languages. At the youth academy, check that the second line
-      speaks of charisma and that German 8659 reads right; say which
-      language you played in
+- [ ] A youth candidate's second comment in German (`--mod
+      retail-text`, group `text-fixes`; on `LMAST-test-omnibus.iso`).
+      The seven lines now rate charisma in all five languages; English
+      is seen (Nexxus's reports, 2026-12-05 and 2026-12-14). At the
+      youth academy with the game in German, check that the second line
+      speaks of charisma, and that 8659 ("superb charisma" and the like,
+      wrong in retail German) reads right
       ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] The club owner as they/them (`--mod owner-pronouns`, group

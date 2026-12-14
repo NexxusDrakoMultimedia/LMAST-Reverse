@@ -293,7 +293,7 @@ can't cost the club its last main sponsor candidate.
 (LMASTER max with the candidate switches, built 2026-12-05; Nexxus's
 report, 2026-12-05). That disc was built before the kit suppliers'
 rounding was added, so it covers the main sponsor and sub-sponsor
-fees; the suppliers' rounding is not yet seen in the game.
+fees. The kit suppliers' fees are whole £20,000s too (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-14).
 
 ## Still unknown
 

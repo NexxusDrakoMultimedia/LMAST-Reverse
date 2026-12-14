@@ -293,8 +293,8 @@ centre, since the screen spaces the clubs evenly; Nexxus found the look
 "a bit wonky": in the French cup of 11 the semi-final was drawn level
 with a quarter-final, so three clubs seemed to meet at one join, and
 the German cup of 9 had the same. Each tie's taller side now goes on
-its right, which gives every round its own row (rebuilt the same day,
-not yet seen). The finals and the round names are still to see.
+its right, which gives every round its own row (rebuilt the same day).
+Seen in a new career (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-14): the lower cups' brackets work.
 
 **The first season's end failed once, and is fixed** (Nexxus's report,
 with screenshots and the save, 2026-10-27). The tiers' year rows had
