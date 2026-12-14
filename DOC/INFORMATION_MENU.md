@@ -102,9 +102,13 @@ What a Team Stats page needs, from the above (not built):
   with new messages that carry the numbers (Nexxus's choice,
   2026-12-14). `WP::CLeagueRecord_Task` (page 6), which draws rows of
   a club and a value, is the other model, not chosen.
-- The edition: LMASTER classic and above (Nexxus's choice,
-  2026-12-14), so the switch must leave a career's save safe both
-  ways ([`LMASTER_MOD.md`](LMASTER_MOD.md)).
+- The edition: LMASTER classic and above, not lite (Nexxus's choice,
+  2026-12-14): lite is the bug fixes and the restorations of cut
+  content only, and a player who chooses it may not want the hidden
+  numbers shown
+  ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-switch-levels)). Classic's
+  rule still applies, so the switch must leave a career's save safe
+  both ways.
 
 ## Still unknown
 
