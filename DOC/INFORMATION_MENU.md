@@ -90,35 +90,51 @@ each page serves, listed above, and the 160 entries.
 ### Match description (page 5)
 
 The page shows a competition's rules as free text: its structure, the
-player rules, and who is promoted or relegated.
+player rules, and who is promoted or relegated. It has a title line,
+the competition's badge and the text below.
 
 **Confirmed.** The open handler `0x14b0` allocates 0x3d0 bytes, builds
 `WP::CRegulationPlate_Task` in them (`0x95a70`), places it, and calls
 `0x95e78(window, 1, uid)`. The uid is the chosen competition's
 schedule, read from the module's list at `+0x5098`, indexed by the
-chosen slot at `+0x59f4`. `0x95e78` keeps the uid at `+0x3cc`, finds
-the competition (`getScheCompe_FromTBB`), and, when its second
-argument is 0 or 1, fetches the whole text with `Msg::GetString`
-(type 0x30) and keeps the pointer at `+0x3c4` and the competition at
-`+0x3c8`. `Msg::GetString` (`SLES 0x200ea8`) reads a type above 0x28
-from global message category type − 0x28, here 8
-(`fcEuroRootTask_pGetGlobalMessageCategory`). The window's methods hand
-the pointer at `+0x3c4` to its text drawing (`0x95c60`, `0x95d10`,
-`0x95da0`). The draw at `0x96170` also reads the uid at `+0x3cc` for
-a texture (`GetDmaTagPtr`, `GetTexListPtr`), likely the competition's
-badge.
+chosen slot at `+0x59f4`.
 
-**Empirical** (from the text, not the code): the texts are
-`MES.PAC` category 30001, one entry per competition from id 100 (the
-category's lower ids hold other lines, such as the secretary's notice
-that a tournament starts). They use
-`{color:4}` headings, line breaks and global variables such as
-`{var:1:3155}` (a competition's name), so the window's text drawing
-expands the same control codes as other message windows
-([`MBB_FORMAT.md`](MBB_FORMAT.md)).
+| Address | What it shows |
+|---|---|
+| `0x95e78` | keeps the uid at `+0x3cc` and the competition (`getScheCompe_FromTBB`) at `+0x3c8`; when its second argument is 0 or 1, it also keeps `Msg::GetString(0x30, competition)` at `+0x3c4` |
+| `0x95bd8` | the per-frame draw (it takes the screen position and checks the cancel button): measures the `+0x3c4` string with `g_pFont` and draws it centred, the title line |
+| `0x96170` | draws a texture chosen by the uid at `+0x3cc` (`GetDmaTagPtr`, `GetTexListPtr`), likely the badge |
+| `0x96020` | sets the text once, from the window's setup method `0x95f08`: takes the window's message category (its resource 0), fills wildcard 70 (`0x46`) with `CMsgWildCard::set` from `plRec_MatchRegulations(uid, 1)` and `convert`s it, then `CEtcMsgSort2dEntry::CalcEntry(0x192, 0x27, 18.0)` and `SetMessage(category, competition + 100, ...)` lay out the message |
+
+So the text is a message chosen by id, not a string: message
+competition + 100 of the window's category, laid out once, with the
+numbers put in through wildcards.
+
+**Empirical** (from the text): the window's category is `MES.PAC`
+category 30001. Its ids 100 to 149 are the competitions' texts, and its
+lower ids hold other lines, such as the secretary's notice that a
+tournament starts. The texts use `{color:4}` headings, line breaks,
+global variables such as `{var:1:3155}` (a competition's name) and the
+category's own wildcards. Wildcard ids 70 to 101 are numbers
+([`MBB_FORMAT.md`](MBB_FORMAT.md#global-variables)).
 
 No global variable gives your club status, status rank or world rank:
 none of the 92 number variables reads them (`python SRC/mbb.py vars`).
+The wildcards are the way in.
+
+### The labels
+
+**Confirmed.** A list of kind 0 takes its labels from the module's own
+message category (resource 0, `0x9a0`), by label number.
+**Empirical:** that is `MES.PAC` category 1001: 0 Club Info, 1 Match
+Schedule, 2 Standings, 3 Trophy, 4 Your Club Info, 5 Other Club Info,
+6 Your Country, 7 Other Major Countries, 8 European Cup, 9 Other Major
+Cups, 10 National Match, 11 European League Ranking, 12 All
+Confederations Ranking, 13 All Clubs Ranking, 14 Player Awards, 15
+League Table, 16 Top Goal Scorers, 17 Assists, 18 Ratings, 19 Records,
+20 Facts, 21 Match description, and so on. So the four headings under
+code 1 are Club Info (10), Match Schedule (11), Standings (12) and
+Trophy (13, page 7).
 
 ## Adding a page
 
@@ -127,23 +143,33 @@ What a Team Stats page needs, from the above (not built):
 - An entry the menu reaches: a parent with a free item (its `+0x8`
   raised by one) and a child code with page 20 in `+0xe`. Code 130, 217
   or 316 is already a page 20 entry; raising the parent's count would
-  show it, with a label read from the parent's list.
+  show it. Its name is a label of category 1001.
 - Open and close handlers in slot 20 of both tables (`0x1ccb4c` and
   `0x1ccb9c`), new code in the overlay. The close handler must delete
   the window and clear `+0x59e4`, as `0x1738` does.
-- A window for the text. The page copies Match description (page 5,
-  `WP::CRegulationPlate_Task`), a free-form text window, and fills it
-  with new messages that carry the numbers (Nexxus's choice,
-  2026-12-14). `WP::CLeagueRecord_Task` (page 6), which draws rows of
-  a club and a value, is the other model, not chosen.
-- The text, built at run time. The open handler can build the window
-  as `0x14b0` does, then, in place of `0x95e78`, write the text into a
-  buffer of its own and put its address at `+0x3c4`. The text can use
-  the message control codes for headings and line breaks, with the
-  numbers written as digits, since no variable holds them. The
-  labels (such as "Club status") can be new entries of category 30001,
-  in every language, so they are translated like the rest.
-- A value for `+0x3cc`, the uid the draw reads for its texture.
+- The window: a copy of Match description (page 5,
+  `WP::CRegulationPlate_Task`), filled with new messages that carry the
+  numbers (Nexxus's choice, 2026-12-14). `WP::CLeagueRecord_Task`
+  (page 6), which draws rows of a club and a value, is the other model,
+  not chosen.
+- The text: a new message in category 30001, at an id the competitions
+  don't use (150 or above), in all five languages. The page sets the
+  numbers with `CMsgWildCard::set` and `convert` before
+  `SetMessage(category, new id, ...)`, as `0x96020` does, so the window
+  needs a setup of its own in place of `0x96020` (the class's setup
+  method is in its vtable at `0x1f6bd0`, so a page could use a subclass
+  vtable, or set the text after the setup has run).
+- What the text says (Nexxus's request, 2026-12-14): each stat with a
+  line on what it means and its range. From
+  [`RAM_CAREER.md`](RAM_CAREER.md): the club status, 0 to 65,535,
+  capped by the status rank (65,535 at rank 0 down to 7,000 at ranks 7
+  and 8); the status rank, 0 to 8, 0 the best, 7 for a new club and
+  only ever lowered; the club rank, the status divided by 2,048, 0 to
+  31; and the world rank, your place among the ranked clubs.
+- The title and badge: a string for `+0x3c4` (the window draws
+  nothing when it is 0, `0x95c64`) and a uid for `+0x3cc`. Your main
+  league's (`plTeam_GetTeamMainLeague`, which `0x96020` already calls)
+  would give a real badge and regulations to read.
 - The edition: LMASTER classic and above, not lite (Nexxus's choice,
   2026-12-14): lite is the bug fixes and the restorations of cut
   content only, and a player who chooses it may not want the hidden
@@ -154,16 +180,21 @@ What a Team Stats page needs, from the above (not built):
 
 ## Still unknown
 
-- The labels' message category, so the new entry's name can be set.
-- What pages 5, 7 and 10 to 19 show on screen.
+- What pages 7 and 10 to 19 show on screen, by name (category 1001
+  gives the labels; the pages are not yet matched to them all).
 - What `+0x0` and `+0xc` of an entry do.
-- What the draw at `0x96170` shows from the uid at `+0x3cc`, and what
-  a Team Stats page should put there (a value that draws no badge, or
-  your league's).
-- Whether the text drawing at `+0x3c4` reads the string once or every
-  frame, which decides how long the page's buffer must live.
-- Which global message category 8 is, checked in the code: the texts'
-  category 30001 is read from the data only.
+- What the draw at `0x96170` shows from the uid at `+0x3cc`, checked
+  in the game.
+- Which wildcard ids 71 and up print a plain number in this category
+  (the record table at `SLES 0x38f4b0`), and how many digits they
+  allow.
+- Where the world rank is read: [`RAM_CAREER.md`](RAM_CAREER.md) and
+  the `world-standing` switch hold the club rank and status, but the
+  page needs the function that gives your place in the world ranking.
+- Which category global message category 8 is, the source of the
+  title line (`Msg::GetString` type 0x30, likely the competitions'
+  names). The title is read every frame (`0x95bd8`), so a string of the
+  page's own must live as long as the window.
 - The Japanese addresses: nothing here is checked on the Japanese
   release yet.
 

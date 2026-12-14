@@ -60,10 +60,11 @@ assumes they are being done.
    stays retail with them, which decides lite or full
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: a Team Stats page**: the menu's pages are
-   traced, slot 20 is free, and Match description's window shows any
-   text put at its `+0x3c4`; left is the page itself, a copy of it
-   with text built at run time showing your club status, status rank
-   and world rank, on
+   traced, slot 20 is free, and Match description shows a message
+   by id with numbers filled in through wildcards; left is the page
+   itself, a copy of it with a new message giving your club status,
+   status rank, club rank and world rank, each with what it means and
+   its range, on
    LMASTER classic and above (Nexxus's choices, 2026-12-14)
    ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
@@ -428,11 +429,13 @@ be added (Nexxus's choices, 2026-12-11).
       page is traced: page slot 20 is empty and three unreachable
       entries already point at it
       ([`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)).
-      Match description's window (`WP::CRegulationPlate_Task`) takes
-      its text as a pointer, and no message variable holds these
-      numbers, so the page writes its own text. Next, the badge the
-      window draws from its uid, how long the text must live, the
-      menu labels' category, then the open and close code. The first version shows your club status, status rank and
+      Match description's window (`WP::CRegulationPlate_Task`) lays
+      out message competition + 100 of category 30001 and fills
+      number wildcards first; the menu labels are category 1001.
+      Next, which wildcard ids print plain numbers, where the world
+      rank is read, then the messages (each stat with what it means
+      and its range, Nexxus's request, 2026-12-14) and the open and
+      close code. The first version shows your club status, status rank and
       world rank, and more rows come in a later version (Nexxus's
       choices, 2026-12-13); it goes on LMASTER classic and above, as a
       copy of Match description with new messages (Nexxus's choices,
