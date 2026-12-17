@@ -250,12 +250,69 @@ but no reader of them has been found.
 - Table 11's row is the player's pitch position (`PlPinfo +4`): GK, LSB,
   RSB, CB, LWB, RWB, DM, LSM, RSM, OM, LWG, RWG, FW. **Empirical**: the
   keeper row trains saving and catching, the forward row shooting and
-  dribbling, and the left and right rows their side's aptitude.
+  dribbling, and the left and right rows their side's aptitude. Its
+  position aptitudes are swapped in two lines, so four positions never
+  gain familiarity from matches
+  ([below](#position-familiarity-the-aptitudes)).
 - Table 12's row is the youth team's practice menu (youth data `+0x3fbc`
   + 4 × slot, `0x15aae8`).
 
 The 28 youth menus have no names yet; the camp types' are an open
 question in [`CAMP_FORMAT.md`](CAMP_FORMAT.md#still-unknown).
+
+### Position familiarity (the aptitudes)
+
+How well a player knows a position is his position aptitudes, abilities
+33–44 ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#positions-and-aptitude)):
+33 goalkeeper, then a side and a centre aptitude for each line (34 side
+and 35 centre defender, 36 and 37 defensive midfield, 38 and 39
+attacking midfield, 40 wing and 41 forward), and three leanings, 42
+centre, 43 left and 44 right. They are skill abilities (table 2) and
+grow through experience like any other.
+
+**Confirmed: growth in 33–41 counts only for the line and side of the
+position the player is set to play.** Both growth paths zero the gain
+for an aptitude 33–41 unless `ability − 33` equals
+`plMisc_Apos2Epos(PlPinfo +4)`, his current role in your line-up
+(`Apos2Epos`: GK 0, LSB and RSB 1, CB 2, LWB and RWB 3, DM 4, LSM and
+RSM 5, AM 6, LWG and RWG 7, FW 8,
+[`ICON_SHEET.md`](ICON_SHEET.md#what-fills-the-index)):
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `SIMPRG.REL 0x15875c`–`0x15877c` | (training, `0x158330`) | the weekly practice: for abilities 33–41, `Apos2Epos` of the word at `sp+0x28` (the squad slot + `0x24`, so `PlPinfo +4`); a mismatch sets the gain to 0 |
+| `SIMPRG.REL 0x15a7e4`–`0x15a7f8` | (`0x15a568`) | the same test against `PlPinfo +0x1b4`, the main position |
+| `SLES 0x2468a4`–`0x2468c0` | `pwkMatchGrow_Grow` | match growth: the same test against `PlPinfo +4`, then `pwkGUtl_AddExp` (`0x246930`) with the table 11 value of that row and column |
+| `SLES 0x246830`–`0x246844` | `pwkMatchGrow_Grow` | the table 11 value is row `PlPinfo +4` × 65 + the ability, so the column is the ability number itself |
+
+The leanings 42–44 are not gated: any practice or match that has them
+raises them whatever the position. So the coaches' practices, the
+systems (+10 to all nine aptitudes), the play styles (a few points to
+their positions), the camps, the club-house's top three levels and the
+youth practices all raise familiarity, but only with the position the
+player is set to play; the rest of their aptitude values come to
+nothing. The manager's coaching for the line (table 9: abilities 23–27
+for GK, DF, DM, AM and FW, 28–30 for centre, left and right) speeds that
+growth. A player learns a new position by being put there in the
+line-up, in training weeks as well as in matches.
+
+**Confirmed bug (table 11 and the gate disagree):** the gate lets a
+left or right back grow 34 and a centre back 35, as the fit formula
+reads them, but table 11 gives the back rows (LSB, RSB) their 10 in 35
+and the centre back row its 10 in 34; the same swap is in the attacking
+midfield, where LSM and RSM have 39 and OM has 38. The gate zeroes all
+four, so full backs, centre backs, side midfielders and attacking
+midfielders never gain position familiarity from matches (only the
+leanings), while keepers, wing backs, defensive midfielders, wingers and
+forwards do. Training is not affected. Not yet seen in the game.
+
+```text
+row          table 11 has   the gate allows
+1, 2 LSB/RSB   35 = 10        34
+3    CB        34 = 10        35
+7, 8 LSM/RSM   39 = 10        38
+9    OM        38 = 10        39
+```
 
 ### Japanese release
 
@@ -375,6 +432,10 @@ turn advances, not when "Conduct Training" is chosen (Nexxus's report).
 - The growth coefficient ([above](#growth-types-and-age)) is known from
   the code only: how much faster an early and a late type of the same
   age grow in a season hasn't been measured in the game.
+- Which role a player has at `PlPinfo +4` while he is on the bench or
+  out of the squad, and so whether he gains any aptitude in training then
+  ([above](#position-familiarity-the-aptitudes)); and how much one point
+  of an aptitude's experience moves the pitch grid.
 - Computer clubs' fatigue ([above](#computer-clubs-fatigue)): which
   screens and matches build a computer player's record (the function
   around `0x24b420` has no name; it tests `plTeam_CheckInMyTeam` first),
@@ -392,6 +453,9 @@ python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159998 72 --sles ISO/SLES_541.51    # 
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159b68 30 --sles ISO/SLES_541.51    # staff ability
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 159eb0 120 --sles ISO/SLES_541.51   # decline, team, camp, practice
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 246830 6                        # match growth row
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 246884 16                       # the match aptitude gate
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 15875c 10 --sles ISO/SLES_541.51    # the training aptitude gate
+python SRC/training.py show DAT/PARAM/TRAINING_LIST.TBB match 1 3 7 9          # the swapped rows
 python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkGUtl_GetSkillGrowCoe             # the coefficient table 0x54dd18
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 15a0a0 34 --sles ISO/SLES_541.51    # the group picks the coefficient
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 1596ec 60 --sles ISO/SLES_541.51    # gain x (1 + coe / 10)

@@ -630,6 +630,14 @@ are menu and data problems; the match bugs come after them.
       crashes to the BIOS; INITIAL PERSONNEL AFFAIRS opens (a Financial
       support box, then an early Personnel menu) but crashes deeper in.
       Nexxus's goal (2026-12-11) is every entry working
+- [ ] **write** A fix for the match growth table's swapped aptitudes
+      (full backs, centre backs, side and attacking midfielders gain no
+      position familiarity from matches): swap columns 34 and 35 in rows
+      1–3 and 38 and 39 in rows 7–9 of `TRAINING_LIST.TBB` table 11 with
+      `training.py set`, then see a player's grid grow in the game
+      ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#position-familiarity-the-aptitudes)).
+      Found from a Discord question (2026-12-18); which edition it
+      joins is Nexxus's choice
 - [ ] **write** Fix the launcher entries in the `launcher` switch, one
       at a time as each cause is found, so every entry of the menu
       works (Nexxus's goal, 2026-12-11). Done: CSE TEST (four words of
