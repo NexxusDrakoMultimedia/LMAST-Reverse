@@ -304,7 +304,10 @@ midfield, where LSM and RSM have 39 and OM has 38. The gate zeroes all
 four, so full backs, centre backs, side midfielders and attacking
 midfielders never gain position familiarity from matches (only the
 leanings), while keepers, wing backs, defensive midfielders, wingers and
-forwards do. Training is not affected. Not yet seen in the game.
+forwards do. Training is not affected. `--mod match-aptitudes` (lite,
+[`LMASTER_MOD.md`](LMASTER_MOD.md)) moves each 10 to the column the gate
+allows, 12 bytes in the file and its seven `SIMFILE` copies. Not yet
+seen in the game.
 
 ```text
 row          table 11 has   the gate allows
@@ -395,6 +398,11 @@ a new table and row may follow. A column is an ability number or name
 an age (`age30`). It refuses values the code can't use (groups 0–2,
 staff abilities 0–47, signed bytes elsewhere). The file keeps its size;
 `--copies` also patches the seven `SIMFILE` copies.
+`python SRC/patch_disc.py patch <image> <out> --mod match-aptitudes`
+fixes table 11's swapped aptitudes
+([above](#position-familiarity-the-aptitudes)); the editor's Training
+tab writes through `training.py`, and a file it saves gets the same fix
+when the switch is on.
 `python SRC/training.py roundtrip` re-encodes every table and checks that
 the file rebuilds byte for byte. The editor's Training tab edits the
 practice, camp-type and youth rows, match growth, the facility bonuses,

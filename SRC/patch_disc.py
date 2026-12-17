@@ -101,8 +101,8 @@ max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
 both in -V.
 Groups: training-fixes (camp-types, camp-cities, camp-santiago,
-camp-clubs, drill-names, salesman-items, training-plan), injury-fixes (injury-value,
-injury-row), club-fixes (season-status, pr-cycle,
+camp-clubs, drill-names, match-aptitudes, salesman-items,
+training-plan), injury-fixes (injury-value, injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers,
 sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
@@ -321,6 +321,14 @@ training trained shooting. The names move one message later in
 jackknife name goes to 1045, the dummy drill 74 no coach teaches. A
 MES.PAC target gets the fix in its own bytes. The Japanese release has
 the right numbering and is left alone. See DOC/TRAINING_FORMAT.md.
+
+match-aptitudes lets full backs, centre backs, side and attacking
+midfielders learn their position from matches. Match growth keeps a
+gain in aptitudes 33-41 only for the player's own line and side (SLES
+0x2468a4), and TRAINING_LIST.TBB table 11 had those four rows' aptitude
+in the other column of the pair (34/35, 38/39). The values move to the
+allowed column, 12 bytes, in the file and its SIMFILE copies; both
+releases. See DOC/TRAINING_FORMAT.md.
 
 retail-text fixes messages the retail game gets wrong: point 2 of the
 Game Over conditions for Spain and the Netherlands (MES.PAC 487:1204 and
@@ -2396,6 +2404,38 @@ def read_file(f, img, file):
     Japanese file's, and a whole overlay has no offset to move."""
     e = img.entry(file)
     return e.path, read_raw(f, img, e.path, 0, e.size)
+
+
+# match-aptitudes: TRAINING_LIST.TBB table 11 (match growth) gives the
+# back rows their position aptitude in 35 and the centre back's in 34, and
+# the side and attacking midfield rows 39 and 38, the other way round from
+# the gate in pwkMatchGrow_Grow (SLES 0x2468a4: ability - 33 must be
+# plMisc_Apos2Epos of the role), so those four positions never gained
+# familiarity from matches (DOC/TRAINING_FORMAT.md). training.py's
+# fix_match_aptitudes moves each to the allowed column, in the file and its
+# SIMFILE copies (entry 10).
+TRAINING_FILE, TRAINING_ENTRY = "PARAM/TRAINING_LIST.TBB", "training_list.tbb"
+TRAINING_PACKS = ["PRELOAD/SIMFILE%d.PAC" % n for n in range(7)]
+
+
+def target_match_aptitudes(file, data):
+    """A TRAINING_LIST.TBB target (the editor's Training tab) with the
+    match-aptitudes fix applied to its own bytes."""
+    import training
+    if norm(file) != norm(TRAINING_FILE):
+        return data
+    return training.fix_match_aptitudes(data) or data
+
+
+def plan_match_aptitudes(f, img, adopted=()):
+    """Jobs for --mod match-aptitudes: table 11's swapped position
+    aptitudes in TRAINING_LIST.TBB and its SIMFILE copies, only the changed
+    bytes. A file a target writes (`adopted`) was fixed by
+    target_match_aptitudes."""
+    import training
+    return file_jobs(f, img, TRAINING_FILE, training.fix_match_aptitudes, TRAINING_PACKS,
+                     TRAINING_ENTRY, "match-aptitudes: every position learns its own "
+                     "position from matches", adopted, "has the match aptitudes in place")
 
 
 def target_camp_types(file, data):
@@ -9875,6 +9915,9 @@ SWITCHES = (
      "Training camps: Canberra's last two clubs appear in its list"),
     ("drill-names", plan_drill_names, [MES_FILE] + DRILL_PACKS,
      "Training: drills 75-86 show their own names (PAL's were one early, with a jackknife)"),
+    ("match-aptitudes", plan_match_aptitudes, [TRAINING_FILE] + TRAINING_PACKS,
+     "Matches: full backs, centre backs, side and attacking midfielders learn their "
+     "position from matches too (the growth table had their aptitudes swapped)"),
     ("injury-value", plan_injury_value, [SLES_FILE],
      "Injuries: an 18-month injury can't come out as short as a light one "
      "(kind 6's value 1600 -> 16001)"),
@@ -10115,6 +10158,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "camp-santiago": (target_camp_santiago, [CAMP_EXPLANE_FILE], []),
                 "crest-layers": (target_crest_layers, [EMBLEM_TBB_FILE], []),
                 "drill-names": (target_drill_names, [MES_FILE], DRILL_PACKS),
+                "match-aptitudes": (target_match_aptitudes, [TRAINING_FILE], TRAINING_PACKS),
                 "injury-lines": (target_injury_lines, [MES_FILE],
                                  sum(INJURY_TEXT_PACKS.values(), [])),
                 "overseas-bases": (target_overseas_bases, [SIM_FILE], LIST_PACKS),
@@ -10191,6 +10235,7 @@ SWITCH_ALIASES.update({"fee-tiers": "transfer-fees", "tier3-eras": "club-eras"})
 GROUPS = (       # (name, title, switches)
     ("training-fixes", "Training fixes",
      ("camp-types", "camp-cities", "camp-santiago", "camp-clubs", "drill-names",
+      "match-aptitudes",
       "salesman-items", "training-plan")),
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",

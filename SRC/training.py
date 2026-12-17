@@ -385,6 +385,49 @@ def fix_drill_names(data):
     return m.build(len(data))
 
 
+# --- the match growth aptitudes (patch_disc.py --mod match-aptitudes) ---------
+
+# Match growth (pwkMatchGrow_Grow, SLES 0x2468a4) keeps a gain in
+# aptitudes 33-41 only when ability - 33 is plMisc_Apos2Epos of the
+# player's role: 34 for the back rows, 35 for the centre back, 38 for the
+# side midfield rows, 39 for the attacking midfielder. Table 11 has each
+# of those two pairs the other way round, so the gate drops them. Rows
+# and the column pairs swapped; DOC/TRAINING_FORMAT.md.
+MATCH_APT_ROWS = {1: (34, 35), 2: (34, 35), 3: (34, 35), 7: (38, 39), 8: (38, 39), 9: (38, 39)}
+# The retail value in the column the gate allows, which marks a retail
+# file: 0 there (and 10 in the other column) for every row.
+MATCH_APT_GAIN = 10
+
+
+def fix_match_aptitudes(data):
+    """TRAINING_LIST.TBB (bytes) with table 11's position aptitudes moved
+    to the column the match growth gate allows, rows 1-3 (34 and 35) and
+    7-9 (38 and 39). None when every row already has them there; a
+    ValueError for any other layout."""
+    end, raw = tbb.parse(data)
+    tr = Training(raw)
+    match = TABLES[11]
+    allowed = {1: 34, 2: 34, 3: 35, 7: 38, 8: 38, 9: 39}
+    done = 0
+    for row, (a, b) in MATCH_APT_ROWS.items():
+        good, bad = allowed[row], a + b - allowed[row]
+        have = (tr.get(match, row, good), tr.get(match, row, bad))
+        if have == (MATCH_APT_GAIN, 0):
+            done += 1
+        elif have != (0, MATCH_APT_GAIN):
+            raise ValueError("table 11 row %d: %s %d and %s %d, not the retail 0 and %d"
+                             % (row, column_name(match, good), have[0],
+                                column_name(match, bad), have[1], MATCH_APT_GAIN))
+        else:
+            tr.set(match, row, good, MATCH_APT_GAIN)
+            tr.set(match, row, bad, 0)
+    if done == len(MATCH_APT_ROWS):
+        return None
+    if done:
+        raise ValueError("table 11: only %d of %d rows already fixed" % (done, len(MATCH_APT_ROWS)))
+    return encode_file(data, end, raw, tr)
+
+
 # --- commands ----------------------------------------------------------------
 
 def cmd_info(path):

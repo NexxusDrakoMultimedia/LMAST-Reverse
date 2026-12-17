@@ -419,6 +419,16 @@ results go into
 
 ### Fixes and stadiums
 
+- [ ] *Short.* `--mod match-aptitudes` (lite): full backs, centre
+      backs, side and attacking midfielders learn their position from
+      matches. On a disc built with it, save a state just before a
+      match with a left or right back, a centre back and an attacking
+      midfielder in the line-up, play it out, and save another state
+      after the result. Give both slots to Claude, who compares the
+      players' aptitude experience (`PlPinfo`): the back's side
+      defender aptitude and the others' should rise, as they don't on
+      the retail disc
+      ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#position-familiarity-the-aptitudes))
 - [ ] *Short.* `--mod preseason-repeats` (lite): no club twice in the
       pre-season list. Boot the disc fresh (a save state brings back
       the old code), load a career save from the end of a season, and

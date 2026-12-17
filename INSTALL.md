@@ -178,7 +178,7 @@ Each group holds the switches of one feature:
 
 | Group | In | What it does |
 |---|---|---|
-| `training-fixes` | lite | training camps, drill names, the salesman's items and the coach's training plan work as intended |
+| `training-fixes` | lite | training camps, drill names, match growth of position familiarity, the salesman's items and the coach's training plan work as intended |
 | `injury-fixes` | lite | two injury-table errors fixed |
 | `club-fixes` | lite | season tickets, PR event odds, popularity, moving advert boards, the crest editor's missing layer parts, computer clubs' fatigue capped as auto-rest caps yours, and sponsor fees in whole £20,000s |
 | `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, the manager's match policy, a much stronger club's tactics, through balls for both sides, a dribble kept 3 m inside the lines (so a throw-in's receiver no longer pushes the ball straight out), a pass that runs past its receiver chased by the nearest team-mate, attack patterns drawn without repeats, and the Virtua Pro Football import |

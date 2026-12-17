@@ -269,7 +269,8 @@ You can build the mod in three editions from named switches
 - [x] The switch levels: editions, groups and switches, in
       `patch_disc.py` and the Build disc window
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels))
-- [x] LMASTER lite: the fixes for training camps, drill names, injuries,
+- [x] LMASTER lite: the fixes for training camps, drill names, match
+      growth of position familiarity, injuries,
       the main sponsor negotiation, season tickets, PR events, popularity,
       the rival's manager, the press tendency, the national cups, VPF play
       styles and positions (the latter Ohayoghurt's find) and the retail
