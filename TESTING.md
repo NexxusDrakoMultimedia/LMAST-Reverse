@@ -737,11 +737,8 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       with `world-standing`), free agents of rank 12 to 15, the stars
       out of contract in the news, should show on the Transfer List and
       can be signed; note whether the list of 30 shows them often
-      enough. A new small club should see only players up to rank 3.
-      On LMASTER Mod 0.9.0 max (Nexxus's report, 2026-12-15) a club saw
-      "the same players as a small club": say your club's world
-      position (World Ranking screen) and the best players the list
-      shows, or save a state at the Transfer List
+      enough. A small club's list, little changed from retail, is seen
+      (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; on `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-11

@@ -1952,9 +1952,15 @@ rank picks the band (the biggest band is positions 1 to 83 of 441).
 | 22–25 | 2–10 | 2–13 |
 | 26–31 | 3–11 | 3–15 |
 
-**Built 2026-12-11. Partly seen in PCSX2** (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15): "I still see the
-same players as a small club, not much restrictions there", so the bands
-don't yet show in play ([`TESTING.md`](../TESTING.md#newer-switches)).** The tops are
+**Built 2026-12-11. Seen in PCSX2 for a small club** (Nexxus's report,
+LMASTER Mod 0.9.0 max, 2026-12-15): the Transfer List showed much the
+same players as before, with little restriction. That fits the table: a
+new club is unranked in its first season, so its status rank (8) picks
+the 6–9 band, 0–5 where retail shows 0–6; ranked 459th after the
+opening playoffs it gets the bottom band, 0–3 where retail shows 0–5
+(`python SRC/worldstanding.py positions 459`). A cut of one or two ranks
+at the bottom is small in play. The biggest clubs' stars are not seen
+yet ([`TESTING.md`](../TESTING.md#newer-switches)).** The tops are
 immediates in the band's cases (six change; the third stays 7) (`SLES 0x25c1b4`, `0x25c1c4`,
 `0x25c1d8`, `0x25c1e4`, `0x25c1f0`, `0x25c1fc`, `0x25c204`; **confirmed**:
 `0x25bfc8` passes a player whose rank is between the bottom and the
