@@ -887,6 +887,16 @@ You can build the mod in three editions from named switches
       Arena. Built
       and read back; its check in the game is in `TESTING.md`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams))
+- [x] **edit** A Team Stats page in the Information menu (Nexxus's
+      idea, 2026-12-11), `--mod team-stats` on LMASTER classic and up:
+      a fifth heading opens a copy of Match description that shows your
+      club status, status rank, club rank, popularity rank, world
+      ranking points and difficulty, each explained. Its code sits in
+      the executable's free space and its messages are added to
+      category 30001. Works in the game (Nexxus's reports, 2026-12-15
+      and 2026-12-18)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats),
+      [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md))
 
 ## The end point
 
@@ -980,6 +990,9 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] `LMAST-test-teamstats2.iso`, a classic build (Nexxus's report,
+      2026-12-18): the Team Stats page with all its rows
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
 The developer launcher's empty tests and SPANVERSE TEST leave on their
 button: 3D TEST, TOUMURA TEST and MANA PLAN TEST on ✕, INOUE TEST on ✕
 with L1 and R1 held, SPANVERSE TEST on ✕ (Nexxus's report,

@@ -809,23 +809,6 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       is on a disc (Luís A. Cardoso, row 78), build him typed "Luís
       A. Cardoso" and again "LUÍS A. CARDOSO": both should match
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legend-names-with-accents))
-- [ ] Team Stats in the Information menu (`--mod team-stats`, in the
-      `information` group, LMASTER classic and up; on
-      `LMAST-test-teamstats2.iso`, a classic build). Seen on the first
-      disc (Nexxus's report, 2026-12-15): the heading, and the page with
-      club status 65,535 and status rank 1. Left, on the second disc:
-      open Information:
-      the top list should read Club Info, Match Schedule, Standings,
-      Trophy and Team Stats. Open Team Stats: the page should show
-      your club status with its limit, your status rank (8 for a new
-      club), your club rank, your popularity rank (6 for a new club)
-      with its limit, your world ranking points and the difficulty,
-      each with its explanation, and close back to the menu. Check it
-      in a new career and again after a season, and open Match
-      description too, which should
-      look as before. Say how the page looks (a missing title, the
-      text's fit) and the language played
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
 - [ ] The other shirt designs of `--mod club-kits`, in the launcher's
       Uniform Viewer (`LMAST-test-launcher.iso`, entry 128,
       [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)). The

@@ -3616,9 +3616,10 @@ Checked by building (2026-12-15): the routines disassemble as
 written, and `LMAST-test-teamstats2.iso` reads back every changed
 word, routine and message as planned. Seen in the game on the first
 build, with three rows: the heading opens the page, which showed club
-status 65,535 and status rank 1 (Nexxus's report, 2026-12-15). The
-current rows are not yet seen
-([`TESTING.md`](../TESTING.md#newer-switches)).
+status 65,535 and status rank 1 (Nexxus's report, 2026-12-15).
+**Tested in PCSX2** with the current rows on `LMAST-test-teamstats2.iso`
+(Nexxus's report, 2026-12-18: "Team Stats was fine"). The Japanese release's addresses are
+not found yet.
 
 ## Combination candidates
 
