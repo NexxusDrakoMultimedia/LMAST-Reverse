@@ -389,7 +389,7 @@ higher club ranks and the stride aren't tested in game.
 
 The LMASTER Mod changes the band in two switches:
 [`transfer-stars`](LMASTER_MOD.md#transfer-stars) makes the tops
-steeper (3 for the smallest clubs up to 15 for the biggest), and
+steeper (2 for the smallest clubs up to 15 for the biggest), and
 [`world-standing`](LMASTER_MOD.md#world-standing) picks the band from
 your world ranking position once you have one.
 

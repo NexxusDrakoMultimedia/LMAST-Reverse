@@ -7258,18 +7258,20 @@ def plan_world_standing(f, img, adopted=()):
 # "remove the upper bound on sign list, because there can be huge players out of contract you
 # can't see but they're in the news"; worldstanding.py). The Transfer List shows a free agent
 # or an out-of-plan player only when his rank is in your club's band (0x25c168, its jump table
-# at 0x553170): the band's top was 5 to 11, so ranks 12-15 never showed. The tops become 3, 5,
-# 7, 9, 11, 13 and 15 (Nexxus's choice of the steep table, 2026-12-11: "lower clubs should be
-# more restricted, even"): only the biggest clubs reach the stars. The bottoms (0 to 3) stay.
-TRANSFER_TOPS = ((0x25C1B4, V0, 5, 3), (0x25C1C4, V0, 6, 5), (0x25C1D8, V1, 7, 7),
-                 (0x25C1E4, V1, 8, 9), (0x25C1F0, V1, 9, 11), (0x25C1FC, V1, 10, 13),
+# at 0x553170): the band's top was 5 to 11, so ranks 12-15 never showed. The tops become 2, 3,
+# 5, 8, 11, 13 and 15 (Nexxus's choice of the steep table, 2026-12-11: "lower clubs should be
+# more restricted, even"; the lower three made stricter still, from 3, 5 and 7, and the fourth
+# back to retail's 8, Nexxus's choice, 2026-12-18, after a small club's list looked as in
+# retail): only the biggest clubs reach the stars. The bottoms (0 to 3) stay.
+TRANSFER_TOPS = ((0x25C1B4, V0, 5, 2), (0x25C1C4, V0, 6, 3), (0x25C1D8, V1, 7, 5),
+                 (0x25C1E4, V1, 8, 8), (0x25C1F0, V1, 9, 11), (0x25C1FC, V1, 10, 13),
                  (0x25C204, V1, 11, 15))      # (address, register, retail top, new top)
 TRANSFER_STARS_CODE = tuple(at for at, _, _, _ in TRANSFER_TOPS)
 
 
 def plan_transfer_stars(f, img, adopted=()):
-    """Jobs for --mod transfer-stars: the tops of the Transfer List's bands (the third band's
-    stays 7)."""
+    """Jobs for --mod transfer-stars: the tops of the Transfer List's bands (the fourth band's
+    stays 8)."""
     return word_jobs(f, img, "transfer-stars", [
         sles_word(at, addiu(r, ZERO, top), addiu(r, ZERO, new),
                   "the Transfer List's band: top %d -> %d" % (top, new))

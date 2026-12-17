@@ -1944,24 +1944,29 @@ rank picks the band (the biggest band is positions 1 to 83 of 441).
 
 | Club rank (status >> 11) | Ranks shown, retail | With the switch |
 |---|---|---|
-| 0–5 | 0–5 | 0–3 |
-| 6–9 | 0–6 | 0–5 |
-| 10–13 | 1–7 | 1–7 |
-| 14–17 | 1–8 | 1–9 |
+| 0–5 | 0–5 | 0–2 |
+| 6–9 | 0–6 | 0–3 |
+| 10–13 | 1–7 | 1–5 |
+| 14–17 | 1–8 | 1–8 |
 | 18–21 | 2–9 | 2–11 |
 | 22–25 | 2–10 | 2–13 |
 | 26–31 | 3–11 | 3–15 |
 
-**Built 2026-12-11. Seen in PCSX2 for a small club** (Nexxus's report,
-LMASTER Mod 0.9.0 max, 2026-12-15): the Transfer List showed much the
-same players as before, with little restriction. That fits the table: a
-new club is unranked in its first season, so its status rank (8) picks
-the 6–9 band, 0–5 where retail shows 0–6; ranked 459th after the
-opening playoffs it gets the bottom band, 0–3 where retail shows 0–5
-(`python SRC/worldstanding.py positions 459`). A cut of one or two ranks
-at the bottom is small in play. The biggest clubs' stars are not seen
-yet ([`TESTING.md`](../TESTING.md#newer-switches)).** The tops are
-immediates in the band's cases (six change; the third stays 7) (`SLES 0x25c1b4`, `0x25c1c4`,
+**Built 2026-12-11; the lower tops made stricter 2026-12-18.** In
+LMASTER Mod 0.9.0 the tops were 3, 5, 7 and 9 for the four lower bands,
+and a small club's Transfer List showed much the same players as in
+retail (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15): a new club
+is unranked in its first season, so its status rank (8) picked the 6–9
+band, 0–5 against retail's 0–6, and ranked 459th after the opening
+playoffs it got 0–3 against 0–5. So the three lowest tops became 2, 3
+and 5, and the fourth went back to retail's 8 (Nexxus's choice,
+2026-12-18); `python SRC/worldstanding.py positions 459` gives the
+bands by world position. Built and read back on both releases
+(2026-12-18): a disc with the switch alone changes the six planned words
+of the executable and nothing else. Not yet seen in the game, and nor
+are the biggest clubs' stars
+([`TESTING.md`](../TESTING.md#newer-switches)). The tops are
+immediates in the band's cases (six change; the fourth stays 8) (`SLES 0x25c1b4`, `0x25c1c4`,
 `0x25c1d8`, `0x25c1e4`, `0x25c1f0`, `0x25c1fc`, `0x25c204`; **confirmed**:
 `0x25bfc8` passes a player whose rank is between the bottom and the
 top, and below `0x10`). For the biggest clubs more players pass, so
