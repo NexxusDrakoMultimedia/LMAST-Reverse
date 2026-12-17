@@ -403,17 +403,40 @@ once per language slot, used or not. It's a copy of the `MES.PAC`
 directory, not a trigger.
 
 The English text is almost all placeholders (`HOGEHOGE`, `TEXT_GAME001_01`,
-`DUMMY`, `-`; at most 4 real messages per category), but each category has
-15–23 real Japanese messages: derby interviews (`35414`–`35418`), a
-transfer-list alert (`35640`), important-mail and off-season notices
-(`35657`, `35658`), a facilities tour (`35666`), and a squad-full warning
-(`35911`). They look like scenes cut before the PAL localisation.
+`DUMMY`, `-`; at most 4 real messages per category). The Japanese
+(language slot 0) holds the real text, and set against every category the
+event tables use, it sorts the 32 into five groups (**empirical**, from
+the text, 2026-12-18: each real message compared with every live one,
+tags and spaces left out; every live category named below is a dialogue
+reference of an EVENT record):
+
+| Group | Categories | What they are |
+|---|---|---|
+| Drafts of live scenes (12) | `35414`–`35418`; `35675`; `35681`; `35909`; `35911`; `35917`, `35918`; `35919` | the same text as `35702`–`35706` (the match-day interviews of records 201–207: the manager before a derby, the speaker `{name:2045}` after a match, the manager after a win or a loss); `35673` (three players hurt in a match); `36021` and `36005` (a visitor at the door); `35907` (an agent offers a player); `36017` and `36019` (the squad is full); `35914` (a national team's loss); `35913` (its win). The live copies add the speaker and portrait tags and fix a typo (`35417`'s できましね is `35705`'s できました). Restoring these adds nothing the game lacks |
+| Copies of another cut category (2) | `35912` (of `35405`), `35915` (of `35903`) | the same four lines word for word |
+| An empty template (1) | `35529` | only the template's placeholders (本文, the four voices, YES and NO replies) |
+| Opening lines only (4) | `35400`, `35401`, `35402`, `35693` | a player asks for a word ("sorry to call unannounced, there's something I must tell you"), in four voices, with no body or answers after it |
+| Scenes the game has no version of (13) | `35405`, `35406`, `35901`, `35903`, `35916`, `35920`; `35640`; `35649`; `35657`; `35658`; `35666`; `35674`; `35908` | a player's word on the national team: called up (`35406`), back from a match (`35901`) or a tournament (`35903`), did his duty (`35405`), through qualifying (`35916`), runner-up (`35920`), each in four voices, beside the live win and loss (`35913`, `35914`); a good player on the Transfer List, see Personnel (`35640`); the team policy at its limit (`35649`, a sibling of `35685`'s squad fit); an important mail (`35657`); the off-season starting next month, when the players leave and training and talks stop (`35658`); a tour of the office's facilities department (`35666`); two players hurt in one match (`35674`, between `35671`/`35672`'s one and `35673`'s three); an agent's return visit (`35908`, `35907`'s second meeting) |
+
+So the "derby interviews" are drafts of scenes the game plays. The
+13 in the last group are the only ones a restoration could add.
 Code that builds a category arithmetically (base + offset) wouldn't show
 up in this search, so "unused" isn't confirmed. The same search over the
 Japanese release (SLPM_663.16 and its overlays) finds no reference
 either, so if they were cut, it was before both releases. Editing their
 text has no
 known effect in game.
+
+**Restoring one** needs an EVENT record to play it. The save holds
+exactly one 8-byte "last requested" slot for each of the 382 EVENT
+records (`block0 + 0x21b0 + 8*i`, the index clamped below `0x17e`,
+[`RAM_CAREER.md`](RAM_CAREER.md)), so a record can't be added without
+changing the save. A restored scene would take over a record that
+never plays on the retail disc: a retail disc then never reads its
+slot, and a retail save leaves it empty. Which records never play
+(17 have handler type 0; 0, 256, 359 and 361 also have no message) and
+whether code queues any of them by index aren't checked yet, nor which
+condition kinds could tell each scene's moment.
 
 ## Shared condition block
 
@@ -527,6 +550,9 @@ column that holds data has a name.
 - Whether any of the 32 unreferenced dialogue categories is reached by an
   arithmetic category (base + offset), which the immediate/data search
   can't see.
+- Which EVENT records never play on the retail disc, so a restored
+  scene could take one over, and which condition kinds could pick each
+  of the 13 new scenes' moments ([Dialogue categories](#dialogue-categories)).
 - What PAL's records 352 and 353 are for, and why the Japanese disc holds
   them as inactive stubs (see the Japanese release note at the start of this file). The English
   dialogue says that a player is loaned out from today (352) or has

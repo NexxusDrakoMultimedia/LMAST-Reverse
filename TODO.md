@@ -60,9 +60,10 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: the 32 cut dialogue categories**: find what
-   would trigger each in the event system and whether a career's save
-   stays retail with them, which decides lite or full
+3. **The LMASTER Mod: the cut dialogue scenes**: of the 32 cut
+   categories, 13 are scenes the game has no version of (the rest are
+   drafts, copies or fragments, 2026-12-18); find a retail record each
+   could take over and a condition for its moment
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
@@ -501,14 +502,17 @@ be added (Nexxus's choices, 2026-12-11).
       a clear end condition the game shows on screen
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
-- [ ] **write** The 32 dialogue categories cut before both releases
-      (derby interviews, a facilities tour, notices), restored in
-      LMASTER lite if they can be (Nexxus's choice, 2026-12-05): lite
-      takes restorations of cut content when a career's save stays
-      retail both ways, otherwise full. Restoring them needs new
-      triggers in the event system and new English text. The derby
-      interviews come first, as a trial, and the other 31 are decided
-      after it (Nexxus's choice, 2026-12-13)
+- [ ] **write** The dialogue scenes cut before both releases,
+      restored in LMASTER lite if they can be (Nexxus's choice,
+      2026-12-05): lite takes restorations of cut content when a
+      career's save stays retail both ways, otherwise full. Of the 32
+      categories, 13 are scenes the game has no version of; the
+      "derby interviews" chosen as the trial (Nexxus's choice,
+      2026-12-13) turned out to be drafts of the live match-day
+      interviews (2026-12-18), so the trial needs another scene.
+      Each needs a retail record that never plays to take over (the
+      save holds one slot per record), a condition for its moment, and
+      English text
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
 
