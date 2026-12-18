@@ -769,7 +769,12 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       introduction as before; from his second visit on he should
       greet you as someone he has met. A player back from a final
       stage his nation finished second in should say they came so
-      close to the title, in place of "an unlucky result".
+      close to the title, in place of "an unlucky result". A player
+      whose nation won its qualifying group (back in June) or the
+      play-off (back in November) should say they came through the
+      qualifiers and he hopes to be called up for the finals; one
+      whose nation came second in its group, or lost the play-off,
+      should get the usual line.
       After a career saved on this
       disc loads on the retail
       disc, it should play on as usual

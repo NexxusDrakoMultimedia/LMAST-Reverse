@@ -5461,6 +5461,9 @@ CUT_SCENES = (
     (35920, 376, {}),
     # back from a final stage his nation lost in the final: record 376's copy (chance 0,
     # so only CUT_NT_PICK queues it), for a player with player flag 12 (CUT_NT_RUNNER)
+    (35916, 376, {}),
+    # back from the qualifiers his nation came through: record 376's copy too, which
+    # only CUT_NT_QUAL queues, in place of 347's
 )
 # The records each new one copies, with the handler type the retail one has
 CUT_BASES = {CUT_BASE: 6, 130: 6, 309: 58, 376: 67}
@@ -5645,9 +5648,110 @@ def cut_nt_words():
 
 
 def cut_nt_hook_words():
-    """[(SIMPRG offset, retail words, new words, what)] for CUT_NT_HOOKS."""
-    new = [(jal(CUT_NT_PICK), NOP, NOP, NOP), (jal(CUT_NT_RUNNER), lw(V0, 0, SP))]
-    return [(off, old, ws, what) for (off, old, what), ws in zip(CUT_NT_HOOKS, new)]
+    """[(SIMPRG offset, retail words, new words, what)] for CUT_NT_HOOKS and CUT_QUAL_HOOK."""
+    new = [(jal(CUT_NT_PICK), NOP, NOP, NOP), (jal(CUT_NT_RUNNER), lw(V0, 0, SP)),
+           (jal(CUT_NT_QUAL), CUT_QUAL_HOOK[1][1])]
+    return [(off, old, ws, what) for (off, old, what), ws
+            in zip(CUT_NT_HOOKS + (CUT_QUAL_HOOK,), new)]
+
+
+# The national team's qualified line (35916). Check type 104's per-player test
+# (SIMPRG.REL 0x141c68) queues record 347 for a player with flag 10, back from a
+# break with no finals match, through `b 0x141ccc` at 0x141c8c (its delay slot
+# finishes $s0 = 347's request). That `b` becomes a call to CUT_NT_QUAL, which keeps
+# 347 unless his nation (plMisc_Nati2NatiTeam of his PlPinfo +0x1ac; the PlPinfo of
+# squad slot $s1 is your team data + 0x20 + slot * 0x2a0, as 0x12ee60 reads it) went
+# through today: among the UIDs of the break's competition (0x160a48: 44 or 46, the
+# qualifiers), one that is loaded, has him entered, is finished and whose last game
+# day (CScheEuro::getCloseTurnFromUID) is today's turn (PlDate +2), and lists him
+# first (a group) or among its first half (the play-off, the competition's close
+# UID): the places the finals' NOW_RANK slots take (UIDs 98-101: rank 1 of each
+# group, ranks 1-5 of the play-off), read from the same list
+# (getEntryTeamResultList, sort 1, as ScheEuro_TeamEntry::NowRank_TeamEntryProc
+# 0x20a5e0 does). The scan runs at turn end after jmNT_FreeCheck, so a group winner
+# hears it in June (turn 89), a play-off winner in November (turn 36). It returns to
+# 0x141ccc through $ra, and reaches 0x160a48 through it too.
+CUT_NT_QUAL, CUT_NT_QUAL_END = 0xE0000 + 0xFC00, 0xE0000 + 0x10000
+CUT_QUAL_HOOK = (0x141C8C, (0x1000000F, 0x3610015B), "the national team's flag-10 record")
+CUT_QUAL_RA = 0x141C94                     # CUT_NT_QUAL's return address in SIMPRG.REL
+CUT_QUAL_COMPE = (0x2C, 0x2E)              # the Euro and World qualifiers
+CUT_QUAL_CALLS = {                         # SLES_541.51
+    "nati2team": 0x215A00, "sche": 0x202BF8, "close_uid": 0x20FF80, "uid_num": 0x2D60E0,
+    "uid_list": 0x2D61A0, "date": 0x244368, "sche_compe": 0x206560, "is_entry": 0x2D5DD8,
+    "finished": 0x2D67A0, "close_turn": 0x2057A8, "team_max": 0x2D5198, "results": 0x2D51B8}
+CUT_QUAL_MAX = 16                          # list entries kept on the stack
+
+
+def cut_qual_words():
+    """[(address, words)]: CUT_NT_QUAL."""
+    S4, S6, S7 = 20, 22, 23
+    c = CUT_QUAL_CALLS
+    record = CUT_RETAIL + [k for k, _, _ in CUT_SCENES].index(35916)
+    frame, buf, uids, date, turn, count = 0x1E0, 0, 0x100, 0x140, 0x150, 0x154
+    saves = [(r, 0x170 + 0x10 * k) for k, r in enumerate((S2, S3, S4, S5, S6, S7))]
+    hi, lo = _hilo(0x160A48 - CUT_QUAL_RA)
+    euro, world = CUT_QUAL_COMPE
+    words_ = _asm(CUT_NT_QUAL, [
+        addiu(SP, SP, -frame), sd(RA, 0x160, SP)] + [sq(r, at, SP) for r, at in saves] + [
+        lui(T8, hi & 0xFFFF), addiu(T8, T8, lo), addu(T8, RA, T8),    # 0x160a48: the break's
+        jalr(T8), NOP,                                                 # competition
+        move(S2, V0), addiu(T0, S2, -euro), ("beqz", T0, "qual"),
+        addiu(T0, S2, -world), ("bnez", T0, "out"), NOP,
+        ("label", "qual"),
+        jal(CUT_MY_TEAM), NOP,                                         # his PlPinfo: + 0x20 +
+        sll(T1, S1, 9), sll(T2, S1, 7), addu(T1, T1, T2),              # slot * 0x2a0
+        sll(T2, S1, 5), addu(T1, T1, T2), addu(T1, V0, T1),
+        jal(c["nati2team"]), lw(A0, 0x20 + 0x1AC, T1),                 # his national team
+        move(S3, V0), ("beqz", S3, "out"), NOP,
+        jal(c["sche"]), NOP,
+        move(S4, V0), ("beqz", S4, "out"), NOP,
+        jal(c["close_uid"]), move(A0, S2),
+        move(S5, V0),                                                  # the play-off
+        move(A0, S4), jal(c["uid_num"]), move(A1, S2),
+        move(S7, V0), slti(T0, S7, CUT_QUAL_MAX + 1), ("bnez", T0, "few"), NOP,
+        addiu(S7, ZERO, CUT_QUAL_MAX),
+        ("label", "few"),
+        slti(T0, S7, 1), ("bnez", T0, "out"), NOP,
+        move(A0, S4), move(A1, S2), addiu(A2, SP, uids), jal(c["uid_list"]), move(A3, S7),
+        jal(c["date"]), addiu(A0, SP, date),
+        move(S6, ZERO),
+        ("label", "uid"),
+        sll(T0, S6, 2), addu(T0, SP, T0), lw(S2, uids, T0),
+        move(A0, S4), jal(c["sche_compe"]), move(A1, S2),              # loaded
+        addiu(T0, V0, 1), ("beqz", T0, "next"), NOP,
+        move(A0, S4), move(A1, S2), jal(c["is_entry"]), move(A2, S3),  # he's in it
+        ("beqz", V0, "next"), NOP,
+        move(A0, S4), jal(c["finished"]), move(A1, S2),                # finished
+        ("beqz", V0, "next"), addiu(T0, ZERO, -1),
+        sw(T0, turn, SP),
+        move(A0, S4), move(A1, S2), jal(c["close_turn"]), addiu(A2, SP, turn),
+        lw(T0, turn, SP), lbu(T1, date + 2, SP), xor(T0, T0, T1),      # its last day is today
+        ("bnez", T0, "next"), NOP,
+        move(A0, S4), jal(c["team_max"]), move(A1, S2),
+        slti(T0, V0, CUT_QUAL_MAX + 1), ("bnez", T0, "fit"), NOP,
+        addiu(V0, ZERO, CUT_QUAL_MAX),
+        ("label", "fit"),
+        sw(V0, count, SP), slti(T0, V0, 1), ("bnez", T0, "next"), NOP,
+        move(A0, S4), move(A1, S2), addiu(A2, SP, buf), move(A3, V0),
+        addiu(T0, ZERO, 1), move(T1, ZERO), jal(c["results"]), move(T2, ZERO),
+        lw(T3, count, SP), srl(T3, T3, 1), addiu(T4, ZERO, 1),         # the play-off's first
+        xor(T0, S2, S5), movn(T3, T4, T0),                             # half, a group's first
+        addiu(T0, SP, buf),
+        ("label", "scan"),
+        ("beqz", T3, "next"), NOP,
+        lw(T1, 4, T0), xor(T1, T1, S3), ("beqz", T1, "yes"), addiu(T3, T3, -1),
+        ("b", "scan"), addiu(T0, T0, 0x10),
+        ("label", "next"),
+        addiu(S6, S6, 1), slt(T0, S6, S7), ("bnez", T0, "uid"), NOP,
+        ("b", "out"), NOP,
+        ("label", "yes"),
+        lui(S0, 0x100), ori(S0, S0, record),                           # 35916's record
+        ("label", "out"),
+        ld(RA, 0x160, SP)] + [lq(r, at, SP) for r, at in saves] + [
+        addiu(T9, RA, 0x141CCC - CUT_QUAL_RA), jr(T9), addiu(SP, SP, frame)])
+    if CUT_NT_QUAL + 4 * len(words_) > CUT_NT_QUAL_END:
+        raise ValueError("cut-scenes: the qualified line's routine outgrows its room")
+    return [(CUT_NT_QUAL, words_)]
 
 
 def cut_injury_hook_words():
@@ -5770,7 +5874,7 @@ def plan_cut_scenes(f, img, adopted=()):
     regions += [(at, words(*ws_), "the injury notices' routine at %#x" % at)
                 for at, ws_ in cut_injury_words()]
     regions += [(at, words(*ws_), "the national team's routine at %#x" % at)
-                for at, ws_ in cut_nt_words()]
+                for at, ws_ in cut_nt_words() + cut_qual_words()]
     return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws
                      + _region_jobs(f, img, regions))
 
@@ -6201,7 +6305,8 @@ def plan_full_growth(f, img):
 # to 0xc400 for the coach's training plan's 8 rows (training-plan), to 0xc500 for the sponsors'
 # ratings code (sponsor-eras), to 0xf400 for the Easter egg sponsors' records, logo tables
 # and code (nexxus-sponsors), to 0xf800 for Team Stats' routines (team-stats), to 0xfc00
-# for the injury variables of the restored scenes (cut-scenes),
+# for the injury variables of the restored scenes (cut-scenes), to 0x10000 for their
+# national team's qualified line,
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes from the cave's start are zero for 0x57d58, to 0x4c20a8, on the PAL and
@@ -6209,7 +6314,7 @@ def plan_full_growth(f, img):
 # The program header loads CAVE_LOAD bytes, and all CAVE_SIZE only in a build with
 # nexxus-sponsors (cave_load, set by cmd_patch), so every other build's executable keeps
 # its bytes and its PCSX2 CRC.
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xFC00
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0x10000
 CAVE_LOAD = 0xC500
 cave_load = CAVE_LOAD
 # The switches with code or data past CAVE_LOAD: a build with any of them loads the

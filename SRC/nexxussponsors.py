@@ -99,8 +99,8 @@ TABLES = {5: CAVE + 0xC620, 6: CAVE + 0xD4C0, 7: CAVE + 0xE360}   # the logo ind
 HOMEBOARD_CODE = CAVE + 0xF270  # InitStadium's hook
 # CAVE + 0xF300 holds legend-accents' routine and table, CAVE + 0xF400 Team Stats' routines
 # (patch_disc.py; the test builds' starter was at 0xF300 until 2026-12-11), CAVE + 0xF800
-# the restored scenes' injury notices.
-CAVE_END = CAVE + 0xFC00
+# the restored scenes' injury notices, CAVE + 0xFC00 their national team's qualified line.
+CAVE_END = CAVE + 0x10000
 
 # --- SIMPRG.REL: the records ------------------------------------------------------------
 REC_TABLE, REC_SIZE, RETAIL_RECORDS = 0x23D978, 0x48, 212

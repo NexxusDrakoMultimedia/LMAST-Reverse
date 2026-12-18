@@ -494,8 +494,8 @@ moments: `35406` (called up) of 346, and `35405`, `35901` and `35903`
 `35916` (through the qualifiers) needs a test for a nation that went
 through, inside the flag 10 case ([below](#the-qualifiers)), and
 `35920` (just missed the title) a test for the losing finalist, inside
-the flag 14 case. Neither test exists in the code, and flags 11 and 12
-are never set. **Confirmed**: the flag 13/14 choice
+the flag 14 case. Neither test exists in the retail code, and flags
+11 and 12 are never set. **Confirmed**: the flag 13/14 choice
 (`0x160d24`) reads only the first of the two teams `getChampionTeam`
 (`SLES_541.51 0x204020`) gives back: it ranks the entries with
 `getEntryTeamRankFromIndex` and returns the team of rank 0 and the
@@ -542,14 +542,18 @@ in its schedule data and in a news item, but no event asks.
 | `SLES_541.51 0x20a5e0` | `ScheEuro_TeamEntry::NowRank_TeamEntryProc` | a `NOW_RANK` slot takes the team of entry *rank* − 1 of the same list, so "rank 1 of UID 90" is that list's first team |
 | `SIMPRG.REL 0x160a48` | – | the competition a call-up or release is for: by `pwkGen_Keika` mod 4, 44 or 46, or 45 or 47 on a finals match day |
 
-So a test for `35916`, run in `jmNT_FreeCheck`'s flag 10 case, would
-find the player's national team (`plMisc_Nati2NatiTeam` of `PlPinfo
-+0x1ac`, as the code there already does), and pass for a play-off
-winner when the competition of the break has byte 2 set (its close
-UID is the play-off) and the team is among the play-off list's first
-five. A group winner needs its own test in June, when only its group
-UID has finished (`isCompetetionFinish` on that UID) and the team is
-first in that list. Neither part is built yet.
+The competition bytes alone can't tell a group winner: byte 2 of
+competition 44 is set only when its close UID, the play-off, finishes
+in November. So the `cut-scenes` switch tests the UIDs themselves, in
+check type 104's flag 10 case, when record 347 would play: for each
+UID of the break's competition that is loaded, has the player's
+national team entered, is finished and whose last game day
+(`CScheEuro::getCloseTurnFromUID`, `SLES_541.51 0x2057a8`) is today,
+the team must be first in its list (a group) or among the first half
+(the play-off, five of ten). The finals take exactly those places, as
+the `NOW_RANK` slots above show
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)). Built and read
+back, not yet seen in the game.
 
 **Injuries.** Condition kinds 53 and 54 (`0x123170`, `0x1231d0`) count
 the squad players with flag 0 or flag 1 and pass when the count
