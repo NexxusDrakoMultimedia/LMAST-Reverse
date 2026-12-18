@@ -100,9 +100,9 @@ The tool refuses:
   fails in cp850; "Jürgen" passes);
 - a name that is a marker (`SPACE`, `END`, `PAUSE`);
 - a block that doesn't fit the 108 spare lines. With today's
-  contributors and the eight LMASTers (a 36-line block with one
+  contributors and the seven LMASTers (a 35-line block with one
   supporter, of the 109 lines from the retail `END` on) that leaves
-  room for 74 supporters.
+  room for 75 supporters.
 
 The PAL release gets the block in languages 1 to 6; the Japanese
 release in slot 0. `patch_disc.py` tells the two apart by whether the

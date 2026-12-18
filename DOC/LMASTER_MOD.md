@@ -3347,7 +3347,7 @@ list before each release, with Ko-fi display names (Nexxus's choice,
 
 The lines take the place of the retail `END` and the spare lines after
 it, so `MES.PAC` keeps its length and nothing else moves. There is room
-for 108 lines; with today's contributors and LMASTers that leaves 74
+for 108 lines; with today's contributors and LMASTers that leaves 75
 supporters.
 A line may be at most 30 characters with its four-space indent, and
 each name must be in the language's character set (cp850 in Europe:

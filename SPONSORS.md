@@ -24,14 +24,13 @@ DAT` checks it.
 The LMASTer role, a token of appreciation (Nexxus's choice,
 2026-12-19). TW and Miza Damha are its first new holders.
 
-- Nexxus Drako
-- Ohayoghurt
-- Cheekychunk
-- Burnyhands
-- Andy Kusanagi
-- Dang Nguyen
 - TW
 - Miza Damha
+- Ohayoghurt
+- Cheekychunk
+- Nexxus Drako
+- Andy Kusanagi
+- Dang Nguyen
 
 ## Ko-fi supporters
 
