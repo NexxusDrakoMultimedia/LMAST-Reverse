@@ -5446,12 +5446,22 @@ CUT_SLOT_SHIFT = 0x19E0                    # MAIL spare slots - the EVENT area's
 # extra date rule's argument (record 301's 18 off), +0xb0 chance %.
 # Pattern rows 1-20 each hold one column (SIMPRG.REL 0x1d88a0).
 CUT_SCENES = (
-    (35658, {0x68: 4, 0x6C: 100, 0x84: 5, 0x88: 1, 0xA4: 0, 0xB0: 100}),
+    (35658, CUT_BASE, {0x68: 4, 0x6C: 100, 0x84: 5, 0x88: 1, 0xA4: 0, 0xB0: 100}),
     # June, the season's last month, next: the first turn of May, every season. The
     # cut text spoke of an off-season without training; June has none, so the line
     # says what June brings (Nexxus's report, 2026-12-18)
-    (35666, {0x68: 4, 0x6C: 100, 0x70: 1, 0x80: 1, 0x84: 10, 0x88: 1, 0xA4: 0, 0xB0: 100}),
+    (35666, CUT_BASE, {0x68: 4, 0x6C: 100, 0x70: 1, 0x80: 1, 0x84: 10, 0x88: 1, 0xA4: 0, 0xB0: 100}),
     # the Facilities Dept.: the first turn of October in the first season, once
+    (35674, 130, {0x68: 4, 0x90: 2}),
+    # two players hurt in today's match: record 130's copy (the manager, check type 0,
+    # condition kind 54) for exactly 2, at the turn start as the single notices 128/129
+)
+# Retail records cut with them: the notices of three injured players, which the
+# retail disc never plays (timing -1) since their variables for the second and
+# third player were stubs. (record, message, {offset: (retail value, new value)})
+CUT_RETAIL_EDITS = (
+    (127, 35670, {0x68: (-1, 21)}),        # three hurt in training: at timing 21, as 125/126
+    (130, 35673, {0x68: (-1, 4)}),         # three hurt in a match: at the turn start, as 128/129
 )
 CUT_COUNT = CUT_RETAIL + len(CUT_SCENES)
 CUT_CAVE = 0xE0000 + 0xC3E0                # CAVE + 0xc3e0: 8 words, after the training plan's table
@@ -5478,6 +5488,101 @@ def cut_cave_words():
             movz(V1, T9, AT))
 
 
+# The notices of two or three injured players (records 127, 130 and 35674's) name
+# each of them through global variables 2084-2101 (training, then match: three
+# names, three recovery times, three injuries). The retail game fills only the
+# first of each, from the single notice playing (0x249b60, +0x68, +0x6c, which
+# handler 30 copies from the request, 0x1345d4); the second's and third's are stubs
+# that return nothing (0x16ddf8, 0x16de00, 0x16de20, 0x16de48, ...). So
+# GetGlobalVarIndex (0x171f88), the one path to a numeric global variable, keeps the
+# variable's id in its frame's free word 8($sp) (CUT_INJ_PRE, through its entry
+# words 0x171f8c-0x171f94, reordered), and on its way out (CUT_INJ_POST, from
+# 0x171fb8) gives an injury variable the Nth injured player's value when a summary
+# notice is due: two or three hurt in today's match, three in training (the
+# records' conditions, kinds 54 and 53, count the same flags). A player's id is
+# his record's +0, his injury +0x254 and his time out plPinfo_KegaRecoverDaysChno,
+# as the request takes them (0x142408). While a summary is due, the single notices
+# (check types 18-21, 0x142408) queue nothing: their loop starts past the squad
+# (CUT_INJ_SUPP, from 0x142448). The player flags are EvsWork + 0x24 (EvsWork at
+# 0x5eec00 in the executable), 32 bytes for each of the 25 squad slots; flag 0
+# (training) is cleared after timing 21's scenes and flag 1 (match) after timing
+# 4's (0x12d038, its table 0x1d8858), so they hold while the notices show.
+CUT_INJ = 0xE0000 + 0xF800                 # CAVE + 0xf800, to 0xfc00
+CUT_INJ_PRE, CUT_INJ_POST = CUT_INJ, CUT_INJ + 0x10
+CUT_INJ_SUPP, CUT_INJ_COUNT = CUT_INJ + 0x100, CUT_INJ + 0x140
+CUT_INJ_END = CUT_INJ + 0x400
+CUT_EVSWORK = 0x5EEC00                     # _3EVS$EvsWork, the executable's
+CUT_MY_TEAM, CUT_RECOVER = 0x259898, 0x216DC8  # pwkTeam_GetMyTeamData, plPinfo_KegaRecoverDaysChno
+CUT_VAR_FIRST = 2084                       # 2084-2092 training, 2093-2101 match
+CUT_INJ_HOOKS = (                          # (SIMPRG offset, retail words, what)
+    (0x171F8C, (0x7FB00010, 0x0080802D, 0xFFBF0000), "GetGlobalVarIndex's entry"),
+    (0x171FB8, (0x7BB00010, 0xDFBF0000), "GetGlobalVarIndex's exit"),
+    (0x142448, (0x0000982D,), "the single injury notices' loop"),
+)
+
+
+def cut_injury_words():
+    """[(address, words)]: CUT_INJ_PRE, CUT_INJ_POST, CUT_INJ_SUPP and CUT_INJ_COUNT."""
+    S6 = 22
+    pre = [move(S0, A0), jr(RA), sw(A1, 8, SP)]
+    post = _asm(CUT_INJ_POST, [
+        lw(T0, 8, SP), andi(T0, T0, 0xFFFF), addiu(T0, T0, -CUT_VAR_FIRST),
+        sltiu(T1, T0, 18), ("beqz", T1, "ret"), NOP,
+        addiu(SP, SP, -0x40), sd(V0, 0, SP), sq(S1, 0x10, SP), sq(S2, 0x20, SP), sq(S3, 0x30, SP),
+        slti(T1, T0, 9), addiu(S1, ZERO, 1), subu(S1, S1, T1),     # the flag: 0 training, 1 match
+        addiu(T2, T0, -9), movn(T0, T2, S1),                         # 0-8 within the group
+        move(S2, ZERO), move(S3, T0),                                # field (name, time, injury), N
+        ("label", "div"), slti(T1, S3, 3), ("bnez", T1, "divided"), NOP,
+        addiu(S3, S3, -3), ("b", "div"), addiu(S2, S2, 1),
+        ("label", "divided"),
+        jal(CUT_MY_TEAM), NOP,
+        ("beqz", V0, "restore"), addiu(A0, V0, 0x20),                # the squad's first record
+        move(A1, S1), jal(CUT_INJ_COUNT), move(A2, S3),
+        ("beqz", T9, "restore"), NOP,                                # no summary due
+        ("beqz", V1, "restore"), move(S1, V1),                       # no Nth injured player
+        lh(V1, 0, S1),                                               # his id
+        ("beqz", S2, "store"), addiu(T1, S2, -2),
+        ("bnez", T1, "time"), NOP,
+        ("b", "store"), lw(V1, 0x254, S1),                           # his injury
+        ("label", "time"), jal(CUT_RECOVER), move(A0, S1), move(V1, V0),
+        ("label", "store"), sd(V1, 0, S0), addiu(T1, ZERO, 1), sd(T1, 0, SP),
+        ("label", "restore"),
+        ld(V0, 0, SP), lq(S1, 0x10, SP), lq(S2, 0x20, SP), lq(S3, 0x30, SP), addiu(SP, SP, 0x40),
+        ("label", "ret"),
+        lq(S0, 0x10, SP), ld(RA, 0, SP), jr(RA), addiu(SP, SP, 0x20)])
+    supp = [move(T3, RA), move(A0, S2), move(A1, S6), jal(CUT_INJ_COUNT), addiu(A2, ZERO, -1),
+            move(S3, ZERO), addiu(T8, ZERO, 25), jr(T3), movn(S3, T8, T9)]
+    count = _asm(CUT_INJ_COUNT, [
+        # $a0 the squad's first record, $a1 the flag, $a2 N: $v0 the players with the
+        # flag, $v1 the Nth's record (0 if none), $t9 1 if a summary is due
+        lui(T5, (CUT_EVSWORK + 0x24 + 0x8000) >> 16), lw(T5, (CUT_EVSWORK + 0x24) & 0xFFFF, T5),
+        addu(T5, T5, A1), move(T4, A0), move(T6, ZERO), move(V0, ZERO), move(V1, ZERO),
+        ("label", "loop"),
+        lh(T7, 0, T4), srl(T7, T7, 31), ("bnez", T7, "next"), NOP,    # an empty slot
+        lbu(T7, 0, T5), ("beqz", T7, "next"), xor(T8, V0, A2),
+        movz(V1, T4, T8), addiu(V0, V0, 1),
+        ("label", "next"),
+        addiu(T4, T4, 0x2A0), addiu(T5, T5, 0x20), addiu(T6, T6, 1),
+        slti(T7, T6, 25), ("bnez", T7, "loop"), NOP,
+        addiu(T9, V0, -2), sltiu(T9, T9, 2),                         # 2 or 3 (a match)
+        addiu(T8, V0, -3), sltiu(T8, T8, 1),                         # 3 (training)
+        jr(RA), movz(T9, T8, A1)])
+    out = [(CUT_INJ_PRE, pre), (CUT_INJ_POST, post), (CUT_INJ_SUPP, supp), (CUT_INJ_COUNT, count)]
+    for (at, ws), nxt in zip(out, [a for a, _ in out[1:]] + [CUT_INJ_END]):
+        if at + 4 * len(ws) > nxt:
+            raise ValueError("cut-scenes: the routine at %#x outgrows its room" % at)
+    return out
+
+
+def cut_injury_hook_words():
+    """[(SIMPRG offset, retail words, new words, what)] for CUT_INJ_HOOKS."""
+    new = [(sd(RA, 0, SP), jal(CUT_INJ_PRE), sq(S0, 0x10, SP)),   # sq in the delay slot,
+                                                                      # before PRE's move
+           (jal(CUT_INJ_POST), NOP),
+           (jal(CUT_INJ_SUPP),)]
+    return [(off, old, ws, what) for (off, old, what), ws in zip(CUT_INJ_HOOKS, new)]
+
+
 def cut_scene_rows():
     """[(category, id, language, text)] from SRC/cutscenes.csv, the five European languages."""
     import csv
@@ -5501,14 +5606,26 @@ def cut_scene_table(data):
             EVENT_FILE, len(data), CUT_RETAIL))
     if have == CUT_COUNT:
         return data
-    base = data[CUT_BASE * EVENT_SIZE:(CUT_BASE + 1) * EVENT_SIZE]
-    if struct.unpack_from("<2I", base, 0) != (CUT_BASE, 0) or \
-            struct.unpack_from("<I", base, 8)[0] != 6:
-        raise ValueError("cut-scenes: %s's record %d isn't the retail secretary notice"
-                         % (EVENT_FILE, CUT_BASE))
+    for index in {b for _, b, _ in CUT_SCENES}:
+        rec = data[index * EVENT_SIZE:(index + 1) * EVENT_SIZE]
+        if struct.unpack_from("<2I", rec, 0) != (index, 0) or \
+                struct.unpack_from("<I", rec, 8)[0] != 6:
+            raise ValueError("cut-scenes: %s's record %d isn't the retail notice (handler 6)"
+                             % (EVENT_FILE, index))
     out = bytearray(data)
-    for k, (cat, fields) in enumerate(CUT_SCENES):
-        rec = bytearray(base)
+    for index, cat, fields in CUT_RETAIL_EDITS:
+        at = index * EVENT_SIZE
+        if struct.unpack_from("<I", out, at + 0x64)[0] != cat << 16:
+            raise ValueError("cut-scenes: %s's record %d doesn't play category %d"
+                             % (EVENT_FILE, index, cat))
+        for off, (old, new) in fields.items():
+            if struct.unpack_from("<i", out, at + off)[0] != old:
+                raise ValueError("cut-scenes: %s's record %d holds %d at +%#x, not %d"
+                                 % (EVENT_FILE, index, struct.unpack_from("<i", out, at + off)[0],
+                                    off, old))
+            struct.pack_into("<i", out, at + off, new)
+    for k, (cat, index, fields) in enumerate(CUT_SCENES):
+        rec = bytearray(out[index * EVENT_SIZE:(index + 1) * EVENT_SIZE])
         struct.pack_into("<I", rec, 0, CUT_RETAIL + k)
         struct.pack_into("<I", rec, 0x64, cat << 16)
         for off, value in fields.items():
@@ -5564,8 +5681,16 @@ def plan_cut_scenes(f, img, adopted=()):
            (NEGO_FILE, CUT_CHECK_HOOK, struct.pack("<I", CUT_CHECK_OLD),
             struct.pack("<I", jal(CUT_CAVE + 8)),
             "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
-    return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws + _region_jobs(
-        f, img, [(CUT_CAVE, words(*cut_cave_words()), "the cut scenes' slot routine")]))
+    ws += [(NEGO_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (NEGO_FILE, off, what))
+           for off, old, new, what in cut_injury_hook_words()]
+    if cave_load != CAVE_SIZE:
+        raise ValueError("cut-scenes needs the whole code segment loaded (cave_load "
+                         "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
+    regions = [(CUT_CAVE, words(*cut_cave_words()), "the cut scenes' slot routine")]
+    regions += [(at, words(*ws_), "the injury notices' routine at %#x" % at)
+                for at, ws_ in cut_injury_words()]
+    return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws
+                     + _region_jobs(f, img, regions))
 
 
 # overseas-bases: dearer bases. A base costs table 0 of
@@ -5993,7 +6118,8 @@ def plan_full_growth(f, img):
 # to 0xc300 for the third tiers' records (third-tier, first as tier-menu),
 # to 0xc400 for the coach's training plan's 8 rows (training-plan), to 0xc500 for the sponsors'
 # ratings code (sponsor-eras), to 0xf400 for the Easter egg sponsors' records, logo tables
-# and code (nexxus-sponsors), to 0xf800 for Team Stats' routines (team-stats),
+# and code (nexxus-sponsors), to 0xf800 for Team Stats' routines (team-stats), to 0xfc00
+# for the injury variables of the restored scenes (cut-scenes),
 # and moved down from 0xf8000 to 0xe0000 for room (RAM from 0x94000 to
 # 0x100000 is zero in every PCSX2 state read, 2026-11-19; the executable starts at 0x100000)
 # (the file's bytes from the cave's start are zero for 0x57d58, to 0x4c20a8, on the PAL and
@@ -6001,12 +6127,12 @@ def plan_full_growth(f, img):
 # The program header loads CAVE_LOAD bytes, and all CAVE_SIZE only in a build with
 # nexxus-sponsors (cave_load, set by cmd_patch), so every other build's executable keeps
 # its bytes and its PCSX2 CRC.
-CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xF800
+CAVE, CAVE_FILE, CAVE_SIZE = 0xE0000, 0x46A350, 0xFC00
 CAVE_LOAD = 0xC500
 cave_load = CAVE_LOAD
 # The switches with code or data past CAVE_LOAD: a build with any of them loads the
 # whole segment (cmd_patch), or their code would sit in RAM the program header leaves zero.
-FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats")
+FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats", "cut-scenes")
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE

@@ -760,8 +760,13 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       last month. Check that the scene plays with her face and name,
       that the text fits its window in English and in one other
       language, and that nothing else in those turns goes missing.
-      After a career saved on this disc loads on the retail disc, it
-      should play on as usual
+      When two or three of your players are hurt in one match, the
+      next turn should bring one notice naming all of them, each with
+      his injury and time out, in place of one notice each; three hurt
+      in one training session should bring one notice after training.
+      One injured player, or four and more, should get the usual
+      notices. After a career saved on this disc loads on the retail
+      disc, it should play on as usual
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; on `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-11

@@ -507,8 +507,19 @@ event's player (`0x249b60`, `0x249b6c`, `0x249b68`), but 2094, 2097
 and 2100 (the second player's) and 2095 (the third's name) go to stubs
 that return 0 (`0x16ddf8`, `0x16de20`, `0x16de48`, `0x16de00`). So the
 retail three-injury records 127 (training) and 130 (match), timing
-`-1`, were cut with them, and `35674` (two in a match) needs the same
-missing variables written before it can play.
+`-1`, were cut with them, as was `35674` (two in a match), which has
+no record. The `cut-scenes` switch writes the missing variables and
+plays all three
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)). Variable ids
+2084 to 2092 are training's (three names, three times, three
+injuries) and 2093 to 2101 the match's, in the same order.
+**Confirmed**: each is a row of the global variable table at
+`0x1dae50` that `GetGlobalVarIndex` (`0x171f88`, through
+`SearchGlobalVarHeader` at `0x171ff0`) sends to a getter by its
+switch at `0x1706d8`. Handler 30 (`0x134570`) copies the playing
+notice's request to `0x249b60` to `0x249b6c`. Flag 0 clears after
+timing 21's scenes and flag 1 after timing 4's (`0x12d038` with the
+table at `0x1d8858`), so both still hold when their notices play.
 
 **The agent's return.** `35908` is the agent's greeting on a later
 visit; record 309 (`35907`, check type 95, handler 58) is his first.
@@ -642,6 +653,9 @@ column that holds data has a name.
   which event flag is free for the agent's return, what marks a mail
   as important and when the Transfer List gains a promising player,
   and how to tell a nation that won its qualifiers or lost a final.
+- Whether the cut notices for two or three injured players fit their
+  window with three long names and injuries (not yet seen in the
+  game).
 - What player flags 2 to 8 and 11 and 12 mean (2 is read by condition
   kind 55; 11 and 12 are never set).
 - What PAL's records 352 and 353 are for, and why the Japanese disc holds

@@ -334,7 +334,7 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Overseas popularity ten times as fast with a rank-2 player | broken data (a misplaced decimal point), in both releases (Japanese `0x550bf8`) | [`ECONOMY.md`](ECONOMY.md#supporter-popularity): the overseas factor by your best player's rank from that region (`0x554ec8`) runs 1.02, 1.05, 10.8, 1.11, … in steps of 0.03, so a best player of rank 2 multiplies the monthly, match and title changes there by 10.8 | `--mod overseas-pop`: the float at `0x554ed0` becomes 1.08 | built 2026-10-26, confirmed from the code (the disassembled patch reads as intended). No in-game test: player rank and popularity are hidden, so a rank-2 player can't be picked out on screen |
 | No European Club Cup popularity for the last 16 | bug (compares the wrong competition), in both releases (Japanese `0x268aec`) | [`ECONOMY.md`](ECONOMY.md#titles): `0x268858` gives the 4th points column (European League 120, European Club Cup 60) to places 8–15 only for compe 34 and to places 16–31 only for 35, so the European Club Cup pays its last-32 losers and not its last-16 ones | `--mod cup-last16`: places 8–15 get the column for both cups and 16–31 none. `xori $v1, $v1, 0x22` at `0x26894c` becomes `sltiu $v1, $v1, 0x24` (1 for 34 and 35), `xori $v1, $v1, 0x23` at `0x26896c` becomes `move $v1, $zero`, and the shared `movz` at `0x268970` becomes `movn` | filed by Nexxus and built 2026-10-26, confirmed from the code (the disassembled patch reads as intended). No in-game test: the points are hidden, and a last-16 exit takes a long run |
 | 475 combination records that never load, and the attack pattern repeat check | unused data, and a bug (the check compares the wrong value), in both releases (Japanese `GAMEPRG.REL 0x14ba60`) | [`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations): `0x14c3f0` takes a team's records only from three 12-entry tables (`GAMEPRG.REL 0x28c7f0`, `0x28c820`, `0x28c850`) and from `0x24a5e8`[pattern − 1], the first of each attack pattern's 16. Of the 475 records that never load, 49 are distinct and safe: 27 pattern alternatives (variant 1; variants 2–15 are copies of it, 382's script is broken, and patterns 17–19's alternatives order a participant they don't have) and 22 basic records in no table (0, 1 and 18 never trigger), of which 11 play as designed. The repeat check (`0x14c268`) is passed *p* + 60 but the stored records are 16*p* + 44, so it never catches a repeat, and five empty pattern slots would never end the draw | **`--mod pattern-repeats`** (lite, match-fixes): `0x14c268` rewritten in its 16 words to compare patterns, (record − 44) >> 4, over set 2 and to report *p* > 30 as held; the draw (`0x14c70c`, `0x14c71c`, `0x14c724`, `0x14c72c`, `0x14c780`) passes *p* and counts 1 per draw and 64 per stored pattern, stopping at 192, so a club with fewer than three patterns ends the draw. **`--mod pattern-variants`** (candidate, with pattern-repeats' words): each drawn pattern stores its base record or its alternative 16*p* + 45 by bit 0 of the generator state the slot draw left in `$v1` (`0x14c728`; no new draw, no new call), patterns 17–19 always the base; the three repeated table loads fold into one computed record (`0x14c730`–`0x14c77c`); `0x14ccd8`, which names a running pattern, maps records 60–539 to (record − 44) >> 4, so an alternative gets its pattern's name. Your club's branch (`0x14c5bc`) is unchanged. **`--mod basic-combinations`** (candidate): the three tables become byte tables of 13, 14 and 20 in their own `0x30` bytes (the retail 12, then 11 / 20, 21 / 42–45, 48, 50, 51, 57; 2, 5, 10, 13, 17, 24–27, 34 and 35 were taken out on 2026-12-05: an empty area preset, preset 6, a pass to the far wing, or a runner too far away, [`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)), the copy loops read bytes (`0x14c4a8`, `0x14c51c`, `0x14c58c`) and the shuffles take that many (`0x14c468`, `0x14c4f4`, `0x14c564`; `0x14c2a8` writes them inside its caller's frame). No new absolute address anywhere, so the words are the same on the Japanese build. Designed by a workflow of 10 agents (three designs, each checked by two verifiers, then a judge), 2026-12-04 | built 2026-12-04 (`LMAST-test-combinations.iso`, pattern-variants and basic-combinations) and read back: 238 bytes changed, all in the planned runs, on both releases. The patched draw and check ran in an emulator of the built bytes over 7 cases and 200 seeds each: three different patterns when a club has them, no repeats, the draw ends with empty or bad slots, 17–19 always the base, about half alternatives; the same emulator on the retail bytes repeats patterns and never ends with empty slots. pattern-repeats changes the draws of the shared seed `g_gameSeed`, so a career diverges from retail after its first match (nothing breaks). One match watched over PINE (Nexxus's report, 2026-12-05, `LMAST-test-alltests.iso`): setup never hung, the computer club held an alternative (269), and never-loaded basic records 11, 21 and 34 started five times and played normally; no alternative started yet. Two states of a second match caught record 35's second pass going into space far from its runner (Nexxus's report, 2026-12-05), so 35 and the ten records with like faults were taken out ([`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2), [`TESTING.md`](../TESTING.md#parameters)). `pattern-repeats`, which every edition has, over a few career matches (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-14): match setup never hung and no club was seen repeating one move |
-| 32 dialogue categories | cut before both releases (no reference in the Japanese code either) | [`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#dialogue-categories): 12 are drafts of live scenes (the "derby interviews" among them), 2 copies, 1 empty, 4 opening lines only; 13 are scenes the game has no version of (six national-team words, a Transfer List alert, the team policy at its limit, an important mail, the off-season, a facilities tour, two injuries in a match, an agent's return) | **`--mod cut-scenes`** (full and max, group `cut-scenes`; Nexxus's choice, 2026-12-18, of full and up for all of them): new EVENT records after the retail 382, in save slots the retail game writes but never uses, so a career's save stays retail both ways ([below](#restored-scenes)). Two scenes so far: June ending the season, and the Facilities Dept. tour. The team policy line turned out to be a draft of the live fit-rate notice (35685) | built 2026-12-18, 2 of 13; the rest need their moments traced |
+| 32 dialogue categories | cut before both releases (no reference in the Japanese code either) | [`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#dialogue-categories): 12 are drafts of live scenes (the "derby interviews" among them), 2 copies, 1 empty, 4 opening lines only; 13 are scenes the game has no version of (six national-team words, a Transfer List alert, the team policy at its limit, an important mail, the off-season, a facilities tour, two injuries in a match, an agent's return) | **`--mod cut-scenes`** (full and max, group `cut-scenes`; Nexxus's choice, 2026-12-18, of full and up for all of them): new EVENT records after the retail 382, in save slots the retail game writes but never uses, so a career's save stays retail both ways ([below](#restored-scenes)). Built so far: June ending the season, the Facilities Dept. tour, two players hurt in a match, and the retail notices of three hurt in training or in a match (records 127 and 130, cut with them). The team policy line turned out to be a draft of the live fit-rate notice (35685), and four national-team lines other wordings of live ones (Nexxus's report, 2026-12-18) | built 2026-12-18, 3 of 13 and two retail records; the rest need their moments traced |
 | The manager's match policy | bug? (reads the wrong field), in both releases (Japanese `GAMEPRG.REL 0xd8f44`, `0xf34e8`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): nothing reads the match policy (`PlTeamData +0x4889`); the match's tactic shifts by period and score (`GAMEPRG.REL 0xd96e8`) and what looks like its substitution tables (`0xf3cb0`) read the selection policy (`+0x4888`) instead, in groups that fit the match policy's names (act boldly and change tactics a lot together, "rarely change" in the mildest group) | two instructions: the offset `0x4888` → `0x4889` in `lbu $s2, 0x4888($v0)` at `GAMEPRG.REL 0xd970c` (`90524888` → `90524889`) and `lbu $v1, 0x4888($sp)` at `0xf3cb0` (`93a34888` → `93a34889`), through `gamever.py` for the Japanese ones. `--mod match-policy` (lite) | built and read back on both releases (2026-12-03). Seen by eye (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-14): the computer managers' changes late in a match vary from club to club. Which policy a club had wasn't set, so policy 0 against 7 is still to compare ([`TESTING.md`](../TESTING.md#parameters)) |
 | Tactics of a much stronger club | bug? (a missing case), in both releases (Japanese `0x22f46c`) | [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-developers-staff-editors): `plTeam_SetStyleTeamParam` picks a column of slider steps (`0x534438`) from the strength ratio; above 1.19 it gives column 0, the same as up to 0.79, and column 4 (the opposite steps) is never used | one instruction at `0x22ef8c`: `movn $v1, $zero, $v0` (`0002180b`) becomes `addu $v1, $v1, $v0` (`00621821`), so the column is 3 + (ratio > 1.19). `$v0` is overwritten by the next instruction. `--mod strong-tactics` (lite) | built and read back on both releases (2026-12-03). **Tested in PCSX2** by feel (Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05): Schalke, much stronger, beat Nexxus's club resolutely in the DFB-Pokal, so the stronger club plays sensibly. The slider column itself isn't read |
 | Side 1's through balls | bug (a missing negation), in both releases (Japanese `GAMEPRG.REL 0xdf474`, `0xdca80`, `0xdcdb8`, `0xdd0c0`) | [`BPB_FORMAT.md`](BPB_FORMAT.md#tested-in-pcsx2): the front and killer passes take a kick only if its target y lies beyond the defenders' line (`match +0x10410`); for side 1 they negate the line but not the target, though their own checks (`0xdf268`) negate both, so the club in slot 1 (one club in each half, as the clubs swap slots) takes no through ball | four loops of five words, `GAMEPRG.REL 0xdfc3c` (front pass) and `0xdd248`, `0xdd580`, `0xdd888` (killer pass): `beqz side; lwc1 line; neg.s; c.olt.s line, y; nop` becomes `lwc1 line; beql side, $zero, +2; c.olt.s line, y; c.olt.s y, line; nop`. Side 0 runs the retail compare in the branch's delay slot; side 1 compares y < line, which is −line < −y. Both keep one instruction between the compare and its `bc1tl`. `--mod through-balls` (lite) | built 2026-12-04 and read back by disassembly; `gamever` finds all four loops on the Japanese build. **Tested in PCSX2** on LMASTER 0.8.0: works (Nexxus's report, 2026-12-11) |
@@ -2311,6 +2311,7 @@ offset is meant.
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
 | `+0xf300` | `0xef300` | the legend check's accented capitals (`LEGEND_FOLD`), 16 words, and their table at `+0xf380` (`LEGEND_FOLD_TABLE`), 44 bytes ([`legend-accents`](#legend-names-with-accents)); the test builds' sponsor starter was here until 2026-12-11 |
 | `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 78 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 63 words), to `+0xf800` ([`team-stats`](#team-stats)) |
+| `+0xf800` | `0xef800` | the restored scenes' injury routines (`CUT_INJ`): the variable getter's entry (3 words) and exit at `+0xf810` (57 words), the single notices' check at `+0xf900` (9 words) and the injured-player count at `+0xf940` (28 words), to `+0xfc00` ([`cut-scenes`](#restored-scenes)) |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
@@ -2319,7 +2320,8 @@ table, to `0xc000` for the sponsor tiers' routine and tables, to
 third tiers' records, to `0xc400` for the training plan, the first lite
 switch to load the segment, to `0xc500` for the sponsors' ratings, and
 to `0xf400` for the Nexxus sponsors (2026-12-05; RAM to `0x100000` is
-free, above), and to `0xf800` for Team Stats (2026-12-15). A
+free, above), to `0xf800` for Team Stats (2026-12-15), and to
+`0xfc00` for the restored scenes' injury notices (2026-12-18). A
 switch that is off leaves its part zero.
 
 ## Real names
@@ -3640,13 +3642,16 @@ was written.
 |---|---|---|---|
 | 382 | `35658`: next month is June, the season's last; its awards, results and earnings come at the end of it | the first turn of May, every season | the secretary |
 | 383 | `35666`: a tour of the Facilities Dept. under Office, which decides when to rebuild or extend the club's facilities | the first turn of October of your first season, once | the secretary |
+| 384 | `35674`: two players hurt in today's match, each with his injury and time out | the turn after the match, when exactly two were hurt in it | the manager |
+| 127 (retail) | `35670`: three players hurt in training today | after training, when exactly three were hurt in it | the manager |
+| 130 (retail) | `35673`: three players hurt in today's match | the turn after the match, when exactly three were hurt in it | the manager |
 
 The cut Japanese text of `35658` announced an off-season in June with
 the players away, no training and no talks. June has no such break
 (Nexxus's report, 2026-12-18), so the restored line says what June
 does bring, as the manual describes it.
 
-Both triggers are dates alone, as record 255's: timing 4 (the turn's
+The first two triggers are dates alone, as record 255's: timing 4 (the turn's
 start), date pattern A picks the month and B the turn, chance 100.
 `0x80` = 1 limits the tour to the first season and `0x70` = 1 plays it
 once. Each record is a copy of record 301, a notice the secretary
@@ -3661,39 +3666,73 @@ places that turn an index into its slot (`0x12e6fc` in the slot map
 and `0x12d5b0` in `CheckCondition`) through an 8-word routine at
 `CAVE + 0xc3e0`: an index below 384 keeps its slot, and an index of
 384 or more takes a spare MAIL slot (`+0x19e0`), from slot 444 on. The
-two scenes so far fit in the spare EVENT slots, so the routine only
-matters from the third new record. The table grows from 103,904 to
-104,448 bytes, so the build moves the file and needs `--copies` for
+first two new records take the EVENT area's spare slots, and record
+384 is the first in MAIL's. The table grows from 103,904 to 104,720
+bytes, so the build moves the file and needs `--copies` for
 its seven copies in `PRELOAD/SIMFILE0`–`6.PAC`. With `salesman-coach`
 in the same build, that switch changes record 190 in this table rather
 than writing its own.
 
+**The injury notices.** The game tells you of each player hurt in
+a match or in training with a notice of his own (records 125, 126,
+128 and 129, check types 18 to 21). Its notices for two or three at
+once (record 127, three in training, and 130, three in a match, both
+with timing `-1`) were cut because the variables for the second and
+third player were never written: they return nothing
+([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)).
+The switch writes them, in 97 words at `CAVE + 0xf800`:
+
+- `GetGlobalVarIndex` (`SIMPRG.REL 0x171f88`), which every numeric
+  variable of a scene goes through, keeps the variable's id in its
+  frame (its entry words `0x171f8c` to `0x171f94`, in a new order)
+  and, on its way out (`0x171fb8`), gives variables 2084 to 2101 the
+  Nth injured player's name, time out or injury when a summary is
+  due: two or three hurt in today's match, or three in training. The
+  values are the ones the single notice's request takes (`0x142408`):
+  his record's `+0x0`, `plPinfo_KegaRecoverDaysChno` and his record's
+  `+0x254`.
+- While a summary is due, the single notices queue nothing (their
+  loop's start, `0x142448`), so you get the one summary instead of
+  two or three notices. With one injured player, or four and more,
+  everything is as in retail.
+- Record 127 takes timing 21 (after training, as 125 and 126) and
+  130 timing 4 (the turn's start, as 128 and 129). Record 384 is
+  130's copy for exactly two (condition kind 54 with argument 2),
+  with `35674`'s text.
+
+The players' flags these use clear after their timing's scenes have
+played (`0x12d038`), so they hold while the notices show. The routines
+sit past `CAVE_LOAD`, so `cut-scenes` loads the whole segment. The
+texts of all three notices are new, in the five languages, after the
+live single notices; the English placeholders of 127 and 130 listed
+only the variables.
+
 Still to come, each needing new code
 ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)):
 
-- The national-team words. `35406`, `35405`, `35901` and `35903` are
-  other wordings of the live departure and return lines, which code
-  queues as fixed records, so playing them needs a random pick between
-  record ids. `35916` (qualified) and `35920` (runner-up) need a test
-  the game doesn't have.
-- Two injuries in a match (`35674`). The trigger is data (condition
-  kind 54 with argument 2), but the variables for the second injured
-  player are stubs in the retail code. Writing them would also bring
-  back the cut three-injury notices, records 127 and 130.
+- The national team's outcomes: `35916` (qualified) and `35920`
+  (runner-up) need a test the game doesn't have.
 - The agent's return (`35908`), which needs an event flag proven free.
 - The important mail (`35657`) and the Transfer List alert (`35640`),
   whose moments aren't traced yet.
 
 The team policy line (`35649`) is left out: it is a draft of the live
 fit-rate notice `35685`, the same second sentence with "team policy"
-for "fit rate".
+for "fit rate". So are `35406`, `35405`, `35901` and `35903`, other
+wordings of the live lines for a player called up to his national
+team and back from it (Nexxus's report, 2026-12-18: those moments
+already play in the game).
 
 Checked by building (2026-12-18): a `cut-scenes` disc reads back the
 four limits as 384, both hooks, the routine, a 384-record table equal
 to the plan in the file and all seven copies, and the ten texts. A
 build with `salesman-coach` and `team-stats` as well keeps record 190's
-handler 34 in the grown table and every text of both switches. Not
-yet seen in the game ([`TESTING.md`](../TESTING.md#newer-switches)).
+handler 34 in the grown table and every text of both switches. With
+the injury notices, a `cut-scenes` disc reads back the six hook words,
+the four routines at `CAVE + 0xf800`, a second program header that
+loads `0xfc00` bytes, records 127 and 130 with their new timings,
+record 384 and the 25 texts. Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Combination candidates
 

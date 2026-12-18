@@ -904,7 +904,11 @@ You can build the mod in three editions from named switches
       version in the game), and the first two of the 13 played by new
       EVENT records after the retail 382, in save slots the game
       writes but never used: June ending the season, and the
-      Facilities Dept. tour. Built and read back
+      Facilities Dept. tour. Then the injury notices: the variables
+      for the second and third injured player, stubs in retail,
+      written in the code segment, which brings back the cut
+      three-injury records 127 and 130 and a new one for two hurt in
+      a match. Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 
