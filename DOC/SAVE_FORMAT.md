@@ -639,8 +639,9 @@ The caps by status rank 0–8 are 65,535, 60,000, 55,000, 40,000, 30,000,
 12, 15, 17, 18, 20, 21, 22, 23, 24, 25, 26, 26, 26, 27, 27, 27, 28, 28,
 28, 29, 29, 29, 30, 30, 30, then 31 from your rank 25 on.
 `pwkTeam_GetMyClubRank` (`0x259b60`) divides the status by 2,047
-instead, for transfer prices, coach salaries, the audience and youth
-promotion. **Empirical:** in all
+instead, for the salaries players ask, the audience, contract years and
+more ([`ECONOMY.md`](ECONOMY.md#the-club-rank-status--2047)).
+**Empirical:** in all
 five saves the status is within its cap and your club rank is status >>
 11. The rival's rank matches the table in four of the five; the
 exception is the 2005 save (rank 11, table 12), made before the first

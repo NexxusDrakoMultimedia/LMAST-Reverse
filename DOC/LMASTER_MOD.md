@@ -1923,11 +1923,33 @@ python SRC/extract_disc.py extract out.iso built
 python SRC/worldstanding.py info built ISO        # ISO_JP for a Japanese disc
 ```
 
-**Still unknown:** whether the straight line
-feels right in the game. The other readers of your status are left
-alone: the sponsors' conditions, season tickets
-(`pwkUnkei_GetExpectSeat`), the supporters' club (`0x258430`), and
-`pwkTeam_GetMyClubRank` and `pwkUnkei_GetClubStatus`.
+**The readers it leaves alone** (traced 2026-12-19; every reader of
+your status is in [`ECONOMY.md`](ECONOMY.md#who-reads-your-club-status)).
+Each is to be chosen on its own (Nexxus's choices, 2026-12-13): one
+that changes money or difficulty follows your world rank in a switch
+of the `balance` group, and the rest in `world-standing` itself. By
+that rule:
+
+| Reader | What it decides | Changes | Goes to |
+|---|---|---|---|
+| supporter complaints, kinds 2, 3 and 5 | how fast your popularity grows, from the access, the attractions and the titles a club of your status should have | difficulty | `balance` |
+| the salary a player asks (club rank) | ×0.1 to ×7.2 by his rank and your band | money | `balance` |
+| a renewal's raise after a title (club rank) | +1% to +10%, more for a small club | money | `balance` |
+| the crowd (club rank) | your side's rank in the attendance | money | `balance` |
+| season tickets (status) | the status factor and the rate | money | `balance` |
+| the rental office's rent (status) | status × 30 a home match | money | `balance` |
+| sponsors that raise their fee (status) | four sponsors' ×1.2 to ×1.5 in a boom | money | `balance` |
+| the Sponsor screen's conditions (status) | which companies you are offered ([`sponsor-offers`](#sponsor-offers) already draws by world rank) | money | `balance` |
+| whether a club releases a player to your scouts (club rank) | ×0.6 to ×1.3 | difficulty | `balance` |
+| the two visiting trainers (club rank 26 and 27) | their match boosts | difficulty | `balance` |
+| the years a player signs for (club rank) | 1 to 5 | neither | `world-standing` |
+| a promoted youth player's contract years (club rank) | the column of his years | neither | `world-standing` |
+
+Ten of the twelve fall to `balance`. The club rank readers use
+`pwkTeam_GetMyClubRank`, status ÷ 2,047, so following your world rank
+means the status a position gives (above) ÷ 2,047.
+
+**Still unknown:** whether the straight line feels right in the game.
 
 ## Transfer stars
 

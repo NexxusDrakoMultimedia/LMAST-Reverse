@@ -74,14 +74,6 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
-5. **The LMASTER Mod: the club-status readers `world-standing`
-   leaves alone** (Nexxus's choice, 2026-12-19): what each of the
-   supporters' club (`0x258430`), `pwkTeam_GetMyClubRank`,
-   `pwkUnkei_GetClubStatus` and `SIMPRG.REL 0x1617b8` and `0x161800`
-   decides, so each can follow your world rank, in `balance` if it
-   changes money or difficulty and in `world-standing` otherwise. A
-   static trace in the code ([the task](#the-lmaster-mod),
-   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing)).
 
 ## The goals, and what each still needs
 
@@ -434,15 +426,13 @@ be added (Nexxus's choices, 2026-12-11).
       2026-12-15): what the two values
       (`slot+0x238`, [`RAM_CAREER.md`](DOC/RAM_CAREER.md)) mean in
       the game and how Club Info's pages could show them
-- [ ] **understand** The readers of your club status that
-      `world-standing` leaves alone: the supporters' club
-      (`pwkSupCom_ClearSupporterComp`, `0x258430`, three calls),
-      `pwkTeam_GetMyClubRank` (`0x259b60`), `pwkUnkei_GetClubStatus`
-      (`0x271bb8`) and `SIMPRG.REL 0x1617b8` and `0x161800`. What each
-      decides. Each is then chosen on its own (Nexxus's choices,
-      2026-12-13): one that changes money or difficulty follows your
-      world rank in the `balance` group (max), and the rest follow it in
-      `world-standing` ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [ ] **write** The other readers of your club status follow your
+      world rank: the ten that change money or difficulty in a switch
+      of the `balance` group, and the two contract-year readers in
+      `world-standing` (Nexxus's rule, 2026-12-13; the twelve are
+      traced and sorted in
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing)). Waits for
+      Nexxus to confirm the sorting
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

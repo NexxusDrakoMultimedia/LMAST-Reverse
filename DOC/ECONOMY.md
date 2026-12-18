@@ -1093,6 +1093,151 @@ the tour rates, so camps cost £375,000–£2.5M
 and tours £1.1M–£2.2M; a tour where the club is little known then about
 breaks even. Tour income is unchanged.
 
+## Who reads your club status
+
+Your club status (0–65,535, `pwkTeam_Status`, `0x26e2f0`) decides more
+than the Club Info screen's label. Every reader is listed here, so a
+mod that changes what the status means (such as the LMASTER Mod's
+[`world-standing`](LMASTER_MOD.md#world-standing)) knows what else
+moves with it. **Confirmed:** `pwkTeam_Status` has 14 calls in the
+executable and 5 relocations in `SIMPRG.REL`, and no other overlay
+imports it; `pwkTeam_GetMyClubRank` has 5 calls and 3 relocations,
+`pwkUnkei_GetClubStatus` 2 calls (`sles_disasm.py callers`, and
+`snr2.py xref` over every overlay).
+
+| Address | Reader | What it decides |
+|---|---|---|
+| `0x20df28` | the PR events | the bonus for a status over 49,999 ([PR events](#pr-events)) |
+| `0x2586f8`, `0x2587d0`, `0x258a60` | supporter complaints | complaint kinds 2, 3 and 5 ([below](#supporter-complaints)) |
+| `0x259b68` | `pwkTeam_GetMyClubRank` | status ÷ 2,047, for eight more readers ([below](#the-club-rank-status--2047)) |
+| `0x260cf4` to `0x263918` (7 calls) | the scouts' candidate lists | a candidate who needs more status than yours is dropped ([`LMASTER_MOD.md`](LMASTER_MOD.md#world-standing)) |
+| `0x271bc0` | `pwkUnkei_GetClubStatus` | the season-ticket rate (`0x272a3c`, [Season tickets](#season-tickets)) and shop slot 15's income (`0x272c2c`, [A home match](#a-home-match)) |
+| `0x272838` | `pwkUnkei_GetExpectSeat` | the season tickets' status factor ([Season tickets](#season-tickets)) |
+| `SIMPRG.REL 0x1617d8`, `0x16181c` | sponsors that raise their fee | condition kinds 7 and 8 ([below](#sponsors-that-raise-their-fee)) |
+| `SIMPRG.REL 0x161c30` | the Sponsor screen's offers | condition kinds 1 and 24 ([The conditions](#the-conditions)) |
+| `SIMPRG.REL 0x1671e4` | a player your scouts approach | he refuses a club below his required status ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed)) |
+| `SIMPRG.REL 0x168ebc` | the sponsor offer draw | the status band ([How many candidates](#how-many-candidates-and-which)) |
+
+The Transfer List's band reads the club rank the game stores
+(`+0x41f8`, `min(status >> 11, 31)`), not the status
+([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
+
+### Supporter complaints
+
+Your supporters keep nine complaint counters, one for each kind of
+grievance (`PlSup_CompKind`). Each is a u16 at the supporter data
+(`pwkSup_GetSupoorterPointer`, `0x2583f0`) `+0x12` + 2 × kind. High
+complaints slow your popularity: the monthly change subtracts the
+largest of the nine ÷ 2,622 ([The monthly change](#the-monthly-change)).
+
+**Confirmed from the game code:**
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `0x259398` | `pwkSupCom_ChangeSupporterComp` | adds an amount to a kind, clamped to 0–65,535 |
+| `0x2592f8` | `pwkSupCom_GetSupporterComp` | reads a kind |
+| `0x259338` | `pwkSupCom_DoesHaveComp` | 1 when a kind is at least 3,000, or 30,000 with its second argument set |
+| `0x258430` | `pwkSupCom_ClearSupporterComp` | clears a kind |
+| `0x2595c8` | `_pwkSupCom_StadiumCheck` | after a match, when `PlGiTask::GetSide` gives your club as the first side and the flag at `+0x79a8` is clear: kinds 0 to 3 from `0x2584d8`, `0x258608`, `0x2586e8` and `0x2587c0` |
+| `0x2596e0` | `_pwkSupCom_GameCheck` | kind 4 from `0x258880` (the two clubs' ranks, `pwkOteam_GetRank`) and kind 6 from `0x258b90` |
+| `0x259738` | `_pwkSupCom_MatchGameCheck` | kind 5 from `0x258a20`, called by `CScheEuro::calcCompetetionFinish` (`0x2063c0`) as each competition ends |
+| `0x259698`, `0x259558` | `_pwkSupCom_GoodsSoldOutCheck`, `_pwkSupCom_PlayerIOCheck` | kinds 8 and 7 |
+
+Three kinds read your status, so a bigger club's fans expect more:
+
+- **Kind 2, getting to the ground** (`0x2586e8`). Only at a stadium of
+  level 2 or more (`plTeam_Stadium2StadiumLv`, through `0x2584b0`).
+  Each match adds (status − (10 + *w*) × 1,500) ÷ 10, at least 0, where
+  *w* is 70 for stadium equipment slot 8 and 90 for slot 10, for each
+  you have built (`{slot, weight}` pairs at `0x552fb0`). With neither,
+  a status of 30,000 adds 1,500 a match; with both, nothing.
+- **Kind 3, things to do at the ground** (`0x2587c0`). Each match adds
+  (status − (10 + *w*) × 400) ÷ 10, at least 0, with *w* the sum of
+  slots 0, 1, 2 and 4 (10 each), 3 and 12 (40 each), and 11 and 13
+  (100 each) that you have built (`0x552fc0`). With all eight the
+  threshold is 132,000, so the kind never rises.
+- **Kind 5, titles the fans expect** (`0x258a20`). When a competition
+  ends and its result word is not 1 (the competition's word in
+  `pwkRec_GetCompeConventionRecord`; reading 1 as your title is
+  **inferred**), the kind rises by (status − threshold) × 30, at least
+  0. A result of 1 clears the kind, and so does a competition with no
+  threshold. The European and world rows don't test whether you
+  played in them. The thresholds are 13 records of `{division row,
+  competition, threshold}` at `0x553060`; a row of 0 to 3 picks your
+  nation's competition from the table at `0x553000`:
+
+| Competition | Threshold |
+|---|---|
+| European League (34) | 60,000 |
+| your first division (row 2) | 55,000 |
+| European Club Cup (35) | 50,000 |
+| International Club Cup (36), World Club Championship (38) | 45,000 |
+| your Prime Cup (row 0), World Club Cup (40), American Club Cup (42) | 40,000 |
+| Asia-Oceania Club Cup (41), African Club Cup (43) | 35,000 |
+| your Club Cup (row 1), Golden Club Cup (39) | 30,000 |
+| your second division (row 3) | 20,000 |
+
+The stadium equipment slots are the 16 records of
+[`PLRESOURCECOMMON_FORMAT.md`](PLRESOURCECOMMON_FORMAT.md) table 0.2,
+built when their byte at your stadium data `+0xf` + 2 × slot is set.
+Their names are **inferred** from the Japanese completion messages left
+in PAL's message category 563, ids 1111 to 1126, in table order (ids
+1100 to 1110 are the stands, roof, lights, screen and the six adverts,
+the order of the other stadium tables). The names fit every use: kind 2
+credits the car park and bus terminal, kind 3 the shops, food and
+attractions, and the shop income
+([A home match](#a-home-match)) the kiosk, fast food and restaurant,
+with slot 15's rent following the status.
+
+| Slot | Facility | Slot | Facility |
+|---|---|---|---|
+| 0 | goods shop | 8 | car park |
+| 1 | kiosk | 9 | sports gym |
+| 2 | fast-food restaurant | 10 | bus terminal |
+| 3 | restaurant | 11 | club museum |
+| 4 | information centre | 12 | amusement facility |
+| 5 | club statue | 13 | tourist hotel |
+| 6 | VIP room | 14 | medical room |
+| 7 | swimming pool | 15 | rental office |
+
+### The club rank: status ÷ 2,047
+
+`pwkTeam_GetMyClubRank` (`0x259b60`) divides the status by 2,047, so it
+runs from 0 to 32. It is not the stored club rank (`status >> 11`, at
+most 31) that the Club Info screen and the Transfer List use. Its
+readers (**confirmed**):
+
+| Address | Reader | What your club rank does |
+|---|---|---|
+| `0x247da8` | `pwkMoney_CalcPlayerMarketPrice`, the salary a player asks | picks a column of the table at `0x54e788` (16 player ranks × 8 bands, ×0.1 to ×7.2) through `GetClubRankIndex` (`0x247010`, bands at club ranks 2, 6, 11, 16, 21, 26, 29 and 31): a bigger club is asked for more |
+| `0x2493c4` | `0x2493a8`, under `pwkMoney_CalcPlayerRenewContractBaseMoney` (through `0x249698`) | a renewal's raise for each title your club holds (`pwkRec_GetCompeConventionRecordVictoryTeam`): the band (thresholds 2, 6, 11, 16, 21, 26 and 29 at `0x54e058`) picks a float from 0.1 down to 0.01 (`0x54e060`; the other titles' rows at `+0x20` and `+0x40`), so a small club's players ask for the bigger raise. Which row is which title is **inferred** |
+| `0x255ae0` | `pwkSche_RecalcAudience` | a side's rank in `pwkUnkei_GetAllAudience`, the crowd, when the match's `+0x10` is set (otherwise `pwkOteam_GetRank`). The call at `0x255a84` is overwritten unused |
+| `0x271484` | `pwkTeam_GetYouthPromoteConyear` | the column (thresholds 2, 6, 11, 16, 21 and 26 at `0x555e38`) of a promoted youth player's contract years; his loyalty picks the row ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)) |
+| `SIMPRG.REL 0xb304` | `0xb250`, the years a player agrees to sign | a table at `SIMPRG.REL 0x2158f8`, [player `+0x1d9`, 0–15] × [club rank, 0–31], of 1 to 5 years, more for a bigger club, then cut so his age (`+0x8`) plus the years is at most 40. With its third argument set, the years add to those he has left (`+0x21d`), at most 5. What `+0x1d9` is is not traced |
+| `SIMPRG.REL 0x1217a4` | event condition kind 6 (`0x121798`) | passes when your club rank is at least the argument: the teamwork lecturer (EVENT 185, rank 26) and the special training coach (EVENT 189, rank 27) visit only a top club ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-salesmans-items)) |
+| `SIMPRG.REL 0x167578` | `pwkMail_GetReleaseRate` (`0x167518`), whether a club lets your scouts take a player | a factor from `0x167468`: [player rank band (thresholds 2, 5, 8, 11, 12, 13, 14 at `0x242420`)] × [club rank band (2, 6, 10, 16, 20, 24, 28 at `0x242400`)], ×0.6 to ×1.3 (`0x242200`), or ×0 to ×0.85 (`0x242300`) with the fourth argument set. The rate is rolled against 1–100 at `0x167720` |
+
+### Sponsors that raise their fee
+
+**Confirmed** (`pwkSponsor_UpdateGrowSponsor`, `SIMPRG.REL 0x16ac60`):
+for each of your 14 sponsor slots whose growth byte (`+0x12`) is still
+0, the sponsor's record (`plSponsor_GetDb`) names a test at `+0x41`
+(table `0x1da4d0`) and its argument at `+0x42`. When the test passes,
+the fee (`+0xc`) becomes fee × record `+0x44` ÷ 10 (the 64-bit
+multiply and divide at `0x175ce0` and `0x175340`), and the growth byte
+becomes 1, or −1 for the tests marked in the byte table at `0x1dae38`
+(11 to 22). Two tests read your status:
+
+| Test | Handler | Passes when |
+|---|---|---|
+| 7 | `0x1617b8` | the business cycle (`pwkTown_Keiki`) is below 2 and your status is at least the argument |
+| 8 | `0x161800` | the business cycle is 0 (a boom) and your status is at least the argument |
+
+**Empirical** (the 212 records): four sponsors use them, all
+growths: 64 (test 8, status 40,000, ×1.2), 67 (test 8, 35,000, ×1.5),
+73 (test 7, 45,000, ×1.3) and 85 (test 7, 30,000, ×1.3). 119 records
+have test 0. Who calls the routine, and the other tests, are not traced.
+
 ## Still unknown
 
 - What the business cycle changes besides build costs, and its random

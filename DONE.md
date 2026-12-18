@@ -938,6 +938,19 @@ You can build the mod in three editions from named switches
       band can therefore show ranks 12 to 14, rarely
       ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#how-players-join-and-leave-the-pool),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
+- [x] The readers of your club status that `world-standing` leaves
+      alone, traced in the code: every call of `pwkTeam_Status`,
+      `pwkTeam_GetMyClubRank` (status ÷ 2,047) and
+      `pwkUnkei_GetClubStatus`. What the task called the supporters'
+      club is the supporter complaints: three of their nine kinds grow
+      when your status outruns your access, attractions and titles. The
+      club rank sets the salary a player asks, a renewal's raise, the
+      crowd, contract years, whether a club releases a player to your
+      scouts and two visiting trainers; the status also gives four
+      sponsors a fee rise in a boom. Ten of the twelve change money or
+      difficulty and go to `balance`
+      ([`ECONOMY.md`](DOC/ECONOMY.md#who-reads-your-club-status),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 
 ## The end point
 

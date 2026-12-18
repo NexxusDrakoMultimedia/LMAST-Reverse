@@ -119,6 +119,15 @@ Checked in this order; any failure means the event can't fire.
 The pattern table is signed bytes at `0x1d88a0`, 48 rows × 21 columns.
 The date struct passed in starts with a u16 year (2005 = season 0).
 
+Condition kind 6 (**confirmed**, `0x123924` in the jump table at
+`0x237df0`, calling `0x121798`) passes when your club rank
+(`pwkTeam_GetMyClubRank`, status ÷ 2,047) is at least the argument.
+Two records use it, both as condition 2 (condition 1 is kind 164 at
+70): EVENT 185, the teamwork lecturer, at 26, and EVENT 189, the
+special training coach, at 27 ([below](#the-salesmans-items)); no NEWS
+or MAIL record does
+([`ECONOMY.md`](ECONOMY.md#the-club-rank-status--2047)).
+
 ### On firing: `0x12d758`
 
 | Offset | Type | Field | Action |
@@ -754,7 +763,8 @@ column that holds data has a name.
 
 ## Still unknown
 
-- Names for the 170 condition kinds (jump table `0x237df0`) and the 80
+- Names for the 170 condition kinds (jump table `0x237df0`; kind 6 is
+  your club rank, [above](#trigger-conditions-checkcondition-at-0x12d530)) and the 80
   handler types (`0x238a40`). The timings and the effect kinds are
   decoded above.
 - Which handler types consume `effect1_value` directly, and so what
