@@ -61,10 +61,10 @@ assumes they are being done.
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
-   plays 4 of the 13 cut scenes and the two cut injury notices
-   (2026-12-18). The rest need code: a result test for the national
-   team's qualified and runner-up lines, and the mail and Transfer
-   List moments traced
+   plays 5 of the 13 cut scenes and the two cut injury notices
+   (2026-12-18). The rest need code: a qualifying result for the
+   national team's qualified line, and the mail and Transfer List
+   moments traced
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
@@ -504,10 +504,11 @@ be added (Nexxus's choices, 2026-12-11).
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **write** The rest of the cut scenes in `cut-scenes` (full and
-      max, Nexxus's choice, 2026-12-18): new records after the four
+      max, Nexxus's choice, 2026-12-18): new records after the five
       built, each with a trigger and text in the five languages. Traced
-      2026-12-18: the national team's qualified and runner-up lines
-      need a result test the game lacks; the important mail
+      2026-12-18: the national team's qualified line needs the
+      qualifiers' standings, which `getChampionTeam` can't give;
+      the important mail
       (`35657`) and the Transfer List alert (`35640`) are untraced. The
       team policy line and the four national-team wordings are other
       versions of live lines and stay out

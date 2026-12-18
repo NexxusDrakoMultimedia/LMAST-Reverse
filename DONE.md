@@ -909,7 +909,9 @@ You can build the mod in three editions from named switches
       written in the code segment, which brings back the cut
       three-injury records 127 and 130 and a new one for two hurt in
       a match. Then the agent's return, on event flag 280, the first
-      shown free, in a group no module clears. Built and read back
+      shown free, in a group no module clears. Then the national
+      team's runner-up line, from the second team `getChampionTeam`
+      gives back, which retail never read. Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 

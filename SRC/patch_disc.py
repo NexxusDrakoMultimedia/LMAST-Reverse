@@ -5458,9 +5458,12 @@ CUT_SCENES = (
     (35908, 309, {0x74: 0, 0xD8: 0, 0x9C: 280}),
     # the agent's later visits: record 309's copy (check type 95, handler 58) that needs
     # flag 280 (CUT_AGENT_FLAG), which 309 sets on its first visit
+    (35920, 376, {}),
+    # back from a final stage his nation lost in the final: record 376's copy (chance 0,
+    # so only CUT_NT_PICK queues it), for a player with player flag 12 (CUT_NT_RUNNER)
 )
 # The records each new one copies, with the handler type the retail one has
-CUT_BASES = {CUT_BASE: 6, 130: 6, 309: 58}
+CUT_BASES = {CUT_BASE: 6, 130: 6, 309: 58, 376: 67}
 # The agent's first visit (record 309) sets event flag 280 when its scene runs
 # (EVS::CEvsManager::exec 0x12ad38 builds the job, 0x12d758 sets +0xd8), after the
 # scan that queued it, and is barred by it (+0x74); the copy needs it (+0x9c). No
@@ -5592,6 +5595,61 @@ def cut_injury_words():
     return out
 
 
+# The national team's runner-up line (35920). jmNT's return from a final stage
+# (SIMPRG.REL 0x160c84 on) asks getChampionTeam (SLES 0x204020) for the competition's
+# placings: it ranks the entries and fills out[0] with the one team of rank 0 and
+# out[1] with the one of rank 1, each only when a single team holds it. A squad
+# player whose nation is out[0] gets player flag 13, any other flag 14 (0x160d4c);
+# out[1] is never read. CUT_NT_RUNNER (from 0x160d54, the flag-14 path's `b
+# 0x160d74`) also sets flag 12, never set in retail, when out[1] (the caller's
+# 0x84($sp)) is his nation ($s1). Check type 104's per-player test (0x141c68) then
+# queues 35920's record in place of 376's for a player with flag 12 (CUT_NT_PICK,
+# from 0x141cbc, after its flag-14 test, reading the flag byte itself). Flag 12
+# clears at timing 4, as 14 does (0x1d8858). Both routines reach the overlay
+# through $ra: SetPlayerFlag (0x12ce50) and the return to 0x160d74.
+CUT_NT_PICK, CUT_NT_RUNNER = 0xE0000 + 0xFA00, 0xE0000 + 0xFA40
+CUT_NT_END = 0xE0000 + 0xFC00
+CUT_NT_FLAG = 12                           # player flag: back as runner-up
+CUT_NT_HOOKS = (                           # (SIMPRG offset, retail words, what)
+    (0x141CBC, (0x0000802D, 0x3C030100, 0x34630178, 0x0062800B), "the national team's flag-14 record"),
+    (0x160D54, (0x10000007, 0x8FA20000), "the flag-14 path's return"),
+)
+CUT_NT_RA = 0x160D5C                       # CUT_NT_RUNNER's return address in SIMPRG.REL
+
+
+def cut_nt_words():
+    """[(address, words)]: CUT_NT_PICK and CUT_NT_RUNNER."""
+    S6 = 22
+    record = CUT_RETAIL + [c for c, _, _ in CUT_SCENES].index(35920)
+    pick = [lui(T0, (CUT_EVSWORK + 0x24 + 0x8000) >> 16), lw(T0, (CUT_EVSWORK + 0x24) & 0xFFFF, T0),
+            sll(T1, S1, 5), addu(T0, T0, T1), lbu(T1, CUT_NT_FLAG, T0),   # flag 12 of slot $s1
+            lui(V1, 0x100), ori(V1, V1, 376),                            # 376: a poor result
+            lui(T2, 0x100), ori(T2, T2, record),                         # the runner-up's
+            movn(V1, T2, T1), move(S0, ZERO), jr(RA), movn(S0, V1, V0)]  # only with flag 14
+    hi, lo = _hilo(0x12CE50 - CUT_NT_RA)
+    runner = _asm(CUT_NT_RUNNER, [
+        lw(T0, 0x84, SP), addiu(T9, RA, 0x160D74 - CUT_NT_RA),            # out[1]; the way back
+        xor(T0, T0, S1), ("bnez", T0, "back"), NOP,
+        addiu(SP, SP, -0x10), sw(T9, 0, SP),
+        lui(T8, hi & 0xFFFF), addiu(T8, T8, lo), addu(T8, RA, T8),        # SetPlayerFlag
+        move(A0, S0), jalr(T8), addiu(A1, ZERO, CUT_NT_FLAG),
+        lw(T9, 0, SP), addiu(SP, SP, 0x10),
+        ("label", "back"), lw(V0, 0, SP), jr(T9), NOP])
+    out = [(CUT_NT_PICK, pick), (CUT_NT_RUNNER, runner)]
+    for (at, ws), nxt in zip(out, [CUT_NT_RUNNER, CUT_NT_END]):
+        if at + 4 * len(ws) > nxt:
+            raise ValueError("cut-scenes: the routine at %#x outgrows its room" % at)
+    if CUT_INJ_COUNT + 4 * len(cut_injury_words()[-1][1]) > CUT_NT_PICK:
+        raise ValueError("cut-scenes: the injury routines reach the national team's")
+    return out
+
+
+def cut_nt_hook_words():
+    """[(SIMPRG offset, retail words, new words, what)] for CUT_NT_HOOKS."""
+    new = [(jal(CUT_NT_PICK), NOP, NOP, NOP), (jal(CUT_NT_RUNNER), lw(V0, 0, SP))]
+    return [(off, old, ws, what) for (off, old, what), ws in zip(CUT_NT_HOOKS, new)]
+
+
 def cut_injury_hook_words():
     """[(SIMPRG offset, retail words, new words, what)] for CUT_INJ_HOOKS."""
     new = [(sd(RA, 0, SP), jal(CUT_INJ_PRE), sq(S0, 0x10, SP)),   # sq in the delay slot,
@@ -5700,7 +5758,7 @@ def plan_cut_scenes(f, img, adopted=()):
             struct.pack("<I", jal(CUT_CAVE + 8)),
             "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
     ws += [(NEGO_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (NEGO_FILE, off, what))
-           for off, old, new, what in cut_injury_hook_words()]
+           for off, old, new, what in cut_injury_hook_words() + cut_nt_hook_words()]
     at = CUT_FLAG_GROUPS + 4 * CUT_AGENT_FLAG
     ws.append((NEGO_FILE, at, struct.pack("<i", CUT_AGENT_GROUP[0]),
                struct.pack("<i", CUT_AGENT_GROUP[1]),
@@ -5711,6 +5769,8 @@ def plan_cut_scenes(f, img, adopted=()):
     regions = [(CUT_CAVE, words(*cut_cave_words()), "the cut scenes' slot routine")]
     regions += [(at, words(*ws_), "the injury notices' routine at %#x" % at)
                 for at, ws_ in cut_injury_words()]
+    regions += [(at, words(*ws_), "the national team's routine at %#x" % at)
+                for at, ws_ in cut_nt_words()]
     return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws
                      + _region_jobs(f, img, regions))
 

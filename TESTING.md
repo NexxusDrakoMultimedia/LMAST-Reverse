@@ -767,7 +767,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       One injured player, or four and more, should get the usual
       notices. A player agent's first visit should open with his
       introduction as before; from his second visit on he should
-      greet you as someone he has met. After a career saved on this
+      greet you as someone he has met. A player back from a final
+      stage his nation finished second in should say they came so
+      close to the title, in place of "an unlucky result".
+      After a career saved on this
       disc loads on the retail
       disc, it should play on as usual
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))

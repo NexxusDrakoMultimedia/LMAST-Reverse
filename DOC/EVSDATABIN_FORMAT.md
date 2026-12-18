@@ -494,7 +494,13 @@ moments: `35406` (called up) of 346, and `35405`, `35901` and `35903`
 `35916` (through the qualifiers) would need a test for a qualifying
 round won, and `35920` (just missed the title) a test for the losing
 finalist, inside the flag 14 case. Neither test exists in the code, and
-flags 11 and 12 are never set.
+flags 11 and 12 are never set. **Confirmed**: the flag 13/14 choice
+(`0x160d24`) reads only the first of the two teams `getChampionTeam`
+(`SLES_541.51 0x204020`) gives back: it ranks the entries with
+`getEntryTeamRankFromIndex` and returns the team of rank 0 and the
+team of rank 1, each only when one team alone holds that rank. The
+`cut-scenes` switch reads the second to play `35920`
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
 
 **Injuries.** Condition kinds 53 and 54 (`0x123170`, `0x1231d0`) count
 the squad players with flag 0 or flag 1 and pass when the count
@@ -677,7 +683,7 @@ column that holds data has a name.
   ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
   what marks a mail
   as important and when the Transfer List gains a promising player,
-  and how to tell a nation that won its qualifiers or lost a final.
+  and how to tell a nation that won its qualifiers.
 - Which turns run an Event module of timing 4, and so clear group 4.
   If every turn start did, the salesman's follow-ups (timing 4) would
   lose their flags (331 to 335, group 4) before the week's matches
