@@ -2271,8 +2271,11 @@ other build's executable keeps its bytes and its PCSX2 CRC. Until
 2026-12-15 only `nexxus-sponsors` raised it, so a classic build, which
 has `legend-accents` but not the Easter eggs, left the routine at
 `+0xf300` unloaded; full and max were not affected. It was at
-`0xf8000` until 2026-11-19: it moved down for room, as RAM from `0x94000` to `0x100000` is zero in every
-PCSX2 state read (2026-11-19) and the executable starts at `0x100000`.
+`0xf8000` until 2026-11-19: it moved down for room, as RAM below
+the executable, which starts at `0x100000`, is zero in every PCSX2
+state read. The states read on 2026-12-19 (one on a retail disc, four
+on mod discs) use RAM up to `0x95100` (the BIOS's loader and what it
+leaves) and nothing from there to `0xe0000`.
 Every address below is `CAVE`-relative, so a test result recorded before
 the move names the old address (`0xf8` plus the offset), and the same
 offset is meant.
@@ -2324,8 +2327,33 @@ to `0xf400` for the Nexxus sponsors (2026-12-05; RAM to `0x100000` is
 free, above), to `0xf800` for Team Stats (2026-12-15), and to
 `0xfc00` for the restored scenes' injury notices, and to `0x10000` for
 their qualified line (both 2026-12-18). The segment now fills RAM to
-`0x100000`, where the executable starts, so the next switch with code
-needs room found inside it. A switch that is off leaves its part zero.
+`0x100000`, where the executable starts, so it can't grow upwards.
+A switch that is off leaves its part zero.
+
+**Room for more code (planned, 2026-12-19).** The next code goes in a
+second LMASTER segment, loaded by a third program header, rather than
+moving this one: every address above stays as it is, and only the new
+code depends on the new RAM. The checks:
+
+- The program headers start at `0x34` and the first segment's data at
+  `0x1000`; the bytes between are zero, so a third header fits at
+  `0x74` (`e_phnum` 3).
+- The file's zero run after the first segment is `0x57d50` bytes on
+  both releases (PAL from `0x46a350`, Japanese from `0x465fd0`); this
+  segment takes `0x10000` of it, so the next `0x10000` can follow at
+  `CAVE_FILE + 0x10000`.
+- RAM `0xd0000` to `0xe0000` is zero in every state read (above), and
+  `save.py` loads extra segments below `0x100000`.
+
+The second segment would be `0x10000` bytes at `0xd0000`, loaded only
+in a build with a switch that uses it. Its first user is the
+Transfer List alert ([Restored scenes](#restored-scenes)). Two other
+options were set aside: moving this segment down to `0xd0000` and
+doubling it changes every address in the table above and every tested
+switch's RAM, and the two uncalled functions found
+(`pwkTeam_AutoListUpPlayerCandidates` `0x263c08` and
+`pwkTeam_AutoListUpYouthCandidates` `0x263cf0`, no callers in the
+executable or the overlays) hold only `0xe8` bytes each.
 
 ## Real names
 
@@ -3780,7 +3808,8 @@ the Transfer List alert (`35640`), when the best-rated new arrival
 joins your Transfer List (Nexxus's choice, 2026-12-18). Nothing in
 the game detects that moment, so it needs a new check and a saved
 record of the last player seen. The code segment is full, so its
-code needs room found first.
+code goes in a second segment at `0xd0000`
+([The code segment](#the-code-segment)).
 
 The team policy line (`35649`) is left out: it is a draft of the live
 fit-rate notice `35685`, the same second sentence with "team policy"
