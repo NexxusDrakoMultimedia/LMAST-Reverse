@@ -71,8 +71,12 @@ files in the repository root:
 - `CONTRIBUTORS.md`: every `## ` section whose table lists people (its
   first column headed Name or Contributor) becomes a heading, with the
   first bold name of each row under it.
-- `SPONSORS.md`: the Ko-fi supporters, one `- <name>` line each, under
-  the heading "Ko-fi Supporters". The file may be missing or empty.
+- `SPONSORS.md`: two lists, one `- <name>` line each. The names under
+  its `## LMASTers` heading (the holders of the LMAST/SFCC Discord's
+  LMASTer role, Nexxus's choice, 2026-12-19) go under the heading
+  "LMASTers"; those under `## Ko-fi supporters` go under "Ko-fi
+  Supporters". A list that is empty leaves its heading out, and the
+  file may be missing.
 
 The headings stay English in every language: they translate only in
 a language whose roll translates the other credits, and the retail
@@ -82,8 +86,8 @@ The block is two `SPACE` lines, "LMAST Reverse", the sections (each
 after a `SPACE`), "LMASTER Special Thanks" with the LMAST/SFCC Discord
 (a fixed section in `credits.py`, Nexxus's wording, 2026-12-08: the
 Discord is a bullet in `CONTRIBUTORS.md`, and its full name there is
-too long for a line), two `SPACE` lines and the supporters, then
-`END`. It
+too long for a line), a `SPACE` line and the LMASTers, two `SPACE`
+lines and the supporters, then `END`. It
 replaces the retail `END` and the spare lines after it, so the retail
 credits are left as they are, and so is the file's length: `MES.PAC`
 stays 19,109,488 bytes and no other message moves. Running it on a
@@ -96,7 +100,9 @@ The tool refuses:
   fails in cp850; "Jürgen" passes);
 - a name that is a marker (`SPACE`, `END`, `PAUSE`);
 - a block that doesn't fit the 108 spare lines. With today's
-  contributors that leaves room for 91 supporters.
+  contributors and the seven LMASTers (a 35-line block with one
+  supporter, of the 109 lines from the retail `END` on) that leaves
+  room for 75 supporters.
 
 The PAL release gets the block in languages 1 to 6; the Japanese
 release in slot 0. `patch_disc.py` tells the two apart by whether the

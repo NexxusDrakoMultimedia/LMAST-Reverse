@@ -3336,16 +3336,19 @@ After SEGA's credits, where the retail roll ended, it shows "LMAST
 Reverse", then a heading for each table of people in
 [`CONTRIBUTORS.md`](../CONTRIBUTORS.md) with their names under it,
 "LMASTER Special Thanks" with the LMAST/SFCC Discord (Nexxus's request,
-2026-12-08), then "Ko-fi Supporters" with the names in [`SPONSORS.md`](../SPONSORS.md):
-Nexxus Drako Multimedia's Ko-fi supporters, who have given any amount
-since the project began. The lines are in English in every language,
+2026-12-08), then two lists from [`SPONSORS.md`](../SPONSORS.md):
+"LMASTers", the holders of the Discord's LMASTer role (Nexxus's
+choice, 2026-12-19), and "Ko-fi Supporters", Nexxus Drako Multimedia's
+Ko-fi supporters, who have given any amount since the project began.
+The lines are in English in every language,
 as the retail roll is ([`CREDITS.md`](CREDITS.md#layout)). Nexxus updates `SPONSORS.md` from their own
 list before each release, with Ko-fi display names (Nexxus's choice,
 2026-12-08). The retail credits are left as they are.
 
 The lines take the place of the retail `END` and the spare lines after
 it, so `MES.PAC` keeps its length and nothing else moves. There is room
-for 108 lines; with today's contributors that leaves 91 supporters.
+for 108 lines; with today's contributors and LMASTers that leaves 75
+supporters.
 A line may be at most 30 characters with its four-space indent, and
 each name must be in the language's character set (cp850 in Europe:
 "Jürgen" fits, "Łukasz" doesn't); the build stops and says which name
