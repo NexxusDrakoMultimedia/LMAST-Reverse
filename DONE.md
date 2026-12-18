@@ -914,7 +914,11 @@ You can build the mod in three editions from named switches
       gives back, which retail never read. Then its qualified line,
       from the qualifying groups' and play-off's result lists on the
       day they end, which filled the code segment to `0x100000`.
-      Built and read back
+      That completes the set: the other seven repeat live moments (the
+      team policy line, four national-team wordings, the important
+      mail, and the Transfer List alert, which the live MAIL 365
+      already gives) and stay out. Room for more code was checked for
+      a second segment at `0xd0000`. Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 

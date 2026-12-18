@@ -659,11 +659,9 @@ an event itself; mail 365 reads the list as it stands.
 `pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) has no caller, but it
 fills the scouts' player candidates, not the Transfer List: its
 siblings for managers, coaches and scouts run at year start and month
-start (`0x111048`, `0x11119c` on). A scene for the best-rated player
-new to your Transfer List since the last check (Nexxus's choice,
-2026-12-18) would need a new test and a saved copy of the last list
-seen; whether to restore `35640` beside the live mail is open
-([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
+start (`0x111048`, `0x11119c` on). As a repeat of mail 365, `35640`
+stays out of the `cut-scenes` switch (Nexxus's choice, 2026-12-19,
+[`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
 
 ## Shared condition block
 

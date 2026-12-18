@@ -60,18 +60,12 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
-   plays 6 of the 13 cut scenes and the two cut injury notices
-   (2026-12-18); six more repeat live moments and stay out. One is
-   left: the Transfer List alert, which turns out to repeat the live
-   mail 365 (talented new players on the Transfer List); Nexxus to
-   choose whether it stays out ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: Team Stats on the Japanese release**: the
+3. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
    finding its addresses in the Japanese build, so the Japanese
    editions can have it ([the task](#the-lmaster-mod),
    [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
-5. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
+4. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
    2026-12-11; design settled 2026-12-13): `SRC/randomize.py` and its
    `editor.py` tab, on LMASTER full, every part on its own toggle,
    drawing on the existing writers, with one seed string that rebuilds
@@ -503,24 +497,6 @@ be added (Nexxus's choices, 2026-12-11).
       a clear end condition the game shows on screen
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
-- [ ] **write** The last cut scene in `cut-scenes` (full and max,
-      Nexxus's choice, 2026-12-18): the Transfer List alert (`35640`),
-      a new record after the six built, with text in the five
-      languages. Found 2026-12-19: the live MAIL 365 already says
-      talented new players are on the Transfer List (a rank 11 to 13
-      player listed), so the choice to restore it is open again. If it
-      is built, it needs a new check for the best new arrival (Nexxus's
-      choice) and a saved copy of the last list seen (MAIL slots 496 to
-      511). The code segment is full, so its code goes in a second
-      segment at `0xd0000`,
-      loaded by a third program header (room checked 2026-12-19,
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-code-segment)). The
-      team policy line, the four national-team wordings and the
-      important mail (its picture already shows, Nexxus's report)
-      repeat live moments and stay out
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
-      [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
-
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the
 game code, then a switch or a decision to set it aside. The first few
