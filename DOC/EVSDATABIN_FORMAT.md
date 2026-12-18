@@ -427,16 +427,44 @@ either, so if they were cut, it was before both releases. Editing their
 text has no
 known effect in game.
 
-**Restoring one** needs an EVENT record to play it. The save holds
-exactly one 8-byte "last requested" slot for each of the 382 EVENT
-records (`block0 + 0x21b0 + 8*i`, the index clamped below `0x17e`,
-[`RAM_CAREER.md`](RAM_CAREER.md)), so a record can't be added without
-changing the save. A restored scene would take over a record that
-never plays on the retail disc: a retail disc then never reads its
-slot, and a retail save leaves it empty. Which records never play
-(17 have handler type 0; 0, 256, 359 and 361 also have no message) and
-whether code queues any of them by index aren't checked yet, nor which
-condition kinds could tell each scene's moment.
+**Restoring one** needs an EVENT record to play it, and a record needs
+a saved 8-byte "last requested" slot (`block0 + 0x21b0 + 8*i`,
+[`RAM_CAREER.md`](RAM_CAREER.md)), which the once-only and cooldown
+checks read. The save has room to spare, so new records go after the
+retail 382 without changing it. **Confirmed** from `SIMPRG.REL`: the
+save writes every slot of each area, used or not: 384 EVENT slots at
+`EvData + 0xc08` (382 used), 384 NEWS slots at `EvData + 0x1808` (368
+used) and 512 MAIL slots at `EvData + 0x2408` (444 used). Records 382
+and 383 take the two spare EVENT slots. Record 384 and up would take
+the spare MAIL slots, from slot 444 at `EvData + 0x31e8` (68 slots),
+which no MAIL record reaches. The retail disc never runs the new
+records and never touches those slots, so a career's save stays
+retail both ways.
+
+The 382 limit (`0x17e`) stands in four places, all in the EVENT path:
+
+| Address (`SIMPRG.REL`) | Instruction | What it limits |
+|---|---|---|
+| `0x12dfbc` | `slti v0,s1,0x17e` | the turn's scan over the records |
+| `0x12e014` | `li a1,0x17e` | the record getter's clamp |
+| `0x12e378` | `sltiu v0,a2,0x17e` | the id check of a queued event |
+| `0x12e6f0` | `li a1,0x17e` | the slot map's clamp (`0x12e670`) |
+
+The `0x17e` at `0x125810` and `0x125814` limits MAIL ids and is not an
+EVENT count. Two places turn an EVENT index into its slot: the slot
+map's EVENT path (`0x12e6e8` to `0x12e700`) and `CheckCondition`
+(`0x12d530`, `sll v1,s2,3` at `0x12d5b0`), which hands the slot to the
+once-only check `0x12e220`. The `cut-scenes` switch of the LMASTER Mod
+raises the four limits and sends both index sites through one routine
+that adds `0x19e0` for an index of 384 or more
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
+
+Taking over a retail record that seems never to play was set aside:
+records with timing `-1` (as the match interviews 201 to 207) are still
+queued by code paths no scan has found, so none of them is provably
+unused. Which condition kinds could tell the moment of each scene that
+has no date of its own (an injury, a national-team result, the
+Transfer List) isn't traced yet.
 
 ## Shared condition block
 
@@ -550,9 +578,11 @@ column that holds data has a name.
 - Whether any of the 32 unreferenced dialogue categories is reached by an
   arithmetic category (base + offset), which the immediate/data search
   can't see.
-- Which EVENT records never play on the retail disc, so a restored
-  scene could take one over, and which condition kinds could pick each
-  of the 13 new scenes' moments ([Dialogue categories](#dialogue-categories)).
+- Which condition kinds, or which handler (67 for the national team),
+  could pick the moments of the new scenes that have no date of their
+  own: the two injuries, the national-team results, the Transfer List
+  alert, the important mail and the agent's return
+  ([Dialogue categories](#dialogue-categories)).
 - What PAL's records 352 and 353 are for, and why the Japanese disc holds
   them as inactive stubs (see the Japanese release note at the start of this file). The English
   dialogue says that a player is loaned out from today (352) or has

@@ -898,6 +898,15 @@ You can build the mod in three editions from named switches
       and 2026-12-18)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats),
       [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md))
+- [x] **write** Restored scenes, `--mod cut-scenes` on LMASTER full and
+      max: the 32 cut dialogue categories sorted (12 drafts of live
+      scenes, 2 copies, 1 empty, 4 opening lines, 13 scenes with no
+      version in the game), and the first two of the 13 played by new
+      EVENT records after the retail 382, in save slots the game
+      writes but never used: June ending the season, and the
+      Facilities Dept. tour. Built and read back
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
+      [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 
 ## The end point
 

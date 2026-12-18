@@ -60,11 +60,11 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: the cut dialogue scenes**: of the 32 cut
-   categories, 13 are scenes the game has no version of (the rest are
-   drafts, copies or fragments, 2026-12-18); find a retail record each
-   could take over and a condition for its moment
-   ([the task](#the-lmaster-mod)).
+3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
+   plays 2 of the 13 cut scenes (2026-12-18); the other ten need
+   their moments traced: two injuries in a match, the national-team
+   words, the agent's return, the important mail and the Transfer List
+   alert ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
    finding its addresses in the Japanese build, so the Japanese
@@ -502,19 +502,17 @@ be added (Nexxus's choices, 2026-12-11).
       a clear end condition the game shows on screen
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
-- [ ] **write** The dialogue scenes cut before both releases,
-      restored in LMASTER lite if they can be (Nexxus's choice,
-      2026-12-05): lite takes restorations of cut content when a
-      career's save stays retail both ways, otherwise full. Of the 32
-      categories, 13 are scenes the game has no version of; the
-      "derby interviews" chosen as the trial (Nexxus's choice,
-      2026-12-13) turned out to be drafts of the live match-day
-      interviews (2026-12-18), so the trial needs another scene.
-      Each needs a retail record that never plays to take over (the
-      save holds one slot per record), a condition for its moment, and
-      English text
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
-      [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md))
+- [ ] **write** The rest of the cut scenes in `cut-scenes` (full and
+      max, Nexxus's choice, 2026-12-18): new records after the two
+      built, each with a trigger and text in the five languages. Two
+      injuries in a match (`35674`; its siblings are records 127 to
+      130, which code queues), the six national-team words (the
+      handler 67 that picks records 347, 375 and 376), the agent's
+      return (`35908`, next to record 309), the important mail
+      (`35657`) and the Transfer List alert (`35640`). The team policy
+      line is a draft of a live notice and stays out
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
+      [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

@@ -5374,13 +5374,28 @@ def plan_salesman_items(f, img):
     return word_jobs(f, img, "salesman-items", words)
 
 
-def plan_salesman_coach(f, img):
+def target_salesman_coach(file, data):
+    """An event table written whole by another switch (cut-scenes) with the
+    coach's follow-up's handler type set; any other file, or a table that
+    has it already, as it is."""
+    if norm(file) != norm(EVENT_FILE):
+        return data
+    at = SALESMAN_EVENT * EVENT_SIZE + 8
+    if struct.unpack_from("<I", data, at)[0] != SALESMAN_HANDLER[0]:
+        return data
+    return data[:at] + struct.pack("<I", SALESMAN_HANDLER[1]) + data[at + 4:]
+
+
+def plan_salesman_coach(f, img, adopted=()):
     """Jobs for --mod salesman-coach: the flag tables for flag 336, and the
-    coach's follow-up in the event table and its SIMFILE copies."""
+    coach's follow-up in the event table and its SIMFILE copies (by
+    target_salesman_coach instead when another switch writes the table whole)."""
     words = [(NEGO_FILE, off, struct.pack("<%dI" % len(old), *old),
               struct.pack("<%dI" % len(new), *new), "%s 0x%x (salesman flag table)"
               % (NEGO_FILE, off)) for off, old, new in SALESMAN_TABLES]
     jobs, notes = word_jobs(f, img, "salesman-coach", words)
+    if norm(EVENT_FILE) in adopted:
+        return jobs, notes
     why = "salesman-coach: the coach's follow-up sets its flag"
     path, data = read_file(f, img, EVENT_FILE)
     at = SALESMAN_EVENT * EVENT_SIZE + 8
@@ -5396,6 +5411,161 @@ def plan_salesman_coach(f, img):
     for pack in EVENT_PACKS:
         jobs += pack_copy_jobs(f, img, pack, EVENT_ENTRY, EVENT_FILE, data, new, why)
     return jobs, notes
+
+
+# --- cut-scenes (DOC/EVSDATABIN_FORMAT.md#dialogue-categories) ----------------
+# Dialogue categories cut before both releases, each played by a new EVENT
+# record after the 382 retail ones (Nexxus's choice, 2026-12-18: all the scenes
+# the game has no version of, full and up). Each record is a copy of record
+# 301 (a plain secretary notice, handler type 6) with its own message, moment
+# and conditions; its text is SRC/cutscenes.csv, in the five European
+# languages. The game's 382 is a constant in four places (SIMPRG.REL: the
+# scan's loop 0x12dfbc, the record getter's clamp 0x12e014, the id check
+# 0x12e378 and the slot map's clamp 0x12e6f0), which take the new count.
+# Each record also needs its "last requested" slot. The save writes all 384
+# slots of the EVENT area (EvData + 0xc08, 382 used), all 384 of NEWS's and
+# all 512 of MAIL's (EvData + 0x2408, 444 used), so records 382 and 383 use
+# the EVENT area's last two and records 384 on go to MAIL's spare slots from
+# EvData + 0x31e8: index * 8 + 0x19e0 from the EVENT cell. Two places turn
+# an index into a slot: the slot map (0x12e670, whose EVENT path's
+# `b 0x12e738` at 0x12e6fc becomes a jal) and CheckCondition (0x12d5b0's
+# `sll $v1, $s2, 3`, a jal too); both reach CUT_CAVE, which returns the
+# offset in $v1 (the slot map's return skips the shared sll at 0x12e738).
+# Neither word is a relocation site, and the jal into the executable's code
+# segment is as team-stats' (TS_BODY_HOOK). The retail disc never runs the
+# new records and never reads or writes those slots, so a career's save
+# stays retail both ways. PAL only: the Japanese addresses are not traced.
+CUT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cutscenes.csv")
+CUT_RETAIL = 382                           # EVENT records on the retail disc
+CUT_BASE = 301                             # the record each new one copies
+CUT_SLOTS_EVENT = 384                      # slots in the EVENT area, all saved
+CUT_SLOT_SHIFT = 0x19E0                    # MAIL spare slots - the EVENT area's end
+# (category, {record offset: value}): +0x68 timing, +0x6c weight, +0x70 once
+# only, +0x78 cooldown class, +0x80 season pattern, +0x84 date pattern A
+# (the month), +0x88 date pattern B (the turn of the month), +0xa4 the
+# extra date rule's argument (record 301's 18 off), +0xb0 chance %.
+# Pattern rows 1-20 each hold one column (SIMPRG.REL 0x1d88a0).
+CUT_SCENES = (
+    (35658, {0x68: 4, 0x6C: 100, 0x84: 5, 0x88: 1, 0xA4: 0, 0xB0: 100}),
+    # June, the season's last month, next: the first turn of May, every season. The
+    # cut text spoke of an off-season without training; June has none, so the line
+    # says what June brings (Nexxus's report, 2026-12-18)
+    (35666, {0x68: 4, 0x6C: 100, 0x70: 1, 0x80: 1, 0x84: 10, 0x88: 1, 0xA4: 0, 0xB0: 100}),
+    # the Facilities Dept.: the first turn of October in the first season, once
+)
+CUT_COUNT = CUT_RETAIL + len(CUT_SCENES)
+CUT_CAVE = 0xE0000 + 0xC3E0                # CAVE + 0xc3e0: 8 words, after the training plan's table
+CUT_LIMITS = (                             # (SIMPRG offset, retail word, immediate cleared)
+    (0x12DFBC, 0x2A22017E),                # slti $v0, $s1, 382: the scan's loop
+    (0x12E014, 0x2405017E),                # addiu $a1, $zero, 382: the getter's clamp
+    (0x12E378, 0x2CC2017E),                # sltiu $v0, $a2, 382: the id check
+    (0x12E6F0, 0x2405017E),                # addiu $a1, $zero, 382: the slot map's clamp
+)
+CUT_MAP_HOOK, CUT_MAP_OLD = 0x12E6FC, 0x1000000E       # b 0x12e738
+CUT_CHECK_HOOK, CUT_CHECK_OLD = 0x12D5B0, 0x001218C0   # sll $v1, $s2, 3
+
+
+def cut_cave_words():
+    """CUT_CAVE: the slot map's entry (+0), CheckCondition's (+8), and the
+    offset of slot $v1: index * 8, plus CUT_SLOT_SHIFT from slot 384 on."""
+    return (0x10000002,                    # b +0xc
+            addiu(RA, RA, 0x38),           # return to 0x12e73c, past the sll
+            move(V1, S2),                  # CheckCondition: the index is $s2
+            sll(V1, V1, 3),
+            slti(AT, V1, 8 * CUT_SLOTS_EVENT),
+            addiu(T9, V1, CUT_SLOT_SHIFT),
+            jr(RA),
+            movz(V1, T9, AT))
+
+
+def cut_scene_rows():
+    """[(category, id, language, text)] from SRC/cutscenes.csv, the five European languages."""
+    import csv
+    import mbb
+    with open(CUT_CSV, encoding="utf-8", newline="") as g:
+        rows = list(csv.reader(g))
+    head, out = rows[0], []
+    for row in rows[1:]:
+        for lang in range(1, 6):
+            text = row[head.index(mbb.LANGS[lang])]
+            if text:
+                out.append((int(row[0]), int(row[1]), lang, text))
+    return out
+
+
+def cut_scene_table(data):
+    """The EVENT table with CUT_SCENES appended (one that has them already, as it is)."""
+    have = len(data) // EVENT_SIZE
+    if len(data) % EVENT_SIZE or have not in (CUT_RETAIL, CUT_COUNT):
+        raise ValueError("cut-scenes: %s holds %d bytes, not %d records" % (
+            EVENT_FILE, len(data), CUT_RETAIL))
+    if have == CUT_COUNT:
+        return data
+    base = data[CUT_BASE * EVENT_SIZE:(CUT_BASE + 1) * EVENT_SIZE]
+    if struct.unpack_from("<2I", base, 0) != (CUT_BASE, 0) or \
+            struct.unpack_from("<I", base, 8)[0] != 6:
+        raise ValueError("cut-scenes: %s's record %d isn't the retail secretary notice"
+                         % (EVENT_FILE, CUT_BASE))
+    out = bytearray(data)
+    for k, (cat, fields) in enumerate(CUT_SCENES):
+        rec = bytearray(base)
+        struct.pack_into("<I", rec, 0, CUT_RETAIL + k)
+        struct.pack_into("<I", rec, 0x64, cat << 16)
+        for off, value in fields.items():
+            struct.pack_into("<i", rec, off, value)
+        out += rec
+    return bytes(out)
+
+
+def target_cut_scenes(file, data):
+    """MES.PAC with the scenes' text (mbb.MesPack.set over the placeholders); one
+    that has it already, as it is. Any other file as it is."""
+    import mbb
+    import tempfile
+    if norm(file) != norm(MES_FILE):
+        return data
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "MES.PAC")
+        with open(path, "wb") as g:
+            g.write(data)
+        pack = mbb.MesPack(path)
+    for cat, rid, lang, text in cut_scene_rows():
+        if pack.text(cat, lang, rid) != text:
+            pack.set(cat, lang, rid, 0, text)
+    if not pack.changed:
+        return data
+    out, _, _, errors = pack.build()
+    if errors:
+        raise ValueError("cut-scenes text: " + "; ".join(errors))
+    return out
+
+
+def file_cut_scenes(f, img, dat):
+    """[(target, data)] for --mod cut-scenes: the event table with the new
+    records, and MES.PAC for target_cut_scenes (PAL only)."""
+    if img.port is not None:
+        return []
+    return [(EVENT_FILE, cut_scene_table(read_file(f, img, EVENT_FILE)[1])),
+            (MES_FILE, read_file(f, img, MES_FILE)[1])]
+
+
+def plan_cut_scenes(f, img, adopted=()):
+    """Jobs for --mod cut-scenes: the record count in SIMPRG.REL, the two
+    slot hooks and CUT_CAVE (the table and text come whole, file_cut_scenes)."""
+    if img.port is not None:
+        return [], ["note: cut-scenes: the Japanese release's addresses are not traced; "
+                    "left alone"]
+    ws = [(NEGO_FILE, off, struct.pack("<I", old),
+           struct.pack("<I", (old & ~0xFFFF) | CUT_COUNT),
+           "%s 0x%x (the EVENT record count)" % (NEGO_FILE, off)) for off, old in CUT_LIMITS]
+    ws += [(NEGO_FILE, CUT_MAP_HOOK, struct.pack("<I", CUT_MAP_OLD),
+            struct.pack("<I", jal(CUT_CAVE)),
+            "%s 0x%x (the slot map's EVENT slot)" % (NEGO_FILE, CUT_MAP_HOOK)),
+           (NEGO_FILE, CUT_CHECK_HOOK, struct.pack("<I", CUT_CHECK_OLD),
+            struct.pack("<I", jal(CUT_CAVE + 8)),
+            "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
+    return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws + _region_jobs(
+        f, img, [(CUT_CAVE, words(*cut_cave_words()), "the cut scenes' slot routine")]))
 
 
 # overseas-bases: dearer bases. A base costs table 0 of
@@ -6601,6 +6771,7 @@ SPONSOR_ERA_CAVE, SPONSOR_ERA_MAP = CAVE + 0xC400, CAVE + 0xC4E0
 SPONSOR_ERA_HOOK = 0x160E8C
 SPONSOR_ERA_CODE = (SPONSOR_ERA_HOOK,)      # the Japanese build's is found with gamever.py
 assert SPONSOR_ERA_MAP + 0x18 <= CAVE + CAVE_LOAD
+assert TRAIN_TABLE + 8 * 7 * 4 <= CUT_CAVE and CUT_CAVE + 8 * 4 <= SPONSOR_ERA_CAVE
 SPONSOR_DESC_CATEGORY = 950
 
 
@@ -9993,6 +10164,10 @@ SWITCHES = (
     ("salesman-coach", plan_salesman_coach, [NEGO_FILE, EVENT_FILE] + EVENT_PACKS,
      "Salesman: the special coach teaches the attack patterns for 8 turns (its saved flag "
      "would stay set on the retail disc, so full and max only)"),
+    ("cut-scenes", plan_cut_scenes, [NEGO_FILE, SLES_FILE, EVENT_FILE, MES_FILE],
+     "Events: scenes cut before release play again, with new records after the retail "
+     "382: the secretary's notice that June ends the season, and her tour of the Facilities Dept. "
+     "(PAL release; needs --copies)"),
     ("training-plan", plan_training_plan, [NEGO_FILE, SLES_FILE],
      "Training: the coach's plan has a row for each training policy (man-marking, physical, "
      "formation, condition and match practice got the next name's row)"),
@@ -10173,6 +10348,9 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
                 "team-stats": (target_team_stats, [MES_FILE], []),
+                "cut-scenes": (target_cut_scenes, [MES_FILE], []),
+                # The coach's follow-up, when cut-scenes writes the event table whole.
+                "salesman-coach": (target_salesman_coach, [EVENT_FILE], EVENT_PACKS),
                 # After real-names and the tier's text: its rows hold no names.
                 "owner-pronouns": (target_owner_text, [MES_FILE], OWNER_PACKS),
                 "nexxus-commentator": (target_stream_name, [MES_FILE], [STREAM_NAME_COPY]),
@@ -10193,7 +10371,8 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival",
+                  "cut-scenes")
 # Hooks that edit each release's own text, so they take whether the image is Japanese.
 HOOKS_WITH_PORT = ("owner-pronouns",)
 # Hooks that also take the file as DAT holds it (or the image, without
@@ -10211,9 +10390,10 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
                 "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges,
-                "launcher": file_launcher, "team-stats": file_team_stats}
+                "launcher": file_launcher, "team-stats": file_team_stats,
+                "cut-scenes": file_cut_scenes}
 SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors",
-                 "modern-badges", "team-stats")
+                 "modern-badges", "team-stats", "cut-scenes")
 # Switches whose plan writes no bytes (their files are all whole files above).
 WHOLE_FILES_ONLY = ("realism",)
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
@@ -10266,6 +10446,7 @@ GROUPS = (       # (name, title, switches)
     ("players", "Edit players", ("player-editor", "import-legends", "legend-accents")),
     ("information", "Information menu", ("team-stats",)),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
+    ("cut-scenes", "Restored scenes", ("cut-scenes",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),
     ("saves", "Separate saves", ("mod-saves",)),
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
@@ -10297,7 +10478,7 @@ LITE_GROUPS = ("training-fixes", "injury-fixes", "restorations", "club-fixes", "
 CLASSIC_GROUPS = LITE_GROUPS + ("names", "stadiums", "graphics", "eras", "players",
                                "sponsor-variety", "information")
 FULL_GROUPS = CLASSIC_GROUPS + ("leagues", "stadium-capacity", "full-fixes", "saves",
-                                "easter-eggs", "even-balance")
+                                "easter-eggs", "even-balance", "cut-scenes")
 DIFFICULTY_GROUPS = ("harder-economy", "balance")
 EDITIONS = (     # (name, title, groups)
     ("lmaster-lite", "LMASTER lite (fixes and restorations)", LITE_GROUPS),

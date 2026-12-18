@@ -752,6 +752,17 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       on a disc built from 2026-12-18 on (the 0.9.0 tops left a small
       club's list much as in retail: Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
+- [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
+      group, full and max; on a max disc built from 2026-12-18 on). In
+      October of your first season, on its first turn, the secretary
+      should show you round the Facilities Dept., once only. On the
+      first turn of every May she should say that June is the season's
+      last month. Check that the scene plays with her face and name,
+      that the text fits its window in English and in one other
+      language, and that nothing else in those turns goes missing.
+      After a career saved on this disc loads on the retail disc, it
+      should play on as usual
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
       `easter-eggs` group, full and max; on `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-11
       and screenshots, on `LMAST-test-090rc1.iso`, whose test-build
