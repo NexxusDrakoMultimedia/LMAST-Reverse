@@ -422,7 +422,7 @@ results go into
 
 - [ ] *Short.* `--mod match-aptitudes` (lite): full backs, centre
       backs, side and attacking midfielders learn their position from
-      matches. On a disc built with it, save a state just before a
+      matches. On `LMAST-test-omnibus.iso`, save a state just before a
       match with a left or right back, a centre back and an attacking
       midfielder in the line-up, play it out, and save another state
       after the result. Give both slots to Claude, who compares the
@@ -774,12 +774,12 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       out of contract in the news, should show on the Transfer List and
       can be signed; note whether the list of 30 shows them often
       enough. A small club should see only players up to rank 3 in its
-      first season and up to rank 2 once it is ranked near the bottom,
-      on a disc built from 2026-12-18 on (the 0.9.0 tops left a small
-      club's list much as in retail: Nexxus's report, 2026-12-15)
+      first season and up to rank 2 once it is ranked near the bottom
+      (the 0.9.0 tops left a small club's list much as in retail:
+      Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
-      group, full and max; on a max disc built from 2026-12-18 on). In
+      group, full and max; on `LMAST-test-omnibus.iso`). In
       October of your first season, on its first turn, the secretary
       should show you round the Facilities Dept., once only. On the
       first turn of every May she should say that June is the season's

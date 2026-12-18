@@ -74,14 +74,6 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
-5. **The PAL test disc** (Nexxus's choice, 2026-12-19):
-   `LMAST-test-omnibus.iso` (2026-12-14) is older than
-   `match-aptitudes`, `cut-scenes` and the new `transfer-stars` tops
-   (all 2026-12-18), whose checks now need
-   `LMAST-test-max1218.iso`. Rebuild the omnibus disc with its command
-   in [`TESTING.md`](TESTING.md#the-test-discs), so every open PAL
-   check runs on one current disc, and take the "built from
-   2026-12-18 on" notes off the checks it then covers.
 
 ## The goals, and what each still needs
 
