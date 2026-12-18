@@ -71,7 +71,15 @@ assumes they are being done.
    whether the Transfer List's places and stride then show him.
    `transfer-stars` only helps if they do
    ([the task](#the-lmaster-mod)).
-5. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
+5. **The LMASTER Mod: the Japanese release in the game**: every
+   switch of LMASTER max now builds on the Japanese release or has
+   nothing to change there, but 13 of its checks (9 of them short)
+   have not been seen in the game. `LMAST-test-omnibus-jp3.iso`
+   (2026-12-19) holds every ported switch, so most of them can be
+   made on one disc. They settle the goal's "every switch works on
+   the Japanese release"
+   ([`TESTING.md`](TESTING.md#the-japanese-release)).
+6. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
    recovered names, so an overlay's calls into the executable resolve
    to code, and settle `snr2.py`'s future from there (Nexxus, 2026-12-10:
    Ghidra for future reverse engineering)
