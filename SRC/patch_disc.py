@@ -7407,8 +7407,12 @@ def plan_legend_accents(f, img, adopted=()):
 # CalcEntry, no relocation from 0x960d0 to 0x960e8) becomes a jal to TS_HOOK, which sets
 # $f12 and, for a window whose +0x3c8 is 100 or more, sets wildcards 70-77 on the
 # window's category ($s3) and converts, after the body's own convert and before
-# SetMessage. Nothing is stored, so a career's save stays retail both ways. PAL only:
-# the Japanese addresses are not traced.
+# SetMessage. Nothing is stored, so a career's save stays retail both ways. The Japanese
+# release (2026-12-19) has the same code but for call targets, data addresses and the
+# window, which is 4 bytes smaller (0x3cc), so the three fields above sit 4 lower there;
+# team_stats_layout reads each build's offsets and checks them on the disc. Its text is
+# slot 0 of SRC/teamstats.csv (Claude's Japanese, unchecked), with the labels 61-64
+# copied from that release's own 1001:0-3.
 TS_OPEN = CAVE + 0xF400
 TS_CLOSE = TS_OPEN + 0x180
 TS_HOOK = TS_OPEN + 0x1A0
@@ -7421,7 +7425,11 @@ TS_BODY_HOOK = 0x960D8
 TS_BODY_OLD = (0x3C014190, 0x44816000)     # lui $at, 0x4190; mtc1 $at, $f12
 TS_OPEN_RA, TS_CLOSE_RA = 0x3828, 0x3344   # the overlay offsets the tables' jalrs return to
 TS_ALLOC, TS_CTOR, TS_CALLBACK, TS_PAGE5_CLOSE = 0xFAE88, 0x95A70, 0x14A8, 0x15D0
-TS_MSG_FIRST = 100                    # the page's +0x3c8; the body shows 30001:(100 + it)
+TS_TABLES, TS_PAGE5_OPEN = 0x1CCB00, 0x14B0  # the page tables (20 open words, 20 close); page 5's open
+TS_WIN_SIZE = 0x3D0                    # the window's memory on PAL (0x14b4: addiu $a0, $zero, 0x3d0)
+TS_TITLE, TS_COMPE, TS_LEAGUE = 0x3C4, 0x3C8, 0x3CC   # its fields on PAL; 4 lower on the Japanese release
+TS_BODY_LEAGUE = 0x96098               # lw $a0, 0x3cc($s2): the body reads the league
+TS_MSG_FIRST = 100                   # the page's +0x3c8; the body shows 30001:(100 + it)
 TS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "teamstats.csv")
 # the executable's functions the routines call
 TS_MAIN_LEAGUE = 0x22BF00              # plTeam_GetTeamMainLeague(team)
@@ -7444,19 +7452,73 @@ def _ts_far(rd, base, off):
     return [lui(AT, off >> 16), ori(AT, AT, off & 0xFFFF), addu(rd, base, AT)]
 
 
-def team_stats_words():
-    """(open, close, hook) routines' words, at TS_OPEN, TS_CLOSE and TS_HOOK."""
+def _ts_hi_lo(addr):
+    """(hi, lo) for lui hi then a load at lo(reg): lo is signed, so hi rounds."""
+    hi = (addr + 0x8000) >> 16
+    return hi, addr - (hi << 16)
+
+
+def team_stats_layout(f=None, img=None):
+    """What Team Stats' routines take from the build, as a dict: the SIMPRG.REL offsets
+    they reach from $ra (open_ra, close_ra, alloc, ctor, callback, page5_close), the
+    window's size and how far its fields sit from PAL's (shift), and `addr`, the
+    executable's address in this build (CaveBuild.addr). PAL's without an image. On the
+    Japanese release each offset is found with gamever, and the window's size is read
+    from page 5's own allocation and checked against the body's read of the league."""
+    offs = {"open_ra": TS_OPEN_RA, "close_ra": TS_CLOSE_RA, "alloc": TS_ALLOC,
+            "ctor": TS_CTOR, "callback": TS_CALLBACK, "page5_close": TS_PAGE5_CLOSE}
+    if img is None or img.port is None:
+        lay = dict(offs, size=TS_WIN_SIZE, addr=lambda a: a)
+    else:
+        def here(off):
+            return img.port.map(NEGO_FILE, off, 4)[1]
+        lay = {k: here(v) for k, v in offs.items()}
+        lay["addr"] = CaveBuild(f, img).addr
+        alloc, = struct.unpack("<I", read_at(f, img, NEGO_FILE, TS_PAGE5_OPEN + 4, 4))
+        if alloc >> 16 != 0x2404:                     # addiu $a0, $zero, size
+            raise ValueError("team-stats: %s 0x%x isn't page 5's allocation (%08x)"
+                             % (NEGO_FILE, here(TS_PAGE5_OPEN) + 4, alloc))
+        lay["size"] = alloc & 0xFFFF
+    lay["shift"] = lay["size"] - TS_WIN_SIZE
+    if img is not None and img.port is not None:
+        held, = struct.unpack("<I", read_at(f, img, NEGO_FILE, TS_BODY_LEAGUE, 4))
+        if held != lw(A0, TS_LEAGUE + lay["shift"], S2):
+            raise ValueError("team-stats: a window of %#x bytes, but the body reads the "
+                             "league with %08x" % (lay["size"], held))
+    return lay
+
+
+def _ts_port_tables(f, img):
+    """On the Japanese release, place the page tables: slot 20 holds 0 in both builds, so
+    gamever can't find it by its bytes. The close slot maps; the table starts as far
+    before it as on PAL, and page 5's two entries there must name page 5's routines."""
+    there, close = img.port.map(NEGO_FILE, TS_CLOSE_SLOT, 4)
+    base = close - (TS_CLOSE_SLOT - TS_TABLES)
+    f5 = struct.unpack("<I", read_raw(f, img, there, base + 4 * 4, 4))[0], \
+        struct.unpack("<I", read_raw(f, img, there, base + 0x50 + 4 * 4, 4))[0]
+    want = tuple(img.port.map(NEGO_FILE, a, 4)[1] for a in (TS_PAGE5_OPEN, TS_PAGE5_CLOSE))
+    if f5 != want:
+        raise ValueError("team-stats: %s 0x%x isn't the page tables (page 5 %#x, %#x, not "
+                         "%#x, %#x)" % (there, base, f5[0], f5[1], want[0], want[1]))
+    img.port.ranges.append((norm(NEGO_FILE), TS_TABLES, TS_TABLES + 0xA0, there, base))
+
+
+def team_stats_words(lay=None):
+    """(open, close, hook) routines' words, at TS_OPEN, TS_CLOSE and TS_HOOK, for the
+    build of `lay` (team_stats_layout; PAL's by default)."""
+    lay = lay or team_stats_layout()
+    addr, sh = lay["addr"], lay["shift"]
     S4 = 20
     F12 = 12
     mtc1_f12 = 0x44800000 | AT << 16 | F12 << 11
     opener = _asm(TS_OPEN, [
         addiu(SP, SP, -0x50), sq(S0, 0x10, SP), sq(S1, 0x20, SP), sq(S2, 0x30, SP),
         sq(S4, 0x40, SP), sd(RA, 0, SP),
-        addiu(S2, RA, -TS_OPEN_RA),                     # the overlay's base
+        addiu(S2, RA, -lay["open_ra"]),                 # the overlay's base
         move(S4, A1),                                   # the module
-        *_ts_far(T9, S2, TS_ALLOC),
-        jalr(T9), addiu(A0, ZERO, 0x3D0),               # the window's memory
-        *_ts_far(T9, S2, TS_CTOR),
+        *_ts_far(T9, S2, lay["alloc"]),
+        jalr(T9), addiu(A0, ZERO, lay["size"]),         # the window's memory
+        *_ts_far(T9, S2, lay["ctor"]),
         jalr(T9), move(A0, V0),                         # WP::CRegulationPlate_Task
         move(S1, V0),
         ("beqz", S1, "fail"), move(A1, ZERO),
@@ -7468,12 +7530,12 @@ def team_stats_words():
         lw(V1, 0x18, S1), lui(AT, 0x42D2), mtc1_f12, lh(A0, 0x140, V1), lw(V0, 0x144, V1),
         jalr(V0), addu(A0, S0, A0),
         # in place of 0x95e78: the league, the message, no title
-        jal(TS_MAIN_LEAGUE), addiu(A0, ZERO, 1),
-        sw(V0, 0x3CC, S1),
-        addiu(V0, ZERO, TS_MSG_FIRST), sw(V0, 0x3C8, S1),
-        sw(ZERO, 0x3C4, S1),
+        jal(addr(TS_MAIN_LEAGUE)), addiu(A0, ZERO, 1),
+        sw(V0, TS_LEAGUE + sh, S1),
+        addiu(V0, ZERO, TS_MSG_FIRST), sw(V0, TS_COMPE + sh, S1),
+        sw(ZERO, TS_TITLE + sh, S1),
         # as 0x155c-0x15a4: its callback and start
-        lw(V1, 0x18, S1), addiu(A2, S2, TS_CALLBACK), move(T2, S4), lh(A0, 0xF8, V1),
+        lw(V1, 0x18, S1), addiu(A2, S2, lay["callback"]), move(T2, S4), lh(A0, 0xF8, V1),
         move(A3, ZERO), lw(V0, 0xFC, V1), move(T0, ZERO), addu(A0, S0, A0), move(T1, ZERO),
         jalr(V0), move(A1, ZERO),
         lw(V1, 0x184, S1), addiu(A2, S1, 0x4C), addiu(A1, ZERO, 1), lh(A0, 0x10, V1),
@@ -7484,47 +7546,49 @@ def team_stats_words():
         ("label", "out"),
         lq(S0, 0x10, SP), lq(S1, 0x20, SP), lq(S2, 0x30, SP), lq(S4, 0x40, SP), ld(RA, 0, SP),
         jr(RA), addiu(SP, SP, 0x50)])
-    closer = [addiu(T9, RA, TS_PAGE5_CLOSE - TS_CLOSE_RA), jr(T9), NOP]
+    closer = [addiu(T9, RA, lay["page5_close"] - lay["close_ra"]), jr(T9), NOP]
     wc = 0x10                                           # the wildcard object on the stack
     frame = (wc + TS_WC_SIZE + 0xF) // 0x10 * 0x10 + 0x20
+    status_hi, status_lo = _ts_hi_lo(addr(TS_STATUS_CAP))
+    pop_hi, pop_lo = _ts_hi_lo(addr(TS_POP_CAP))
     hook = _asm(TS_HOOK, [
-        lui(AT, 0x4190), lw(V0, 0x3C8, A0),
+        lui(AT, 0x4190), lw(V0, TS_COMPE + sh, A0),
         slti(V0, V0, TS_MSG_FIRST),
         ("bnez", V0, "done"), mtc1_f12,                 # 18.0, as the two words did
         addiu(SP, SP, -frame), sd(RA, 0, SP), sq(S0, frame - 0x20, SP), sq(S1, frame - 0x10, SP),
         addiu(S0, SP, wc),
-        move(A0, S0), move(A1, S3), jal(TS_WC_NEW), addiu(A2, ZERO, 12),   # room for 12; a value past it is dropped (0x201bf8)
-        jal(TS_STATUS), NOP,
-        move(A0, S0), addiu(A1, ZERO, 70), jal(TS_WC_SET), move(A2, V0),
-        jal(TS_PWORK), NOP,
-        move(A0, V0), jal(TS_PWORK_GET), addiu(A1, ZERO, 1),
+        move(A0, S0), move(A1, S3), jal(addr(TS_WC_NEW)), addiu(A2, ZERO, 12),   # room for 12; a value past it is dropped (0x201bf8)
+        jal(addr(TS_STATUS)), NOP,
+        move(A0, S0), addiu(A1, ZERO, 70), jal(addr(TS_WC_SET)), move(A2, V0),
+        jal(addr(TS_PWORK)), NOP,
+        move(A0, V0), jal(addr(TS_PWORK_GET)), addiu(A1, ZERO, 1),
         move(S1, V0),                                   # block 1
         # 71: the status limit at your status rank; 72: the rank, shown 1-8
         lui(AT, TS_STATUS_RANK >> 16), addu(V0, S1, AT), lw(V0, TS_STATUS_RANK & 0xFFFF, V0),
-        sll(V0, V0, 1), lui(AT, TS_STATUS_CAP >> 16), addu(V0, V0, AT),
-        lhu(A2, TS_STATUS_CAP & 0xFFFF, V0),
-        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 71),
+        sll(V0, V0, 1), lui(AT, status_hi), addu(V0, V0, AT),
+        lhu(A2, status_lo, V0),
+        move(A0, S0), jal(addr(TS_WC_SET)), addiu(A1, ZERO, 71),
         lui(AT, TS_STATUS_RANK >> 16), addu(V0, S1, AT), lw(A2, TS_STATUS_RANK & 0xFFFF, V0),
-        move(A0, S0), addiu(A1, ZERO, 72), jal(TS_WC_SET), addiu(A2, A2, 1),
+        move(A0, S0), addiu(A1, ZERO, 72), jal(addr(TS_WC_SET)), addiu(A2, A2, 1),
         # 73: the club rank, 0-31
         lbu(A2, TS_CLUB_RANK, S1),
-        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 73),
+        move(A0, S0), jal(addr(TS_WC_SET)), addiu(A1, ZERO, 73),
         # 74: the popularity rank, shown 1-6; 75: a region's limit at it
         lui(AT, TS_POP_RANK >> 16), addu(V0, S1, AT), lw(A2, TS_POP_RANK & 0xFFFF, V0),
-        move(A0, S0), addiu(A1, ZERO, 74), jal(TS_WC_SET), addiu(A2, A2, 1),
+        move(A0, S0), addiu(A1, ZERO, 74), jal(addr(TS_WC_SET)), addiu(A2, A2, 1),
         lui(AT, TS_POP_RANK >> 16), addu(V0, S1, AT), lw(V0, TS_POP_RANK & 0xFFFF, V0),
-        sll(V0, V0, 1), lui(AT, TS_POP_CAP >> 16), addu(V0, V0, AT),
-        lhu(A2, TS_POP_CAP & 0xFFFF, V0),
-        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 75),
+        sll(V0, V0, 1), lui(AT, pop_hi), addu(V0, V0, AT),
+        lhu(A2, pop_lo, V0),
+        move(A0, S0), jal(addr(TS_WC_SET)), addiu(A1, ZERO, 75),
         # 76: the world ranking points; 77: the difficulty (block 0)
         lhu(A2, TS_WORLD_POINTS, S1),
-        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 76),
-        jal(TS_PWORK), NOP,
-        move(A0, V0), jal(TS_PWORK_GET), addiu(A1, ZERO, 0),
+        move(A0, S0), jal(addr(TS_WC_SET)), addiu(A1, ZERO, 76),
+        jal(addr(TS_PWORK)), NOP,
+        move(A0, V0), jal(addr(TS_PWORK_GET)), addiu(A1, ZERO, 0),
         lbu(A2, TS_DIFFICULTY, V0),
-        move(A0, S0), jal(TS_WC_SET), addiu(A1, ZERO, 77),
-        jal(TS_WC_CONVERT), move(A0, S0),
-        move(A0, S0), jal(TS_WC_DELETE), addiu(A1, ZERO, 2),     # its table, not itself
+        move(A0, S0), jal(addr(TS_WC_SET)), addiu(A1, ZERO, 77),
+        jal(addr(TS_WC_CONVERT)), move(A0, S0),
+        move(A0, S0), jal(addr(TS_WC_DELETE)), addiu(A1, ZERO, 2),     # its table, not itself
         lui(AT, 0x4190), mtc1_f12,
         ld(RA, 0, SP), lq(S0, frame - 0x20, SP), lq(S1, frame - 0x10, SP),
         jr(RA), addiu(SP, SP, frame),
@@ -7538,15 +7602,14 @@ def team_stats_words():
 
 def plan_team_stats(f, img, adopted=()):
     """Jobs for --mod team-stats: the code segment, the three routines in it, and the
-    words of SIMPRG.REL that reach them. The text is MES.PAC's (file_team_stats,
-    target_team_stats)."""
-    if img.port is not None:
-        return [], ["note: team-stats: the Japanese release's addresses are not traced; "
-                    "nothing to change"]
+    words of SIMPRG.REL that reach them, on either release (team_stats_layout). The
+    text is MES.PAC's (file_team_stats, target_team_stats)."""
     if cave_load != CAVE_SIZE:
         raise ValueError("team-stats needs the whole code segment loaded (cave_load "
                          "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
-    opener, closer, hook = team_stats_words()
+    if img.port is not None:
+        _ts_port_tables(f, img)
+    opener, closer, hook = team_stats_words(team_stats_layout(f, img))
     regions = [(TS_OPEN, words(*opener), "Team Stats: the page's open routine"),
                (TS_CLOSE, words(*closer), "Team Stats: its close routine"),
                (TS_HOOK, words(*hook), "Team Stats: its numbers")]
@@ -7567,24 +7630,26 @@ def plan_team_stats(f, img, adopted=()):
                      + _region_jobs(f, img, regions) + menu)
 
 
-def team_stats_rows():
-    """[(category, id, language, text)] from SRC/teamstats.csv, the five European languages."""
+def team_stats_rows(japanese=False):
+    """[(category, id, language, text)] from SRC/teamstats.csv: the five European
+    languages, or with `japanese` slot 0 (the Japanese release's only text)."""
     import csv
     import mbb
     with open(TS_CSV, encoding="utf-8", newline="") as g:
         rows = list(csv.reader(g))
     head, out = rows[0], []
     for row in rows[1:]:
-        for lang in range(1, 6):
+        for lang in ((0,) if japanese else range(1, 6)):
             text = row[head.index(mbb.LANGS[lang])]
             if text:
                 out.append((int(row[0]), int(row[1]), lang, text))
     return out
 
 
-def target_team_stats(file, data):
-    """A MES.PAC with the Team Stats messages added (mbb.MesPack.add); one that has them
-    already is returned as it is."""
+def target_team_stats(file, data, japanese=False):
+    """A MES.PAC with the Team Stats messages added (mbb.MesPack.add), in the European
+    languages or, on the Japanese release, in Japanese; one that has them already is
+    returned as it is."""
     import mbb
     import tempfile
     if norm(file) != norm(MES_FILE):
@@ -7595,7 +7660,7 @@ def target_team_stats(file, data):
             g.write(data)
         pack = mbb.MesPack(path)
     errors = []
-    for cat, rid, lang, text in team_stats_rows():
+    for cat, rid, lang, text in team_stats_rows(japanese):
         try:
             pack.add(cat, lang, rid, text)
         except ValueError as e:
@@ -7610,9 +7675,7 @@ def target_team_stats(file, data):
 
 def file_team_stats(f, img, dat):
     """[(target, data)] for --mod team-stats: MES.PAC as the disc has it, for
-    target_team_stats to add the messages to (PAL only)."""
-    if img.port is not None:
-        return []
+    target_team_stats to add the messages to."""
     return [(MES_FILE, read_file(f, img, MES_FILE)[1])]
 
 
@@ -10426,7 +10489,7 @@ SWITCHES = (
     ("team-stats", plan_team_stats, [NEGO_FILE, SLES_FILE, MES_FILE],
      "Information menu: a Team Stats heading shows your club status and its limit, your "
      "status rank, your club rank, your popularity rank and its limit, your world ranking "
-     "points and the difficulty, each with what it means (PAL release; needs --copies)"),
+     "points and the difficulty, each with what it means (needs --copies)"),
     ("legend-accents", plan_legend_accents, [LEGEND_FOLD_FILE, SLES_FILE],
      "Player editor: a legend's name matches whatever case its accented letters are typed in "
      "(Luís, LUÍS), not only small (PAL release)"),
@@ -10687,7 +10750,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
 PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival",
                   "cut-scenes")
 # Hooks that edit each release's own text, so they take whether the image is Japanese.
-HOOKS_WITH_PORT = ("owner-pronouns",)
+HOOKS_WITH_PORT = ("owner-pronouns", "team-stats")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")

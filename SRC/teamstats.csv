@@ -1,5 +1,39 @@
 category,id,copy,jp,en,fr,de,it,es,x6
-30001,200,0,,"{color:4}Club Status{/color}
+30001,200,0,"{color:4}クラブステータス{/color}
+{lf}{var:30001:70}（ステータスランクの上限：{var:30001:71}）
+{lf}クラブの隠れた評判で、0～65,535の値です。
+{lf}試合の結果で上下し、ステータスランクの
+{lf}上限を超えることはありません。
+{lf}
+{lf}{color:4}ステータスランク{/color}
+{lf}{var:30001:72}（1が最高）
+{lf}クラブステータスの段階で、1～8の値です。
+{lf}新しいクラブは8から始まります。下がることはなく、
+{lf}上がるたびにクラブステータスの上限も上がります。
+{lf}
+{lf}{color:4}クラブランク{/color}
+{lf}{var:30001:73}（31が最高）
+{lf}全クラブの中での格付けで、0～31の値です。
+{lf}クラブステータス2,048ごとに1段階上がるので、
+{lf}試合の結果とともに上下します。
+{lf}
+{lf}{color:4}人気ランク{/color}
+{lf}{var:30001:74}（地域ごとの人気の上限：{var:30001:75}）
+{lf}クラブの知名度の段階で、1～6の値です。
+{lf}新しいクラブは6から始まります。下がることはなく、
+{lf}昇格やタイトル、カップ戦などの好成績で上がります。
+{lf}
+{lf}{color:4}世界クラブランクポイント{/color}
+{lf}{var:30001:76}（最大1,023）
+{lf}世界クラブランクの順位を決めるポイントです。
+{lf}毎シーズン終了時に、成績、クラブランク、
+{lf}自国をもとに計算し直されます。
+{lf}
+{lf}{color:4}難易度{/color}
+{lf}{var:30001:77}（0が最も易しい）
+{lf}相手クラブの選手の強さで、0～16の値です。
+{lf}毎シーズンの開始時に、経過年数、タイトル、
+{lf}昇格で上がり、降格すると1下がります。","{color:4}Club Status{/color}
 {var:30001:70} (the most your status rank allows: {var:30001:71})
 Your club's hidden reputation, from 0 to 65,535.
 It changes with your results, and it can't go above
@@ -179,8 +213,8 @@ según tus resultados, el rango del club y tu país.
 Lo fuertes que son los jugadores rivales, de 0 a 16.
 Al empezar cada temporada sube con los años, los
 títulos y los ascensos, y baja 1 tras un descenso.",
-1001,61,0,,Club Info,Infos sur le club,Vereinsinformation,Informazioni su club,Información sobre el club,
-1001,62,0,,Match Schedule,Calendrier des matches,Spielplan,Calendario incontri,Calendario de encuentros,
-1001,63,0,,Standings,Classements,Tabelle,Graduatorie,Posiciones,
-1001,64,0,,Trophy,Trophée,Trophäe,Trofeo,Trofeo,
-1001,65,0,,Team Stats,Statistiques du club,Vereinsstatistik,Statistiche club,Estadísticas del club,
+1001,61,0,クラブ情報,Club Info,Infos sur le club,Vereinsinformation,Informazioni su club,Información sobre el club,
+1001,62,0,大会情報,Match Schedule,Calendrier des matches,Spielplan,Calendario incontri,Calendario de encuentros,
+1001,63,0,ランキング,Standings,Classements,Tabelle,Graduatorie,Posiciones,
+1001,64,0,トロフィー,Trophy,Trophée,Trophäe,Trofeo,Trofeo,
+1001,65,0,チームスタッツ,Team Stats,Statistiques du club,Vereinsstatistik,Statistiche club,Estadísticas del club,
