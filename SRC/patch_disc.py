@@ -5434,7 +5434,12 @@ def plan_salesman_coach(f, img, adopted=()):
 # Neither word is a relocation site, and the jal into the executable's code
 # segment is as team-stats' (TS_BODY_HOOK). The retail disc never runs the
 # new records and never reads or writes those slots, so a career's save
-# stays retail both ways. PAL only: the Japanese addresses are not traced.
+# stays retail both ways. On the Japanese release (cut_layout) every hook
+# and table is the same code at another offset, found with gamever, except
+# check type 104's per-player test: that build runs it as a loop over the
+# squad (SIMPRG.REL 0x13fdb0), so its flag-10 `b` and its flag-14 record
+# (`move $s0, $zero; movn $s0, $s2, $v0`, $s2 holding 376's request) are
+# found by their own words, and the routines behind them are PAL's.
 CUT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cutscenes.csv")
 CUT_RETAIL = 382                           # EVENT records on the retail disc
 CUT_BASE = 301                             # the record each new one copies
@@ -5545,8 +5550,11 @@ CUT_INJ_HOOKS = (                          # (SIMPRG offset, retail words, what)
 )
 
 
-def cut_injury_words():
-    """[(address, words)]: CUT_INJ_PRE, CUT_INJ_POST, CUT_INJ_SUPP and CUT_INJ_COUNT."""
+def cut_injury_words(lay=None):
+    """[(address, words)]: CUT_INJ_PRE, CUT_INJ_POST, CUT_INJ_SUPP and CUT_INJ_COUNT,
+    for the build of `lay` (cut_layout; PAL's by default)."""
+    addr = (lay or cut_layout())["addr"]
+    flags = addr(CUT_EVSWORK) + 0x24
     S6 = 22
     pre = [move(S0, A0), jr(RA), sw(A1, 8, SP)]
     post = _asm(CUT_INJ_POST, [
@@ -5559,7 +5567,7 @@ def cut_injury_words():
         ("label", "div"), slti(T1, S3, 3), ("bnez", T1, "divided"), NOP,
         addiu(S3, S3, -3), ("b", "div"), addiu(S2, S2, 1),
         ("label", "divided"),
-        jal(CUT_MY_TEAM), NOP,
+        jal(addr(CUT_MY_TEAM)), NOP,
         ("beqz", V0, "restore"), addiu(A0, V0, 0x20),                # the squad's first record
         move(A1, S1), jal(CUT_INJ_COUNT), move(A2, S3),
         ("beqz", T9, "restore"), NOP,                                # no summary due
@@ -5568,7 +5576,7 @@ def cut_injury_words():
         ("beqz", S2, "store"), addiu(T1, S2, -2),
         ("bnez", T1, "time"), NOP,
         ("b", "store"), lw(V1, 0x254, S1),                           # his injury
-        ("label", "time"), jal(CUT_RECOVER), move(A0, S1), move(V1, V0),
+        ("label", "time"), jal(addr(CUT_RECOVER)), move(A0, S1), move(V1, V0),
         ("label", "store"), sd(V1, 0, S0), addiu(T1, ZERO, 1), sd(T1, 0, SP),
         ("label", "restore"),
         ld(V0, 0, SP), lq(S1, 0x10, SP), lq(S2, 0x20, SP), lq(S3, 0x30, SP), addiu(SP, SP, 0x40),
@@ -5579,7 +5587,7 @@ def cut_injury_words():
     count = _asm(CUT_INJ_COUNT, [
         # $a0 the squad's first record, $a1 the flag, $a2 N: $v0 the players with the
         # flag, $v1 the Nth's record (0 if none), $t9 1 if a summary is due
-        lui(T5, (CUT_EVSWORK + 0x24 + 0x8000) >> 16), lw(T5, (CUT_EVSWORK + 0x24) & 0xFFFF, T5),
+        lui(T5, (flags + 0x8000) >> 16), lw(T5, flags & 0xFFFF, T5),
         addu(T5, T5, A1), move(T4, A0), move(T6, ZERO), move(V0, ZERO), move(V1, ZERO),
         ("label", "loop"),
         lh(T7, 0, T4), srl(T7, T7, 31), ("bnez", T7, "next"), NOP,    # an empty slot
@@ -5620,18 +5628,20 @@ CUT_NT_HOOKS = (                           # (SIMPRG offset, retail words, what)
 CUT_NT_RA = 0x160D5C                       # CUT_NT_RUNNER's return address in SIMPRG.REL
 
 
-def cut_nt_words():
-    """[(address, words)]: CUT_NT_PICK and CUT_NT_RUNNER."""
+def cut_nt_words(lay=None):
+    """[(address, words)]: CUT_NT_PICK and CUT_NT_RUNNER, for the build of `lay`."""
+    lay = lay or cut_layout()
+    flags = lay["addr"](CUT_EVSWORK) + 0x24
     S6 = 22
     record = CUT_RETAIL + [c for c, _, _ in CUT_SCENES].index(35920)
-    pick = [lui(T0, (CUT_EVSWORK + 0x24 + 0x8000) >> 16), lw(T0, (CUT_EVSWORK + 0x24) & 0xFFFF, T0),
+    pick = [lui(T0, (flags + 0x8000) >> 16), lw(T0, flags & 0xFFFF, T0),
             sll(T1, S1, 5), addu(T0, T0, T1), lbu(T1, CUT_NT_FLAG, T0),   # flag 12 of slot $s1
             lui(V1, 0x100), ori(V1, V1, 376),                            # 376: a poor result
             lui(T2, 0x100), ori(T2, T2, record),                         # the runner-up's
             movn(V1, T2, T1), move(S0, ZERO), jr(RA), movn(S0, V1, V0)]  # only with flag 14
-    hi, lo = _hilo(0x12CE50 - CUT_NT_RA)
+    hi, lo = _hilo(lay["set_flag"] - lay["nt_ra"])
     runner = _asm(CUT_NT_RUNNER, [
-        lw(T0, 0x84, SP), addiu(T9, RA, 0x160D74 - CUT_NT_RA),            # out[1]; the way back
+        lw(T0, 0x84, SP), addiu(T9, RA, lay["nt_back"] - lay["nt_ra"]),   # out[1]; the way back
         xor(T0, T0, S1), ("bnez", T0, "back"), NOP,
         addiu(SP, SP, -0x10), sw(T9, 0, SP),
         lui(T8, hi & 0xFFFF), addiu(T8, T8, lo), addu(T8, RA, T8),        # SetPlayerFlag
@@ -5642,17 +5652,80 @@ def cut_nt_words():
     for (at, ws), nxt in zip(out, [CUT_NT_RUNNER, CUT_NT_END]):
         if at + 4 * len(ws) > nxt:
             raise ValueError("cut-scenes: the routine at %#x outgrows its room" % at)
-    if CUT_INJ_COUNT + 4 * len(cut_injury_words()[-1][1]) > CUT_NT_PICK:
+    if CUT_INJ_COUNT + 4 * len(cut_injury_words(lay)[-1][1]) > CUT_NT_PICK:
         raise ValueError("cut-scenes: the injury routines reach the national team's")
     return out
 
 
-def cut_nt_hook_words():
-    """[(SIMPRG offset, retail words, new words, what)] for CUT_NT_HOOKS and CUT_QUAL_HOOK."""
-    new = [(jal(CUT_NT_PICK), NOP, NOP, NOP), (jal(CUT_NT_RUNNER), lw(V0, 0, SP)),
-           (jal(CUT_NT_QUAL), CUT_QUAL_HOOK[1][1])]
-    return [(off, old, ws, what) for (off, old, what), ws
-            in zip(CUT_NT_HOOKS + (CUT_QUAL_HOOK,), new)]
+def cut_nt_hook_words(lay=None):
+    """[(SIMPRG offset, retail words, new words, what)] for CUT_NT_HOOKS and CUT_QUAL_HOOK:
+    PAL's offsets, with the retail words of the build of `lay` (the Japanese per-player
+    test's are its own, cut_layout)."""
+    lay = lay or cut_layout()
+    pick, qual = lay["pick_old"], lay["qual_old"]
+    hooks = ((CUT_NT_HOOKS[0][0], pick, CUT_NT_HOOKS[0][2]), CUT_NT_HOOKS[1],
+             (CUT_QUAL_HOOK[0], qual, CUT_QUAL_HOOK[2]))
+    new = [(jal(CUT_NT_PICK),) + (NOP,) * (len(pick) - 1), (jal(CUT_NT_RUNNER), lw(V0, 0, SP)),
+           (jal(CUT_NT_QUAL), qual[1])]
+    return [(off, old, ws, what) for (off, old, what), ws in zip(hooks, new)]
+
+
+def cut_layout(f=None, img=None):
+    """What the cut scenes' routines take from the build, as a dict: `addr`, the
+    executable's address in this build (CaveBuild.addr); the SIMPRG.REL offsets they
+    reach from $ra (nt_ra, set_flag, nt_back; qual_ra, compe, qual_merge); and the
+    retail words of check type 104's two hooks (pick_old, qual_old). PAL's without an
+    image. On the Japanese release the offsets come from gamever, and the per-player
+    test, a loop there, is found by its words: its flag-14 record ends in `movn $s0,
+    $s2, $v0` before the shared `beql $s0, $zero`, and its flag-10 `b`, with 347's
+    request in its delay slot, jumps to that beql."""
+    lay = {"addr": lambda a: a, "nt_ra": CUT_NT_RA, "set_flag": 0x12CE50,
+           "nt_back": 0x160D74, "qual_ra": CUT_QUAL_RA, "compe": 0x160A48,
+           "qual_merge": 0x141CCC, "pick_old": CUT_NT_HOOKS[0][1],
+           "qual_old": CUT_QUAL_HOOK[1]}
+    if img is None or img.port is None:
+        return lay
+    for k in ("nt_ra", "set_flag", "nt_back", "compe"):
+        lay[k] = img.port.map(NEGO_FILE, lay[k], 4)[1]
+    lay["addr"] = CaveBuild(f, img).addr
+    _, data = read_file(f, img, NEGO_FILE)
+
+    def hits(*ws):
+        pat, out = struct.pack("<%dI" % len(ws), *ws), []
+        k = data.find(pat)
+        while k >= 0:
+            if k % 4 == 0:
+                out.append(k)
+            k = data.find(pat, k + 1)
+        return out
+    pick_old = (0x0000802D, 0x0242800B)            # move $s0, $zero; movn $s0, $s2, $v0
+    picks = [k for k in hits(0x2405000E, *pick_old)
+             if struct.unpack_from("<I", data, k + 12)[0] >> 16 == 0x5200]   # beql $s0, $zero
+    if len(picks) != 1:
+        raise ValueError("cut-scenes: %d places in %s look like the national team's "
+                         "flag-14 record, not 1" % (len(picks), NEGO_FILE))
+    pick = picks[0] + 4
+    quals = []
+    for k in hits(0x3C100100):                     # lui $s0, 0x100, then b and 347's ori
+        b, ori = struct.unpack_from("<2I", data, k + 4)
+        if b >> 16 == 0x1000 and ori == CUT_QUAL_HOOK[1][1]:
+            quals.append(k + 4)
+    if len(quals) != 1:
+        raise ValueError("cut-scenes: %d places in %s look like the national team's "
+                         "flag-10 record, not 1" % (len(quals), NEGO_FILE))
+    qual = quals[0]
+    b = struct.unpack_from("<I", data, qual)[0]
+    merge = qual + 4 + (((b & 0xFFFF) ^ 0x8000) - 0x8000) * 4
+    if merge != pick + 8:
+        raise ValueError("cut-scenes: %s's flag-10 record jumps to 0x%x, not past the "
+                         "flag-14 record at 0x%x" % (NEGO_FILE, merge, pick))
+    lay.update(pick_old=pick_old, qual_old=(b, CUT_QUAL_HOOK[1][1]),
+               qual_ra=qual + 8, qual_merge=merge)
+    img.port.ranges += [(norm(NEGO_FILE), CUT_NT_HOOKS[0][0], CUT_NT_HOOKS[0][0] + 8,
+                         NEGO_FILE, pick),
+                        (norm(NEGO_FILE), CUT_QUAL_HOOK[0], CUT_QUAL_HOOK[0] + 8,
+                         NEGO_FILE, qual)]
+    return lay
 
 
 # The national team's qualified line (35916). Check type 104's per-player test
@@ -5682,14 +5755,15 @@ CUT_QUAL_CALLS = {                         # SLES_541.51
 CUT_QUAL_MAX = 16                          # list entries kept on the stack
 
 
-def cut_qual_words():
-    """[(address, words)]: CUT_NT_QUAL."""
+def cut_qual_words(lay=None):
+    """[(address, words)]: CUT_NT_QUAL, for the build of `lay`."""
+    lay = lay or cut_layout()
     S4, S6, S7 = 20, 22, 23
-    c = CUT_QUAL_CALLS
+    c = {k: lay["addr"](v) for k, v in CUT_QUAL_CALLS.items()}
     record = CUT_RETAIL + [k for k, _, _ in CUT_SCENES].index(35916)
     frame, buf, uids, date, turn, count = 0x1E0, 0, 0x100, 0x140, 0x150, 0x154
     saves = [(r, 0x170 + 0x10 * k) for k, r in enumerate((S2, S3, S4, S5, S6, S7))]
-    hi, lo = _hilo(0x160A48 - CUT_QUAL_RA)
+    hi, lo = _hilo(lay["compe"] - lay["qual_ra"])
     euro, world = CUT_QUAL_COMPE
     words_ = _asm(CUT_NT_QUAL, [
         addiu(SP, SP, -frame), sd(RA, 0x160, SP)] + [sq(r, at, SP) for r, at in saves] + [
@@ -5698,7 +5772,7 @@ def cut_qual_words():
         move(S2, V0), addiu(T0, S2, -euro), ("beqz", T0, "qual"),
         addiu(T0, S2, -world), ("bnez", T0, "out"), NOP,
         ("label", "qual"),
-        jal(CUT_MY_TEAM), NOP,                                         # his PlPinfo: + 0x20 +
+        jal(lay["addr"](CUT_MY_TEAM)), NOP,                            # his PlPinfo: + 0x20 +
         sll(T1, S1, 9), sll(T2, S1, 7), addu(T1, T1, T2),              # slot * 0x2a0
         sll(T2, S1, 5), addu(T1, T1, T2), addu(T1, V0, T1),
         jal(c["nati2team"]), lw(A0, 0x20 + 0x1AC, T1),                 # his national team
@@ -5748,7 +5822,7 @@ def cut_qual_words():
         lui(S0, 0x100), ori(S0, S0, record),                           # 35916's record
         ("label", "out"),
         ld(RA, 0x160, SP)] + [lq(r, at, SP) for r, at in saves] + [
-        addiu(T9, RA, 0x141CCC - CUT_QUAL_RA), jr(T9), addiu(SP, SP, frame)])
+        addiu(T9, RA, lay["qual_merge"] - lay["qual_ra"]), jr(T9), addiu(SP, SP, frame)])
     if CUT_NT_QUAL + 4 * len(words_) > CUT_NT_QUAL_END:
         raise ValueError("cut-scenes: the qualified line's routine outgrows its room")
     return [(CUT_NT_QUAL, words_)]
@@ -5763,15 +5837,16 @@ def cut_injury_hook_words():
     return [(off, old, ws, what) for (off, old, what), ws in zip(CUT_INJ_HOOKS, new)]
 
 
-def cut_scene_rows():
-    """[(category, id, language, text)] from SRC/cutscenes.csv, the five European languages."""
+def cut_scene_rows(japanese=False):
+    """[(category, id, language, text)] from SRC/cutscenes.csv: the five European
+    languages, or with `japanese` slot 0 (the Japanese release's only text)."""
     import csv
     import mbb
     with open(CUT_CSV, encoding="utf-8", newline="") as g:
         rows = list(csv.reader(g))
     head, out = rows[0], []
     for row in rows[1:]:
-        for lang in range(1, 6):
+        for lang in ((0,) if japanese else range(1, 6)):
             text = row[head.index(mbb.LANGS[lang])]
             if text:
                 out.append((int(row[0]), int(row[1]), lang, text))
@@ -5814,7 +5889,7 @@ def cut_scene_table(data):
     return bytes(out)
 
 
-def target_cut_scenes(file, data):
+def target_cut_scenes(file, data, japanese=False):
     """MES.PAC with the scenes' text (mbb.MesPack.set over the placeholders); one
     that has it already, as it is. Any other file as it is."""
     import mbb
@@ -5826,7 +5901,7 @@ def target_cut_scenes(file, data):
         with open(path, "wb") as g:
             g.write(data)
         pack = mbb.MesPack(path)
-    for cat, rid, lang, text in cut_scene_rows():
+    for cat, rid, lang, text in cut_scene_rows(japanese):
         if pack.text(cat, lang, rid) != text:
             pack.set(cat, lang, rid, 0, text)
     if not pack.changed:
@@ -5839,9 +5914,7 @@ def target_cut_scenes(file, data):
 
 def file_cut_scenes(f, img, dat):
     """[(target, data)] for --mod cut-scenes: the event table with the new
-    records, and MES.PAC for target_cut_scenes (PAL only)."""
-    if img.port is not None:
-        return []
+    records, and MES.PAC for target_cut_scenes."""
     return [(EVENT_FILE, cut_scene_table(read_file(f, img, EVENT_FILE)[1])),
             (MES_FILE, read_file(f, img, MES_FILE)[1])]
 
@@ -5849,9 +5922,7 @@ def file_cut_scenes(f, img, dat):
 def plan_cut_scenes(f, img, adopted=()):
     """Jobs for --mod cut-scenes: the record count in SIMPRG.REL, the two
     slot hooks and CUT_CAVE (the table and text come whole, file_cut_scenes)."""
-    if img.port is not None:
-        return [], ["note: cut-scenes: the Japanese release's addresses are not traced; "
-                    "left alone"]
+    lay = cut_layout(f, img)
     ws = [(NEGO_FILE, off, struct.pack("<I", old),
            struct.pack("<I", (old & ~0xFFFF) | CUT_COUNT),
            "%s 0x%x (the EVENT record count)" % (NEGO_FILE, off)) for off, old in CUT_LIMITS]
@@ -5862,7 +5933,7 @@ def plan_cut_scenes(f, img, adopted=()):
             struct.pack("<I", jal(CUT_CAVE + 8)),
             "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
     ws += [(NEGO_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (NEGO_FILE, off, what))
-           for off, old, new, what in cut_injury_hook_words() + cut_nt_hook_words()]
+           for off, old, new, what in cut_injury_hook_words() + cut_nt_hook_words(lay)]
     at = CUT_FLAG_GROUPS + 4 * CUT_AGENT_FLAG
     ws.append((NEGO_FILE, at, struct.pack("<i", CUT_AGENT_GROUP[0]),
                struct.pack("<i", CUT_AGENT_GROUP[1]),
@@ -5872,9 +5943,9 @@ def plan_cut_scenes(f, img, adopted=()):
                          "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
     regions = [(CUT_CAVE, words(*cut_cave_words()), "the cut scenes' slot routine")]
     regions += [(at, words(*ws_), "the injury notices' routine at %#x" % at)
-                for at, ws_ in cut_injury_words()]
+                for at, ws_ in cut_injury_words(lay)]
     regions += [(at, words(*ws_), "the national team's routine at %#x" % at)
-                for at, ws_ in cut_nt_words() + cut_qual_words()]
+                for at, ws_ in cut_nt_words(lay) + cut_qual_words(lay)]
     return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws
                      + _region_jobs(f, img, regions))
 
@@ -10543,7 +10614,7 @@ SWITCHES = (
     ("cut-scenes", plan_cut_scenes, [NEGO_FILE, SLES_FILE, EVENT_FILE, MES_FILE],
      "Events: scenes cut before release play again, with new records after the retail "
      "382: the secretary's notice that June ends the season, and her tour of the Facilities Dept. "
-     "(PAL release; needs --copies)"),
+     "(needs --copies)"),
     ("training-plan", plan_training_plan, [NEGO_FILE, SLES_FILE],
      "Training: the coach's plan has a row for each training policy (man-marking, physical, "
      "formation, condition and match practice got the next name's row)"),
@@ -10747,10 +10818,9 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival",
-                  "cut-scenes")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival")
 # Hooks that edit each release's own text, so they take whether the image is Japanese.
-HOOKS_WITH_PORT = ("owner-pronouns", "team-stats")
+HOOKS_WITH_PORT = ("owner-pronouns", "team-stats", "cut-scenes")
 # Hooks that also take the file as DAT holds it (or the image, without
 # --dat), to keep the target's own edits row by row.
 HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits")
