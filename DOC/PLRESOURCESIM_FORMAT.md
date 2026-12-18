@@ -193,7 +193,27 @@ table 1 by a club's `foreign` byte (2 bytes a row: foreign players
 allowed, % chance to search abroad) and table 4 by its `search_region`
 byte (13 weights a row, one per scouting region). Table 2 is
 `{1, 5, 2, 5, 3, 5, 4, 5, 5, 5, 6, 5}`, and no reader of entry 6 uses it.
-Tables 0, 3 and 5 aren't decoded.
+Tables 3 and 5 aren't decoded.
+
+Table 0 is 32 rows of 33 signed bytes, one row per club rank (0–31,
+the club's `+0xa0`). Columns 0–30 hold a value for each player
+*point* (below). `CMakeDataBase::GetOutOfClubRange` (`0x223428`)
+marks a player whose cell is −100 as too weak for the club, and one
+whose cell is −50 as too strong (for database type 3). **Confirmed**
+from the code; what the positive values (10–100) weigh, and columns
+31 and 32 (two values that grow with the club rank, 0/15 up to
+19/30 and 20/30), aren't traced. **Empirical:** each row is −100 up to
+a column that rises with the club rank (none at rank 0, column 19 at
+rank 31), then positive values, then −50.
+
+A player's point is `plMisc_CalcPoint2FromParam` (`0x215600`): a base
+from his rank (the table at `0x5314d8`: 0, 2, 4, 6, 8, 9, 10, 11, 12,
+13, 14, 15, 16, 17, 18, 20 for ranks 0–15) plus an age bonus of 0–10
+(16 rows of 25 bytes at `0x531da0`, ages 16 to 40, the row picked by a
+4-bit field of the player's core record, bits 15–18; each row peaks at
+10 and falls to 0 with age). **Confirmed** from the code;
+`CalcuPlayerPoint` (`0x2214f8`) works it out for a club's squad. A
+point of 31 or more is never marked.
 
 ## Entry 7: players offered by introduction
 
@@ -352,6 +372,86 @@ report). Slot 21, P.Camp (rank 5), was replaced by J.Montsalvatge
 In a new career he showed on the Transfer List in 2006–07, week 1, aged
 16 with no team.
 
+## How players join and leave the pool
+
+After the first season, the pool is refilled every July by the
+computer clubs' releases, and emptied at every year start. A star of
+rank 12 to 14 can be released, but only by one of the biggest clubs and
+only once his age has worn his point down. A rank 15 player is never
+released this way. **Confirmed** from the code unless marked.
+
+**The July release.** `CContractReform::Execute` (`0x223ee0`) runs
+`CMakeDataBase::MakeDB` with database type 1 when the date's month is 7
+(`PlDate +3`). In the first year (`pwkGen_Keika` is 0) that is
+`Set_InitDBSet`, which loads [entry 15](#entry-15-free-agents-at-the-start).
+After that, `MakeDBEach` (`0x223a98`) runs for every computer club
+(teams 2–441; your club, team 1, is skipped):
+
+1. `GetRegisterNum` (`0x223da8`): the club releases its squad size
+   less 21, at most 3. A club of 21 players or fewer releases nobody.
+2. `GetCheckPlayer` (`0x2232e8`): the first candidates are players
+   whose contract has run out (`+4` is 0), who are not on loan or
+   being transferred (`IsRentalOrExistPinfoTransferPlayer`), and who
+   are too weak for the club (table 0 is −100 at his point,
+   [entry 6](#entry-6-transfer-ai-tables)).
+3. If there are more candidates than releases, `SqueezeCheckPlayer`
+   (`0x223550`) keeps the weakest: it sorts by point × 500 + age,
+   lowest first.
+4. If there are fewer, every candidate goes, then the players too weak
+   for the club who still have a contract (squeezed the same way),
+   then the club's surplus players, lowest point first
+   (`plTeam_GetSurplusPlayerPriority`, `0x228100`, given the same
+   points; the players of one list of `plTeam_GetPlayerAllotmentSet`
+   get 1,000 more, so they go last, and a player who belongs to one
+   club only, `plPinfo_IsBelongOneClub`, is never listed).
+5. `AddDBCheckPlayer` (`0x223840`) removes each chosen player with
+   reason 1 (`pwkOTeam_DiscardPlayerFromEnemyPlayerData`, `0x24d020`),
+   which puts him in the pool (`pwkDb_addFreePlayer`). A player of rank
+   11 or more (`IsPlayerRankHigh`, `0x220d30`) is also written to the
+   list at `0x5f8ab8` (`RegistPlayerData`), which `SIMPRG.REL` reads
+   through `GetPlayerList(2)` (`0x13ec18`, among others).
+
+So for a star of rank 12 to 14 to be released, his point (base 16, 17
+or 18 plus his age bonus) must fall below the first column of table 0
+that isn't −100 for his club's rank:
+
+| Player rank | Base point | Club ranks that can release him | Age bonus needed |
+|---|---|---|---|
+| 12 | 16 | 26–31 | 0 at 26–27, up to 1 at 28–29, 2 at 30, 3 at 31 |
+| 13 | 17 | 28–31 | 0 at 28–29, up to 1 at 30, 2 at 31 |
+| 14 | 18 | 30–31 | 0 at 30, up to 1 at 31 |
+| 15 | 20 | none | – |
+
+An age bonus of 0 to 3 means a player past his peak for his growth
+row. He also needs to be among the club's 3 weakest such players, or
+the club must run out of weaker ones. A rank 15 player could still
+leave as the weakest surplus player (step 4), which needs a squad whose
+every surplus player is rank 15. **Empirical** (`DAT/PARAM`, the
+starting data): 20 clubs start at rank 26 or more, all with full
+squads of 25, so each releases 3 players in July. Between them they
+hold 90 players of rank 12, 47 of rank 13 and 13 of rank 14 for whom
+some age bonus is low enough, and 3 of rank 15. Club ranks change
+during a career, so these numbers hold only for the start.
+
+**Other ways in.** When a computer club with a full squad signs a
+player and the caller allows it (its fourth argument),
+`pwkOTeam_JoinPlayer` (`0x24cc40`) releases the club's weakest surplus
+player (`plTeam_GetSurplusPlayerPriority`, by `plPinfo_CalcPoint2`,
+lowest first) with reason 0, which also goes to the pool. Your own
+club's releases can add players too (`pwkTeam_DiscardPlayer`
+`0x2655c8`, `pwkTeam_DiscardYouthPlayer` `0x271070`, which
+`YRSTPRG.REL 0x17360` runs for youth players aged 19 and over, and
+`pwkTeam_DeletePinfoTransferFreeAddGo2DB` `0x25a170`). A club-to-club
+transfer (`CAcquirePlayer::TransferPlayer`, reason 5) and a retirement
+(reasons 3 and 4) don't.
+
+**Ways out.** Every year start (`YRSTPRG.REL 0x170b0`) runs
+`pwkDb_transAllFreePlayer2Retire` (`0x236018`), which retires every
+free agent except three player ids kept in `PlPwork` block 1 (the
+s16 at `+0x8c` of three `0x94`-byte records from `+0x8f8c`; what they
+are isn't traced). A full pool (1,500) retires its
+first slot to make room for a new player (`pwkDb_addFreePlayer`).
+
 ## Which free agents the Transfer List shows
 
 The Transfer List shows a player from the pool only when his rank lies
@@ -401,7 +501,20 @@ call into them hasn't been traced.
 
 - The season numbers (entry 0).
 - What the 8 clubs per nation in entry 4 are for.
-- Entry 6's tables 0, 3 and 5.
+- Entry 6's tables 3 and 5, and table 0's positive values and its
+  columns 31 and 32.
+- Which growth field the age bonus's 4-bit row (core record bits
+  15–18) is.
+- Whether the year start runs before July's release, and whether
+  `CContractReform` releases once a season or on every July turn.
+  The code says the pool is emptied at the year start and refilled in
+  July; the order of the two isn't traced.
+- What `SIMPRG.REL` does with the list of released players of rank 11
+  or more (`GetPlayerList(2)`, read at `0x13ec18` among others); it may
+  be the news of stars out of contract.
+- How often a star of rank 12 to 14 is released in a real career: it
+  needs his age bonus and his club's rank at that July, which a save
+  state or a season played would show.
 - What the 10 introduction groups of entry 7 and their counter are.
 - The exact meaning of statistics rows 1 and 2 (entry 8).
 - How combination levels act in the game.
@@ -418,6 +531,12 @@ python SRC/sles_disasm.py ISO/SLES_541.51 addr 215df8 34     # combination level
 python SRC/sles_disasm.py ISO/SLES_541.51 dis GetAreaData_Pointer plCity_GetAverageTemperature plCity_GetBelongStateOrNation
 python SRC/sles_disasm.py ISO/SLES_541.51 dis _GetUp1SituLevelCapital Set_InitDBSet plOteam_GetManagerNoOffset
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 21ea48 45     # exclusive-player lookup
+python SRC/sles_disasm.py ISO/SLES_541.51 dis Execute__Q25Param15CContractReform MakeDB__Q25Param13 MakeDBEach
+python SRC/sles_disasm.py ISO/SLES_541.51 dis GetRegisterNum GetCheckPlayer GetOutOfClubRange SqueezeCheckPlayer AddDBCheckPlayer
+python SRC/sles_disasm.py ISO/SLES_541.51 dis CalcuPlayerPoint__5Param plMisc_CalcPoint2FromParam IsPlayerRankHigh
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkOTeam_DiscardPlayerFromEnemyPlayerData pwkDb_addFreePlayer pwkDb_transAllFreePlayer2Retire
+python SRC/sles_disasm.py ISO/SLES_541.51 callers pwkDb_addFreePlayer
+python SRC/plrsim.py show DAT/PARAM 6                         # entry 6's tables, table 0 first
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 2b99f8 120    # EDIT::CColor
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 25bf40 300    # Transfer List tests and band
 python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkTeam_CheckMoveListData

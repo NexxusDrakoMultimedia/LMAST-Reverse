@@ -66,14 +66,7 @@ assumes they are being done.
    drawing on the existing writers, with one seed string that rebuilds
    the identical disc for challenge runs and speedrun categories
    ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: which stars become free agents**: whether a
-   club ever releases a player of rank 12 to 15 into the pool.
-   Retail's Transfer List never shows those ranks (the band is
-   confirmed in
-   [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows));
-   `transfer-stars` raises the band, so it only helps if such players
-   reach the pool ([the task](#the-lmaster-mod)).
-5. **The LMASTER Mod: the Japanese release in the game**: every
+4. **The LMASTER Mod: the Japanese release in the game**: every
    switch of LMASTER max now builds on the Japanese release or has
    nothing to change there, but 13 of its checks (9 of them short)
    have not been seen in the game. `LMAST-test-omnibus-jp3.iso`
@@ -81,7 +74,7 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
-6. **The PAL test disc** (Nexxus's choice, 2026-12-19):
+5. **The PAL test disc** (Nexxus's choice, 2026-12-19):
    `LMAST-test-omnibus.iso` (2026-12-14) is older than
    `match-aptitudes`, `cut-scenes` and the new `transfer-stars` tops
    (all 2026-12-18), whose checks now need
@@ -450,13 +443,6 @@ be added (Nexxus's choices, 2026-12-11).
       2026-12-13): one that changes money or difficulty follows your
       world rank in the `balance` group (max), and the rest follow it in
       `world-standing` ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
-- [ ] **understand** Which stars become free agents during a career,
-      and how often: how a club's player is released into the pool,
-      whether ranks 12 to 15 ever are, and whether the Transfer List's
-      30 places and its stride (`0x25c3b8`) show them. `transfer-stars`
-      only helps if they reach the pool
-      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

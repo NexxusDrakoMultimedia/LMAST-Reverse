@@ -927,6 +927,17 @@ You can build the mod in three editions from named switches
       Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
+- [x] Which stars become free agents, traced in the code: every July
+      each computer club with more than 21 players releases up to 3,
+      first those whose contracts have run out and who are too weak
+      for its rank (entry 6's table 0, now decoded, against a point
+      from the player's rank and age). So a star of rank 12 to 14 is
+      released only once he has aged past his peak at one of the
+      biggest clubs (club rank 26 to 31), and a rank 15 player never
+      is; every year start retires the pool. `transfer-stars`'s top
+      band can therefore show ranks 12 to 14, rarely
+      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#how-players-join-and-leave-the-pool),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 
 ## The end point
 

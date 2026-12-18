@@ -1976,6 +1976,15 @@ the stride (`0x25c3b8`) takes every second or third one sooner and
 the list of 30 free agents spreads over more ranks; for the smallest,
 fewer pass.
 
+Which stars reach the pool at all is traced in
+[`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#how-players-join-and-leave-the-pool):
+each July a computer club releases up to 3 players it finds too weak
+for its rank, so a star of rank 12 to 14 becomes a free agent only
+when he has aged past his peak at one of the biggest clubs (club rank
+26 to 31). A rank 15 player is never released that way, so the
+switch's top band shows rank 15 only when your own club's releases or
+an edited free-agent list put one in the pool.
+
 **Still unknown:** how many of the best players are free agents
 during a career, and whether the list's 30 places and its stride
 show them often enough.
