@@ -255,8 +255,9 @@ match AI behaves.
       and what was happening. The bugs are listed in
       [`TODO.md`](TODO.md#the-lmaster-mod) under "Bugs and ideas
       reported in play". The most useful is the stuck ball, since it
-      lasts: a player standing still with the ball at his feet or the
-      ball dead in open play, ideally still stuck when you save. A
+      lasts: a ball that has stopped moving in open play, with no player
+      going to it (Nexxus's report, 2026-12-19, of how it looks),
+      ideally still stuck when you save. A
       state taken just after a wrong-side receiver pick, a backwards
       sprint with the ball in the attacking third, or a throw-in to the
       player in front that dribbles it out also works. Report the slot:

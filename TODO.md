@@ -564,9 +564,14 @@ are menu and data problems; the match bugs come after them.
       [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: the ball sticks at a player's feet or in no
       man's land and the player stands still for a while, in quick play
-      sometimes for a whole half. Find what holds the ball carrier's
-      decision
-      ([`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
+      sometimes for a whole half. It looks more like the players
+      refusing to play a ball that has stopped moving (Nexxus's report,
+      2026-12-19), so the place to look is who gets the duty of going
+      for a loose ball (the duty function `0xb42f0` and the mode word
+      at MatchManager `+0x104d4`) rather than the ball carrier's
+      decision. Waits for a save state taken while the ball lies still
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
+      [`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
       (lite, in `match-fixes`) keeps a dribble 3 m inside the lines;
       watch throw-ins and wing play on `LMAST-test-omnibus.iso`

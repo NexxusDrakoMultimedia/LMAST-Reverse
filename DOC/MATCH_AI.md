@@ -720,6 +720,11 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
 
 ## Still unknown
 
+- Why nobody goes for a ball that has stopped moving in open play,
+  the stuck ball of play reports, which can last a whole half in quick
+  play (Nexxus's report, 2026-12-19: the players seem to refuse a
+  still ball). Which mode `+0x104d4` holds then, and which player, if
+  any, has duty 2. Needs a save state taken while the ball lies still.
 - Which intention drove the backwards run: direction-0 dribble, Keep
   or ADribble. What direction 0 steers toward (`+0x1c0`, the play's
   `+0x14`, `0x113010`), and whether side 1 gets an extra π on it.
