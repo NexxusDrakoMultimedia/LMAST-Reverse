@@ -574,8 +574,9 @@ language ([`ACROBATA_DIR.md`](ACROBATA_DIR.md)): `GM_IMPORTANT_MAIL`
 whose method `0x136348` requests scene `0x1ee` (`TAckStream::req`
 at `0x1363b0`; vtable `0x20ba80`, factory `0x136210`) is attached to
 every mail a procedure registers (`0x124f50`, at `0x125054`) and by
-the mail open handler (`0x131db0`, at `0x131e74`). So that moment may
-already play as the picture, with `35657` its spoken version. No
+the mail open handler (`0x131db0`, at `0x131e74`). The picture shows
+in the game when such a mail arrives (Nexxus's report, 2026-12-18),
+so `35657` would only say that moment again. No
 code in `SIMPRG.REL` names scene 324 as a constant, NEWS pictures are
 another id space (547 to 636, the table at `0x238de8`), and how the
 listing picture is reached, if at all, isn't traced.
@@ -694,9 +695,8 @@ column that holds data has a name.
   can't see.
 - For the cut scenes still to restore
   ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
-  whether the important-mail picture shows in the game (and so
-  whether `35657` only says it again), what reaches
-  `EV_PICT_GOOD_LISTING`, and when the Transfer List gains a
+  what reaches `EV_PICT_GOOD_LISTING`, and when the Transfer List
+  gains a
   promising player,
   and how to tell a nation that won its qualifiers.
 - Which turns run an Event module of timing 4, and so clear group 4.
