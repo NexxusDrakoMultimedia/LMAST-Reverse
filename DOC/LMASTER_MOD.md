@@ -3805,10 +3805,14 @@ three variants are new in the five languages.
 Still to come, needing new code
 ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)):
 the Transfer List alert (`35640`), when the best-rated new arrival
-joins your Transfer List (Nexxus's choice, 2026-12-18). Nothing in
-the game detects that moment, so it needs a new check and a saved
-record of the last player seen. The code segment is full, so its
-code goes in a second segment at `0xd0000`
+joins your Transfer List (Nexxus's choice, 2026-12-18). Open: the
+game already has this moment as a mail. MAIL 365, from the Personnel
+Manager, says talented new players are on the Transfer List when it
+holds a player of rank 11 to 13 (found 2026-12-19,
+[`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)).
+Restoring `35640` beside it needs a new check, a saved copy of the
+last list seen (MAIL slots 496 to 511 have room), and code in a
+second segment at `0xd0000`
 ([The code segment](#the-code-segment)).
 
 The team policy line (`35649`) is left out: it is a draft of the live

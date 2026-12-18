@@ -634,21 +634,36 @@ code in `SIMPRG.REL` names scene 324 as a constant, NEWS pictures are
 another id space (547 to 636, the table at `0x238de8`), and how the
 listing picture is reached, if at all, isn't traced.
 
-**Confirmed**: nothing in the game detects `35640`'s moment. The
-Transfer List (移籍リスト) is built on the fly from the free agents and
+**Confirmed**: the game already tells you of `35640`'s moment, as a
+mail. MAIL record 365, from the Personnel Manager (`563:20008`), is
+"Look at Transfer List" (`563:11280`): "Some talented new players have
+been added to the Transfer List" (`563:1376`, and the same in
+Japanese). It has check type 21, timing 4 and chance 100; the MAIL scan
+(`0x128bd0`) sends it through the MAIL check dispatcher (`0x13d538`, 39
+types, table `0x23ae30`, type 21 at `0x23ae84`) to `0x13d298`, which
+builds the Transfer List for each position 0 to 8
+(`pwkTeam_GetMoveListData`, `0x25c440`, into a 40 KB stack buffer of
+60 `PlPinfo` records) and queues the mail when a listed player's rank
+(`PlPinfo +0x1b0`) is 11 to 13. `35640`'s Japanese ("an excellent
+player seems to have been listed on the Transfer List; please check at
+Personnel") is the same moment in a dialogue scene.
+
+The Transfer List (移籍リスト) is built on the fly from the free agents and
 the clubs' out-of-plan players
 ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
 Those sources change when `CComTransfer::YearStart` (`0x2295e8`) runs
 `CMakeDataBase::MakeDB` (`0x223038`, through step `0x2260f0` of the
 table at `0x390e00`), and whenever a player is released
 (`pwkDb_addFreePlayer` `0x235f08`, five callers). None of these raises
-an event. `pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) has no
-caller, but it fills the scouts' player candidates, not the Transfer
-List: its siblings for managers, coaches and scouts run at year start
-and month start (`0x111048`, `0x11119c` on). So restoring `35640`
-needs a new test, and somewhere to keep what was last seen. The
-promising player is the best-rated player new to your Transfer List
-since the last check (Nexxus's choice, 2026-12-18).
+an event itself; mail 365 reads the list as it stands.
+`pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) has no caller, but it
+fills the scouts' player candidates, not the Transfer List: its
+siblings for managers, coaches and scouts run at year start and month
+start (`0x111048`, `0x11119c` on). A scene for the best-rated player
+new to your Transfer List since the last check (Nexxus's choice,
+2026-12-18) would need a new test and a saved copy of the last list
+seen; whether to restore `35640` beside the live mail is open
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
 
 ## Shared condition block
 

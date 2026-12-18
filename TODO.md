@@ -63,9 +63,9 @@ assumes they are being done.
 3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
    plays 6 of the 13 cut scenes and the two cut injury notices
    (2026-12-18); six more repeat live moments and stay out. One is
-   left, traced: the Transfer List alert for its best new arrival,
-   whose code goes in a second code segment at `0xd0000` (room
-   checked) ([the task](#the-lmaster-mod)).
+   left: the Transfer List alert, which turns out to repeat the live
+   mail 365 (talented new players on the Transfer List); Nexxus to
+   choose whether it stays out ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
    finding its addresses in the Japanese build, so the Japanese
@@ -506,9 +506,13 @@ be added (Nexxus's choices, 2026-12-11).
 - [ ] **write** The last cut scene in `cut-scenes` (full and max,
       Nexxus's choice, 2026-12-18): the Transfer List alert (`35640`),
       a new record after the six built, with text in the five
-      languages. It needs a new check for the best new arrival
-      (Nexxus's choice) and a saved last-seen player. The code segment
-      is full, so its code goes in a second segment at `0xd0000`,
+      languages. Found 2026-12-19: the live MAIL 365 already says
+      talented new players are on the Transfer List (a rank 11 to 13
+      player listed), so the choice to restore it is open again. If it
+      is built, it needs a new check for the best new arrival (Nexxus's
+      choice) and a saved copy of the last list seen (MAIL slots 496 to
+      511). The code segment is full, so its code goes in a second
+      segment at `0xd0000`,
       loaded by a third program header (room checked 2026-12-19,
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-code-segment)). The
       team policy line, the four national-team wordings and the
