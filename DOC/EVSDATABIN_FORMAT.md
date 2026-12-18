@@ -462,9 +462,68 @@ that adds `0x19e0` for an index of 384 or more
 Taking over a retail record that seems never to play was set aside:
 records with timing `-1` (as the match interviews 201 to 207) are still
 queued by code paths no scan has found, so none of them is provably
-unused. Which condition kinds could tell the moment of each scene that
-has no date of its own (an injury, a national-team result, the
-Transfer List) isn't traced yet.
+unused.
+
+### The moments of the cut scenes
+
+The scenes with no date of their own hang on the **player flags**, 15
+bytes for each of the 25 squad slots at `EvsWork + 0x24` (32 bytes a
+slot). **Confirmed** from `SIMPRG.REL`: `SetPlayerFlag` (`0x12ce50`, by
+player; `0x12ce18` by slot) sets one, `0x12ce90` clears one and
+`0x12cec0` tests one.
+
+| Flag | Set at | Meaning |
+|---|---|---|
+| 0 | – | injured in training today (read by condition kind 53 and check types 18, 19) |
+| 1 | `0x163748` | injured in today's match (condition kind 54, check types 20, 21) |
+| 9 | `0x160b68` (`pwkSche_IsNationalConvene`) | called up to the national team |
+| 10 | `0x160d68` | back from a national break that had no final-stage match |
+| 13 | `0x160d3c` | back, and his nation won (`getChampionTeam` is his nation) |
+| 14 | `0x160d4c` | back from a final stage that his nation did not win |
+
+**The national team.** Check type 103 (`0x141ad0`) picks one called-up
+squad player at random (flag 9, not on loan) and queues record 346
+(`35404`, leaving for the national team) for him. Check type 104
+(`0x141d68`) always returns 0 itself: for each player it runs
+`0x141c68`, which queues a fixed record by flag: 10 gives 347 (`35902`,
+back from the tournament), 13 gives 375 (`35913`, won it) and 14 gives
+376 (`35914`, a poor result). That is why 375 and 376 have chance 0:
+the scan never picks them. Four cut lines are other wordings of these
+moments: `35406` (called up) of 346, and `35405`, `35901` and `35903`
+(back) of 347. The other two are outcomes the code doesn't tell apart:
+`35916` (through the qualifiers) would need a test for a qualifying
+round won, and `35920` (just missed the title) a test for the losing
+finalist, inside the flag 14 case. Neither test exists in the code, and
+flags 11 and 12 are never set.
+
+**Injuries.** Condition kinds 53 and 54 (`0x123170`, `0x1231d0`) count
+the squad players with flag 0 or flag 1 and pass when the count
+**equals** the argument. Kind 52 passes when either does, and kind 55
+when any player has flag 2. Check types 18 to 21 (`0x142408`) queue one
+notice per injured player, light or heavy. The notices for two or three
+players at once can't name them: variables 2093, 2096 and 2099 (the
+first player's name, recovery time and injury) read the current
+event's player (`0x249b60`, `0x249b6c`, `0x249b68`), but 2094, 2097
+and 2100 (the second player's) and 2095 (the third's name) go to stubs
+that return 0 (`0x16ddf8`, `0x16de20`, `0x16de48`, `0x16de00`). So the
+retail three-injury records 127 (training) and 130 (match), timing
+`-1`, were cut with them, and `35674` (two in a match) needs the same
+missing variables written before it can play.
+
+**The agent's return.** `35908` is the agent's greeting on a later
+visit; record 309 (`35907`, check type 95, handler 58) is his first.
+No condition kind reads another record's slot, so "he has been here
+before" would take an event flag: 309 setting one (`+0xd8`) and being
+barred by it (`+0x74`), and a new record requiring it (`+0x9c`). The
+flags run from 1 to 341 (`IsEventFlag` clamps below `0x156`). A scan
+of the tables' flag fields and of the constants passed to
+`IsEventFlag`, `0x1243c0` and `SetEventFlag` can't prove one free:
+flags reached through tables (as the salesman's 333 to 336 are) don't
+show in it.
+
+**Mail and the Transfer List.** `35657` ("an important mail has
+arrived") and `35640` ("a promising player has been put on the
+Transfer List") have no trigger traced yet.
 
 ## Shared condition block
 
@@ -578,11 +637,13 @@ column that holds data has a name.
 - Whether any of the 32 unreferenced dialogue categories is reached by an
   arithmetic category (base + offset), which the immediate/data search
   can't see.
-- Which condition kinds, or which handler (67 for the national team),
-  could pick the moments of the new scenes that have no date of their
-  own: the two injuries, the national-team results, the Transfer List
-  alert, the important mail and the agent's return
-  ([Dialogue categories](#dialogue-categories)).
+- For the cut scenes still to restore
+  ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
+  which event flag is free for the agent's return, what marks a mail
+  as important and when the Transfer List gains a promising player,
+  and how to tell a nation that won its qualifiers or lost a final.
+- What player flags 2 to 8 and 11 and 12 mean (2 is read by condition
+  kind 55; 11 and 12 are never set).
 - What PAL's records 352 and 353 are for, and why the Japanese disc holds
   them as inactive stubs (see the Japanese release note at the start of this file). The English
   dialogue says that a player is loaned out from today (352) or has

@@ -61,10 +61,11 @@ assumes they are being done.
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
-   plays 2 of the 13 cut scenes (2026-12-18); the other ten need
-   their moments traced: two injuries in a match, the national-team
-   words, the agent's return, the important mail and the Transfer List
-   alert ([the task](#the-lmaster-mod)).
+   plays 2 of the 13 cut scenes (2026-12-18). The rest need code:
+   the second injured player's variables (stubs in retail), a random
+   pick for the national-team wordings, a free event flag for the
+   agent's return, and the mail and Transfer List moments traced
+   ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
    finding its addresses in the Japanese build, so the Japanese
@@ -504,13 +505,16 @@ be added (Nexxus's choices, 2026-12-11).
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
 - [ ] **write** The rest of the cut scenes in `cut-scenes` (full and
       max, Nexxus's choice, 2026-12-18): new records after the two
-      built, each with a trigger and text in the five languages. Two
-      injuries in a match (`35674`; its siblings are records 127 to
-      130, which code queues), the six national-team words (the
-      handler 67 that picks records 347, 375 and 376), the agent's
-      return (`35908`, next to record 309), the important mail
-      (`35657`) and the Transfer List alert (`35640`). The team policy
-      line is a draft of a live notice and stays out
+      built, each with a trigger and text in the five languages. Traced
+      2026-12-18: two injuries in a match (`35674`) triggers on
+      condition kind 54 = 2, but the second player's variables are
+      stubs that need writing (which brings back the cut three-injury
+      records 127 and 130 too); the national-team wordings need a
+      random pick in `0x141c68` and check type 103, and the qualified
+      and runner-up lines a result test the game lacks; the agent's
+      return (`35908`) needs a free event flag; the important mail
+      (`35657`) and the Transfer List alert (`35640`) are untraced. The
+      team policy line is a draft of a live notice and stays out
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 

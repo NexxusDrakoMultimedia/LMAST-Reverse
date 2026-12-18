@@ -3668,12 +3668,23 @@ its seven copies in `PRELOAD/SIMFILE0`–`6.PAC`. With `salesman-coach`
 in the same build, that switch changes record 190 in this table rather
 than writing its own.
 
-Still to come: the two injuries in a match (`35674`), the national-team
-words (`35405`, `35406`, `35901`, `35903`, `35916`, `35920`, which need
-the handler that picks the live national-team scenes), the agent's
-return (`35908`), the important mail (`35657`) and the Transfer List
-alert (`35640`). Each needs its moment traced in the code first. The
-team policy line (`35649`) is left out: it is a draft of the live
+Still to come, each needing new code
+([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)):
+
+- The national-team words. `35406`, `35405`, `35901` and `35903` are
+  other wordings of the live departure and return lines, which code
+  queues as fixed records, so playing them needs a random pick between
+  record ids. `35916` (qualified) and `35920` (runner-up) need a test
+  the game doesn't have.
+- Two injuries in a match (`35674`). The trigger is data (condition
+  kind 54 with argument 2), but the variables for the second injured
+  player are stubs in the retail code. Writing them would also bring
+  back the cut three-injury notices, records 127 and 130.
+- The agent's return (`35908`), which needs an event flag proven free.
+- The important mail (`35657`) and the Transfer List alert (`35640`),
+  whose moments aren't traced yet.
+
+The team policy line (`35649`) is left out: it is a draft of the live
 fit-rate notice `35685`, the same second sentence with "team policy"
 for "fit rate".
 
