@@ -770,10 +770,12 @@ never built with `--skip-tutorial`, which skips the opening playoffs
 - [ ] The best players on the Transfer List (`--mod transfer-stars`,
       in the balance group, max only; on `LMAST-test-omnibus.iso`). For a club in the
       biggest band (club rank 26 or more, or world positions 1 to 83
-      with `world-standing`), free agents of rank 12 to 15, the stars
+      with `world-standing`), free agents of rank 12 to 14, the stars
       out of contract in the news, should show on the Transfer List and
       can be signed; note whether the list of 30 shows them often
-      enough. A small club should see only players up to rank 3 in its
+      enough. Expect few: a club releases one only once he is past his
+      peak, in July, and never a rank 15 player
+      ([`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#how-players-join-and-leave-the-pool)). A small club should see only players up to rank 3 in its
       first season and up to rank 2 once it is ranked near the bottom
       (the 0.9.0 tops left a small club's list much as in retail:
       Nexxus's report, 2026-12-15)
