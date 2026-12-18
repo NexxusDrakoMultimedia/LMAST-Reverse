@@ -270,6 +270,10 @@ attacking midfield, 40 wing and 41 forward), and three leanings, 42
 centre, 43 left and 44 right. They are skill abilities (table 2) and
 grow through experience like any other.
 
+The idea of training position familiarity is brunchwithbren's, and
+their questions about how a player learns a position led to tracing
+the growth below (2026-12-18) and to the match-table bug it found.
+
 **Confirmed: growth in 33–41 counts only for the line and side of the
 position the player is set to play.** Both growth paths zero the gain
 for an aptitude 33–41 unless `ability − 33` equals

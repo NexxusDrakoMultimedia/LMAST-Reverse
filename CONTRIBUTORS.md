@@ -38,6 +38,7 @@ git log --format="%(trailers:key=Co-Authored-By,valueonly)" | sort | uniq -c
 |---|---|
 | **TW** on the LMAST Discord | first decrypted `DATA.CVM` (with the help of ChatGPT), which opened up the game's data for this project. The original write-up is kept in [`LMAST_DATA_CVM_INFO.md`](DOC/LMAST_DATA_CVM_INFO.md) |
 | **Ohayoghurt** on the LMAST Discord | found, with this project's tools, why every Virtua Pro Football player imported into the game can play in goal: the import leaves two position slots at the goalkeeper's id (report on the Discord, 2026-11-01; [`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#the-record)); asked whether potential and the early growth types make a player grow faster, which led to tracing both (2026-12-04; [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities)); suggested why a pass is chased across the pitch, its receiver going for it though no longer the nearest, which the game code confirmed (2026-12-05; [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight)) |
+| **brunchwithbren** | the idea of training position familiarity, and the questions about how a player learns a position that led to tracing it and to the fix for full backs, centre backs and midfielders who learned nothing from matches (2026-12-18; [`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#position-familiarity-the-aptitudes), `--mod match-aptitudes`) |
 
 ## Art
 
