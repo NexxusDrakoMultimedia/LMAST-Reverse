@@ -432,6 +432,92 @@ decompiler output are inferred, like any decompile, and a finding taken
 from it is labelled so ([`MATCH_AI.md`](MATCH_AI.md) uses it for
 `0xf7e00`).
 
+### The executable and an overlay in one program
+
+The image above stops at a stub for each import, so a call into the
+executable shows a name but not the code behind it. The executable and
+an overlay can instead share one Ghidra program, as they share memory in
+the game: Ghidra's own ELF loader reads `SLES_541.51`, and the overlay
+is added as a memory block at its load address, linked the way the game
+links it. Its calls then land on the executable's functions, which the
+decompiler follows like any other.
+
+| Command | Writes |
+|---|---|
+| `sles_disasm.py <exe> ghidra <outdir>` | `<exe>.tsv`: every defined symbol of the `.sndata` table (`func` in `.text`, `label` elsewhere); the imports and link-time values such as `_stack_size` are left out |
+| `snr2.py ghidra <REL> <outdir> --sles <exe> --base <hex>` | `<name>.img` linked at `<hex>`, and `<name>.tsv` with absolute addresses. An import the executable exports points at its address there; only the others (the sibling overlays' names) get a stub |
+
+`--base c75000` is where `SIMPRG.REL` and `GAMEPRG.REL` were seen in
+PCSX2 (**empirical**, [`RAM_MAP.md`](RAM_MAP.md#still-unknown)). The
+other overlays' load addresses and the Japanese ones are not known, so
+for them the base is a convention: the code reads the same at any base
+that clears the executable (which ends at `0x5f95f4`, its `.bss`).
+
+The linking follows the game's linker (**confirmed** from the code):
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `0x15af4c` | (in the link routine `0x15ae98`) | the external relocations are linked first, then the local list (`0x15b018`) |
+| `0x15b090` | (in the link routine) | a HI16 adds its own half to the low half of the next LO16 in the list, skipping any HI16 in between, and adds the base |
+| `0x15a7d4` | (the patch helper `0x15a6f8`) | a HI16 stores `(value + 0x8000) >> 16`; a site holding a `break` is left alone |
+| `0x15b078`, `0x15b118`, `0x15b144` | (in the link routine) | a LO16 adds the base to its half, a J26 to its target, a W32 to its word |
+
+For every PAL overlay at `0xc75000` (**empirical**, `snr2.py ghidra
+--base`), every external and every local relocation links. The imports
+that point into the executable:
+
+| Overlay | Imports into the executable | Stubs (another overlay's names) |
+|---|---|---|
+| CEDITPRG | 442 of 653 | 211 |
+| DEBUGPRG | 97 of 97 | 0 |
+| GAMEPRG | 1,134 of 1,134 | 0 |
+| MOVIEPRG | 379 of 391 | 12 |
+| NETPRG | 4 of 4 | 0 |
+| SAVEPRG | 409 of 410 | 1 |
+| SIMPRG | 2,070 of 2,073 | 3 |
+| TESTPRG | 620 of 747 | 127 |
+| VSPRG | 342 of 368 | 26 |
+| YRSTPRG | 568 of 627 | 59 |
+
+The Japanese `GAMEPRG.REL` links all 1,128 of its imports into
+`SLPM_663.16`.
+
+`AddOverlay.java` adds the block (readable, writable and executable,
+like the heap block the game loads it into) and applies its names
+through `ApplySnr2.java`, which must sit in the same folder. Give both
+as pre-scripts, so the analysis covers the two together:
+
+```bash
+python SRC/sles_disasm.py ISO/SLES_541.51 ghidra out
+python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51 --base c75000
+analyzeHeadless <project dir> <project> -import ISO/SLES_541.51 \
+    -processor r5900:LE:32:default -scriptPath SRC/ghidra \
+    -preScript ApplySnr2.java out/SLES_541.51.tsv \
+    -preScript AddOverlay.java out/GAMEPRG.img 0xc75000 out/GAMEPRG.tsv
+```
+
+PAL `SLES_541.51` with `GAMEPRG.REL` (Claude's run, 2026-12-19, Ghidra
+12.2 with ghidra-emotionengine-reloaded 2.1.39, about four minutes of
+analysis):
+
+| | Count |
+|---|---|
+| Executable names applied | 12,614 functions and 2,436 labels, none skipped |
+| Overlay names applied | 5,080 methods and 413 labels, none skipped |
+| Functions in the executable after analysis | 14,169 (1,546 with Ghidra's default name, `FUN_`) |
+| Functions in the overlay after analysis | 11,489 (8,986 `FUN_`) |
+| Calls from the overlay | 34,130: 29,639 within it and 4,491 to 839 functions of the executable, every one named; none to an address with no function |
+
+That is one call and one function more than the stub image reached
+(4,490 calls to 838 imports), and a data import reads as the
+executable's own label (a call
+to `fcEuroPad_IsPress__11FC_EURO_PADiQ211FC_EURO_PAD4eKEY` passes
+`_11FC_EURO_PAD_eKEY_ANY`). Ghidra's ELF loader warns that the
+executable's `.DVP.overlay` sections (VU microcode) are not byte-mapped
+and leaves them out of the label pass; the EE code is unaffected. The
+calls the other way, the executable's 323 sites that call or reference
+overlay code (`sles_disasm.py relocs`), stay unlinked.
+
 ## Checking the claims
 
 ```bash

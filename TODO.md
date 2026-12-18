@@ -79,11 +79,6 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
-6. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
-   recovered names, so an overlay's calls into the executable resolve
-   to code, and settle `snr2.py`'s future from there (Nexxus, 2026-12-10:
-   Ghidra for future reverse engineering)
-   ([the task](#the-end-point)).
 
 ## The goals, and what each still needs
 
@@ -573,8 +568,8 @@ are menu and data problems; the match bugs come after them.
       clash read; the duty bytes have one writer, every role starts
       `PlayFollowBall` for duty 2 or 3 through one helper, and in every
       mode only the collector gets either when the receiver is on his
-      side. Left, read in Ghidra (`python SRC/snr2.py ghidra`,
-      [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)),
+      side. Left, read in Ghidra (`GAMEPRG.REL` beside the executable,
+      [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program)),
       not with `snr2.py dis`: who writes `+0x14` and what the other
       readers do with it; who starts the plays no role loads; the mode
       word's open tests (mode 3's angles, the kick-kind flag bits,
@@ -649,15 +644,17 @@ has no effect on the game, on both releases, and the editors work on the
 Japanese release as on PAL.
 
 - [ ] **read** Decide `snr2.py`'s future now that Ghidra reads the R5900
-      code (Nexxus, 2026-12-10: use Ghidra for future reverse
-      engineering, or deprecate or enhance `snr2.py`). It stays for now:
-      `gamever.py` and the regression checks use it. Candidates to
-      enhance: load `SLES_541.51` into Ghidra with its 12,600 names, so
-      the import stubs resolve to code and not only a name; name local
-      functions beyond the vtable methods; a wrapper that runs
-      `analyzeHeadless` for a function list. Deprecate `dis` only once
-      Ghidra covers what `gamever.py` needs
-      ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
+      code and holds the executable and an overlay in one program
+      (Nexxus, 2026-12-10: use Ghidra for future reverse engineering, or
+      deprecate or enhance `snr2.py`). It stays for now: `gamever.py`
+      and the regression checks use it, and `snr2.py ghidra` makes the
+      Ghidra images. Candidates left to enhance: name local functions
+      beyond the vtable methods; patch the executable's calls into an
+      overlay (`sles_disasm.py relocs`) to the overlay's exports, so
+      they resolve too; a wrapper that runs `analyzeHeadless` for a
+      function list. Deprecate `dis` only once Ghidra covers what
+      `gamever.py` needs
+      ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program))
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
       once. It cuts across the one-script-per-tool rule, so do it only if

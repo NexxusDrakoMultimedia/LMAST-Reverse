@@ -1009,6 +1009,15 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       code reads the same way. The two overlays' imports differ in
       eight PAL names and two Japanese ones
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra))
+- [x] The executable and an overlay in one Ghidra program (2026-12-19):
+      `sles_disasm.py ghidra` writes the executable's 15,050 names,
+      `snr2.py ghidra --base` links an overlay at its load address as
+      the game's linker does, and `AddOverlay.java` adds it beside
+      `SLES_541.51`. With `GAMEPRG.REL` at `0xc75000`, every one of the
+      overlay's 4,491 calls into the executable lands on a named
+      function, so the decompiler follows them into the executable's
+      code
+      ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program))
 - [x] `EDIT_PLAYER.TBB`'s last tables: 29 scales and sums the position
       aptitudes for one, two or three position cells, and 30 and 31
       choose the skills and the weakness the player editor's comment

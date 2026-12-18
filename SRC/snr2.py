@@ -17,6 +17,13 @@ Usage:
     python snr2.py classes <REL> [substr ...]            # C++ classes: vtable and methods
     python snr2.py callers <REL> <hex_addr> [namespace]  # each call, its constant $a1, the class making it
     python snr2.py ghidra <REL> <outdir> [--sles SLES]   # a Ghidra-ready image and name table
+    python snr2.py ghidra <REL> <outdir> --sles SLES --base <hex>  # linked at <hex>, beside SLES
+
+`ghidra --base` links the image at a load address (0xc75000 is where
+SIMPRG and GAMEPRG were seen in PCSX2) the way the game's linker does,
+with each import the executable exports pointing at its code there, so
+the overlay joins the executable's program in Ghidra (sles_disasm.py
+ghidra names the executable; SRC/ghidra/AddOverlay.java adds the block).
 
 --sles resolves imports to their address in SLES_541.51 through its
 export table (names match; hashes are the same 16-bit value). Imports that
@@ -483,7 +490,46 @@ def cmd_dis(m, addr, count, sles):
                                          ("  ; " + note) if note else ""))
 
 
-def cmd_ghidra(m, outdir, sles):
+def link_local(m, img, load):
+    """Add the load base to every local relocation site in img, as the
+    game's linker does (SLES_541.51 0x15b018, its patch helper 0x15a6f8):
+    a HI16 adds the low half of the next LO16 in the list (the loop at
+    0x15b090 skips any HI16 in between), adds the base and rounds
+    (+0x8000), a LO16, J26 or W32 adds the base to its own field, and a
+    site that holds a `break` is left alone. Sites are read from img as it
+    stands, in list order, as the loader reads memory (a LO16 comes after
+    its HI16 in the list, so it is still unpatched then). Returns the
+    sites patched."""
+    word = lambda o: struct.unpack_from("<I", img, o)[0]
+    nxt, lo = [None] * len(m.local), None
+    for k in range(len(m.local) - 1, -1, -1):     # the next LO16 after each entry
+        nxt[k] = lo
+        if m.local[k][1] == L_LO16:
+            lo = m.local[k][0]
+    patched = 0
+    for k, (off, t) in enumerate(m.local):
+        if off + 4 > len(img):
+            continue
+        w = word(off)
+        if t in (L_HI16, L_LO16) and w & 0xFC00003F == 0x0D:
+            continue                              # a break: the helper skips it
+        if t == L_HI16:
+            if nxt[k] is None:
+                continue                          # no LO16 follows it
+            v = ((w & 0xFFFF) << 16) + _sext16(word(nxt[k]) & 0xFFFF)
+            w = (w & 0xFFFF0000) | (((v + load + 0x8000) >> 16) & 0xFFFF)
+        elif t == L_LO16:
+            w = (w & 0xFFFF0000) | ((w + load) & 0xFFFF)
+        elif t == L_J26:
+            w = (w & 0xFC000000) | (((((w & 0x03FFFFFF) << 2) + load) >> 2) & 0x03FFFFFF)
+        else:                                     # W32
+            w = (w + load) & 0xFFFFFFFF
+        struct.pack_into("<I", img, off, w)
+        patched += 1
+    return patched
+
+
+def cmd_ghidra(m, outdir, sles, load=None):
     """Write a Ghidra-ready copy of the overlay: <name>.img and <name>.tsv.
 
     The image is the linked image (the file up to the external relocation
@@ -492,19 +538,35 @@ def cmd_ghidra(m, outdir, sles):
     symbol, so Ghidra shows a call as a call to the import's name. Local
     relocations need nothing: the image is linked at base 0. The .tsv
     lists the names to apply, one per line (kind, hex address, name,
-    note); SRC/ghidra/ApplySnr2.java reads it. See DOC/SNR2_FORMAT.md."""
+    note); SRC/ghidra/ApplySnr2.java reads it. See DOC/SNR2_FORMAT.md.
+
+    With `load` (--base) the image is linked at that address instead, to
+    sit beside SLES_541.51 in one Ghidra program: the local relocations
+    get the base, an import the executable exports (--sles) points at its
+    code there, and only the others get a stub. The .tsv then holds
+    absolute addresses; SRC/ghidra/AddOverlay.java adds the block."""
     import os
     end = m.h["ext_rel_off"]
     img = bytearray(m.data[:end])
+    at = load or 0
     base = (end + 0xFFFF) & ~0xFFFF              # stubs: 64 KiB aligned, so HI16 is exact
     img.extend(b"\0" * (base + 16 * len(m.syms) - end))
-    stub = lambda i: base + 16 * i
+    stub = lambda i: at + base + 16 * i
     for i in range(len(m.syms)):
-        struct.pack_into("<II", img, stub(i), 0x03E00008, 0)
+        struct.pack_into("<II", img, stub(i) - at, 0x03E00008, 0)
+    exp = sles_exports(sles) if sles else {}
+    if load is not None and not exp:
+        raise SystemExit("--base needs --sles: the imports point into the executable")
 
     def target(sym, add):
-        value = m.syms[sym][1]
-        return ((value if value else stub(sym)) + add) & 0xFFFFFFFF
+        name, value = m.syms[sym][0], m.syms[sym][1]
+        if value:
+            value += at
+        elif load is not None and name in exp:
+            value = exp[name]
+        else:
+            value = stub(sym)
+        return (value + add) & 0xFFFFFFFF
 
     patched = 0
     for site, typ, sym, add in m.ext:
@@ -523,48 +585,69 @@ def cmd_ghidra(m, outdir, sles):
             continue
         struct.pack_into("<I", img, site, w)
         patched += 1
+    # The game links the external relocations first, then the local ones.
+    local = link_local(m, img, load) if load is not None else 0
 
-    exp = sles_exports(sles) if sles else {}
     rows = []
     for i, (name, value, _h, kind) in enumerate(m.syms):
         if not name:
             continue
         if value == 0:
+            if load is not None and name in exp:
+                continue                          # the executable's own name covers it
             note = "SLES %#x" % exp[name] if name in exp else ""
             rows.append(("stub", stub(i), name, note))
         else:
-            rows.append(("label", value, name, ""))
+            rows.append(("label", value + at, name, ""))
     try:
         c = Classes(m)
     except (ValueError, struct.error, KeyError):   # an overlay with no calls to read
         c = None
     if c:
         for cls, ms in c.methods.items():
-            rows.append(("label", c.vtables[cls], cls + "::vtable", ""))
+            rows.append(("label", c.vtables[cls] + at, cls + "::vtable", ""))
             for k, f in enumerate(ms):
-                rows.append(("func", f, "%s::vfn%d" % (cls, k), "vtable slot %d" % k))
+                rows.append(("func", f + at, "%s::vfn%d" % (cls, k), "vtable slot %d" % k))
         for f, cls in c.typeinfo.items():
-            rows.append(("func", f, cls + "::__tf", "type-info function"))
+            rows.append(("func", f + at, cls + "::__tf", "type-info function"))
 
     stem = os.path.splitext(os.path.basename(m.path))[0]
     os.makedirs(outdir, exist_ok=True)
     with open(os.path.join(outdir, stem + ".img"), "wb") as f:
         f.write(img)
     with open(os.path.join(outdir, stem + ".tsv"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# %s: image %#x bytes, stubs at %#x\n" % (stem, end, base))
+        if load is None:
+            f.write("# %s: image %#x bytes, stubs at %#x\n" % (stem, end, base))
+        else:
+            f.write("# %s: linked at %#x, image %#x bytes, stubs at %#x\n"
+                    % (stem, at, end, at + base))
         for kind, addr, name, note in sorted(rows, key=lambda r: (r[1], r[0])):
             f.write("%s\t%#x\t%s\t%s\n" % (kind, addr, name, note))
-    print("%s: image %#x bytes + %d stubs at %#x, %d relocations applied, %d names"
-          % (stem, end, len(m.syms), base, patched, len(rows)))
-    print("import with: -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default")
+    if load is None:
+        print("%s: image %#x bytes + %d stubs at %#x, %d relocations applied, %d names"
+              % (stem, end, len(m.syms), base, patched, len(rows)))
+        print("import with: -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default")
+        return
+    imports = [s for s in m.syms if s[0] and s[1] == 0]
+    linked = sum(1 for s in imports if s[0] in exp)
+    print("%s: linked at %#x, image %#x bytes, %d external and %d local relocations applied"
+          % (stem, at, end, patched, local))
+    print("  %d imports: %d point into the executable, %d to stubs at %#x; %d names"
+          % (len(imports), linked, len(imports) - linked, at + base, len(rows)))
+    print("add to the executable's program with: -preScript AddOverlay.java %s.img %#x %s.tsv"
+          % (stem, at, stem))
 
 
 def main(argv):
     args = list(argv[1:])
-    sles = None
+    sles = load = None
     if "--sles" in args:
         k = args.index("--sles")
         sles = args[k + 1]
+        del args[k:k + 2]
+    if "--base" in args:
+        k = args.index("--base")
+        load = int(args[k + 1], 16)
         del args[k:k + 2]
     if len(args) < 2:
         print(__doc__)
@@ -587,7 +670,7 @@ def main(argv):
     elif cmd == "dis" and rest:
         cmd_dis(m, int(rest[0], 16), int(rest[1]) if len(rest) > 1 else 64, sles)
     elif cmd == "ghidra" and rest:
-        cmd_ghidra(m, rest[0], sles)
+        cmd_ghidra(m, rest[0], sles, load)
     else:
         print(__doc__)
         return 1

@@ -28,6 +28,7 @@ Usage:
     python sles_disasm.py <SLES_541.51> relocs [substring ...]   # sites patched to overlay imports
     python sles_disasm.py <SLES_541.51> fields [substring ...]   # the developers' field names
     python sles_disasm.py <SLES_541.51> callers <name | hex_addr> ...  # every call and reference
+    python sles_disasm.py <SLES_541.51> ghidra <outdir>              # the names for Ghidra (.tsv)
 
 `callers` lists, for a function in .text, every jal and j to it, every
 lui/addiu (or ori) pair that loads its address, every data word that
@@ -469,6 +470,44 @@ def cmd_callers(path, elf, syms, args):
                   % (calls, len(refs) - calls, len(over)))
 
 
+def cmd_ghidra(path, elf, outdir):
+    """Write <outdir>/<exe>.tsv: the executable's names for Ghidra, one
+    per line (kind, hex address, name, note), as SRC/ghidra/ApplySnr2.java
+    reads them. Every defined symbol of the .sndata table is a `func` in
+    .text and a `label` elsewhere; the imports (value 0, the overlays'
+    names) have no address in the executable and are left out, and so
+    are link-time values outside .text to .bss (_stack_size)."""
+    links = Links(elf)
+    if not links.symbols:
+        raise SystemExit("%s: no .sndata symbol table found" % path)
+    tx_lo, tx_size = elf.sections[".text"]
+    bss_lo, bss_size = elf.sections[".bss"]
+    rows, seen, outside = [], set(), 0
+    for name, value, kind in links.symbols[1:]:
+        if not name or not value or (name, value) in seen:
+            continue
+        if not tx_lo <= value < bss_lo + bss_size:
+            outside += 1                          # a link-time value such as _stack_size
+            continue
+        seen.add((name, value))
+        code = tx_lo <= value < tx_lo + tx_size and value % 4 == 0
+        rows.append(("func" if code else "label", value, name, ""))
+    stem = os.path.basename(path)
+    os.makedirs(outdir, exist_ok=True)
+    out = os.path.join(outdir, stem + ".tsv")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# %s: the .sndata symbol table's names\n" % stem)
+        for kind, addr, name, note in sorted(rows, key=lambda r: (r[1], r[0], r[2])):
+            f.write("%s\t%#x\t%s\t%s\n" % (kind, addr, name, note))
+    funcs = sum(1 for r in rows if r[0] == "func")
+    print("%s: %d names (%d functions in .text, %d labels); left out %d imports and "
+          "%d values outside the image"
+          % (stem, len(rows), funcs, len(rows) - funcs,
+             sum(1 for s in links.symbols[1:] if s[0] and not s[1]), outside))
+    print("import the ELF with Ghidra's own loader (-processor r5900:LE:32:default), "
+          "then -preScript ApplySnr2.java %s.tsv" % stem)
+
+
 def main(argv):
     if len(argv) < 3 or (argv[2] not in ("relocs", "fields") and len(argv) < 4):
         print(__doc__)
@@ -504,6 +543,8 @@ def main(argv):
                 a, off, name, size, what, "  x%d" % count if count else ""))
     elif cmd == "callers":
         cmd_callers(argv[1], elf, syms, args)
+    elif cmd == "ghidra":
+        cmd_ghidra(argv[1], elf, args[0])
     elif cmd == "relocs":
         links = Links(elf)
         if not links.symbols:

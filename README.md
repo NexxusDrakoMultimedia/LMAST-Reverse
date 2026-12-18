@@ -59,7 +59,7 @@ finished.
 | Path | Holds | In git |
 |---|---|---|
 | [`DOC/`](DOC) | the notes: one doc per file format, folder and system (the [index](#documentation-index)) | yes |
-| [`SRC/`](SRC) | the Python tools (the [tables](#tools)), and the CSV tables some of them read: `realnames.csv`, `realnames_phrases.csv`, `grounds.csv`, `kits.csv`, and `realnames_ja_draft.csv` (the Japanese real names `realnames.py apply` writes on the Japanese release; a draft, still to be checked by a reader of Japanese), `text_fixes.csv` and `editor_labels.csv` (the other languages' text of `retail-text` and `player-editor`, read by `patch_disc.py`), `owner_text.csv` (every message `owner-pronouns` rewrites so the game speaks of you as they/them, read by `patch_disc.py`), `teamstats.csv` (the draft text of the Team Stats page, [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)), `cutscenes.csv` (the text of the scenes `cut-scenes` restores, [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes)); the two flag SVGs `intro.py` and `docsite.py` draw; and `ghidra/ApplySnr2.java`, the Ghidra script that applies `snr2.py ghidra`'s names ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)) | yes |
+| [`SRC/`](SRC) | the Python tools (the [tables](#tools)), and the CSV tables some of them read: `realnames.csv`, `realnames_phrases.csv`, `grounds.csv`, `kits.csv`, and `realnames_ja_draft.csv` (the Japanese real names `realnames.py apply` writes on the Japanese release; a draft, still to be checked by a reader of Japanese), `text_fixes.csv` and `editor_labels.csv` (the other languages' text of `retail-text` and `player-editor`, read by `patch_disc.py`), `owner_text.csv` (every message `owner-pronouns` rewrites so the game speaks of you as they/them, read by `patch_disc.py`), `teamstats.csv` (the draft text of the Team Stats page, [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page)), `cutscenes.csv` (the text of the scenes `cut-scenes` restores, [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes)); the two flag SVGs `intro.py` and `docsite.py` draw; and the Ghidra scripts `ghidra/ApplySnr2.java`, which applies the names `snr2.py ghidra` and `sles_disasm.py ghidra` write, and `ghidra/AddOverlay.java`, which adds a linked overlay to the executable's program ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)) | yes |
 | [`PNACH/`](PNACH) | the PCSX2 widescreen patch ([`WIDESCREEN.md`](DOC/WIDESCREEN.md)) | yes |
 | top folder `.md` files and `LICENSE` | the guides: [`INSTALL.md`](INSTALL.md) for players, [`USAGE.md`](USAGE.md) for the editors, [`GOALS.md`](GOALS.md), [`TODO.md`](TODO.md), [`DONE.md`](DONE.md), [`TESTING.md`](TESTING.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CONTRIBUTORS.md`](CONTRIBUTORS.md), [`SPONSORS.md`](SPONSORS.md) (the Ko-fi supporters `credits.py` adds to the credits roll), [`COMMUNITY_LEGENDS.md`](COMMUNITY_LEGENDS.md) (the Discord members who become player-editor legends) and [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` points Claude Code at it) | yes |
 | `wrangler.jsonc` | the docs site's Cloudflare Workers settings: it uploads `site/`, which `docsite.py build site` writes | yes |
@@ -209,8 +209,8 @@ with, for example, `python SRC/tbb.py info DAT | grep '!!'`.
 
 | Tool | Reads | Does |
 |---|---|---|
-| [`sles_disasm.py`](SRC/sles_disasm.py) | `ISO/SLES_541.51` | recovers about 12,600 symbol names from the `.sndata` export table and disassembles with labels, naming the 323 sites that call or reference overlay code (`relocs`), lists every call and reference to a function, in the executable and the overlays, each named by the function it sits in, unnamed ones included (`callers`), and lists the developers' field table: the source names, ranges and offsets of about 170 structures' members (`fields`) |
-| [`snr2.py`](SRC/snr2.py) | `ISO/DLL/*.REL` | parses the SN Systems overlays: header, symbols, relocations, xrefs, annotated disassembly; C++ classes from their type information (`classes`) and which class makes each call to a function (`callers`); an image with its relocations applied and a name table for Ghidra (`ghidra`) |
+| [`sles_disasm.py`](SRC/sles_disasm.py) | `ISO/SLES_541.51` | recovers about 12,600 symbol names from the `.sndata` export table and disassembles with labels, naming the 323 sites that call or reference overlay code (`relocs`), lists every call and reference to a function, in the executable and the overlays, each named by the function it sits in, unnamed ones included (`callers`), and lists the developers' field table: the source names, ranges and offsets of about 170 structures' members (`fields`); writes the names as a table for Ghidra (`ghidra`) |
+| [`snr2.py`](SRC/snr2.py) | `ISO/DLL/*.REL` | parses the SN Systems overlays: header, symbols, relocations, xrefs, annotated disassembly; C++ classes from their type information (`classes`) and which class makes each call to a function (`callers`); an image with its relocations applied and a name table for Ghidra (`ghidra`), or one linked at its load address beside the executable (`ghidra --base`) |
 | [`gamever.py`](SRC/gamever.py) | `ISO/`, `ISO_JP/` | tells the builds apart and finds a PAL address or constant in another build's executable or overlay; `check` lists every address the tools use |
 
 ```bash
@@ -227,6 +227,10 @@ Capstone has no R5900 mode, so a few EE-only opcodes (`lq`/`sq`, MMI,
 VU0 macro mode) disassemble as unrelated MIPS instructions. For code that
 uses them, `snr2.py ghidra` prepares an overlay for Ghidra with the Emotion
 Engine extension ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra)).
+With `sles_disasm.py ghidra` and `snr2.py ghidra --base`, the executable
+and an overlay load into one Ghidra program, so the overlay's calls land
+on the executable's named code
+([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program)).
 
 ### Archives and tables
 

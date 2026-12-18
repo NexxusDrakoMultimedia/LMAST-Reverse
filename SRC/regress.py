@@ -433,6 +433,14 @@ def checks():
     # the files go to the ignored .cache/, the printed counts are the baseline.
     out.append(("snr2_ghidra_gameprg", ["snr2.py", "ghidra", "ISO/DLL/GAMEPRG.REL",
                                         ".cache/ghidra"], ["ISO/DLL/GAMEPRG.REL"]))
+    # The executable's names, and GAMEPRG linked at its load address beside it
+    # (DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program).
+    out.append(("sles_ghidra", ["sles_disasm.py", "ISO/SLES_541.51", "ghidra", ".cache/ghidra"],
+                ["ISO/SLES_541.51"]))
+    out.append(("snr2_ghidra_gameprg_linked", ["snr2.py", "ghidra", "ISO/DLL/GAMEPRG.REL",
+                                               ".cache/ghidra", "--sles", "ISO/SLES_541.51",
+                                               "--base", "c75000"],
+                ["ISO/DLL/GAMEPRG.REL", "ISO/SLES_541.51"]))
     return out + jp_checks(out)
 
 
