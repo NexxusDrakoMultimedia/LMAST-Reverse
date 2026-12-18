@@ -3760,8 +3760,10 @@ Still to come, each needing new code
   answer for qualifiers: each group has its own rank 0, so no team
   holds a rank alone. It needs the qualifying competition's
   standings read some other way.
-- The important mail (`35657`) and the Transfer List alert (`35640`),
-  whose moments aren't traced yet.
+- The important mail (`35657`) and the Transfer List alert (`35640`).
+  Each has a picture in the pack. The mail's is shown for every mail
+  a procedure sends, so `35657` may say again what the game already
+  shows; the listing picture's moment isn't traced.
 
 The team policy line (`35649`) is left out: it is a draft of the live
 fit-rate notice `35685`, the same second sentence with "team policy"

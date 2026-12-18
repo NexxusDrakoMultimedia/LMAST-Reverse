@@ -63,8 +63,8 @@ assumes they are being done.
 3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
    plays 5 of the 13 cut scenes and the two cut injury notices
    (2026-12-18). The rest need code: a qualifying result for the
-   national team's qualified line, and the mail and Transfer List
-   moments traced
+   national team's qualified line, a check of the important-mail
+   picture in the game, and the Transfer List moment traced
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
@@ -508,8 +508,9 @@ be added (Nexxus's choices, 2026-12-11).
       built, each with a trigger and text in the five languages. Traced
       2026-12-18: the national team's qualified line needs the
       qualifiers' standings, which `getChampionTeam` can't give;
-      the important mail
-      (`35657`) and the Transfer List alert (`35640`) are untraced. The
+      the important mail's picture (`GM_IMPORTANT_MAIL`) is live for
+      procedures' mail, so `35657` may be a spoken version of it; the
+      Transfer List alert (`35640`) and its picture are untraced. The
       team policy line and the four national-team wordings are other
       versions of live lines and stay out
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
