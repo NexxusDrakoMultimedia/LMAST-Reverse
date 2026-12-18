@@ -96,7 +96,6 @@ game, bug reports, translations or research. See
   in the doc that records the finding.
 
 Everyone in the tables of people above is also named in the credits
-roll of the LMASTER Mod, after the game's own credits; the Discord's
-LMASTers and the Ko-fi supporters are listed in
-[`SPONSORS.md`](SPONSORS.md) and named there too
+roll of the LMASTER Mod, after the game's own credits; Ko-fi supporters
+are listed in [`SPONSORS.md`](SPONSORS.md) and named there too
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits)).

@@ -18,10 +18,9 @@ The switch writes the repository's own credits after the retail ones, where
 the retail END was: two empty lines, "LMAST Reverse", then a heading for
 each section of CONTRIBUTORS.md whose table lists people (its first column
 headed Name or Contributor) with the first bold name of each row, then
-"LMASTER Special Thanks" with the LMAST/SFCC Discord, then "LMASTers"
-with the holders of the Discord's LMASTer role, then "Ko-fi Supporters";
-both lists are SPONSORS.md's, under its "## LMASTers" and
-"## Ko-fi supporters" headings (a line "- <name>" each). Then END. The retail credits are left as they are. A line may be
+"LMASTER Special Thanks" with the LMAST/SFCC Discord, then
+"Ko-fi Supporters" with the names listed in SPONSORS.md (a line "- <name>"
+each), then END. The retail credits are left as they are. A line may be
 at most 30 characters with its indent, the longest the retail roll has,
 and must be in the language's character set.
 
@@ -49,10 +48,6 @@ GAP = 2                         # empty lines between sections, as the retail ro
 PAL_LANGS, JP_LANGS = tuple(range(1, 7)), (0,)
 TITLE = "LMAST Reverse"
 SPONSORS_HEADING = "Ko-fi Supporters"
-SPONSORS_SECTION = "Ko-fi supporters"      # SPONSORS.md's section of them
-# The LMASTer role on the LMAST/SFCC Discord, Nexxus's token of appreciation
-# (2026-12-19): its holders follow the Discord under Special Thanks.
-LMASTERS_HEADING = LMASTERS_SECTION = "LMASTers"
 # The community, by Nexxus's wording (2026-12-08): CONTRIBUTORS.md lists it
 # as a bullet, and its full name there is longer than a line may be.
 SPECIAL_THANKS = ("LMASTER Special Thanks", ("LMAST/SFCC Discord",))
@@ -94,16 +89,10 @@ def contributor_sections(text):
     return out
 
 
-def section_names(text, section):
-    """The names SPONSORS.md lists under its `## <section>` heading (case ignored), one
-    `- <name>` line each, in its order."""
-    names, inside = [], False
-    for line in text.splitlines():
-        if line.startswith("## "):
-            inside = line[3:].strip().lower() == section.lower()
-        elif inside and line.startswith("- ") and line[2:].strip():
-            names.append(line[2:].strip())
-    return names
+def sponsor_names(text):
+    """The names SPONSORS.md lists, one `- <name>` line each, in its order."""
+    return [line[2:].strip() for line in text.splitlines()
+            if line.startswith("- ") and line[2:].strip()]
 
 
 def lines_of(contributors, sponsors):
@@ -113,10 +102,7 @@ def lines_of(contributors, sponsors):
         lines += [SPACE, section] + [INDENT + n for n in names]
     heading, names = SPECIAL_THANKS
     lines += [SPACE, heading] + [INDENT + n for n in names]
-    names = section_names(sponsors, LMASTERS_SECTION)
-    if names:
-        lines += [SPACE, LMASTERS_HEADING] + [INDENT + n for n in names]
-    names = section_names(sponsors, SPONSORS_SECTION)
+    names = sponsor_names(sponsors)
     if names:
         lines += [SPACE] * GAP + [SPONSORS_HEADING] + [INDENT + n for n in names]
     for line in lines:
