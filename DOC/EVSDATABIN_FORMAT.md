@@ -491,16 +491,65 @@ back from the tournament), 13 gives 375 (`35913`, won it) and 14 gives
 the scan never picks them. Four cut lines are other wordings of these
 moments: `35406` (called up) of 346, and `35405`, `35901` and `35903`
 (back) of 347. The other two are outcomes the code doesn't tell apart:
-`35916` (through the qualifiers) would need a test for a qualifying
-round won, and `35920` (just missed the title) a test for the losing
-finalist, inside the flag 14 case. Neither test exists in the code, and
-flags 11 and 12 are never set. **Confirmed**: the flag 13/14 choice
+`35916` (through the qualifiers) needs a test for a nation that went
+through, inside the flag 10 case ([below](#the-qualifiers)), and
+`35920` (just missed the title) a test for the losing finalist, inside
+the flag 14 case. Neither test exists in the code, and flags 11 and 12
+are never set. **Confirmed**: the flag 13/14 choice
 (`0x160d24`) reads only the first of the two teams `getChampionTeam`
 (`SLES_541.51 0x204020`) gives back: it ranks the entries with
 `getEntryTeamRankFromIndex` and returns the team of rank 0 and the
 team of rank 1, each only when one team alone holds that rank. The
 `cut-scenes` switch reads the second to play `35920`
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
+
+#### The qualifiers
+
+`35916` is a player back from the qualifiers, saying his nation came
+through and he hopes to be picked for the finals (the Japanese text;
+the English is `DUMMY`). The game already works out who went through,
+in its schedule data and in a news item, but no event asks.
+
+- **Who goes through (empirical, from the team-entry records,
+  [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md)).** Euro qualifying
+  (competition 44) is ten groups, UIDs 87 to 96, and a play-off,
+  UID 97. The finals' groups (UIDs 98 to 101) take rank 1 of each
+  qualifying group, ranks 1 to 5 of the play-off and the host
+  nation; the play-off takes rank 2 of each group. World qualifying
+  (46) has the same shape: groups 103 to 112, play-off 113.
+- **When qualifying is over (empirical, from the calendar and the
+  UIDs' game days).** The groups end in June of the qualifying season
+  (turn 89) and the play-off on turn 36 (November) of the next. Both
+  are release turns ([`PARAM_DIR.md`](PARAM_DIR.md#schedule_listtbb-the-national-team-calendar)).
+- **The order at turn end (confirmed).** The executable's
+  `FC_EURO_EVENT_CALLBACK::EventCallbackCommand_TurnEnd` calls, in
+  order, `EVS::ExecuteCompeFlag_TurnEnd` (`0x10c8f8`),
+  `EVS::jmEvent_DaihyouNews` (`0x10c918`), `jmNT_FreeCheck`
+  (`0x10c920`, the release, which sets flags 10, 13 and 14) and
+  `jmScheEuro_CheckUpDown_TurnEnd` (`0x10c928`); the timing 9 scan,
+  which plays record 347, comes after. So a competition that ends on
+  a release turn is already marked finished when the players come
+  back.
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `SIMPRG.REL 0x120650`, `0x120680`, `0x1206b0` | – | set, test and clear byte *k* of competition *c* in the array at `EvsWork + 0x28` (72 competitions × 8 bytes) |
+| `SIMPRG.REL 0x120858` | `EVS::ExecuteCompeFlag_TurnStart` | a competition whose open UID is loaded and opens today gets bytes 0 (just started) and 1 (running) |
+| `SIMPRG.REL 0x120908` | `EVS::ExecuteCompeFlag_TurnEnd` | a running competition whose close UID `AppScheCtrl::isCompetetionFinish` reports gets byte 1 cleared and bytes 2 (just finished) and 3 (finished) set |
+| `SIMPRG.REL 0x1206d8`, tables `0x1d82a0`, `0x1d82b0` | – | clears the bytes of a timing: byte 0 at timing 4, bytes 2 and 3 at timing 9, so a finish shows from its turn end to the next |
+| `SIMPRG.REL 0x15ec68` | `EVS::jmEvent_DaihyouNews` | for NEWS records 255 to 258 (table `0x23d868`), whose `+0xb0` is the competition (44 to 47), builds the news when byte 2 is set: 255 and 257 are the qualified items (`832:488`, `832:490`) |
+| `SIMPRG.REL 0x130390` | – | builds that news from the close UID's `AppScheCtrl::getEntryTeamResultList` (sort 1) and names its first team |
+| `SLES_541.51 0x20a5e0` | `ScheEuro_TeamEntry::NowRank_TeamEntryProc` | a `NOW_RANK` slot takes the team of entry *rank* − 1 of the same list, so "rank 1 of UID 90" is that list's first team |
+| `SIMPRG.REL 0x160a48` | – | the competition a call-up or release is for: by `pwkGen_Keika` mod 4, 44 or 46, or 45 or 47 on a finals match day |
+
+So a test for `35916`, run in `jmNT_FreeCheck`'s flag 10 case, would
+find the player's national team (`plMisc_Nati2NatiTeam` of `PlPinfo
++0x1ac`, as the code there already does), and pass for a play-off
+winner when the competition of the break has byte 2 set (its close
+UID is the play-off) and the team is among the play-off list's first
+five. A group winner needs its own test in June, when only its group
+UID has finished (`isCompetetionFinish` on that UID) and the team is
+first in that list. Neither part is built yet.
 
 **Injuries.** Condition kinds 53 and 54 (`0x123170`, `0x1231d0`) count
 the squad players with flag 0 or flag 1 and pass when the count
@@ -580,6 +629,21 @@ so `35657` would only say that moment again. No
 code in `SIMPRG.REL` names scene 324 as a constant, NEWS pictures are
 another id space (547 to 636, the table at `0x238de8`), and how the
 listing picture is reached, if at all, isn't traced.
+
+**Confirmed**: nothing in the game detects `35640`'s moment. The
+Transfer List (移籍リスト) is built on the fly from the free agents and
+the clubs' out-of-plan players
+([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
+Those sources change when `CComTransfer::YearStart` (`0x2295e8`) runs
+`CMakeDataBase::MakeDB` (`0x223038`, through step `0x2260f0` of the
+table at `0x390e00`), and whenever a player is released
+(`pwkDb_addFreePlayer` `0x235f08`, five callers). None of these raises
+an event. `pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) has no
+caller, but it fills the scouts' player candidates, not the Transfer
+List: its siblings for managers, coaches and scouts run at year start
+and month start (`0x111048`, `0x11119c` on). So restoring `35640`
+needs a new test, such as a promising player new to the list since
+the last check, and somewhere to keep what was last seen.
 
 ## Shared condition block
 
@@ -695,10 +759,8 @@ column that holds data has a name.
   can't see.
 - For the cut scenes still to restore
   ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
-  what reaches `EV_PICT_GOOD_LISTING`, and when the Transfer List
-  gains a
-  promising player,
-  and how to tell a nation that won its qualifiers.
+  what reaches `EV_PICT_GOOD_LISTING`, and what should count as a
+  promising player joining the Transfer List.
 - Which turns run an Event module of timing 4, and so clear group 4.
   If every turn start did, the salesman's follow-ups (timing 4) would
   lose their flags (331 to 335, group 4) before the week's matches
