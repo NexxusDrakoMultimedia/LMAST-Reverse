@@ -70,7 +70,7 @@ card for them.
 | `LMAST-test-omnibus.iso` | LMASTER max with the stream edition's `nexxus-streams` group and the combination candidates | every PAL check that needs a switch |
 | `LMAST-test-classic.iso` | LMASTER classic | the saves that must load on the retail disc, and the lite switches that max's `fresh-clubs` would hide |
 | `LMAST-test-launcher.iso` | the retail disc with `--mod launcher` only | the developer launcher's entries |
-| `LMAST-test-omnibus-jp.iso` | LMASTER max on the Japanese release | every Japanese check that needs a switch |
+| `LMAST-test-omnibus-jp3.iso` | LMASTER max on the Japanese release | every Japanese check that needs a switch |
 
 All but the launcher disc are built with `--test-build` (the title
 banner reads TEST BUILD) and `--eras-offset 2` (two thirds of the
@@ -85,7 +85,7 @@ its own, still names its own build.
 python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-omnibus.iso --mod lmaster-max-nexxus,combination-candidates --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
 python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-classic.iso --mod lmaster-classic --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
 python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-launcher.iso --mod launcher
-python SRC/patch_disc.py patch "<the Japanese image>" LMAST-test-omnibus-jp.iso --mod lmaster-max --copies --dat DAT_JP --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
+python SRC/patch_disc.py patch "<the Japanese image>" LMAST-test-omnibus-jp3.iso --mod lmaster-max --copies --dat DAT_JP --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
 ```
 
 The Japanese build finds Noto Sans JP for `modern-font` in the
@@ -471,7 +471,7 @@ results go into
       opening playoffs (every switch works on the Japanese release since
       2026-12-11; a third-tier disc boots, starts a career and saves and
       loads, Nexxus's reports 2026-11-12). On
-      `LMAST-test-omnibus-jp.iso`, start a career,
+      `LMAST-test-omnibus-jp3.iso`, start a career,
       play through the playoffs into the first season and a few turns
       of it, save and load. Report anything that freezes, garbles or
       looks wrong, with a save state if you can
@@ -481,7 +481,7 @@ results go into
       career and reaches the tutorial's playoffs with the same teams as
       on the PAL release, the German 2nd division starts with 18 clubs without
       Siegen or Offenbach (a screenshot), and a save loads. Still to
-      check: on `LMAST-test-omnibus-jp.iso`, start a new career (a max
+      check: on `LMAST-test-omnibus-jp3.iso`, start a new career (a max
       build's saves go to `BISLPM-66316-M`), and see
       that a season's end moves one club each way as on the PAL release,
       and that the third tier itself stays hidden
@@ -501,7 +501,7 @@ results go into
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release))
 - [ ] A Japanese disc with `--mod club-kits,club-eras` (ported 2026-11-21,
       built and read back byte for byte, not seen in the game): on
-      `LMAST-test-omnibus-jp.iso`, start a career, see
+      `LMAST-test-omnibus-jp3.iso`, start a career, see
       that a computer club's manager differs from the retail one (a new
       name and tactics in its squad screen or the match, as on PAL), and in a match look at a
       computer club's kit: a sponsor and a supplier logo on the shirt (as on
@@ -513,7 +513,7 @@ results go into
       [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] *Short.* A Japanese disc with `--mod title-banner` (ported
       2026-11-21; the pack read back from a built disc equals the generated
-      one, not seen in the game): on `LMAST-test-omnibus-jp.iso`, start
+      one, not seen in the game): on `LMAST-test-omnibus-jp3.iso`, start
       the game and look at the title screen: "LMASTER MOD" over "TEST
       BUILD" in a navy and gold box in the sky at the top left, readable, with the
       logo, the menu and the stadium as before. Say whether the box moves or
@@ -531,13 +531,13 @@ results go into
       ([`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#writing))
 - [ ] *Short.* A Japanese disc with `--mod realism` (ported 2026-11-21; 12
       files read back equal to `texmap.py apply`'s, not seen in the game):
-      on `LMAST-test-omnibus-jp.iso`, start a career, and look at the club crests
+      on `LMAST-test-omnibus-jp3.iso`, start a career, and look at the club crests
       (the club ranking, the squad screen), the match pictures and a
       stadium's facilities screen: they should be Realism's, with no
       half-transparent logos or garbling
       ([`TEXMAP.md`](DOC/TEXMAP.md#the-japanese-release))
 - [ ] *Short.* A Japanese disc with `--mod real-names` (on
-      `LMAST-test-omnibus-jp.iso`): start
+      `LMAST-test-omnibus-jp3.iso`): start
       a career, and look at the club names in the league table, the
       schedule and the player's own club field, a stadium name and the
       competitions' names: the katakana names should show and fit, with
@@ -546,7 +546,7 @@ results go into
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] *Short.* A Japanese disc with `--mod nexxus-sponsors` and
       `--test-build` (ported 2026-12-11; built and read back, not seen in
-      the game): on `LMAST-test-omnibus-jp.iso`, start a new career, and
+      the game): on `LMAST-test-omnibus-jp3.iso`, start a new career, and
       open the Sponsor screen over a few turns: Nexxus Drako Gaming, a
       small company, should be among a new club's offers now and then,
       with its logo and its name in Latin letters. Signed as main
@@ -580,7 +580,7 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
       2026-12-11; built and read back, not seen in the game): on
-      `LMAST-test-omnibus-jp.iso`, look at the title menu, a few menus of a career and a match: the
+      `LMAST-test-omnibus-jp3.iso`, look at the title menu, a few menus of a career and a match: the
       kana and kanji in the new, thinner face, the half-width letters
       and numbers in Roboto Condensed, nothing cut off at a cell's edge
       and no stray dots beside the letters. Note any sign that looks
@@ -1002,7 +1002,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       changed line runs past its box
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
 - [ ] The Japanese rival calls you さん (`--mod owner-pronouns`, on
-      `LMAST-test-omnibus-jp.iso`). Play until the rival's first letter arrives in
+      `LMAST-test-omnibus-jp3.iso`). Play until the rival's first letter arrives in
       your mail (he writes after a winning run or a big signing) and
       say whether it opens 「やあ<your name>さん。」 instead of くん
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
@@ -1015,7 +1015,7 @@ digits in Roboto Condensed and shows a player's main position in detail
 on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
 [`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
-`LMAST-test-omnibus.iso` and the Japanese one `LMAST-test-omnibus-jp.iso`
+`LMAST-test-omnibus.iso` and the Japanese one `LMAST-test-omnibus-jp3.iso`
 ([the test discs](#the-test-discs)). Its save check passed with
 classic's (Nexxus's report, 2026-12-14,
 [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
@@ -1023,7 +1023,7 @@ classic's (Nexxus's report, 2026-12-14,
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
       as TQ.
-- [ ] *Short.* On `LMAST-test-omnibus-jp.iso`, look at the
+- [ ] *Short.* On `LMAST-test-omnibus-jp3.iso`, look at the
       detail page and a squad list: SB, OM and CAP in the new letters,
       and the detailed badges as in the first check.
 

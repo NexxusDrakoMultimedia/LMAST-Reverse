@@ -1016,7 +1016,9 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       `SLES_541.51`. With `GAMEPRG.REL` at `0xc75000`, every one of the
       overlay's 4,491 calls into the executable lands on a named
       function, so the decompiler follows them into the executable's
-      code
+      code. `snr2.py` stays as the overlay parser and the images'
+      exporter, and only its `dis` is to be retired later (Nexxus's
+      choice, 2026-12-19)
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program))
 - [x] `EDIT_PLAYER.TBB`'s last tables: 29 scales and sums the position
       aptitudes for one, two or three position cells, and 30 and 31

@@ -67,10 +67,12 @@ assumes they are being done.
    the identical disc for challenge runs and speedrun categories
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: which stars become free agents**: whether a
-   club ever releases a player of rank 12 to 15 into the pool, and
-   whether the Transfer List's places and stride then show him.
-   `transfer-stars` only helps if they do
-   ([the task](#the-lmaster-mod)).
+   club ever releases a player of rank 12 to 15 into the pool.
+   Retail's Transfer List never shows those ranks (the band is
+   confirmed in
+   [`PLRESOURCESIM_FORMAT.md`](DOC/PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows));
+   `transfer-stars` raises the band, so it only helps if such players
+   reach the pool ([the task](#the-lmaster-mod)).
 5. **The LMASTER Mod: the Japanese release in the game**: every
    switch of LMASTER max now builds on the Japanese release or has
    nothing to change there, but 13 of its checks (9 of them short)
@@ -79,6 +81,14 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
+6. **The PAL test disc** (Nexxus's choice, 2026-12-19):
+   `LMAST-test-omnibus.iso` (2026-12-14) is older than
+   `match-aptitudes`, `cut-scenes` and the new `transfer-stars` tops
+   (all 2026-12-18), whose checks now need
+   `LMAST-test-max1218.iso`. Rebuild the omnibus disc with its command
+   in [`TESTING.md`](TESTING.md#the-test-discs), so every open PAL
+   check runs on one current disc, and take the "built from
+   2026-12-18 on" notes off the checks it then covers.
 
 ## The goals, and what each still needs
 
@@ -412,7 +422,7 @@ be added (Nexxus's choices, 2026-12-11).
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
       checked by emulation, on both releases. Left: everything in the
-      game, on `LMAST-test-omnibus.iso` and `LMAST-test-omnibus-jp.iso`
+      game, on `LMAST-test-omnibus.iso` and `LMAST-test-omnibus-jp3.iso`
       ([`TESTING.md`](TESTING.md#newer-switches),
       [`TESTING.md`](TESTING.md#the-japanese-release),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
@@ -643,17 +653,15 @@ and the Japanese release is extracted and read by the same tools through
 has no effect on the game, on both releases, and the editors work on the
 Japanese release as on PAL.
 
-- [ ] **read** Decide `snr2.py`'s future now that Ghidra reads the R5900
-      code and holds the executable and an overlay in one program
-      (Nexxus, 2026-12-10: use Ghidra for future reverse engineering, or
-      deprecate or enhance `snr2.py`). It stays for now: `gamever.py`
-      and the regression checks use it, and `snr2.py ghidra` makes the
-      Ghidra images. Candidates left to enhance: name local functions
-      beyond the vtable methods; patch the executable's calls into an
-      overlay (`sles_disasm.py relocs`) to the overlay's exports, so
-      they resolve too; a wrapper that runs `analyzeHeadless` for a
-      function list. Deprecate `dis` only once Ghidra covers what
-      `gamever.py` needs
+- [ ] **read** Retire `snr2.py dis` once Ghidra covers what
+      `gamever.py` needs from it. `snr2.py` itself stays, as the
+      overlay parser `gamever.py` and the regression checks use and as
+      the exporter of the Ghidra images, and `dis` stays until then
+      (Nexxus's choice, 2026-12-19). Candidates to add to the Ghidra
+      side: name local functions beyond the vtable methods; patch the
+      executable's calls into an overlay (`sles_disasm.py relocs`) to
+      the overlay's exports, so they resolve too; a wrapper that runs
+      `analyzeHeadless` for a function list
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program))
 - [ ] **write** A shared library of the parsers both games use (`pac`,
       `tbb`, `svr`) for LMAST-Reverse and VPF-Reverse, so a fix lands
