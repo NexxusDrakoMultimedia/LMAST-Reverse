@@ -3696,12 +3696,13 @@ Japanese release ([`TESTING.md`](../TESTING.md#the-japanese-release)).
 `--mod cut-scenes` (group `cut-scenes`, title "Restored scenes",
 LMASTER full and max; built 2026-12-18, Nexxus's choice of full and up
 for the whole set; `plan_cut_scenes` in `patch_disc.py`, the text in
-`SRC/cutscenes.csv`; PAL release) plays dialogue scenes that were cut
-before both releases. Their text was left in `MES.PAC` with no event to
+`SRC/cutscenes.csv`; both releases) plays dialogue scenes that were
+cut before both releases. Their text was left in `MES.PAC` with no event to
 play it ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#dialogue-categories)).
 Each scene gets a new EVENT record after the retail 382, a trigger, and
-text in the five European languages. The Japanese text stays as it
-was written.
+text in the five European languages. On the Japanese release the
+game's own Japanese text plays, with three lines new or completed
+(the Japanese release, at the end of this section).
 
 | Record | Scene | When | Speaker |
 |---|---|---|---|
@@ -3873,6 +3874,38 @@ that loads `0x10000` bytes, record 387 and its 15 texts (50 in all);
 the regression checks of `patch_disc` and `nexxussponsors` (whose
 segment end follows) pass. Not yet seen in the game
 ([`TESTING.md`](../TESTING.md#newer-switches)).
+
+**The Japanese release** (2026-12-19). Every limit, hook and table is
+the same code at another offset there, which `gamever.py` finds: the
+four record limits at `SIMPRG.REL 0x12c384`, `0x12c3dc`, `0x12c740`
+and `0x12cab8`, the slot map's hook at `0x12cac4`, `CheckCondition`'s
+at `0x12b978`, `GetGlobalVarIndex` at `0x170070` and flag 280's row
+at `0x1d66d0`. The routines are PAL's, calling the Japanese
+executable's functions (`CaveBuild.addr`). One place differs: that
+build runs check type 104's per-player test as a loop over the squad
+(`0x13fdb0`), with record 376's request kept in `$s2`. Its flag-14
+record is two words, `move $s0, $zero; movn $s0, $s2, $v0` at
+`0x13fe18`, which become the call to `CUT_NT_PICK` and a `nop`. Its
+flag-10 `b` at `0x13fde8` becomes the call to `CUT_NT_QUAL`, which
+returns to the loop's shared `beql $s0, $zero` at `0x13fe20`.
+`cut_layout` finds both by their words, and refuses a build where the
+flag-10 branch doesn't jump to just past the flag-14 record.
+
+The Japanese text is the game's own but for three lines and a typo,
+in the `jp` column of `SRC/cutscenes.csv`. `35658` is new: the cut
+text announced an off-season, so it says June is the season's last
+month, as the European lines do. `35666` and `35674` gain the
+speaker's name and face tags, which the cut text left out and the
+live notices have. `35916`'s first two variants read 本大会 ("the
+finals") for 本体会, as its third does. The new Japanese is Claude's
+and not checked by a reader. Checked by building (2026-12-19): a
+Japanese `cut-scenes` disc changes the 17 words of `SIMPRG.REL` named
+here; its routines call the 14 Japanese functions they need and read
+the player flags at `EvsWork + 0x24` (`0x5ec824`); it holds 388
+event records and the five changed texts, with the European slots
+untouched. A PAL build gives the same routines, hooks and texts as
+before. Not yet seen in the game
+([`TESTING.md`](../TESTING.md#the-japanese-release)).
 
 ## Combination candidates
 

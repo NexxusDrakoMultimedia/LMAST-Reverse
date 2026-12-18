@@ -555,7 +555,7 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] *Short.* Team Stats on the Japanese release (`--mod team-stats`,
       ported 2026-12-19; built and read back, not seen in the game): on
-      `LMAST-test-omnibus-jp2.iso` (the Japanese omnibus disc rebuilt
+      `LMAST-test-omnibus-jp3.iso` (the Japanese omnibus disc rebuilt
       with it), start or load a career and open the Information menu.
       A fifth heading, チームスタッツ, after トロフィー, should open a
       page with six headings and a number under each: club status,
@@ -565,6 +565,19 @@ results go into
       the page should go back to the menu. You needn't read the text:
       it is Claude's and unchecked
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
+- [ ] *Long.* The restored scenes on the Japanese release
+      (`--mod cut-scenes`, ported 2026-12-19; built and read back, not
+      seen in the game): on `LMAST-test-omnibus-jp3.iso`, start a
+      career. On the first turn of October of your first season the
+      secretary should show you round the Facilities Dept. (施設管理部),
+      and on the first turn of May she should say June is the season's
+      last month, each with her face and name. When two or three of
+      your players are hurt in one match, one notice should name them
+      all. The rest is as in the PAL check of the restored scenes (the
+      agent's return, the national team's lines). Look for a scene
+      with no face or name, text cut off, or a turn that hangs. You
+      needn't read the text: three lines are Claude's and unchecked
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
       2026-12-11; built and read back, not seen in the game): on
       `LMAST-test-omnibus-jp.iso`, look at the title menu, a few menus of a career and a match: the

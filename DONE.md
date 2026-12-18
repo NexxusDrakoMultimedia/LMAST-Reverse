@@ -920,7 +920,11 @@ You can build the mod in three editions from named switches
       team policy line, four national-team wordings, the important
       mail, and the Transfer List alert, which the live MAIL 365
       already gives) and stay out. Room for more code was checked for
-      a second segment at `0xd0000`. Built and read back
+      a second segment at `0xd0000`. Since 2026-12-19 it builds on
+      the Japanese release too: the same hooks found through
+      `gamever.py`, the national team's two in that build's loop found
+      by their words, and three Japanese lines new or completed.
+      Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 

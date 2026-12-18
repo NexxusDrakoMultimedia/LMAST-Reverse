@@ -66,17 +66,12 @@ assumes they are being done.
    drawing on the existing writers, with one seed string that rebuilds
    the identical disc for challenge runs and speedrun categories
    ([the task](#the-lmaster-mod)).
-4. **The LMASTER Mod: the restored scenes on the Japanese release**:
-   `cut-scenes` is complete on the PAL release (2026-12-19) and leaves
-   the Japanese disc alone. Its hooks and calls found through
-   `gamever.py`, and Japanese texts for the new lines, give the
-   Japanese editions the same scenes ([the task](#the-lmaster-mod)).
-5. **The LMASTER Mod: which stars become free agents**: whether a
+4. **The LMASTER Mod: which stars become free agents**: whether a
    club ever releases a player of rank 12 to 15 into the pool, and
    whether the Transfer List's places and stride then show him.
    `transfer-stars` only helps if they do
    ([the task](#the-lmaster-mod)).
-6. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
+5. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
    recovered names, so an overlay's calls into the executable resolve
    to code, and settle `snr2.py`'s future from there (Nexxus, 2026-12-10:
    Ghidra for future reverse engineering)
@@ -428,15 +423,6 @@ be added (Nexxus's choices, 2026-12-11).
       left the scouts' finds, a star's signing and the Transfer List
       over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
-- [ ] **write** The restored scenes on the Japanese release: the
-      record limits, the slot map and `CheckCondition` hooks, the
-      injury, runner-up and qualified-line hooks and the executable
-      calls they make, found through `gamever.py`, and Japanese texts
-      for the new lines (the cut Japanese text where it exists), so
-      `--mod cut-scenes` builds a Japanese disc. Today it leaves that
-      disc alone
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
-      [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md))
 - [ ] **understand** Each player's hidden numbers, such as home and
       overseas popularity, in Your Player Info (Nexxus's choice,
       2026-12-15): what the two values
