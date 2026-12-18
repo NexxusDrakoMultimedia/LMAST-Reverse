@@ -765,7 +765,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       his injury and time out, in place of one notice each; three hurt
       in one training session should bring one notice after training.
       One injured player, or four and more, should get the usual
-      notices. After a career saved on this disc loads on the retail
+      notices. A player agent's first visit should open with his
+      introduction as before; from his second visit on he should
+      greet you as someone he has met. After a career saved on this
+      disc loads on the retail
       disc, it should play on as usual
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the

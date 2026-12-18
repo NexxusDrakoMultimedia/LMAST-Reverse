@@ -908,7 +908,8 @@ You can build the mod in three editions from named switches
       for the second and third injured player, stubs in retail,
       written in the code segment, which brings back the cut
       three-injury records 127 and 130 and a new one for two hurt in
-      a match. Built and read back
+      a match. Then the agent's return, on event flag 280, the first
+      shown free, in a group no module clears. Built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes),
       [`EVSDATABIN_FORMAT.md`](DOC/EVSDATABIN_FORMAT.md#dialogue-categories))
 

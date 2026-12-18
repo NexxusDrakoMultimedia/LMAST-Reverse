@@ -5455,13 +5455,31 @@ CUT_SCENES = (
     (35674, 130, {0x68: 4, 0x90: 2}),
     # two players hurt in today's match: record 130's copy (the manager, check type 0,
     # condition kind 54) for exactly 2, at the turn start as the single notices 128/129
+    (35908, 309, {0x74: 0, 0xD8: 0, 0x9C: 280}),
+    # the agent's later visits: record 309's copy (check type 95, handler 58) that needs
+    # flag 280 (CUT_AGENT_FLAG), which 309 sets on its first visit
 )
+# The records each new one copies, with the handler type the retail one has
+CUT_BASES = {CUT_BASE: 6, 130: 6, 309: 58}
+# The agent's first visit (record 309) sets event flag 280 when its scene runs
+# (EVS::CEvsManager::exec 0x12ad38 builds the job, 0x12d758 sets +0xd8), after the
+# scan that queued it, and is barred by it (+0x74); the copy needs it (+0x9c). No
+# record, flag table or constant argument of the PAL code names flag 280 (it sits in
+# 267-288, which nothing names). An event flag is cleared when an event module of
+# the timing its row of 0x1d82e0 holds ends (0x12a348, from the module's destructor
+# 0x6b94; flag 280's row holds 4, the turn start), so the row takes 0x7fff, a timing
+# no module has (the tables' timings run 0-21 and the factories' to 24), and the
+# flag stays set. It is saved with the others (block 0 + 0x49b0).
+CUT_AGENT_FLAG = 280
+CUT_FLAG_GROUPS = 0x1D82E0                 # SIMPRG.REL: each flag's clearing timing, 342 words
+CUT_AGENT_GROUP = (4, 0x7FFF)              # flag 280's row: retail, the switch's
 # Retail records cut with them: the notices of three injured players, which the
 # retail disc never plays (timing -1) since their variables for the second and
 # third player were stubs. (record, message, {offset: (retail value, new value)})
 CUT_RETAIL_EDITS = (
     (127, 35670, {0x68: (-1, 21)}),        # three hurt in training: at timing 21, as 125/126
     (130, 35673, {0x68: (-1, 4)}),         # three hurt in a match: at the turn start, as 128/129
+    (309, 35907, {0x74: (0, 280), 0xD8: (0, 280)}),   # the agent's first visit, once
 )
 CUT_COUNT = CUT_RETAIL + len(CUT_SCENES)
 CUT_CAVE = 0xE0000 + 0xC3E0                # CAVE + 0xc3e0: 8 words, after the training plan's table
@@ -5606,12 +5624,12 @@ def cut_scene_table(data):
             EVENT_FILE, len(data), CUT_RETAIL))
     if have == CUT_COUNT:
         return data
-    for index in {b for _, b, _ in CUT_SCENES}:
+    for index, handler in CUT_BASES.items():
         rec = data[index * EVENT_SIZE:(index + 1) * EVENT_SIZE]
-        if struct.unpack_from("<2I", rec, 0) != (index, 0) or \
-                struct.unpack_from("<I", rec, 8)[0] != 6:
-            raise ValueError("cut-scenes: %s's record %d isn't the retail notice (handler 6)"
-                             % (EVENT_FILE, index))
+        if struct.unpack_from("<I", rec, 0)[0] != index or \
+                struct.unpack_from("<I", rec, 8)[0] != handler:
+            raise ValueError("cut-scenes: %s's record %d isn't the retail one (handler %d)"
+                             % (EVENT_FILE, index, handler))
     out = bytearray(data)
     for index, cat, fields in CUT_RETAIL_EDITS:
         at = index * EVENT_SIZE
@@ -5683,6 +5701,10 @@ def plan_cut_scenes(f, img, adopted=()):
             "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
     ws += [(NEGO_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (NEGO_FILE, off, what))
            for off, old, new, what in cut_injury_hook_words()]
+    at = CUT_FLAG_GROUPS + 4 * CUT_AGENT_FLAG
+    ws.append((NEGO_FILE, at, struct.pack("<i", CUT_AGENT_GROUP[0]),
+               struct.pack("<i", CUT_AGENT_GROUP[1]),
+               "%s 0x%x (event flag %d's clearing timing)" % (NEGO_FILE, at, CUT_AGENT_FLAG)))
     if cave_load != CAVE_SIZE:
         raise ValueError("cut-scenes needs the whole code segment loaded (cave_load "
                          "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))

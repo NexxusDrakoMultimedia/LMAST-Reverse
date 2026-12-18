@@ -524,13 +524,38 @@ table at `0x1d8858`), so both still hold when their notices play.
 **The agent's return.** `35908` is the agent's greeting on a later
 visit; record 309 (`35907`, check type 95, handler 58) is his first.
 No condition kind reads another record's slot, so "he has been here
-before" would take an event flag: 309 setting one (`+0xd8`) and being
-barred by it (`+0x74`), and a new record requiring it (`+0x9c`). The
-flags run from 1 to 341 (`IsEventFlag` clamps below `0x156`). A scan
-of the tables' flag fields and of the constants passed to
-`IsEventFlag`, `0x1243c0` and `SetEventFlag` can't prove one free:
-flags reached through tables (as the salesman's 333 to 336 are) don't
-show in it.
+before" takes an event flag: 309 setting one (`+0xd8`) and being
+barred by it (`+0x74`), and a copy requiring it (`+0x9c`), as the
+`cut-scenes` switch does with flag 280
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)). Check type 95
+(`0x140e60`) builds its request from the record's own index, and the
+flag is set when `EVS::CEvsManager::exec` (`0x12ad38`) builds the
+scene's job (the EVENT factory `0x12d758`), after the scan.
+
+**Which flags are named (empirical, PAL).** 280 of the 341 flags are
+named somewhere. Counted: the flag fields of every EVENT, NEWS and
+MAIL record (EVENT `+0x74`, `+0x9c`, `+0xa0`, `+0xd8`; NEWS `+0x80`,
+`+0xa8`; MAIL `+0x58`), every constant passed to `IsEventFlag`,
+`0x1243c0`, `SetEventFlag` and `0x124448`, the facilities' mirror
+(`Inst_SetEventFlag` `0x1565a0`, 2 to 113), the PR events' flags
+(114 to 209, set from the cases of the jump table at `0x241620`), the
+salesman's tables (`0x1d8c98`, `0x1d8cc8`: 331 to 335) and the three
+tables `0x15edd8` reads (`0x1d9d10`, `0x1d9d38`, `0x1d9d48`: 232 to
+240). Those are all 25 calls whose flag isn't a constant, and only
+`SIMPRG.REL` refers to `EvsWork`. The 61 left are 1, 215, 216, 230,
+231, 241, 248 to 251, 253, 267 to 291, 293, 296 to 304, 311 to 316,
+323 to 330, and 336, which `salesman-coach` now uses. Code that
+computes a flag some other way would not show in this count.
+
+**When a flag clears (confirmed).** Each flag has a group, its row
+of the 342 words at `0x1d82e0`: 4 for 323 flags, 11 for ten (217 to
+220, 225, 289, 290, 295, 340, 341), 20 for eight (221 to 224, 226 to
+229) and 10 for one (294). The Event module (constructor `0x6a00`,
+built by `EVENT_MODULE::pSetupEventModule` `0x6988` with a timing its
+sequence controller gives, stored at `+0x198`) passes its timing to
+`0x12a348` from its destructor (`0x6b30`, at `0x6b94`), which clears
+the player flags of that timing (`0x12d038`) and every event flag of
+that group (`0x124488`).
 
 **Mail and the Transfer List.** `35657` ("an important mail has
 arrived") and `35640` ("a promising player has been put on the
@@ -650,9 +675,14 @@ column that holds data has a name.
   can't see.
 - For the cut scenes still to restore
   ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
-  which event flag is free for the agent's return, what marks a mail
+  what marks a mail
   as important and when the Transfer List gains a promising player,
   and how to tell a nation that won its qualifiers or lost a final.
+- Which turns run an Event module of timing 4, and so clear group 4.
+  If every turn start did, the salesman's follow-ups (timing 4) would
+  lose their flags (331 to 335, group 4) before the week's matches
+  read them, and their `EndSales` 8 turns later would have nothing
+  to clear.
 - Whether the cut notices for two or three injured players fit their
   window with three long names and injuries (not yet seen in the
   game).

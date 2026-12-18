@@ -209,9 +209,11 @@ safe practice, though the game itself never moves it.
   that saved at club creation also holds 3 or 4. Pair it with a
   separate load indicator (the Load module result is not mapped to an
   address here).
-- Event flags: 323 of the 342 flags can be reset to 0 when the module
-  that owns their reset group is destroyed. Do not build an achievement
-  on a flag staying set until the owning module is identified.
+- Event flags: 323 of the 342 flags can be reset to 0 when an Event
+  module whose timing equals their reset group is destroyed (its
+  destructor `SIMPRG.REL` 0x6b30 passes its timing, +0x198, to 0x12a348
+  at 0x6b94). Do not build an achievement on a flag staying set until
+  it is known which turns run a timing-4 module.
 - Tutorial progress: the EVENT slot u16 at +0 non-zero means "requested
   at least once", slightly earlier than the scene finishing. Records
   322-345 are once-only. The 8 help bytes in block 7 are supplementary,
@@ -230,7 +232,7 @@ These claims were refuted, unverified or not agreed. Do not rely on them.
 | The pwork block order and offsets are identical on every boot | The shuffle state 0x569dc0 starts at a constant, but other draws before Pwk.Create were not enumerated and no run was compared. |
 | Rows 8-16 of the mDifficulty table mean "winner or runner-up" | The predicates test past-record fields (byte +6 and s16 +2 or +4 of block 5 record 0x98*compe) and were not decoded. |
 | Signs of rows 17 and 18 (promoted +1, relegated -1) | Inferred from the deltas. The CheckDivShift return encoding at 0x254ef0 was not confirmed. |
-| Which module uses which event-flag reset group | Only the group counts and the clearing loop were read. |
+| Which turns run an Event module of timing 4, clearing group 4 | The module's timing comes from its sequence controller at run time (`pSetupEventModule` 0x6988); the salesman's follow-ups (timing 4) set group-4 flags that the matches after them read. |
 | Team number "rival = 2, AI clubs 3-441" for PlTeamData +0 | Not shown by the code. The block 2 record mapping (team 2 is record 0) is a different table. |
 | PlTeamData +6 u8 prefecture-city flag | Neither a writer nor a reader was found. Omitted from the table. |
 | Tutorial events "timing" values and "presets 0-28 are EVENT ids 0x01000142-0x01000158" | The id range is 23 ids, not 29, and the preset mapping was not reproduced. Timing values (322:12, 323:13, 326:15, 337 and 338:16, 339:17, 344:19) were seen by one verifier only. |
@@ -1307,8 +1309,8 @@ i*0x94).
   a 64-bit value.
 - Flags can drop back to 0 while a career runs: SIMPRG.REL 0x124488
   clears every flag whose reset-group word (table 0x1d82e0) equals its
-  argument, from a module destructor path. Which group each PR-event flag
-  uses was not traced, so treat these flags as transient.
+  argument, from a module destructor path. Every PR-event flag (114 to
+  209) is in group 4, so treat these flags as transient.
 - Disagree: timing. One reading says the driver is
   pwkBring_Week_End_CallBack, not turn start. Whether it runs before or
   after the date increments is unverified.
