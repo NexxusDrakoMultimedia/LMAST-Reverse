@@ -2313,7 +2313,7 @@ offset is meant.
 | `+0xf200` | `0xef200` | the Japanese release's board routine (`NEXXUS_JP_BOARD`), 16 words, which its `GAMEPRG.REL 0x1d250c` calls ([`nexxus-sponsors`](#nexxus-sponsors)); unused on PAL (a discount hook of `nexxus-sponsors` until 2026-12-06) |
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
 | `+0xf300` | `0xef300` | the legend check's accented capitals (`LEGEND_FOLD`), 16 words, and their table at `+0xf380` (`LEGEND_FOLD_TABLE`), 44 bytes ([`legend-accents`](#legend-names-with-accents)); the test builds' sponsor starter was here until 2026-12-11 |
-| `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 78 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 63 words), to `+0xf800` ([`team-stats`](#team-stats)) |
+| `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 75 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 91 words), to `+0xf800` ([`team-stats`](#team-stats)) |
 | `+0xf800` | `0xef800` | the restored scenes' injury routines (`CUT_INJ`): the variable getter's entry (3 words) and exit at `+0xf810` (57 words), the single notices' check at `+0xf900` (9 words) and the injured-player count at `+0xf940` (28 words); the national team's record pick at `+0xfa00` (`CUT_NT_PICK`, 13 words) and runner-up flag at `+0xfa40` (`CUT_NT_RUNNER`, 18 words), to `+0xfc00` ([`cut-scenes`](#restored-scenes)) |
 | `+0xfc00` | `0xefc00` | the restored scenes' qualified line (`CUT_NT_QUAL`, 140 words), to `+0x10000`, the segment's end ([`cut-scenes`](#restored-scenes)) |
 
@@ -3621,7 +3621,7 @@ missing `move` are both caught). Not yet seen in the game
 `--mod team-stats` (group `information`, title "Information menu",
 LMASTER classic, full and max; built 2026-12-15, Nexxus's request and
 choices of 2026-12-13 and 14; `plan_team_stats` in `patch_disc.py`,
-the text in `SRC/teamstats.csv`; PAL release) adds a fifth top-level
+the text in `SRC/teamstats.csv`; both releases) adds a fifth top-level
 heading to the Information menu, Team Stats, after Club Info, Match
 Schedule, Standings and Trophy. It shows six numbers the retail game
 keeps hidden, each with a line on what it means and its range: your
@@ -3646,8 +3646,33 @@ segment (`+0xf400` and `+0xf580`), and a hook at `SIMPRG.REL 0x960d8`
 fills wildcards 70 to 77 for message 200 of category 30001. The
 six messages go into `MES.PAC` in five languages with
 `mbb.MesPack.add`; the Spanish 30001 file then passes its slot, so the
-build needs `--copies`. The Japanese release's addresses are not
-traced, so the switch does nothing there and says so.
+build needs `--copies`.
+
+**The Japanese release** (2026-12-19). The code is PAL's but for
+call targets and data addresses, and one difference in the window:
+it is 4 bytes smaller there (`0x3cc`, the allocation at
+`SIMPRG.REL 0x14a4`), so its title, competition and league fields
+sit at `+0x3c0`, `+0x3c4` and `+0x3c8`. `team_stats_layout` finds
+each overlay offset with `gamever.py`, reads the window's size from
+page 5's own allocation and checks it against the body's read of
+the league (`0x951b0`, `lw $a0, 0x3c8($s2)`); the executable's
+functions and the two limit tables come from `CaveBuild.addr`. Slot
+20 of the page tables is 0 in both builds, which `gamever.py` can't
+place by its bytes, so the tables are placed from the close slot
+(`0x1cab9c`), and page 5's two entries there must name page 5's
+routines. Everything else the routines read is the same in both
+builds (**confirmed**: the functions that write each save field,
+`pwkTeam_StatusInit`, `0x26ddf0`, `pwkTeam_StatusChangeRank`,
+`pwkTeam_PopChangeRank`, `pwkTeam_GetMyTeamData` and the world
+points' store at `SIMPRG.REL 0x1503b4`, use PAL's offsets; the
+status and popularity limits hold PAL's values; wildcards 70 to 77
+print numbers through `getNumber` in the Japanese converter table at
+`0x38beb0`). Its text is slot 0 of `SRC/teamstats.csv`: the page in
+Japanese (Claude's, unchecked; it uses the game's own terms, such as
+世界クラブランク for the world ranking), each line after a newline
+and `{lf}` as the Japanese Match descriptions write them, the labels
+61 to 64 copied from that release's 1001:0 to 3, and 65
+チームスタッツ.
 
 Checked by building (2026-12-15): the routines disassemble as
 written, and `LMAST-test-teamstats2.iso` reads back every changed
@@ -3655,8 +3680,16 @@ word, routine and message as planned. Seen in the game on the first
 build, with three rows: the heading opens the page, which showed club
 status 65,535 and status rank 1 (Nexxus's report, 2026-12-15).
 **Tested in PCSX2** with the current rows on `LMAST-test-teamstats2.iso`
-(Nexxus's report, 2026-12-18: "Team Stats was fine"). The Japanese release's addresses are
-not found yet.
+(Nexxus's report, 2026-12-18: "Team Stats was fine").
+
+Checked by building the Japanese release (2026-12-19): the Redump
+image with `--mod team-stats` changes the six `SIMPRG.REL` words and
+nothing else there, the routines disassemble with the Japanese
+offsets, symbols and window fields, the program header loads the
+whole code segment, and the built `MES.PAC` holds the six Japanese
+messages and passes `mbb.py info`. A PAL build gives the same
+routines and text as before. Not yet seen in the game on the
+Japanese release ([`TESTING.md`](../TESTING.md#the-japanese-release)).
 
 ## Restored scenes
 

@@ -60,28 +60,23 @@ assumes they are being done.
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: Team Stats on the Japanese release**: the
-   PAL page works in the game (Nexxus's report, 2026-12-18); left is
-   finding its addresses in the Japanese build, so the Japanese
-   editions can have it ([the task](#the-lmaster-mod),
-   [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md)).
-4. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
+3. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
    2026-12-11; design settled 2026-12-13): `SRC/randomize.py` and its
    `editor.py` tab, on LMASTER full, every part on its own toggle,
    drawing on the existing writers, with one seed string that rebuilds
    the identical disc for challenge runs and speedrun categories
    ([the task](#the-lmaster-mod)).
-5. **The LMASTER Mod: the restored scenes on the Japanese release**:
+4. **The LMASTER Mod: the restored scenes on the Japanese release**:
    `cut-scenes` is complete on the PAL release (2026-12-19) and leaves
    the Japanese disc alone. Its hooks and calls found through
    `gamever.py`, and Japanese texts for the new lines, give the
    Japanese editions the same scenes ([the task](#the-lmaster-mod)).
-6. **The LMASTER Mod: which stars become free agents**: whether a
+5. **The LMASTER Mod: which stars become free agents**: whether a
    club ever releases a player of rank 12 to 15 into the pool, and
    whether the Transfer List's places and stride then show him.
    `transfer-stars` only helps if they do
    ([the task](#the-lmaster-mod)).
-7. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
+6. **The game code in Ghidra**: load `SLES_541.51` with its 12,600
    recovered names, so an overlay's calls into the executable resolve
    to code, and settle `snr2.py`'s future from there (Nexxus, 2026-12-10:
    Ghidra for future reverse engineering)
@@ -433,13 +428,6 @@ be added (Nexxus's choices, 2026-12-11).
       left the scouts' finds, a star's signing and the Transfer List
       over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
-- [ ] **write** Team Stats on the Japanese release: the
-      hook, the open and close routines' calls and the messages'
-      category found through `gamever.py`, so `--mod team-stats` builds
-      a Japanese disc. The PAL page works in the game (Nexxus's
-      report, 2026-12-18)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats),
-      [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md#adding-a-page))
 - [ ] **write** The restored scenes on the Japanese release: the
       record limits, the slot map and `CheckCondition` hooks, the
       injury, runner-up and qualified-line hooks and the executable

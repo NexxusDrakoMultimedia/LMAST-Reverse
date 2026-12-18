@@ -895,7 +895,9 @@ You can build the mod in three editions from named switches
       ranking points and difficulty, each explained. Its code sits in
       the executable's free space and its messages are added to
       category 30001. Works in the game (Nexxus's reports, 2026-12-15
-      and 2026-12-18)
+      and 2026-12-18). Since 2026-12-19 it builds on the Japanese
+      release too, with the page in Japanese: the same code with that
+      build's addresses and its smaller window; built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats),
       [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md))
 - [x] **write** Restored scenes, `--mod cut-scenes` on LMASTER full and

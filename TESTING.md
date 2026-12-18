@@ -553,6 +553,18 @@ results go into
       sponsor, its logo should show on the kit, and in a home match on
       your ground's boards, with no other board changed
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
+- [ ] *Short.* Team Stats on the Japanese release (`--mod team-stats`,
+      ported 2026-12-19; built and read back, not seen in the game): on
+      `LMAST-test-omnibus-jp2.iso` (the Japanese omnibus disc rebuilt
+      with it), start or load a career and open the Information menu.
+      A fifth heading, チームスタッツ, after トロフィー, should open a
+      page with six headings and a number under each: club status,
+      status rank, club rank, popularity rank, world ranking points and
+      difficulty. A new club shows status rank 8 and popularity rank 6.
+      The text should fit the window with nothing cut off, and closing
+      the page should go back to the menu. You needn't read the text:
+      it is Claude's and unchecked
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
 - [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
       2026-12-11; built and read back, not seen in the game): on
       `LMAST-test-omnibus-jp.iso`, look at the title menu, a few menus of a career and a match: the

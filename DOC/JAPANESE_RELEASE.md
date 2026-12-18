@@ -145,6 +145,7 @@ own with the switches it needs):
 | `import-legends` | nothing to do: the release has no Virtua Pro Football import ([`LMASTER_MOD.md`](LMASTER_MOD.md#legends-for-imported-players)) |
 | `retail-text` | nothing done: the fixes are to PAL's text |
 | `owner-pronouns` | the rival's five letters call you さん instead of くん (563:1076-1080, and their copy in `PRELOAD/MAIL0.PAC`; Nexxus's choice, 2026-12-13); the rest of the text already calls you さん or 氏 ([`LMASTER_MOD.md`](LMASTER_MOD.md#owner-pronouns)). Built 2026-12-13; not yet seen in the game |
+| `team-stats` | ported (2026-12-19): the same code, but the page's window is 4 bytes smaller (`0x3cc`), so its title, competition and league fields sit 4 lower; slot 20 of the page tables is placed from the close slot (`0x1cab9c`), since its 0 has no bytes to find. The six messages are written in Japanese in slot 0 (Claude's, unchecked), the labels 61 to 64 copied from 1001:0 to 3 ([`LMASTER_MOD.md`](LMASTER_MOD.md#team-stats)) |
 | the rest | the same bytes, at other addresses |
 
 Every patched spot's surrounding code (8 words either side, immediates

@@ -141,8 +141,9 @@ Trophy (13, page 7).
 ## Adding a page
 
 What a Team Stats page needs, from the above. The switch `team-stats`
-builds it ([`LMASTER_MOD.md`](LMASTER_MOD.md#team-stats)); not yet
-seen in the game.
+builds it on both releases
+([`LMASTER_MOD.md`](LMASTER_MOD.md#team-stats)); it works in the game
+on the PAL release (Nexxus's report, 2026-12-18).
 
 - An entry the menu reaches: a top-level heading, the fifth after
   Club Info, Match Schedule, Standings and Trophy (Nexxus's choice,
