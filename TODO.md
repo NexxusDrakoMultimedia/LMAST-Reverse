@@ -74,6 +74,14 @@ assumes they are being done.
    made on one disc. They settle the goal's "every switch works on
    the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
+5. **The LMASTER Mod: the club-status readers `world-standing`
+   leaves alone** (Nexxus's choice, 2026-12-19): what each of the
+   supporters' club (`0x258430`), `pwkTeam_GetMyClubRank`,
+   `pwkUnkei_GetClubStatus` and `SIMPRG.REL 0x1617b8` and `0x161800`
+   decides, so each can follow your world rank, in `balance` if it
+   changes money or difficulty and in `world-standing` otherwise. A
+   static trace in the code ([the task](#the-lmaster-mod),
+   [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing)).
 
 ## The goals, and what each still needs
 
