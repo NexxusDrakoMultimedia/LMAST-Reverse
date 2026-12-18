@@ -642,8 +642,9 @@ an event. `pwkTeam_AutoListUpPlayerCandidates` (`0x263c08`) has no
 caller, but it fills the scouts' player candidates, not the Transfer
 List: its siblings for managers, coaches and scouts run at year start
 and month start (`0x111048`, `0x11119c` on). So restoring `35640`
-needs a new test, such as a promising player new to the list since
-the last check, and somewhere to keep what was last seen.
+needs a new test, and somewhere to keep what was last seen. The
+promising player is the best-rated player new to your Transfer List
+since the last check (Nexxus's choice, 2026-12-18).
 
 ## Shared condition block
 
@@ -759,8 +760,7 @@ column that holds data has a name.
   can't see.
 - For the cut scenes still to restore
   ([The moments of the cut scenes](#the-moments-of-the-cut-scenes)):
-  what reaches `EV_PICT_GOOD_LISTING`, and what should count as a
-  promising player joining the Transfer List.
+  what reaches `EV_PICT_GOOD_LISTING`.
 - Which turns run an Event module of timing 4, and so clear group 4.
   If every turn start did, the salesman's follow-ups (timing 4) would
   lose their flags (331 to 335, group 4) before the week's matches

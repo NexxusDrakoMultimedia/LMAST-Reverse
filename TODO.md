@@ -63,8 +63,8 @@ assumes they are being done.
 3. **The LMASTER Mod: the rest of the restored scenes**: `cut-scenes`
    plays 5 of the 13 cut scenes and the two cut injury notices
    (2026-12-18); six more repeat live moments and stay out. Two are
-   left: a qualifying result for the national team's qualified
-   line, and the Transfer List moment traced
+   left, both traced: the national team's qualified line, and the
+   Transfer List alert for its best new arrival
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: Team Stats on the Japanese release**: the
    PAL page works in the game (Nexxus's report, 2026-12-18); left is
@@ -506,9 +506,10 @@ be added (Nexxus's choices, 2026-12-11).
 - [ ] **write** The rest of the cut scenes in `cut-scenes` (full and
       max, Nexxus's choice, 2026-12-18): new records after the five
       built, each with a trigger and text in the five languages. Traced
-      2026-12-18: the national team's qualified line needs the
-      qualifiers' standings, which `getChampionTeam` can't give; the
-      Transfer List alert (`35640`) and its picture are untraced. The
+      2026-12-18: the qualified line (`35916`) tests the group's and
+      the play-off's result lists at the release; the Transfer List
+      alert (`35640`) needs a new check for the best new arrival
+      (Nexxus's choice) and a saved last-seen player. The
       team policy line, the four national-team wordings and the
       important mail (its picture already shows, Nexxus's report)
       repeat live moments and stay out

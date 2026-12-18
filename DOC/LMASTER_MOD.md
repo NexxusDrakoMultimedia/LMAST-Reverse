@@ -3755,14 +3755,14 @@ losing finalist" is read from the code, not yet seen in the game.
 Still to come, each needing new code
 ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-moments-of-the-cut-scenes)):
 
-- The national team's qualified line (`35916`). Return from a
-  qualifying break sets only flag 10, and `getChampionTeam` can't
-  answer for qualifiers: each group has its own rank 0, so no team
-  holds a rank alone. It needs the qualifying competition's
-  standings read some other way.
-- The Transfer List alert (`35640`). It has a picture of its own in
-  the pack, but what shows it, and when the list gains a promising
-  player, isn't traced.
+- The national team's qualified line (`35916`), for a player whose
+  nation topped its qualifying group (heard in June) or won the
+  play-off (in November). The tests are traced
+  ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-qualifiers)).
+- The Transfer List alert (`35640`), when the best-rated new arrival
+  joins your Transfer List (Nexxus's choice, 2026-12-18). Nothing in
+  the game detects that moment, so it needs a new check and a saved
+  record of the last player seen.
 
 The team policy line (`35649`) is left out: it is a draft of the live
 fit-rate notice `35685`, the same second sentence with "team policy"
