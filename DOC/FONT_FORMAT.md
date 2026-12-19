@@ -387,8 +387,8 @@ build's font 0 and 1 tables differ from PAL's.
 python SRC/font.py info ISO/SLES_541.51 DAT/0SYSTEM
 python SRC/font.py info ISO_JP/SLPM_663.16 DAT_JP/0SYSTEM
 python SRC/font.py coverage ISO/SLES_541.51 DAT/MESSAGE/MES.PAC
-python SRC/font.py dump ISO/SLES_541.51 0 glyphs0.csv      # write the CSV and PNG outside the repo
-python SRC/font.py png ISO/SLES_541.51 DAT/0SYSTEM 0 rects0.png
+python SRC/font.py dump ISO/SLES_541.51 0 ../glyphs0.csv   # the CSV and PNG go outside the repo
+python SRC/font.py png ISO/SLES_541.51 DAT/0SYSTEM 0 ../rects0.png
 python SRC/fontmod.py info ISO/SLES_541.51 DAT/0SYSTEM "RobotoCondensed[wght].ttf"   # the new face, read back through font.py's checks
 python SRC/fontmod.py info ISO_JP/SLPM_663.16 DAT_JP/0SYSTEM "RobotoCondensed[wght].ttf" --cjk "NotoSansJP[wght].ttf"
 ```
