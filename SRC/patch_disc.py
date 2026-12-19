@@ -11747,4 +11747,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # The log names Japanese text (owner-pronouns' さん): on a console in cp1252 the
+    # print failed partway through writing a Japanese build, so the log is always UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv))
