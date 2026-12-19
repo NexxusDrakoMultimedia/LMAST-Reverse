@@ -112,15 +112,6 @@ bits, with `c1`, `c2` computed from the cutoff and sample rate: the
 standard ADX predictor, as vgmstream implements it. `afs.py wav` writes
 16-bit PCM and adds a `smpl` chunk with the loop points.
 
-## Checking the claims
-
-```bash
-python SRC/afs.py info ISO/AUDIO
-python SRC/afs.py list ISO/AUDIO/BGM.AFS
-python SRC/afs.py wav ISO/AUDIO/BGM.AFS out/bgm
-python SRC/afs.py wav ISO/AUDIO/BC_ENG.AFS out/commentary 1 2 3
-```
-
 ## Still unknown
 
 - Whether the commentary and tannoy clips sound right. The music, opening,
@@ -134,3 +125,12 @@ python SRC/afs.py wav ISO/AUDIO/BC_ENG.AFS out/commentary 1 2 3
 - The loader that maps `0FLIST.DIR` lines to archives, and the commentary
   code that picks clips.
 - `OPMOVIE.SFD` (MPEG video with ADX audio; not handled).
+
+## Checking the claims
+
+```bash
+python SRC/afs.py info ISO/AUDIO
+python SRC/afs.py list ISO/AUDIO/BGM.AFS
+python SRC/afs.py wav ISO/AUDIO/BGM.AFS out/bgm
+python SRC/afs.py wav ISO/AUDIO/BC_ENG.AFS out/commentary 1 2 3
+```

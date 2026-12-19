@@ -518,6 +518,22 @@ and leaves them out of the label pass; the EE code is unaffected. The
 calls the other way, the executable's 323 sites that call or reference
 overlay code (`sles_disasm.py relocs`), stay unlinked.
 
+## Still unknown
+
+- Whether anything calls `snDllGetFreeMemory` (no `jal` to `0x15b8b8` or
+  `snDllMove` `0x15b6b0` exists in the executable), and whether any
+  overlay was ever linked with a non-empty `0x20` array: both callers of
+  `snDllLoaded` (`0x10dd1c`, `0x10dfb0`) pass a null out pointer, so
+  nothing reads it.
+- Where the overlay index passed to the loading code at `0x10babc` comes
+  from, and so which modules load which overlay at runtime. The module
+  table gives the static answer.
+- What the overlay table's `+0x08`, `+0x10` (bit 30 set for `ceditprg` and
+  `yrstprg`) and `+0x14` fields mean.
+- Local functions have no names; only exports and the call sites of imports
+  do. Polymorphic classes are named through their type information
+  ([above](#c-classes)), but not their methods.
+
 ## Checking the claims
 
 ```bash
@@ -538,19 +554,3 @@ python SRC/sles_disasm.py ISO/SLES_541.51 addr 10babc 20           # the overlay
 `dis` labels imports as `%hi(name)` / `%lo(name)` / `name`, adding
 `@address` in `SLES_541.51` when `--sles` is given, and shows every local
 site's resolved target.
-
-## Still unknown
-
-- Whether anything calls `snDllGetFreeMemory` (no `jal` to `0x15b8b8` or
-  `snDllMove` `0x15b6b0` exists in the executable), and whether any
-  overlay was ever linked with a non-empty `0x20` array: both callers of
-  `snDllLoaded` (`0x10dd1c`, `0x10dfb0`) pass a null out pointer, so
-  nothing reads it.
-- Where the overlay index passed to the loading code at `0x10babc` comes
-  from, and so which modules load which overlay at runtime. The module
-  table gives the static answer.
-- What the overlay table's `+0x08`, `+0x10` (bit 30 set for `ceditprg` and
-  `yrstprg`) and `+0x14` fields mean.
-- Local functions have no names; only exports and the call sites of imports
-  do. Polymorphic classes are named through their type information
-  ([above](#c-classes)), but not their methods.

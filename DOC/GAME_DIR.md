@@ -615,29 +615,6 @@ other objects' fields (a loader's state at `SLES 0x1526a4` and `0x152894`,
 a list window at `0x2b24f4`, and stack slots). So the table is loaded and
 kept but nothing is seen to read it.
 
-## Checking the claims
-
-```bash
-python SRC/sounddat.py info    DAT/GAME/SOUNDDAT.PAC             # layout summary
-python SRC/sounddat.py extract DAT/GAME/SOUNDDAT.PAC out/ --wav  # 136 pieces + 590 WAVs
-python SRC/sounddat.py dtpk    DAT/GAME/EFFECTS.DAT out/         # list/decode one bank file
-python SRC/tmb.py info DAT                                       # TEAM.TMB: 441 records, look for !!
-python SRC/tbb.py dump DAT/GAME/TACTICS_PLAYBOOK_EDIT.TBB 0      # 180 rows: the cycle 1, 2, 3, 0, 3, 2
-python SRC/sles_disasm.py ISO/SLES_541.51 addr 2ed2a8 8          # setPlayBookData / setPlayBookEditTable (+0x408, +0x40c)
-python SRC/sounddat.py tbl     DAT/GAME/EU_WCOT_LOSSTIME.TBL DAT/GAME/FNAMEEN
-python SRC/sounddat.py fname   DAT/GAME/FNAMEEN 10409
-python SRC/sounddat.py songs   DAT/SOUND DAT/GAME/SOUNDDAT.PAC   # songs of every bank
-python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 9c88 8 --sles ISO/SLES_541.51   # size(i)
-python SRC/tbb.py info DAT/GAME                                  # TBB, BCR and BCB tables
-python SRC/packdata.py info DAT/GAME/CUTINPACK_HEADER.BIN --all  # the 277 cut-in entries
-python SRC/bpb.py info DAT/GAME
-python SRC/gamedata.py info DAT/GAME
-python SRC/ninja.py info DAT/GAME
-```
-
-`extract` writes `slotNN_<lang>_<crowd>/`, `tbl/` and `dtpk/`. All 96
-slot and TBL pieces match a loose file in `DAT/GAME` byte for byte.
-
 ## Still unknown
 
 - Names for the loader functions listed above. `snr2.py` labels their
@@ -670,3 +647,26 @@ slot and TBL pieces match a loose file in `DAT/GAME` byte for byte.
 - `AI_PARAM.BIN`'s reader and the rest of `GAMEDATA.BIN`'s record fields
   ([`GAMEDATA_FORMAT.md`](GAMEDATA_FORMAT.md#still-unknown)); the play
   books' own open items ([`BPB_FORMAT.md`](BPB_FORMAT.md#still-unknown)).
+
+## Checking the claims
+
+```bash
+python SRC/sounddat.py info    DAT/GAME/SOUNDDAT.PAC             # layout summary
+python SRC/sounddat.py extract DAT/GAME/SOUNDDAT.PAC out/ --wav  # 136 pieces + 590 WAVs
+python SRC/sounddat.py dtpk    DAT/GAME/EFFECTS.DAT out/         # list/decode one bank file
+python SRC/tmb.py info DAT                                       # TEAM.TMB: 441 records, look for !!
+python SRC/tbb.py dump DAT/GAME/TACTICS_PLAYBOOK_EDIT.TBB 0      # 180 rows: the cycle 1, 2, 3, 0, 3, 2
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 2ed2a8 8          # setPlayBookData / setPlayBookEditTable (+0x408, +0x40c)
+python SRC/sounddat.py tbl     DAT/GAME/EU_WCOT_LOSSTIME.TBL DAT/GAME/FNAMEEN
+python SRC/sounddat.py fname   DAT/GAME/FNAMEEN 10409
+python SRC/sounddat.py songs   DAT/SOUND DAT/GAME/SOUNDDAT.PAC   # songs of every bank
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 9c88 8 --sles ISO/SLES_541.51   # size(i)
+python SRC/tbb.py info DAT/GAME                                  # TBB, BCR and BCB tables
+python SRC/packdata.py info DAT/GAME/CUTINPACK_HEADER.BIN --all  # the 277 cut-in entries
+python SRC/bpb.py info DAT/GAME
+python SRC/gamedata.py info DAT/GAME
+python SRC/ninja.py info DAT/GAME
+```
+
+`extract` writes `slotNN_<lang>_<crowd>/`, `tbl/` and `dtpk/`. All 96
+slot and TBL pieces match a loose file in `DAT/GAME` byte for byte.

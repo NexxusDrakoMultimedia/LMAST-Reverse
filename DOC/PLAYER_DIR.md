@@ -237,6 +237,18 @@ only: the other six blocks and entries 1, 57 and 115 are byte for byte the origi
 keeps its size, and `pac.py roundtrip` rebuilds the new pack identically. Whether the game shows a
 rewritten block as the reader does is not seen yet ([`TESTING.md`](../TESTING.md)).
 
+## Still unknown
+
+- The 0x18-byte header of face block 4 (its first four bytes are
+  `ff ff ff ff` exactly when the head has no hair), and whether its
+  palette is skin.
+- Bytes 14–15 of the `PLPACK` kit descriptor (the rest is decoded in
+  [`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#licensed-kits)), and what the
+  pack's copy is used for, since the viewer draws numbers from the
+  executable's copy.
+- Which models in `PLAYER_MODEL*.PAC` are which. Their names were cut to
+  the extension, so the game must address them by index.
+
 ## Checking the claims
 
 `SRC/packdata.py` parses `PackData` in every KC@P pack it finds. Its
@@ -256,15 +268,3 @@ python SRC/packdata.py roundtrip DAT/PLAYER DAT/GAME           # every texture b
 python SRC/packdata.py extract DAT/PLAYER/FC_EURO_FACEPACK_01.HED 0 out/face
 python SRC/svr.py info out/face                                 # the texture blocks
 ```
-
-## Still unknown
-
-- The 0x18-byte header of face block 4 (its first four bytes are
-  `ff ff ff ff` exactly when the head has no hair), and whether its
-  palette is skin.
-- Bytes 14–15 of the `PLPACK` kit descriptor (the rest is decoded in
-  [`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#licensed-kits)), and what the
-  pack's copy is used for, since the viewer draws numbers from the
-  executable's copy.
-- Which models in `PLAYER_MODEL*.PAC` are which. Their names were cut to
-  the extension, so the game must address them by index.
