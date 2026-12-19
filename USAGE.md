@@ -169,9 +169,9 @@ can play or share.
    Either or both. A patch on its own still needs room for a full
    temporary image while it is made.
 3. Optionally, add the project's ready-made changes, the LMASTER Mod.
-   The **LMASTER lite**, **LMASTER classic**, **LMASTER full** and
-   **LMASTER max** buttons
-   tick exactly the groups of that edition, and **None** clears them;
+   There is a button for each edition (LMASTER lite, classic, full and
+   max, and max for Nexxus Drako streams). Each ticks exactly the
+   groups of that edition, and **None** clears them;
    neither touches the test tools. Each group has a box that ticks all
    its switches (it shows partly ticked when only some are on); press
    its **+** to see the switches and tick them one by one. The line
@@ -187,7 +187,10 @@ can play or share.
      saves get: careers in `-F`, or `-M` with any difficulty switch, and
      VS data in `-V`.
    - **Graphics** holds `modern-font` (the game's main text in Roboto
-     Condensed, for the European languages), `modern-badges` (the
+     Condensed, and on the Japanese release the kana and kanji in Noto
+     Sans JP, which the build finds itself, as
+     [`INSTALL.md`](INSTALL.md#4-building-a-patch) says, since the
+     window has no box for it), `modern-badges` (the
      position, staff, captain and set-piece badges in Roboto Condensed,
      and a player's main position in detail on his page, both
      releases), `realism`, which puts LMAST Realism's crests and match
