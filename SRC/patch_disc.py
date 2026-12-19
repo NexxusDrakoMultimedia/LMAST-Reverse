@@ -10736,8 +10736,9 @@ SWITCHES = (
      "would stay set on the retail disc, so full and max only)"),
     ("cut-scenes", plan_cut_scenes, [NEGO_FILE, SLES_FILE, EVENT_FILE, MES_FILE],
      "Events: scenes cut before release play again, with new records after the retail "
-     "382: the secretary's notice that June ends the season, and her tour of the Facilities Dept. "
-     "(needs --copies)"),
+     "382: the secretary's notice that June ends the season, her tour of the Facilities Dept., "
+     "one notice for two or three players hurt at once, an agent who remembers you, and a player "
+     "back from losing a final or from qualifiers his nation came through (needs --copies)"),
     ("training-plan", plan_training_plan, [NEGO_FILE, SLES_FILE],
      "Training: the coach's plan has a row for each training policy (man-marking, physical, "
      "formation, condition and match practice got the next name's row)"),
