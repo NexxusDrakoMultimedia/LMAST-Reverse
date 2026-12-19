@@ -282,7 +282,8 @@ Commits usually add a doc and its tool together, with messages like
   hype, and use the project's terms the same way everywhere: "the PAL
   release", "the Japanese release", "the executable" (`SLES_541.51`),
   "overlay" (a `DLL/*.REL` file), "the LMASTER Mod" with its editions
-  lite, full and max, and "LMAST Realism" (Nexxus's texture pack).
+  lite, classic, full and max, and "LMAST Realism" (Nexxus's texture
+  pack).
 
 ### Structure of a doc
 
