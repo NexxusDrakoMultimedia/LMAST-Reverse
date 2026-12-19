@@ -152,10 +152,13 @@ then build a modded image from the Redump one:
 python SRC/patch_disc.py patch disc.iso lmaster.iso --mod lmaster-full --copies --dat DAT
 ```
 
-`--copies` and `--dat` are needed for LMASTER classic, full and max:
-the third tier, the real names and the kits change files the game
-also keeps copies of,
-and the patcher finds those copies through `DAT/`.
+`--copies` and `--dat` are needed for LMASTER classic, full and max.
+Some of their switches change files the game also keeps copies of
+(the third tier, the real names, LMAST Realism, the player editor,
+Team Stats, the position badges, the restored scenes and the Nexxus
+sponsors), and the patcher finds those copies through `DAT/`.
+`python SRC/patch_disc.py switches` marks each of them "needs
+--copies". Lite needs neither option.
 
 `--mod` takes an edition, a group or a single switch, or several
 separated by commas (`--mod lmaster-lite,harder-economy`). There are
@@ -165,7 +168,7 @@ four editions, and Nexxus's stream build:
 |---|---|
 | `lmaster-lite` | the bug fixes and the restorations of cut content: the first seven groups below. Careers keep the original game's save folders |
 | `lmaster-classic` | lite, plus `names`, `stadiums`, `graphics`, `eras`, `players`, `sponsor-variety` and `information`: everything that keeps a career's save as the original game has it. Careers keep the original save folders, and load on the original disc and back |
-| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves`, `easter-eggs` and `even-balance` |
+| `lmaster-full` | classic, plus `leagues`, `stadium-capacity`, `full-fixes`, `saves`, `easter-eggs`, `even-balance` and `cut-scenes` |
 | `lmaster-max` | full, plus the difficulty groups `harder-economy` and `balance` |
 | `lmaster-max-nexxus` | max, plus `nexxus-streams`: Nexxus's own stream build ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
 
@@ -193,6 +196,7 @@ Each group holds the switches of one feature:
 | `eras` | classic | club and sponsor eras: computer clubs change manager every three seasons (`club-eras`), and their kits, suppliers and sponsors with their strength (`club-kits`), the third tier's clubs included ([details](DOC/LMASTER_MOD.md#club-eras)); sponsors' fortunes rise and fall every three seasons (`sponsor-eras`, [details](DOC/LMASTER_MOD.md#sponsor-eras)) |
 | `players` | classic | at the year start the game offers to make an edit player in its own editor, as the Japanese release does, whatever VPF Import is set to (answering No to loading a Virtua Pro Football player builds one from scratch); a loaded Virtua Pro Football player whose name, nation and position match a legend's becomes that legend; and a legend's name matches whatever case its accented letters are typed in |
 | `information` | classic | a Team Stats heading in the Information menu shows your club status and its limit, your status rank, club rank and popularity rank, your world ranking points and the difficulty, each with what it means |
+| `full-fixes` | full | the salesman's special coach teaches the attack patterns for 8 turns (full and up only, since its saved flag would stay set on the retail disc) |
 | `saves` | full | the modded disc's own save folders (`--mod-saves`) |
 | `cut-scenes` | full | scenes cut before release, played again: the secretary's word that June ends the season, her tour of the Facilities Dept., one notice for two or three players hurt at once, an agent who remembers you, and a player back from losing a final or winning through the qualifiers with his nation ([details](DOC/LMASTER_MOD.md#restored-scenes)) |
 | `even-balance` | full | a new club starting last in the world ranking, and first divisions whose weakest clubs keep a higher club rank, so promoted clubs go straight back down less often ([details](DOC/LMASTER_MOD.md#improvements)) |
@@ -200,6 +204,7 @@ Each group holds the switches of one feature:
 | `easter-eggs` | full | two Easter egg main sponsors, Nexxus Drako Multimedia and Nexxus Drako Gaming, with their logos, boards at your own ground and a discount on an audio room or on setting up a club base in Oceania ([details](DOC/LMASTER_MOD.md#nexxus-sponsors)) |
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, players who can grow to their full ability (with the top clubs keeping up), and your world rank deciding the size of the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
+| `nexxus-streams` | max-nexxus | the English commentator credited as Nexxus Drako, the rival club and its owner called The FRC, and your stadium named Nexxus Drako Multimedia Arena ([details](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
 | `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
 
