@@ -958,6 +958,13 @@ You can build the mod in three editions from named switches
       emulation and built on both releases (13 calls on the Japanese
       release, whose season tickets don't read your status)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [x] `retail-text` and `owner-pronouns` build together on lite (one
+      `MES.PAC` repack for both; every PAL lite build had stopped with
+      "switches clash"), and `retail-text` patches every `PRELOAD` copy
+      of the files it changes without `--copies`: the `SIMLOCALMEM`
+      name copies and the `STATIONMES` translations, whose packs it
+      rebuilds ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 
 ## The end point
 

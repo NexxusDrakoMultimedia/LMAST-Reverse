@@ -335,12 +335,13 @@ Game Over conditions for Spain and the Netherlands (MES.PAC 487:1204 and
 1205) names their own league and place where some languages name
 Italy's, Spain's or Germany's, the Spanish intro (487:1100) says 26 clubs
 for 216, team 435's name is Al-Hyde, not AL-Hyde (categories 3, 4
-and 100003, and the STATIONMES copies of 3 and 4), and the youth
+and 100003, and their STATIONMES and SIMLOCALMEM copies), and the youth
 academy's second comment on a candidate (700:8657-8663) rates charisma
 (the Japanese text's star quality) instead of potential, and its
 TACTICSLARGE and TACTICSMATCHLARGE copies get the same bytes, and five
 of the player editor's legend names (2000:9064-9264) are spelt right
-(Kohler, Sammer, Kempes). A MES.PAC
+(Kohler, Sammer, Kempes). Its translations of 9 and 11 grow their
+STATIONMES copies, so it rebuilds those packs (in their sectors). A MES.PAC
 target gets the fixes in its own bytes; the Japanese release is left
 alone. See DOC/LMASTER_MOD.md#retail-text-fixes.
 
@@ -1141,6 +1142,16 @@ class Job:
 
     def pos(self, img):
         return self.off if self.file is None else img.offset(img.entry(self.file)) + self.off
+
+
+class PackEntry:
+    """A switch's new contents for entry `index` of the PRELOAD pack `file`,
+    which may change size: cmd_patch hands it to PackEdits, which rebuilds
+    the pack when an entry's size changes (retail-text's translations in the
+    STATIONMES copies). `old` is the entry as the image holds it."""
+    def __init__(self, file, index, data, old, label, why):
+        self.file, self.index, self.data, self.old = file, index, data, old
+        self.label, self.why = label, why
 
 
 def check_switch_overlaps(owned):
@@ -9284,6 +9295,11 @@ CHARISMA_COPIES = {lang: ["PRELOAD/TACTICSLARGE%d.PAC" % lang, "PRELOAD/TACTICSM
                    for lang in TT_LANGS}
 NAME_LISTS = ((3, 2000), (4, 3000), (100003, 2000))
 STATIONMES = ["PRELOAD/STATIONMES%d.PAC" % n for n in TT_LANGS]
+# Every PRELOAD pack that holds a copy of a file retail-text changes (patch_disc.py copies
+# DAT MESSAGE/MES.PAC#<file>): the name lists 3 and 4, the translations in 9 and 11,
+# team 435's name in 100003 (SIMLOCALMEM1-5) and the charisma comments' 700.
+RETAIL_COPY_PACKS = STATIONMES + ["PRELOAD/SIMLOCALMEM%d.PAC" % n for n in TT_LANGS] \
+    + sum(CHARISMA_COPIES.values(), [])
 # The player editor's legends (DOC/PLAYER_EDITOR.md#the-legends): YRSTPRG.REL
 # 0x1acd0 lower-cases the name typed and strcmps it with 2000:9000-9299, so
 # a misspelt name can only be matched by typing the slip. The same strings
@@ -9625,25 +9641,35 @@ def plan_retail_text(f, img, adopted=()):
 
 
 def retail_copy_jobs(f, img, data, new, why):
-    """Jobs for the PRELOAD copies of the files retail-text changes between two MES.PACs:
-    the STATIONMES name lists (3 and 4) and the charisma comments' 700."""
-    jobs = []
+    """Writes for the PRELOAD copies of the files retail-text changes between two
+    MES.PACs, in RETAIL_COPY_PACKS: the copies of the files that keep their size
+    as Jobs, those that grow (the translations in 9 and 11) as PackEntry, so
+    the pack is rebuilt. A copy already holding the new bytes is left."""
+    import pac
+    out = []
     old_entries, new_entries = mes_entries(data), mes_entries(new)
-    for lang, pack in zip(TT_LANGS, STATIONMES):
-        for cat in (3, 4):
-            name = "%d_%d.mbb" % (cat, lang)
-            (o, size), (n, nsize) = old_entries[name], new_entries[name]
-            if data[o:o + size] != new[n:n + nsize]:
-                jobs += pack_copy_jobs(f, img, pack, name, "%s#%s" % (MES_FILE, name),
-                                       data[o:o + size], new[n:n + nsize], why)
-    for lang in CHARISMA:
-        name = "700_%d.mbb" % lang
-        (o, size), (n, nsize) = old_entries[name], new_entries[name]
+    changed = {}
+    for name, (o, size) in old_entries.items():
+        n, nsize = new_entries[name]
         if data[o:o + size] != new[n:n + nsize]:
-            for pack in CHARISMA_COPIES[lang]:
-                jobs += pack_copy_jobs(f, img, pack, name, "%s#%s" % (MES_FILE, name),
-                                       data[o:o + size], new[n:n + nsize], why)
-    return jobs
+            changed[name] = (data[o:o + size], new[n:n + nsize])
+    for pack in RETAIL_COPY_PACKS:
+        e = img.entry(pack)
+        h, blobs = pac.binpac_blobs(read_at(f, img, e.path, 0, e.size))
+        for i, (off, size, name, _) in enumerate(h.entries):
+            if name.lower() not in changed:
+                continue
+            old, fixed = changed[name.lower()]
+            label = "%s#%s" % (pack, name.lower())
+            if blobs[i] == fixed:
+                continue
+            if blobs[i] != old:
+                raise ValueError("%s isn't a copy of %s#%s" % (label, MES_FILE, name.lower()))
+            if len(fixed) == len(old):
+                out += diff_jobs(e.path, off, old, fixed, why)
+            else:
+                out.append(PackEntry(pack, i, fixed, old, label, why))
+    return out
 
 
 # Both text-fixes switches on, with no MES.PAC target to chain them (lite):
@@ -10749,7 +10775,7 @@ SWITCHES = (
      "Balance: training camps cost twice as much"),
     ("tour-costs", plan_tour_costs, [NEGO_FILE],
      "Balance: tours cost three times as much"),
-    ("retail-text", plan_retail_text, [MES_FILE] + STATIONMES + sum(CHARISMA_COPIES.values(), []),
+    ("retail-text", plan_retail_text, [MES_FILE] + RETAIL_COPY_PACKS,
      "Text: the Game Over conditions for Spain and the Netherlands name their own leagues, "
      "the Spanish intro's 216 clubs are 26, AL-Hyde is Al-Hyde, and a youth candidate's "
      "second comment rates charisma, not potential"),
@@ -10887,7 +10913,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "top-flight-floor": (target_top_flight, [RANK_FILE], []),
                 "intro": (target_intro, [ACROBATA_FILE], []),
                 "retail-text": (target_retail_text, [MES_FILE],
-                                STATIONMES + sum(CHARISMA_COPIES.values(), [])),
+                                RETAIL_COPY_PACKS),
                 "third-tier": (target_tier_text, [MES_FILE], []),
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
@@ -11442,6 +11468,17 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
             if img.port is not None:
                 sjobs = img.port.jobs(sjobs)
             for j in sjobs:
+                if isinstance(j, PackEntry):
+                    first = norm(j.file) not in packs.packs
+                    packs.add(j.file, j.index, j.data, j.old, j.label, j.why)
+                    if first:
+                        # Writes already planned inside the pack go into its
+                        # entries, so the rebuilt pack keeps them.
+                        for k in [k for k in jobs if k.file is not None
+                                  and norm(k.file) == norm(j.file)]:
+                            jobs.remove(k)
+                            packs.fold(f, img, k)
+                    continue
                 if j.file is not None and norm(j.file) in packs.packs:
                     packs.fold(f, img, j)
                 else:

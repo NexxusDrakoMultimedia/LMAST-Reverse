@@ -1017,8 +1017,12 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       conference that introduces your new squad: the staff's question
       before it should read "tout est prêt pour" or "¿Todo listo para"
       (owner-pronouns, MES 487:700, in the same file as the Game Over
-      conditions). Say whether any text is garbled or missing
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text))
+      conditions). In German, wherever the club cups are listed, the
+      Golden Club Cup and the World Club Cup should have German names
+      (retail-text's translations, in the `STATIONMES` packs it now
+      rebuilds on lite). Say whether any text is garbled or missing
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] The Japanese rival calls you さん (`--mod owner-pronouns`, on
       `LMAST-test-omnibus-jp3.iso`). Play until the rival's first letter arrives in
       your mail (he writes after a winning run or a big signing) and

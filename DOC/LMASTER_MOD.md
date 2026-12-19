@@ -801,8 +801,9 @@ rules, is separate ([The text](#the-text)).
 The point-2 fixes follow the Italian texts, which name each nation's
 own league and place. Category 487 has no `PRELOAD` copy, so its files
 grow inside their slots in `MES.PAC`; the name keeps its size, so the
-switch patches its copies in `PRELOAD/STATIONMES1`-`5.PAC` byte for
-byte, and lite needs no `--copies`. The charisma lines keep their file's
+switch patches its copies in `PRELOAD/STATIONMES1`-`5.PAC` (categories
+3 and 4) and `PRELOAD/SIMLOCALMEM1`-`5.PAC` (100003) byte for byte, and
+lite needs no `--copies`. The charisma lines keep their file's
 size (the spare bytes are spaces after message 8663), and the switch
 patches their copies in `PRELOAD/TACTICSLARGE1`-`5.PAC` and
 `TACTICSMATCHLARGE1`-`5.PAC` too, since which copy the youth screen
@@ -826,16 +827,18 @@ competition formats in all four languages (11:1148-1163, "4-Team H&A
 League" and so on, kept short with "A/R", "Hin/Rück" and "ida/vuelta");
 and three Spanish lines of the sponsor negotiation (35007:5-6, 35009:6).
 A message must be missing or still the English text, or the build is
-refused. Without `--copies` (lite), these translations and the name's
-category 100003 reach `MES.PAC` only: the switch's own copy jobs cover
-categories 3, 4 and 700, so `PRELOAD/STATIONMES2`-`5.PAC` keep the
-retail 11_2-11_5.mbb, `STATIONMES3.PAC` the retail 9_3.mbb and
-`PRELOAD/SIMLOCALMEM1`-`5.PAC` the retail 100003 files (found
-2026-12-19 by comparing a `--mod retail-text` disc with its
-`MES.PAC`). 100003 keeps its size; 11 and 9 grow by 12 to 108 bytes,
-so their copies need the packs rebuilt. Builds with `--copies` (classic,
-full and max) are not affected. The scan of all 534 categories found
-no other message in these
+refused. Categories 9 and 11 have copies in `PRELOAD/STATIONMES`
+(11_2-11_5.mbb in `STATIONMES2`-`5.PAC`, 9_3.mbb in `STATIONMES3.PAC`),
+and the translations make those files 12 to 108 bytes longer, so the
+switch rebuilds the four packs with the new files; each still fits its
+23 sectors, so only its size in the directory changes. Until
+2026-12-19 the switch patched only the copies of 3, 4 and 700, so
+without `--copies` (lite) these copies and the 100003 ones in
+`SIMLOCALMEM` kept the retail text; a `--mod retail-text` disc now
+holds the same bytes as its `MES.PAC` in all 30 copies (2026-12-19).
+The rebuilt packs are not yet seen in the game on a lite disc (classic,
+full and max already rebuild them through `--copies`). The scan of all
+534 categories found no other message in these
 languages that is "dummy", missing or English and is real prose. What is
 left is placeholder text in every language, English included, and is
 listed in [Still unknown](#still-unknown): the coach's comments on a
