@@ -170,9 +170,10 @@ lists what each switch does there.
 These are messages the tools print, and what they mean.
 
 - **`--mod third-tier needs --copies (and --dat)`**: `patch_disc.py`
-  refuses `third-tier`, `real-names` and `realism` unless you pass
-  `--copies --dat DAT`, because the game loads the `PRELOAD/` copies of
-  those files.
+  refuses a switch that changes files the game also loads from
+  `PRELOAD/` unless you pass `--copies --dat DAT`. `python
+  SRC/patch_disc.py switches` marks each such switch "needs --copies";
+  every edition but lite holds some.
 - **`realism skipped` or `modern-font` and `title-banner` skipped**: the
   pack or the font file wasn't found. Pass `--realism <the pack's folder>`
   (or clone LMAST-Realism beside this repository) and `--font <file>`;
@@ -421,19 +422,16 @@ What `patch_disc.py patch` handles ([`REBUILD.md`](DOC/REBUILD.md)):
   entries that change size ([`PRELOAD_DIR.md`](DOC/PRELOAD_DIR.md)).
 - **Switches** (`--mod <name>,...`, or each as a flag of its own).
   The LMASTER Mod ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md), the home of
-  every switch) comes in four editions made of groups of switches:
-  `--mod lmaster-lite` (the bug fixes and restorations), `--mod
-  lmaster-classic` (lite plus the names, grounds, graphics and eras,
-  with saves that load on the retail disc and back), `--mod lmaster-full` (classic plus the
-  third tier and the other added content, with the modded
-  disc's own saves in `-F`) and `--mod lmaster-max` (full plus the
-  difficulty groups, saves in `-M`; both keep VS data in `-V`).
-  `--mod` takes a name of any level
-  ([the switch levels](DOC/LMASTER_MOD.md#the-switch-levels)), and
-  `python SRC/patch_disc.py switches` prints the tree with a line on
-  each switch. The test tools, in no edition, are `skip-tutorial` (skips
-  the opening playoffs; `--skip-nation` picks the league) and `launcher`
-  (boots into the developers' debug menu).
+  every switch) comes in four editions made of groups of switches,
+  `lmaster-lite`, `lmaster-classic`, `lmaster-full` and `lmaster-max`,
+  plus Nexxus's stream build `lmaster-max-nexxus`. `--mod` takes a name
+  of any level ([the switch levels](DOC/LMASTER_MOD.md#the-switch-levels)),
+  and `python SRC/patch_disc.py switches` prints the tree with a line on
+  each switch. [`INSTALL.md`](INSTALL.md#4-building-a-patch) has a line
+  on each edition and group, and the save folders each one uses. The
+  test tools, in no edition, are `skip-tutorial` (skips the opening
+  playoffs; `--skip-nation` picks the league) and `launcher` (boots
+  into the developers' debug menu).
 - `--rename` renames a file outside `DATA.CVM`. Every patch of a whole
   image prints the executable's PCSX2 CRC.
 
