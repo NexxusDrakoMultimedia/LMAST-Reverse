@@ -9613,12 +9613,21 @@ def plan_retail_text(f, img, adopted=()):
                     "is left alone"]
     if norm(MES_FILE) in adopted:
         return [], ["note: retail-text: fixed the text in the target's %s" % MES_FILE]
+    if retail_with_owner:
+        return [], ["note: retail-text: its fixes go into MES.PAC with owner-pronouns' text, in one "
+                    "repack (both change 487_2, 487_3 and 487_5.mbb)"]
     why = "retail-text: messages the retail game gets wrong"
     path, data = read_file(f, img, MES_FILE)
     new = fix_retail_text(data)
     if new == data:
         return [], ["note: %s already has the retail text fixes" % MES_FILE]
-    jobs = diff_jobs(path, 0, data, new, why)
+    return diff_jobs(path, 0, data, new, why) + retail_copy_jobs(f, img, data, new, why), []
+
+
+def retail_copy_jobs(f, img, data, new, why):
+    """Jobs for the PRELOAD copies of the files retail-text changes between two MES.PACs:
+    the STATIONMES name lists (3 and 4) and the charisma comments' 700."""
+    jobs = []
     old_entries, new_entries = mes_entries(data), mes_entries(new)
     for lang, pack in zip(TT_LANGS, STATIONMES):
         for cat in (3, 4):
@@ -9634,22 +9643,37 @@ def plan_retail_text(f, img, adopted=()):
             for pack in CHARISMA_COPIES[lang]:
                 jobs += pack_copy_jobs(f, img, pack, name, "%s#%s" % (MES_FILE, name),
                                        data[o:o + size], new[n:n + nsize], why)
-    return jobs, []
+    return jobs
+
+
+# Both text-fixes switches on, with no MES.PAC target to chain them (lite):
+# owner-pronouns' plan writes both, retail-text's fixes first, as their target
+# hooks run (set by main). Each repacks the message files it changes, and they
+# share 487_2, 487_3 and 487_5.mbb, so two plans from the retail MES.PAC would
+# write different bytes there. No message is changed by both.
+retail_with_owner = False
 
 
 def plan_owner_text(f, img, adopted=()):
     """Jobs for --mod owner-pronouns: MES.PAC's changed bytes and the PRELOAD
-    copies of the files it changes (or a MES.PAC target, `adopted`, that has them)."""
+    copies of the files it changes (or a MES.PAC target, `adopted`, that has them).
+    With retail-text on too (retail_with_owner, PAL), retail-text's fixes and copies
+    as well: the owner's text goes onto the fixed MES.PAC."""
     japanese = img.port is not None
     if norm(MES_FILE) in adopted:
         return [], ["note: owner-pronouns: wrote the owner's text into the target's %s" % MES_FILE]
     why = ("owner-pronouns: the rival calls you さん" if japanese
            else "owner-pronouns: the game speaks of you as they/them")
+    both = retail_with_owner and not japanese
+    if both:
+        why = "retail-text + " + why
     path, data = read_file(f, img, MES_FILE)
-    new = fix_owner_text(data, japanese)
+    new = fix_owner_text(fix_retail_text(data) if both else data, japanese)
     if new == data:
         return [], ["note: %s already has the owner's they/them text" % MES_FILE]
     jobs = diff_jobs(path, 0, data, new, why)
+    if both:
+        jobs += retail_copy_jobs(f, img, data, new, why)
     old_entries, new_entries = mes_entries(data), mes_entries(new)
     for cat, base in sorted(OWNER_COPIES.items()):
         for lang in owner_langs(japanese):
@@ -11608,6 +11632,8 @@ def main(argv):
             mods.discard("realism")   # an edition or group without the pack: no textures
             print("note: realism skipped (give --realism <the pack's folder>, or clone "
                   "LMAST-Realism beside this repository)")
+    global retail_with_owner
+    retail_with_owner = {"retail-text", "owner-pronouns"} <= mods
     global nexxus_fee_cut, nexxus_strip
     nexxus_fee_cut = "sponsor-fees" in mods
     nexxus_strip = "sponsor-eras" in mods

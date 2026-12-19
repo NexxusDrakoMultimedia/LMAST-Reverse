@@ -318,8 +318,8 @@ Improvements and the difficulty groups are in [Improvements](#improvements).
 | Full backs, centre backs, side and attacking midfielders learn no position from matches | bug (data), in both releases | [`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#position-familiarity-the-aptitudes): match growth keeps a gain in aptitudes 33–41 only for the player's own line and side (`pwkMatchGrow_Grow`, SLES `0x2468a4`), and table 11 gives those four rows their aptitude in the other column of the pair (35 for the backs, 34 for the centre back, 39 for the side midfielders, 38 for the attacking midfielder), so the gate throws it away. Found from brunchwithbren's questions about training position familiarity | `--mod match-aptitudes`: the 10 moved to the allowed column in rows 1–3 and 7–9 of `TRAINING_LIST.TBB` table 11 and its copies in `PRELOAD/SIMFILE0`–`6.PAC` (entry 10), 12 bytes; a `TRAINING_LIST.TBB` target (the editor's Training tab) gets the fix in its own bytes | built; not seen in the game ([`TESTING.md`](../TESTING.md#fixes-and-stadiums)) |
 | Play styles of an imported Virtua Pro Football player | bug (a compare function that subtracts pointers) | [`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record): the import's qsort compare (`SAVEPRG.REL 0x3df00`) never reads the ratings, so slot t keeps style t when rated 70+, and 18 of the 22 VPF styles never come in; G.Binns, rated 86 in a style that doesn't count, came in with none | `--mod vpf-styles`: the compare's 4 words load both ratings and return b − a through the tail of the executable's `strcmp`, and one more rates style 0 ("none") at 0 in the sorted copy so it never takes a slot ([`PMPLAYER_FORMAT.md`](PMPLAYER_FORMAT.md#the-record)) | restored, tested in PCSX2: an edited V. Drake came in with four styles in slots 1–4 where the retail import gives one |
 | The moving advert board (advert slot 4) doesn't show at the last ground | bug (data), in PAL | [`STADIUM_DIR.md`](STADIUM_DIR.md#the-request-in-a-match): the style needs boards 43 and 52 on in the ground's row, and the level-4 rows (ids 96–101, the ones `CONV_INFO_BUILD` reaches; the seventh `ho04a` row, 117, isn't in that table and is left as it is) have them off and the LCD set on | `--mod moving-boards` (lite): bytes 42–69 of those rows made like the level-3 grounds' (plain boards on, LCD set off), so the moving board and the LCD board each change something at every level. Computer clubs' level-4 grounds show the plain boards too. 96 bytes in `BUILD_STADIUM.TBB`, no copies | built 2026-11-10 as `LMAST-test-boards.iso`, not yet tested in PCSX2 (Nexxus's report, 2026-11-10) |
-| Retail text: wrong leagues in two Game Over conditions, the Spanish intro's club count, "AL-Hyde" | broken text, in PAL | [Retail text fixes](#retail-text-fixes) | `--mod retail-text` (lite): the messages' own text in `MES.PAC`, and the name's `STATIONMES` copies | tested in PCSX2 with the real names on `LMAST-test-names.iso` (Nexxus's report, 2026-10-30) |
-| The game calls you, the club owner, he and him | the retail text's choice, in PAL | [Owner pronouns](#owner-pronouns) | `--mod owner-pronouns` (lite): 270 messages in five languages, rewritten from `SRC/owner_text.csv`, in `MES.PAC` and the `PRELOAD` copies of the files that have them; on the Japanese release, the rival's five letters call you さん (Nexxus's choices, 2026-12-13) | built 2026-12-13. In PCSX2 (Nexxus's report, 2026-12-14, `LMAST-test-omnibus.iso`) the new club's opening newspaper still called you he (MES 494, missed by the first pass); with its rows added the same day, **tested in PCSX2** on the rebuilt disc: the opening newspapers call you they/them (Nexxus's report, 2026-12-14). The rest of the English text and the other languages not yet seen ([`TESTING.md`](../TESTING.md#newer-switches)) |
+| Retail text: wrong leagues in two Game Over conditions, the Spanish intro's club count, "AL-Hyde" | broken text, in PAL | [Retail text fixes](#retail-text-fixes) | `--mod retail-text` (lite): the messages' own text in `MES.PAC`, and the name's `STATIONMES` copies | tested in PCSX2 with the real names on `LMAST-test-names.iso` (Nexxus's report, 2026-10-30). With owner-pronouns and no `MES.PAC` target (lite), built together since 2026-12-19 ([With retail-text](#with-retail-text)); **needs testing** in PCSX2 on a lite disc |
+| The game calls you, the club owner, he and him | the retail text's choice, in PAL | [Owner pronouns](#owner-pronouns) | `--mod owner-pronouns` (lite): 270 messages in five languages, rewritten from `SRC/owner_text.csv`, in `MES.PAC` and the `PRELOAD` copies of the files that have them; on the Japanese release, the rival's five letters call you さん (Nexxus's choices, 2026-12-13) | built 2026-12-13. In PCSX2 (Nexxus's report, 2026-12-14, `LMAST-test-omnibus.iso`) the new club's opening newspaper still called you he (MES 494, missed by the first pass); with its rows added the same day, **tested in PCSX2** on the rebuilt disc: the opening newspapers call you they/them (Nexxus's report, 2026-12-14). The rest of the English text and the other languages not yet seen ([`TESTING.md`](../TESTING.md#newer-switches)). With retail-text and no `MES.PAC` target (lite), built together since 2026-12-19 ([With retail-text](#with-retail-text)); **needs testing** in PCSX2 on a lite disc |
 | Made-up league, competition and club names | licensing (the retail game names unlicensed clubs after their cities or grounds) | [Real names](#real-names) | `--mod real-names` (classic, full and max): `SRC/realnames.csv`'s names, the stadiums' too, in `MES.PAC`'s name lists and the English mentions, with `--copies`, and Bayern's keeper as Oliver Kahn in the player database (2026-12-03; built and read back on both releases; seen as "Oliver Kahn" on every screen Nexxus looked at, Nexxus's report, LMASTER Mod 0.7.0 max, 2026-12-05); `--mod own-stadium` names your stadium after you | tested in PCSX2 (Nexxus's report, 2026-10-30, `LMAST-test-names.iso`): the names, the stadium names and the new grounds work. The 78 non-English messages with hand edits (`SRC/realnames_phrases.csv`) are checked by `realnames.py info` but not seen in the game. `own-stadium`, the official names and the nations' names tested too (2026-10-31, [below](#real-names)) |
 | Crest presets 4–11 in three tables | broken data (a missing byte) | [`EMBLEM_DIR.md`](EMBLEM_DIR.md): tables 93, 101, 105 of `EDIT_EMBLEM.TBB` | record 4 rewritten as `04 00`, its accessory and the 8 bytes after the stray `00` (adding the key alone would make it 13 bytes), so every table is 12 whole records; the file keeps its size. `--mod crest-layers` (lite), through `emblem.py fixlayers`; the Japanese file is the same | built and read back on both releases (2026-12-03). Seen in PCSX2 (Nexxus's report, LMASTER Mod 0.9.0 max, 2026-12-15): the mended samples' second layer offers extra elements ([`EMBLEM_DIR.md`](EMBLEM_DIR.md#editing)) |
 | The rival's manager by style | bug (wrong register), in both releases (Japanese `0x25e8e8`) | [`TEAMINIT_FORMAT.md`](TEAMINIT_FORMAT.md#the-rival-club-tables-6-7-and-8): the loop at `0x25e6d0` finds the record for the rival's style, but its load reads record 0, so the rival always gets H.Raphanel (898), never I.Ricardo (1,970), L.Alfano (1,247) or L.Nobili (1,246) | one instruction at `0x25e6d8`: `lw $s3, 8($a0)` (`8c930008`) becomes `lw $s3, 4($v1)` (`8c730004`). The rival's style is already the opposite of yours (`0x5531e0`), so its manager then matches it. `--mod rival-manager` | fixed, tested in PCSX2 (Nexxus's report): in a new Teamwork career in England, the rival SC Dunstable's Information screen showed a different policy area (the big blue area on the right, which follows the manager) from the unpatched game. The game never shows the rival manager's name. The other three styles weren't tried |
@@ -826,7 +826,16 @@ competition formats in all four languages (11:1148-1163, "4-Team H&A
 League" and so on, kept short with "A/R", "Hin/Rück" and "ida/vuelta");
 and three Spanish lines of the sponsor negotiation (35007:5-6, 35009:6).
 A message must be missing or still the English text, or the build is
-refused. The scan of all 534 categories found no other message in these
+refused. Without `--copies` (lite), these translations and the name's
+category 100003 reach `MES.PAC` only: the switch's own copy jobs cover
+categories 3, 4 and 700, so `PRELOAD/STATIONMES2`-`5.PAC` keep the
+retail 11_2-11_5.mbb, `STATIONMES3.PAC` the retail 9_3.mbb and
+`PRELOAD/SIMLOCALMEM1`-`5.PAC` the retail 100003 files (found
+2026-12-19 by comparing a `--mod retail-text` disc with its
+`MES.PAC`). 100003 keeps its size; 11 and 9 grow by 12 to 108 bytes,
+so their copies need the packs rebuilt. Builds with `--copies` (classic,
+full and max) are not affected. The scan of all 534 categories found
+no other message in these
 languages that is "dummy", missing or English and is real prose. What is
 left is placeholder text in every language, English included, and is
 listed in [Still unknown](#still-unknown): the coach's comments on a
@@ -906,8 +915,36 @@ files grow inside their slots in `MES.PAC`. A `MES.PAC` target (the
 third tier's, the real names') gets the rows in its own bytes, after the
 names, since no row holds a name.
 
+### With retail-text
+
+`retail-text` and `owner-pronouns` are both in `text-fixes`, so every
+edition has both. No message is changed by both switches (checked over
+every message of every language of `MES.PAC`, 2026-12-19): retail-text
+changes 259 messages and owner-pronouns 271, and none is in both
+lists. They share three message files, 487_2, 487_3 and 487_5.mbb (the
+Game Over conditions and the division intros in French, German and
+Spanish), where retail-text rewrites point 2 of 487:1204 and 1205 (and
+the Spanish 487:1100) and owner-pronouns rewrites other messages. Each
+switch rebuilds the files it changes, so planned from the retail
+`MES.PAC` alone, the two wrote different bytes over each other's
+messages in those files: from owner-pronouns' first build
+(2026-12-13) until 2026-12-19, every PAL lite build stopped with
+"switches clash" (LMASTER-Mod's 0.10.0 build found it). Classic, full
+and max were not affected: their `MES.PAC` comes from `real-names`, and the two
+switches' target hooks run on it in turn.
+
+With both switches on and no `MES.PAC` target, owner-pronouns' plan
+now writes both: retail-text's fixes first, then the owner's rows on
+the fixed text, in the order the target hooks use, with both switches'
+`PRELOAD` copies. Retail-text's own plan then writes nothing. Either
+switch alone plans as before. The lite disc's `MES.PAC` equals
+retail-text then owner-pronouns in all 133 message files they change,
+and every copy either switch patches matches it (2026-12-19). Not yet
+seen in the game ([`TESTING.md`](../TESTING.md#newer-switches)).
+
 ```bash
 python SRC/patch_disc.py patch "<retail>.iso" out.iso --mod owner-pronouns
+python SRC/patch_disc.py patch "<retail>.iso" out.iso --mod text-fixes
 ```
 
 ## Club kits

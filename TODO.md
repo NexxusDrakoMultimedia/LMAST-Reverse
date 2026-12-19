@@ -387,6 +387,12 @@ released only once the PAL version is stable, the reverse engineering is
 complete ([the end point](#the-end-point)) and no more features are to
 be added (Nexxus's choices, 2026-12-11).
 
+- [ ] **rebuild** `retail-text` without `--copies` (lite) leaves the
+      `PRELOAD` copies of its translations (11 and 9 in
+      `STATIONMES`) and of team 435's name in category 100003
+      (`SIMLOCALMEM`) in the retail text; the 11 and 9 files grow, so
+      their packs need rebuilding
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] **write** The LMAST community in the legends (Nexxus's idea,
       2026-12-03): for 1.0.0, Discord-community easter eggs, starting
       with the player editor's *Captain Tsubasa* legends (rows 78–99,

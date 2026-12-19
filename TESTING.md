@@ -1008,6 +1008,17 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       German (the staff no longer call you "Chef"). Say whether any
       changed line runs past its box
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
+- [ ] Both text fixes on a lite disc (`--mod lmaster-lite`, PAL; the
+      two switches have been built together without the real names only
+      since 2026-12-19). Start a new career in French, German or Spanish
+      and open the Game Over conditions for Spain or the Netherlands:
+      point 2 should name that nation's own second division (the
+      retail-text fix). In French or Spanish, play to the press
+      conference that introduces your new squad: the staff's question
+      before it should read "tout est prêt pour" or "¿Todo listo para"
+      (owner-pronouns, MES 487:700, in the same file as the Game Over
+      conditions). Say whether any text is garbled or missing
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text))
 - [ ] The Japanese rival calls you さん (`--mod owner-pronouns`, on
       `LMAST-test-omnibus-jp3.iso`). Play until the rival's first letter arrives in
       your mail (he writes after a winning run or a big signing) and
