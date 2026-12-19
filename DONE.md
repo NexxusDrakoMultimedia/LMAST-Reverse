@@ -947,10 +947,17 @@ You can build the mod in three editions from named switches
       club rank sets the salary a player asks, a renewal's raise, the
       crowd, contract years, whether a club releases a player to your
       scouts and two visiting trainers; the status also gives four
-      sponsors a fee rise in a boom. Ten of the twelve change money or
-      difficulty and go to `balance`
+      sponsors a fee rise in a boom
       ([`ECONOMY.md`](DOC/ECONOMY.md#who-reads-your-club-status),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
+- [x] `world-standing` gates every reader of your club status: each
+      reads the lower of your status and the status your world rank
+      gives, so a club must be big on both (Nexxus's choice). The 14
+      calls in the executable, the scouts' refusal, the growth
+      sponsors' tests and the Sponsor screen's condition; checked by
+      emulation and built on both releases (13 calls on the Japanese
+      release, whose season tickets don't read your status)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 
 ## The end point
 

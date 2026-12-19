@@ -5,21 +5,32 @@ and `--mod transfer-stars` (LMASTER max, the balance group),
 for Let's Make a Soccer Team! (PS2). Nexxus's choices, 2026-12-11
 (DOC/LMASTER_MOD.md#world-standing).
 
-Several checks read your club status (pwkTeam_Status, 0x26e2f0, 0-65,535):
+Every check that reads your club status (pwkTeam_Status, 0x26e2f0,
+0-65,535; the list is in DOC/ECONOMY.md#who-reads-your-club-status):
 
   PR events     0x20df20: status over 49,999 adds the event's bonus byte 7
   scouts        a candidate who needs more status than yours is left out:
                 players 0x260cf4, managers 0x26184c, coaches 0x261f7c, youth
                 0x263108 and 0x263490, the automatic manager list 0x2636d0
                 and 0x263918
+  complaints    supporter complaint kinds 2, 3 and 5 (0x2586f8, 0x2587d0,
+                0x258a60)
+  club rank     pwkTeam_GetMyClubRank (0x259b68), status / 2,047: salaries
+                asked, renewals, the crowd, contract years, the visiting
+                trainers, the release rate
+  tickets       pwkUnkei_GetClubStatus (0x271bc0), pwkUnkei_GetExpectSeat
+                (0x272838): season tickets and the rental office
   Transfer List 0x25c168: your club rank (min(status >> 11, 31)) halved picks
                 the band of player ranks shown (jump table 0x553170)
   SIMPRG.REL    0x1671a0: a player whose +0x1cc is above your status
-                refuses your scouts' approach (DOC/EVS_PROCEDURES.md)
+                refuses your scouts' approach (DOC/EVS_PROCEDURES.md);
+                0x1617b8 and 0x161800, the growth sponsors' tests; 0x161c28,
+                the sponsor conditions' status
 
-world-standing makes them read a status worked out from your club's world
-ranking position (PlTeamData +0x41fc, 1 = best, 0 before the first
-ranking) once it has one:
+world-standing makes them read the lower of your status and a status
+worked out from your club's world ranking position (PlTeamData +0x41fc,
+1 = best, 0 before the first ranking) once it has one (Nexxus's choice,
+2026-12-19):
 
   status = 65,535 - (position - 1) * 65,536 / ranked   (ranked: 441, 459 with the third tier)
 
@@ -84,8 +95,9 @@ def cmd_info(iso, retail=None):
         band_at = pd.TRANSFER_BAND if pal else gamever.at(ref_exe, pd.TRANSFER_BAND)
         refuse = pd.REFUSE_HOOK if pal else gamever.at(ref_rel, pd.REFUSE_HOOK, 0x10)
         if not pal:                     # every other address the check reads, so a miss is a !!
-            for addr in pd.STATUS_CALLS + (pd.PWK_STATUS, pd.MY_TEAM_DATA):
-                gamever.at(ref_exe, addr)
+            for addr in set(pd.STATUS_CALLS + (pd.PWK_STATUS, pd.MY_TEAM_DATA)) - set(pd.PAL_ONLY_CALLS):
+                gamever.at(ref_exe, addr, 0x10)       # as gamever.py checks them
+        hooks = [(a if pal else gamever.at(ref_rel, a, 0x10)) for a in pd.STATUS_HOOKS]
     except ValueError as e:
         print("  !! can't place the hooks: %s; for a built disc, give the retail ISO dir too" % e)
         return 1
@@ -97,7 +109,7 @@ def cmd_info(iso, retail=None):
             return addr
         if pd.TRANSFER_BAND <= addr < pd.TRANSFER_BAND + 0x100:
             return band_at + addr - pd.TRANSFER_BAND
-        return gamever.at(ref_exe, addr)
+        return gamever.at(ref_exe, addr, 0x10)
 
     def exe_word(addr):
         return struct.unpack_from("<I", elf.data, elf.v2f(at(addr)))[0]
@@ -112,6 +124,9 @@ def cmd_info(iso, retail=None):
     print("world-standing:")
     seen = set()
     for addr in pd.STATUS_CALLS:
+        if not pal and addr in pd.PAL_ONLY_CALLS:
+            print("  %-34s not on this build (reads a stored value, not your status)" % ("0x%x" % addr))
+            continue
         seen.add(show("0x%x (exe 0x%x)" % (addr, at(addr)), exe_word(addr),
                       {pd.jal(at(pd.PWK_STATUS)): "retail: jal pwkTeam_Status",
                        pd.jal(pd.RANK_STATUS): "world-standing"}))
@@ -123,6 +138,13 @@ def cmd_info(iso, retail=None):
     held = struct.unpack_from("<2I", rdata, refuse)
     seen.add(show("SIMPRG.REL 0x%x" % refuse, held,
                   {pd.REFUSE_OLD: "retail", (pd.jal(pd.RANK_REFUSE), pd.NOP): "world-standing"}))
+    for hook in hooks[:-1]:
+        held = struct.unpack_from("<4I", rdata, hook)
+        seen.add(show("SIMPRG.REL 0x%x (growth test)" % hook, held,
+                      {pd.GROW_OLD: "retail", pd.grow_hook_words(): "world-standing"}))
+    held = struct.unpack_from("<I", rdata, hooks[-1])[0]
+    seen.add(show("SIMPRG.REL 0x%x (conditions)" % hooks[-1], held,
+                  {pd.COND_OLD: "retail", pd.jal(pd.STATUS_PUT): "world-standing"}))
     if len({t.split(":")[0] for t in seen - {None}}) > 1:
         bad += 1
         print("  !! some hooks are retail and some patched")
@@ -143,7 +165,8 @@ def cmd_info(iso, retail=None):
 
 def cmd_positions(ranked="441"):
     ranked = int(ranked)
-    print("With world-standing, your status is 65,535 - (position - 1) * 65,536 / %d once you are ranked." % ranked)
+    print("With world-standing, your status is at most 65,535 - (position - 1) * 65,536 / %d once you are ranked."
+          % ranked)
     print("PR events' bonus (status over %d): positions 1-%d" % (PR_BONUS, last_position(PR_BONUS + 1, ranked)))
     print("Required status (the scouts' finds, and who will talk to you): the positions that reach it")
     for need in REQ_STATUS:
@@ -163,9 +186,10 @@ def cmd_positions(ranked="441"):
 
 def _code(pd, ranked, build=None):
     """WORLD_POS to the end of RANK_STATUS as one run of words (zeros between), and its base."""
-    import patch_disc
     runs = [(pd.WORLD_POS, pd.world_pos_words(ranked=ranked)),
             (pd.RANK_REFUSE, pd.rank_refuse_words()),
+            (pd.RANK_MIN, pd.rank_min_words()),
+            (pd.STATUS_PUT, pd.status_put_words()),
             (pd.RANK_STATUS, pd.rank_status_words(build, ranked))]
     base = runs[0][0]
     end = max(a + 4 * len(w) for a, w in runs)
@@ -195,8 +219,9 @@ def _mem(pd, p_root, block, position):
 
 def cmd_selftest():
     """Run RANK_STATUS (with WORLD_POS) for every position of a 441- and a 459-club ranking,
-    unranked and with no pwork or block 1, against rank_status(); and RANK_REFUSE for each
-    required status, ranked and not."""
+    unranked and with no pwork or block 1, against the lower of the real status and
+    rank_status(); RANK_MIN on a given status the same way; STATUS_PUT's store; and
+    RANK_REFUSE for each required status, ranked and not."""
     import random
     import cluberas
     import patch_disc as pd
@@ -217,8 +242,8 @@ def cmd_selftest():
         cases = [(None, 0, 0), (0x1F80000, -1, 5)] + [(0x1F80000, 0x10000, p) for p in range(0, ranked + 3)]
         for p_root, block, position in cases:
             real = rng.randrange(0x10000)
-            want = rank_status(position, ranked) if p_root is not None and block != -1 else None
-            want = real if want is None else want
+            gate = rank_status(position, ranked) if p_root is not None and block != -1 else None
+            want = real if gate is None else min(real, gate)
             # RANK_STATUS, as a call of pwkTeam_Status
             regs = dict(keep); regs.update({pd.SP: sp, pd.RA: ret})
             kind, target, reg = cluberas.emulate(code, base, regs, _mem(pd, p_root, block, position),
@@ -231,6 +256,35 @@ def cmd_selftest():
                 if bad <= 5:
                     print("status: ranked %d position %s: %s %#x $v0 %d, want %d"
                           % (ranked, position, kind, target, reg[pd.V0], want))
+            # RANK_MIN, in a growth sponsor's test: $v0 the status, $s0 the argument kept
+            regs = dict(keep); regs.update({pd.SP: sp, pd.RA: 0x1617E8, pd.V0: real})
+            kind, target, reg = cluberas.emulate(code, base, regs, _mem(pd, p_root, block, position),
+                                                 limit=200, start=pd.RANK_MIN)
+            runs += 1
+            if (kind, target) != ("jr", 0x1617E8) or reg[pd.V0] != want or reg[pd.SP] != sp \
+                    or any(reg[k] != v for k, v in keep.items()):
+                bad += 1
+                if bad <= 5:
+                    print("min: ranked %d position %s: %s %#x $v0 %d, want %d"
+                          % (ranked, position, kind, target, reg[pd.V0], want))
+            # STATUS_PUT, from SIMPRG.REL 0x161c3c: the store 0xac6294a0 (sw $v0, -0x6b60($v1))
+            # before $ra, the condition word at $v1 - 0x6b60, the function's $ra saved at $sp
+            ret_at, hi, caller = 0x1C61C44, 0x1D50000, 0x169DD8
+            mem = _mem(pd, p_root, block, position)
+            mem.update({ret_at - 4 + i: b for i, b in enumerate(struct.pack("<I", 0xAC6294A0))})
+            mem.update({hi - 0x6B60 + i: b for i, b in enumerate(struct.pack("<I", real))})
+            regs = dict(keep); regs.update({pd.SP: sp, pd.RA: ret_at, pd.V0: real, pd.V1: hi})
+            kind, target, reg = cluberas.emulate(
+                code, base, regs, mem, limit=200, start=pd.STATUS_PUT,
+                stack={sp + i: b for i, b in enumerate(struct.pack("<Q", caller))})
+            runs += 1
+            stored = struct.unpack("<I", bytes(mem.get(hi - 0x6B60 + i, 0) for i in range(4)))[0]
+            if (kind, target) != ("jr", caller) or stored != want or reg[pd.SP] != sp + 0x10 \
+                    or reg[pd.V1] != hi or any(reg[k] != v for k, v in keep.items()):
+                bad += 1
+                if bad <= 5:
+                    print("put: ranked %d position %s: %s %#x stored %d, want %d"
+                          % (ranked, position, kind, target, stored, want))
             # RANK_REFUSE, in SIMPRG.REL's compare: $s1 the candidate
             if position % 7 and block != -1:
                 continue

@@ -958,19 +958,27 @@ class Port:
         return self.paths[n]
 
     def find(self, file, off):
-        """(file, offset) in this build for PAL `file` and `off`."""
+        """(file, offset) in this build for PAL `file` and `off`: gamever.at's usual window,
+        or a 0x10 one where the code around differs (a word whose next 0x40 bytes the
+        Japanese build changed, as gamever.py's own list allows)."""
         import gamever
+
+        def at(path, addr):
+            try:
+                return gamever.at(path, addr)
+            except ValueError:
+                return gamever.at(path, addr, 0x10)
         if norm(file) == norm(PAL_EXE_FILE):
             import sles_disasm
             path = self.copy(JP_EXE_FILE)
             try:
-                addr = gamever.at(path, off + EXE_BASE)
+                addr = at(path, off + EXE_BASE)
             except ValueError as e:
                 raise ValueError("%s 0x%x has no counterpart in %s: %s"
                                  % (PAL_EXE_FILE, off + EXE_BASE, JP_EXE_FILE, e))
             return JP_EXE_FILE, sles_disasm.Elf(path).v2f(addr)
         try:
-            return file, gamever.at(self.copy(file), off)
+            return file, at(self.copy(file), off)
         except ValueError as e:
             raise ValueError("%s 0x%x has no counterpart in the Japanese build: %s"
                              % (file, off, e))
@@ -7834,24 +7842,47 @@ def plan_top_flight(f, img, adopted=()):
 # world-standing (LMASTER max, the balance group; Nexxus's choice, 2026-12-11:
 # "scouting and the lower bounds of the list should be gated by world rank too, as it's way
 # more visible than standard status"; worldstanding.py, DOC/LMASTER_MOD.md#world-standing).
-# Once your club has a world ranking position, the checks that read your club status read a
-# status worked out from the position instead: 65,535 - (position - 1) * 65,536 / ranked, so
-# the best club has 65,535 and the last about 148. Before the first ranking they read the
-# status, as in the retail game. RANK_STATUS does that and jumps on to pwkTeam_Status when you
-# aren't ranked; these calls of pwkTeam_Status (0x26e2f0) in the executable call it instead:
+# Once your club has a world ranking position, every check that reads your club status reads
+# the lower of your status and a status worked out from the position: 65,535 - (position - 1)
+# * 65,536 / ranked, so the best club has 65,535 and the last about 148 (Nexxus's choice,
+# 2026-12-19: "gate it by worldstanding AND status"; until then the position alone). Before
+# the first ranking they read the status, as in the retail game. RANK_STATUS does that; these
+# calls of pwkTeam_Status (0x26e2f0) in the executable, all 14 of them, call it instead:
 # - 0x20df28, the PR events' bonus (0x20df20: status over 49,999 adds the event's byte 7).
 # - The scouts' searches, which leave out a candidate who needs more status than yours:
 #   players 0x260cf4 (PlPinfo +0x1cc), managers 0x26184c, coaches 0x261f7c, youth 0x263108
 #   and 0x263490, and the automatic manager list 0x2636d0 and 0x263918.
+# - The supporter complaints of kinds 2, 3 and 5 (0x2586f8, 0x2587d0, 0x258a60).
+# - pwkTeam_GetMyClubRank (0x259b68), status / 2,047, and so its eight readers: the salary a
+#   player asks, a renewal's raise, the crowd, a promoted youth player's years, and in
+#   SIMPRG.REL the years a player signs for, the two visiting trainers and the release rate.
+# - pwkUnkei_GetClubStatus (0x271bc0: the season-ticket rate, the rental office's rent) and
+#   pwkUnkei_GetExpectSeat (0x272838: the season tickets' status factor).
 # - The Transfer List's band (0x25c168): it read your club rank (+0x41f8, min(status >> 11,
 #   31)) and halved it; the jal pwkTeam_GetMyTeamData at 0x25c17c calls RANK_STATUS and the
 #   next two words take status >> 12, the same number from the live status.
-# And in SIMPRG.REL 0x1671a0, whose pwkTeam_Status call (0x1671e4) is an external relocation,
-# the compare after it (0x1671ec, 0x1671f0) becomes a call to RANK_REFUSE, which does it with
-# RANK_STATUS. 0x1671a0 returning 1 means the player refuses your scouts' approach, and this
-# test is one of its four (DOC/EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed).
+# In SIMPRG.REL the calls of pwkTeam_Status are external relocations, so the words after them
+# change (DOC/ECONOMY.md#who-reads-your-club-status):
+# - 0x1671a0, whose compare (0x1671ec, 0x1671f0) becomes a call to RANK_REFUSE, which does it
+#   with RANK_STATUS. 0x1671a0 returning 1 means the player refuses your scouts' approach, and
+#   this test is one of its four (DOC/EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed).
+# - The growth sponsors' tests 7 and 8 (0x1617b8, 0x161800): after the call, RANK_MIN lowers
+#   $v0 and the test is made again in the same four words (GROW_HOOKS).
+# - The sponsor conditions' status (0x161c28, kinds 1 and 24): the `ld $ra` after the call
+#   (COND_HOOK) becomes a call to STATUS_PUT, which runs after the game's store (its delay
+#   slot, a relocated word left alone), stores the lowered status over it and returns for the
+#   function. The sponsor offer draw (0x168ebc) is sponsor-offers'.
 PWK_STATUS = 0x26E2F0                         # pwkTeam_Status
-STATUS_CALLS = (0x20DF28, 0x260CF4, 0x26184C, 0x261F7C, 0x263108, 0x263490, 0x2636D0, 0x263918)
+STATUS_CALLS = (0x20DF28, 0x260CF4, 0x26184C, 0x261F7C, 0x263108, 0x263490, 0x2636D0, 0x263918,
+                0x2586F8, 0x2587D0, 0x258A60, 0x259B68, 0x271BC0, 0x272838)
+GROW_HOOKS = (0x1617E0, 0x161824)             # SIMPRG.REL: slt $v1, $v0, $s0; beqz; li 1; li 0
+GROW_OLD = (0x0050182A, 0x10600002, 0x24020001, 0x0000102D)
+COND_HOOK, COND_OLD = 0x161C3C, 0xDFBF0000    # SIMPRG.REL: ld $ra, 0($sp)
+STATUS_HOOKS = GROW_HOOKS + (COND_HOOK,)
+# On the Japanese release pwkUnkei_GetClubStatus doesn't call pwkTeam_Status: it reads
+# pwkUnkei's work +0x16, which pwkUnkei_Init sets to 7,000 (SLPM 0x271ca8, 0x271d5c), so
+# there is no status to gate and its call is PAL's alone.
+PAL_ONLY_CALLS = (0x271BC0,)
 TRANSFER_BAND = 0x25C17C                      # jal pwkTeam_GetMyTeamData; +8 lbu; +0xc srl
 MY_TEAM_DATA = 0x259898
 REFUSE_HOOK = 0x1671EC                        # SIMPRG.REL: lhu $v1, 0x1cc($s1); slt $v0, $v0, $v1
@@ -7862,18 +7893,45 @@ STATUS_TOP = 0xFFFF
 
 def rank_status_words(build=None, ranked=441):
     """The routine at RANK_STATUS, as words (worldstanding.cmd_selftest runs them): your status
-    as your world ranking position gives it in $v0, or a jump on to pwkTeam_Status when your
-    club isn't ranked yet."""
+    in $v0, lowered to the status your world ranking position gives once your club is ranked.
+    RANK_MIN enters at +0x10 with $v0 the status to lower. Only $t0-$t2 and $v0 change, past
+    what pwkTeam_Status changes."""
     out = _asm(RANK_STATUS, [
         addiu(SP, SP, -0x10), sd(RA, 0, SP),
-        jal(WORLD_POS), NOP,
-        ld(RA, 0, SP),
-        ("beqz", T2, "status"), addiu(SP, SP, 0x10),
+        jal(_at(build, PWK_STATUS)), NOP,
+        jal(WORLD_POS), NOP,                                 # +0x10, RANK_MIN's way in
+        ld(RA, 0, SP), addiu(SP, SP, 0x10),
+        ("beqz", T2, "done"), addiu(T0, ZERO, 0),            # not ranked: $t0 0 keeps $v0
         sll(T1, T1, 16), addiu(T0, ZERO, ranked), divu(T1, T0), mflo(T1),
-        ori(V0, ZERO, STATUS_TOP), jr(RA), subu(V0, V0, T1),  # 65,535 - (position - 1) * 65,536 / ranked
-        ("label", "status"), j(_at(build, PWK_STATUS)), NOP])
+        ori(T2, ZERO, STATUS_TOP), subu(T1, T2, T1),         # 65,535 - (position - 1) * 65,536 / ranked
+        sltu(T0, T1, V0),
+        ("label", "done"), jr(RA), movn(V0, T1, T0)])        # the lower of the two
     if RANK_STATUS + 4 * len(out) > TRAIN_TABLE:
         raise ValueError("world-standing's status code outgrows its space")
+    return out
+
+
+def rank_min_words():
+    """The routine at RANK_MIN: $v0 lowered to the status your world ranking position gives,
+    through RANK_STATUS's second half (it pops this frame)."""
+    out = _asm(RANK_MIN, [addiu(SP, SP, -0x10), j(RANK_STATUS + 0x10), sd(RA, 0, SP)])
+    if RANK_MIN + 4 * len(out) > SPONSOR_PICK:
+        raise ValueError("world-standing's lowering entry outgrows its space")
+    return out
+
+
+def status_put_words():
+    """The routine at STATUS_PUT, called from SIMPRG.REL 0x161c3c with the status in $v0 and
+    the condition word's high half in $v1: lowers $v0 with RANK_MIN, stores it where the store
+    in the call's delay slot did (its offset read from that word, relocated in memory), and
+    returns for the function, popping its frame."""
+    out = _asm(STATUS_PUT, [
+        addu(T3, RA, ZERO),
+        jal(RANK_MIN), lh(T4, -4, T3),                       # the store's offset
+        addu(T4, T4, V1), sw(V0, 0, T4),
+        ld(RA, 0, SP), jr(RA), addiu(SP, SP, 0x10)])
+    if STATUS_PUT + 4 * len(out) > TIER_RECORDS:
+        raise ValueError("world-standing's store outgrows its space")
     return out
 
 
@@ -7885,22 +7943,34 @@ def rank_refuse_words():
         jal(RANK_STATUS), NOP,
         lhu(V1, 0x1CC, S1), ld(RA, 0, SP), slt(V0, V0, V1),
         jr(RA), addiu(SP, SP, 0x10)])
-    if RANK_REFUSE + 4 * len(out) > SPONSOR_PICK:
+    if RANK_REFUSE + 4 * len(out) > RANK_MIN:
         raise ValueError("world-standing's compare outgrows its space")
     return out
 
 
+def grow_hook_words():
+    """GROW_HOOKS' four words: $v0 lowered by RANK_MIN, then $v0 = status >= the test's
+    argument ($s0), as the retail words made it with branches."""
+    return (jal(RANK_MIN), NOP, slt(V1, V0, S0), sltiu(V0, V1, 1))
+
+
 def plan_world_standing(f, img, adopted=()):
-    """Jobs for --mod world-standing: the code segment, its three routines, the eight calls of
-    pwkTeam_Status, the Transfer List's band and SIMPRG.REL's compare."""
+    """Jobs for --mod world-standing: the code segment, its five routines, the 14 calls of
+    pwkTeam_Status, the Transfer List's band and SIMPRG.REL's four hooks."""
     import sponsortiers
     build = CaveBuild(f, img)
     ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
     regions = [(WORLD_POS, words(*world_pos_words(build.pwork, ranked)), "your world ranking position"),
-               (RANK_STATUS, words(*rank_status_words(build, ranked)), "your status from your world rank"),
-               (RANK_REFUSE, words(*rank_refuse_words()), "a candidate's status against yours")]
-    hooks = [sles_word(at, jal(PWK_STATUS), jal(RANK_STATUS), "pwkTeam_Status: your status from your world rank")
-             for at in STATUS_CALLS]
+               (RANK_STATUS, words(*rank_status_words(build, ranked)), "your status, gated by your world rank"),
+               (RANK_REFUSE, words(*rank_refuse_words()), "a candidate's status against yours"),
+               (RANK_MIN, words(*rank_min_words()), "a status lowered to your world rank's"),
+               (STATUS_PUT, words(*status_put_words()), "the sponsor conditions' status")]
+    hooks = [sles_word(at, jal(PWK_STATUS), jal(RANK_STATUS), "pwkTeam_Status: gated by your world rank")
+             for at in STATUS_CALLS if img.port is None or at not in PAL_ONLY_CALLS]
+    for at in GROW_HOOKS:
+        hooks += [simprg_word(at + 4 * k, old, new, "a growth sponsor's status test")
+                  for k, (old, new) in enumerate(zip(GROW_OLD, grow_hook_words()))]
+    hooks.append(simprg_word(COND_HOOK, COND_OLD, jal(STATUS_PUT), "the sponsor conditions' status"))
     hooks += [
         sles_word(TRANSFER_BAND, jal(MY_TEAM_DATA), jal(RANK_STATUS),
                   "the Transfer List's band: your status from your world rank"),
@@ -8251,6 +8321,9 @@ OFFER_SHUFFLE, OFFER_BAND = CAVE + 0x1520, CAVE + 0x1780
 # tables (692 bytes at most) and after the third tier's records (2026-12-11).
 WORLD_POS = OFFER_BAND + 0x40
 RANK_REFUSE, RANK_STATUS = CAVE + 0xBFD0, CAVE + 0xC2B0
+# Its lowering entry fills the 3 words after RANK_REFUSE, and the sponsor conditions' store
+# the 8 after the sponsor tiers' routine (2026-12-19).
+RANK_MIN, STATUS_PUT = CAVE + 0xBFF4, CAVE + 0xC0E0
 KIT_TABLE = CAVE + 0x1800                                # the kit table (16,452 bytes with tier3-eras)
 STD_TABLE = CAVE + 0x5850                                 # the standards' table (25,592 bytes)
 kit_eras = False                                          # set by main with --mod club-kits
@@ -8476,8 +8549,8 @@ def plan_sponsor_tiers(f, img, adopted=()):
     # the ranking holds 459 clubs (clubs 442-459 have records and are ranked like the others).
     ranked = sponsortiers.RANKED_TIER3 if third_tier else sponsortiers.RANKED
     pick = sponsortiers.sponsor_tier_words(SPONSOR_TIERS, last, CaveBuild(f, img).pwork, ranked)
-    if SPONSOR_PICK + 4 * len(pick) > TIER_RECORDS:
-        raise ValueError("the sponsor tiers' routine outgrows its space before the third tier's records")
+    if SPONSOR_PICK + 4 * len(pick) > STATUS_PUT:
+        raise ValueError("the sponsor tiers' routine outgrows its space before world-standing's store")
     jobs = list(code_segment_words(f, img)) + _region_jobs(
         f, img, [(SPONSOR_PICK, words(*pick), "the sponsor tiers' routine"),
                  (SPONSOR_TIERS, table, "the sponsor tiers' tables")])

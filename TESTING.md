@@ -755,17 +755,21 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       after taking one of the offered sponsors should load and play on
       the retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
-- [ ] Your world rank in place of your status (`--mod world-standing`,
-      in the balance group, max only; on `LMAST-test-omnibus.iso`). In the first season, before any world ranking, the
-      scouts and the Transfer List should find what the retail game
-      finds. Once your club has a world position (World Ranking
-      screen), `python SRC/worldstanding.py positions` says which
-      required statuses it reaches: a club high in the ranking should
-      find stars through its scouts while its status is still low, and
-      talk to them (a star from the rival refuses for the first ten
-      seasons whatever your rank, and one from a club with under 20
-      players refuses too). A club in the top 105 should get the PR events'
-      top-club bonus
+- [ ] Your status gated by your world rank (`--mod world-standing`,
+      in the balance group, max only; needs a new max disc: the
+      2026-12-19 change isn't on `LMAST-test-omnibus.iso`). In the
+      first season, before any world ranking, everything should be as
+      in the retail game. Once your club has a world position (World
+      Ranking screen), it counts as only as big as the lower of its
+      status and its position (`python SRC/worldstanding.py positions`
+      says which required statuses a position reaches): a club with a
+      high status but a low world position should find fewer stars
+      through its scouts, see a smaller Transfer List band, be asked
+      lower salaries and sell fewer season tickets than without the
+      switch (a star from the rival refuses for the first ten seasons
+      whatever your rank, and one from a club with under 20 players
+      refuses too). A club in the top 105 with a status over 49,999
+      should get the PR events' top-club bonus
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The best players on the Transfer List (`--mod transfer-stars`,
       in the balance group, max only; on `LMAST-test-omnibus.iso`). For a club in the

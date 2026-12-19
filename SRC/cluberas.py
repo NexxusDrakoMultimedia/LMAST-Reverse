@@ -314,19 +314,20 @@ def cmd_selftest(dat):
     return 1 if bad else 0
 
 
-def emulate(words, base, regs, mem, calls=None, limit=600, start=None):
+def emulate(words, base, regs, mem, calls=None, limit=600, start=None, stack=None):
     """Run `words` placed at `base` on a small MIPS interpreter, from `start` (`base` when None),
     with `regs` {number: value}, `mem` {address: byte} (written to as it runs) and `calls`
     {target: function(regs)} for the jal targets it may call (the function sets $v0); a `j` to
     one of them is a tail call, which returns to $ra. Stops at a `jr` or a `j` outside the words
     and returns (kind, target, regs): ("jr", $ra value) or ("jump", target). More than `limit`
-    instructions is a runaway (a loop, such as sponsoreras.py's, may need a higher one)."""
+    instructions is a runaway (a loop, such as sponsoreras.py's, may need a higher one). `stack`
+    {address: byte} seeds what `ld` reads before any `sd` (a caller's saved $ra)."""
     M32 = 0xFFFFFFFF
     reg = [0] * 32
     for k, v in regs.items():
         reg[k] = v & M32
     hi = lo = 0
-    stack = {}
+    stack = dict(stack or {})
     calls = calls or {}
 
     def s32(x):
@@ -395,6 +396,9 @@ def emulate(words, base, regs, mem, calls=None, limit=600, start=None):
             reg[rt] = imm << 16
         elif op == 0x24:
             reg[rt] = rd((reg[rs] + simm) & M32, 1)
+        elif op == 0x21:                                 # lh
+            v = rd((reg[rs] + simm) & M32, 2)
+            reg[rt] = (v - 0x10000 if v & 0x8000 else v) & M32
         elif op == 0x25:
             reg[rt] = rd((reg[rs] + simm) & M32, 2)
         elif op == 0x23:

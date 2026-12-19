@@ -1839,40 +1839,62 @@ slices feel right, or the top bands should be narrower.
 events' bonus, the scouts and the bottom of the Transfer List follow
 the world ranking, "way more visible than standard status";
 `worldstanding.py`, with `plan_world_standing` in `patch_disc.py`).
-Once your club has a world ranking position, it stands in for your
-club status wherever the game asks whether your club is big enough:
+Once your club has a world ranking position, every check of your club
+status reads the lower of your status and the status your position
+gives (below): your club must be big on both to count as big
+(Nexxus's choice, 2026-12-19, "gate it by worldstanding AND status";
+from 2026-12-11 to 2026-12-19 the switch used the position alone, and
+only for the first four checks below). The checks:
 
 - **Scouting.** A scout leaves out every candidate who needs more
   status than yours (a player's, manager's or coach's required
-  status, [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)). With the switch,
-  a club high in the world ranking finds the stars its results have
-  earned, even while its status is still building.
+  status, [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md)).
 - **The Transfer List's band.** The band of player ranks the Transfer
   List shows is set by your club rank
-  ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)).
-  It now follows your world rank (with
-  [`transfer-stars`](#transfer-stars), the bands' tops are steeper).
+  ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows));
+  with [`transfer-stars`](#transfer-stars), the bands' tops are
+  steeper.
 - **Players who refuse you.** A player the scouts approach won't talk
   to a club whose status is below his required status
   ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed)).
 - **The PR events' bonus for a top club** (a status over 49,999 adds
   the event's byte 7 to its chance,
   [`ECONOMY.md`](ECONOMY.md#pr-events)).
+- **Supporter complaints** of kinds 2, 3 and 5: how fast your
+  popularity grows, from the access, attractions and titles a club of
+  your status should have
+  ([`ECONOMY.md`](ECONOMY.md#supporter-complaints)).
+- **Your club rank** (status ÷ 2,047,
+  [`ECONOMY.md`](ECONOMY.md#the-club-rank-status--2047)): the salary a
+  player asks, a renewal's raise after a title, the crowd, the years a
+  player signs for, a promoted youth player's contract years, whether
+  a club releases a player to your scouts, and the two visiting
+  trainers (club rank 26 and 27).
+- **Season tickets**: their status factor and rate, and the rental
+  office's rent ([`ECONOMY.md`](ECONOMY.md#season-tickets)).
+- **Sponsors**: the four sponsors that raise their fee in a boom
+  ([`ECONOMY.md`](ECONOMY.md#sponsors-that-raise-their-fee)), and the
+  status the Sponsor screen's conditions test
+  ([`ECONOMY.md`](ECONOMY.md#the-conditions)). The offer draw itself is
+  [`sponsor-offers`](#sponsor-offers)'.
 
 Before the first world ranking (position 0) every check reads your
 status, as in the retail game. Nothing goes into the save.
 
 **Built; the machine code is checked by emulation
-(`worldstanding.py selftest`: 3,188 runs, 0 wrong), and `gamever.py`
-finds every hook on the Japanese build (2026-12-11). Not yet seen in
-the game ([`TESTING.md`](../TESTING.md#newer-switches)).**
+(`worldstanding.py selftest`: 5,008 runs, 0 wrong), and discs with the
+switch alone, built on both releases, hold every hook
+(`worldstanding.py info`, 2026-12-19). Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).**
 
 **The status a position gives** (`python SRC/worldstanding.py
 positions`): 65,535 − (position − 1) × 65,536 / ranked, with ranked
 441 (459 with the third tier), so first place has 65,535 and the last
-about 148. The straight line is this build's choice. For 441 clubs:
+about 148. The straight line is this build's choice. A check passes
+only for a club whose position and status both reach it. For 441
+clubs, the positions that can pass:
 
-| Check | Positions that pass |
+| Check | Positions that can pass |
 |---|---|
 | PR events' bonus (over 49,999) | 1–105 |
 | Required status 55,000 (the highest) | 1–71 |
@@ -1885,7 +1907,8 @@ about 148. The straight line is this build's choice. For 441 clubs:
 | Transfer List from rank 0 | 305–441 |
 
 **How it works** (**confirmed** from the game code, except where it
-says inferred).
+says inferred). Every reader is listed in
+[`ECONOMY.md`](ECONOMY.md#who-reads-your-club-status).
 
 | Address | What it shows |
 |---|---|
@@ -1895,23 +1918,45 @@ says inferred).
 | `SLES 0x26184c`, `0x261f7c` | the managers' and coaches' searches: the same test on `+0x24` |
 | `SLES 0x263108`, `0x263490` | the youth search: the same test on the player's `+0x34` and on `+0x24` |
 | `SLES 0x2636d0`, `0x263918` | `pwkTeam_AutoListUpManagerCandidates`: the same test on `+0x24` |
+| `SLES 0x2586f8`, `0x2587d0`, `0x258a60` | supporter complaint kinds 2, 3 and 5 |
+| `SLES 0x259b68` | `pwkTeam_GetMyClubRank`: status ÷ 2,047, for five readers in the executable and three in `SIMPRG.REL` |
+| `SLES 0x271bc0`, `0x272838` | `pwkUnkei_GetClubStatus` and `pwkUnkei_GetExpectSeat` |
 | `SLES 0x25c168` | the Transfer List's band: club rank (`+0x41f8`, `min(status >> 11, 31)`) halved, then the jump table at `0x553170` |
 | `SIMPRG.REL 0x1671a0` | compares a player's `+0x1cc` with `pwkTeam_Status` (`0x1671e4`, an external relocation): 1, below his required status, means he refuses your scouts' approach ([`EVS_PROCEDURES.md`](EVS_PROCEDURES.md#whether-the-player-refuses-you-confirmed)) |
+| `SIMPRG.REL 0x1617b8`, `0x161800` | the growth sponsors' tests 7 and 8: `pwkTeam_Status` (`0x1617d8`, `0x16181c`, external relocations) at least the test's argument |
+| `SIMPRG.REL 0x161c28` | the Sponsor screen's status condition: `pwkTeam_Status` (`0x161c30`, an external relocation) stored in the condition word |
 
-The eight calls of `pwkTeam_Status` in the executable become calls of
-the status code at `0xec2b0`. It calls the world position routine
-(`0xe17c0`, shared with [`sponsor-offers`](#sponsor-offers)); with a
-position from 1 to the ranked count it returns the status above, and
-otherwise it jumps on to `pwkTeam_Status`. In the Transfer List's
-band, the call of `pwkTeam_GetMyTeamData` at `0x25c17c` becomes a call
-of the status code, and the next two words take status >> 12, the
-same half club rank (without the switch, the band reads the stored
-club rank, which the game writes from the status). In `SIMPRG.REL`
-the compare after the relocated call (`0x1671ec`, `0x1671f0`) becomes
-a call of the compare code at `0xebfd0`, which makes it with the
-status code. On the Japanese release the hooks are found through
-`gamever.py` (the executable's at `0x20e7c8` to `0x263ad8`,
-`SIMPRG.REL 0x16526c`).
+The 14 calls of `pwkTeam_Status` in the executable become calls of the
+status code at `0xec2b0`. It calls `pwkTeam_Status`, then the world
+position routine (`0xe17c0`, shared with
+[`sponsor-offers`](#sponsor-offers)); with a position from 1 to the
+ranked count it returns the lower of the status and the status above,
+and otherwise the status. In the Transfer List's band, the call of
+`pwkTeam_GetMyTeamData` at `0x25c17c` becomes a call of the status
+code, and the next two words take status >> 12, the same half club
+rank (without the switch, the band reads the stored club rank, which
+the game writes from the status).
+
+In `SIMPRG.REL` each call of `pwkTeam_Status` is an external
+relocation, so the words after it change instead. The compare after
+`0x1671e4` (`0x1671ec`, `0x1671f0`) becomes a call of the compare code
+at `0xebfd0`, which makes it with the status code. In the growth
+sponsors' tests the four words after the call (`0x1617e0`, `0x161824`:
+the test made with branches) become a call of the lowering entry
+(`0xebff4`, which runs the status code's second half on the status in
+`$v0`) and the same test in two words. In the condition at `0x161c28`
+the `ld $ra` after the call (`0x161c3c`) becomes a call of the store
+code at `0xec0e0`: the game's store of the status, in the call's delay
+slot, still runs (its word is relocated and stays as it is), and the
+store code lowers the status, stores it again at the offset it reads
+from that word in memory, and returns for the function.
+
+On the Japanese release the hooks are found through `gamever.py`
+(the executable's at `0x20e7c8` to `0x263ad8`, `SIMPRG.REL 0x15f8d0`,
+`0x15f914`, `0x15fd2c` and `0x16526c`). Its `pwkUnkei_GetClubStatus`
+doesn't read your status
+([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md#confirmed-from-the-game-code)),
+so the switch leaves it alone there: 13 calls, not 14.
 
 `python SRC/worldstanding.py info ISO` shows whether each hook holds
 the retail or the switch's words. To check a built disc, extract it and give the retail folder of the
@@ -1922,32 +1967,6 @@ are found by:
 python SRC/extract_disc.py extract out.iso built
 python SRC/worldstanding.py info built ISO        # ISO_JP for a Japanese disc
 ```
-
-**The readers it leaves alone** (traced 2026-12-19; every reader of
-your status is in [`ECONOMY.md`](ECONOMY.md#who-reads-your-club-status)).
-Each is to be chosen on its own (Nexxus's choices, 2026-12-13): one
-that changes money or difficulty follows your world rank in a switch
-of the `balance` group, and the rest in `world-standing` itself. By
-that rule:
-
-| Reader | What it decides | Changes | Goes to |
-|---|---|---|---|
-| supporter complaints, kinds 2, 3 and 5 | how fast your popularity grows, from the access, the attractions and the titles a club of your status should have | difficulty | `balance` |
-| the salary a player asks (club rank) | ×0.1 to ×7.2 by his rank and your band | money | `balance` |
-| a renewal's raise after a title (club rank) | +1% to +10%, more for a small club | money | `balance` |
-| the crowd (club rank) | your side's rank in the attendance | money | `balance` |
-| season tickets (status) | the status factor and the rate | money | `balance` |
-| the rental office's rent (status) | status × 30 a home match | money | `balance` |
-| sponsors that raise their fee (status) | four sponsors' ×1.2 to ×1.5 in a boom | money | `balance` |
-| the Sponsor screen's conditions (status) | which companies you are offered ([`sponsor-offers`](#sponsor-offers) already draws by world rank) | money | `balance` |
-| whether a club releases a player to your scouts (club rank) | ×0.6 to ×1.3 | difficulty | `balance` |
-| the two visiting trainers (club rank 26 and 27) | their match boosts | difficulty | `balance` |
-| the years a player signs for (club rank) | 1 to 5 | neither | `world-standing` |
-| a promoted youth player's contract years (club rank) | the column of his years | neither | `world-standing` |
-
-Ten of the twelve fall to `balance`. The club rank readers use
-`pwkTeam_GetMyClubRank`, status ÷ 2,047, so following your world rank
-means the status a position gives (above) ÷ 2,047.
 
 **Still unknown:** whether the straight line feels right in the game.
 
@@ -2331,9 +2350,11 @@ offset is meant.
 | `+0xbc80` | `0xebc80` | the detail page's position badge (`BADGE_CAVE`), 28 words to `+0xbcf0` ([`modern-badges`](#modern-badges)); unused from 2026-12-01 to 2026-12-06; before that, the sponsor tiers' first routine |
 | `+0xbd00` | `0xebd00` | the sponsor tiers' tables (`SPONSOR_TIERS`), 672 bytes (692 with `tier3-eras`) |
 | `+0xbfd0` | `0xebfd0` | a candidate's status against yours (`RANK_REFUSE`), 9 words ([`world-standing`](#world-standing)) |
+| `+0xbff4` | `0xebff4` | a status lowered to your world rank's (`RANK_MIN`), 3 words, which run the status code's second half ([`world-standing`](#world-standing)) |
 | `+0xc000` | `0xec000` | the sponsor tiers' routine (`SPONSOR_PICK`), 53 words |
+| `+0xc0e0` | `0xec0e0` | the sponsor conditions' status (`STATUS_PUT`), 8 words ([`world-standing`](#world-standing)) |
 | `+0xc100` | `0xec100` | the third tiers' Records routine (`TIER_RECORDS`), 20 words, and their records at `+0xc160`, 6 × `0x38` bytes |
-| `+0xc2b0` | `0xec2b0` | your status from your world rank (`RANK_STATUS`), 16 words ([`world-standing`](#world-standing)) |
+| `+0xc2b0` | `0xec2b0` | your status, gated by your world rank (`RANK_STATUS`), 19 words ([`world-standing`](#world-standing)) |
 | `+0xc300` | `0xec300` | the coach's training plan (`TRAIN_TABLE`), 8 rows of 7 words (`training-plan`) |
 | `+0xc3e0` | `0xec3e0` | the restored scenes' slot routine (`CUT_CAVE`), 8 words ([`cut-scenes`](#restored-scenes)) |
 | `+0xc400` | `0xec400` | the sponsors' ratings code (`SPONSOR_ERA_CAVE`), 55 words (56 with `--eras-offset`; `sponsor-eras`) |

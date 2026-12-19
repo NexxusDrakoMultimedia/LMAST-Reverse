@@ -156,6 +156,7 @@ ADDRESSES = (
     ("patch_disc", "WORLD_STANDING_CODE", "exe", 0x10),
     ("patch_disc", "MY_TEAM_DATA", "exe", 0x40),
     ("patch_disc", "REFUSE_HOOK", "SIMPRG.REL", 0x10),
+    ("patch_disc", "STATUS_HOOKS", "SIMPRG.REL", 0x10),
     ("patch_disc", "CSE_TEST_AT", "TESTPRG.REL", 0x10),
     ("patch_disc", "IWASAKI_AT", "TESTPRG.REL", 0x10),
     ("patch_disc", "INITIAL_PA_AT", "CEDITPRG.REL", 0x10),

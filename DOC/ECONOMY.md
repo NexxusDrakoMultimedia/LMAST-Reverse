@@ -1011,7 +1011,8 @@ it (`0x45bb4`, `0x49690`, a negative payment 22).
 is over 49,999 (`0x20df20`) and byte 6 when `0x20df48` returns true, which
 it never does (a stub returning 0); with
 [`world-standing`](LMASTER_MOD.md#world-standing), the status there is
-the one your world ranking position gives. The event succeeds when
+the lower of your status and the one your world ranking position
+gives. The event succeeds when
 `fcEuroRand_Get0toI(100)` is at most that, so the chance is the sum + 1
 in 100. Bytes 1–4 hold +20, +10, −5 and −10 for most events (as 20, 10,
 251, 246), the changes for cycles 0, 1, 3 and 4 (0 is the boom; cycle 2
@@ -1098,8 +1099,9 @@ breaks even. Tour income is unchanged.
 Your club status (0–65,535, `pwkTeam_Status`, `0x26e2f0`) decides more
 than the Club Info screen's label. Every reader is listed here, so a
 mod that changes what the status means (such as the LMASTER Mod's
-[`world-standing`](LMASTER_MOD.md#world-standing)) knows what else
-moves with it. **Confirmed:** `pwkTeam_Status` has 14 calls in the
+[`world-standing`](LMASTER_MOD.md#world-standing), which gates every
+reader below but the sponsor offer draw) knows what else moves with
+it. **Confirmed:** `pwkTeam_Status` has 14 calls in the
 executable and 5 relocations in `SIMPRG.REL`, and no other overlay
 imports it; `pwkTeam_GetMyClubRank` has 5 calls and 3 relocations,
 `pwkUnkei_GetClubStatus` 2 calls (`sles_disasm.py callers`, and

@@ -415,24 +415,17 @@ be added (Nexxus's choices, 2026-12-11).
       as `sponsor-offers` and checked by emulation; left the offers
       over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
-- [ ] **test** Your world rank in place of your status, and the best
+- [ ] **test** Your status gated by your world rank, and the best
       players on the Transfer List, in the game: built as
       `world-standing` and `transfer-stars` and checked by emulation;
-      left the scouts' finds, a star's signing and the Transfer List
-      over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
+      left the scouts' finds, a star's signing, the Transfer List,
+      salaries asked and season tickets over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** Each player's hidden numbers, such as home and
       overseas popularity, in Your Player Info (Nexxus's choice,
       2026-12-15): what the two values
       (`slot+0x238`, [`RAM_CAREER.md`](DOC/RAM_CAREER.md)) mean in
       the game and how Club Info's pages could show them
-- [ ] **write** The other readers of your club status follow your
-      world rank: the ten that change money or difficulty in a switch
-      of the `balance` group, and the two contract-year readers in
-      `world-standing` (Nexxus's rule, 2026-12-13; the twelve are
-      traced and sorted in
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing)). Waits for
-      Nexxus to confirm the sorting
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is

@@ -293,6 +293,7 @@ edited Japanese save, and a disc built from these edits, in the game
 | `0x202538`, `0x202548` | `MSG_UTIL::CMsgWildCard::getString` | 0x85 converters of 12 bytes `{u32, u32 function, u32 id}` (PAL: 0x10a of 16 bytes, with an argument word) |
 | `0x217618` | `plPinfo_KegaRecoverDaysChno` | identical to PAL: the injury messages "two months" and "nine months" are unreachable in both builds (see [`INJURIES.md`](INJURIES.md)) |
 | `0x52e998`, `0x52ea68` | injury tables | identical to PAL, kind 6's 1600 included |
+| `0x271ca8`, `0x271d5c` | `pwkUnkei_GetClubStatus`, `pwkUnkei_Init` | the club status the season tickets and the rental office read (PAL `0x271bb8` calls `pwkTeam_Status`) is pwkUnkei's work `+0x16` here, which `pwkUnkei_Init` sets to 1,000 and then 7,000; `pwkTeam_Status` has 13 calls, not 14, so [`world-standing`](LMASTER_MOD.md#world-standing) gates 13. Other writers of `+0x16` are not traced |
 | `0x110090`, `0x110c18` | the player database loader and its callback (PAL `0x1101c8`, `0x110d50`) | the same code: `Localize_GetLanguage` 0 picks the first name of the table at `0x3594b0` (`pbdata_jp.pac`), any other language the second (`pbdata_eu.pac`) |
 
 The save block sizes differ in block 1 (76,248 bytes against PAL's
