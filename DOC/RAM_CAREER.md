@@ -699,7 +699,7 @@ data and not re-derived in code. Nothing here was run in PCSX2.
 ### Pointer chains and stability
 
 Every row hangs off the same root. For all chains: p = u32[0x3909a8];
-H = u32[p+0x1c]; blockBase(k) = H + u32[p+0x28+4*k]. Note that this is a
+H = u32[p+0x1c]; blockBase(k) = H + u32[p+0x28+4*k]. This is a
 sum of two loaded values (H is a heap address, the offset word is an
 offset), not a single pointer followed by a constant. pwGet 0x21da50
 returns 0 only for k >= 11. An offset word of 0xFFFFFFFF would give the
