@@ -145,7 +145,7 @@ player can tell which disc made a save.
 
 | Group | In classic | Switches |
 |---|---|---|
-| lite's seven groups | yes | all 31 switches, `sponsor-rounding` with them |
+| lite's seven groups | yes | all their switches, `sponsor-rounding` with them |
 | `names` | yes | real-names, own-stadium |
 | `stadiums` | split | real-grounds, sponsor-boards in; special-stadium out (below) |
 | `graphics` | yes | realism, modern-font, wide-money |

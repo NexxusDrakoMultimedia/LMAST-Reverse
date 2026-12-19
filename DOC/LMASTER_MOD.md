@@ -170,7 +170,7 @@ LMASTER classic (built 2026-12-05, Nexxus's plan) is lite and every
 group of full that keeps a career's save as the retail game has it,
 both ways: the real names, the real grounds and sponsor boards, the
 graphics, the club eras, the edit players and the sponsor shuffle,
-50 of full's 59 switches. Its careers stay in the retail folders, and a
+54 of full's 64 switches. Its careers stay in the retail folders, and a
 career moves between it and the retail disc either way (tested in
 PCSX2: Nexxus's report, 2026-12-14,
 [`SAVE_SAFE_EDITION_PLAN.md`](SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
