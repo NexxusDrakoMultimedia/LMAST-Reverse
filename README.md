@@ -93,12 +93,14 @@ politics along, this isn't the place for you either.
   `saveedit.py` use `tkinter`, which ships with Python.
 - `pip install pillow` for everything that reads or writes a picture: the
   PNG commands (`svr`, `csp`, `zbf`, `font`), the textures in `ninja.py`'s
-  exports, `texmap.py`, `fontmod.py`, `titlebanner.py`, `posbadges.py` and the
-  `patch_disc.py` options that use them (`--realism`, `--font`, `--logos`)
+  exports, `replace` in `acrobata.py` and `packdata.py`, `texmap.py`,
+  `fontmod.py`, `titlebanner.py`, `posbadges.py`, `intro.py`,
+  `nexxussponsors.py` and the `patch_disc.py` options that use them
+  (`--realism`, `--font`, `--logos`)
 - `pip install capstone` for disassembly (`sles_disasm.py dis` and `addr`,
   `snr2.py dis`)
 - A TrueType face (such as Roboto Condensed) for `fontmod.py`,
-  `titlebanner.py` and `posbadges.py`, and Noto Sans JP for
+  `titlebanner.py`, `posbadges.py` and `intro.py`, and Noto Sans JP for
   `fontmod.py` on the Japanese release; neither is in the repo
 - Python 3.14 or later to read a CHD made with zstd compression
   ([`chd.py`](SRC/chd.py))
