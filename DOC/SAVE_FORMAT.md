@@ -1175,8 +1175,20 @@ career, saved on turn 95 of 2012-13 with a German club: the 2nd German League's
 table had 20 clubs (18 seeded), its last two went to the Third German
 League's record, the other five tiers got their three clubs each, and
 the converted save decodes and re-encodes byte for byte; `show` reads
-the same club, date, money and squad as before. Not yet seen in the
-game ([`TESTING.md`](../TESTING.md#the-third-tier)).
+the same club, date, money and squad as before.
+
+**Seen in PCSX2** (Nexxus's report, with screenshots, 2026-12-20, that
+career as `-M000` on `LMAST-test-omnibus2.iso`): the converted save
+loads on its turn 95. The German lower cup's bracket (DFB-Ligapokal)
+draws that season's 6 clubs, BRA, GRE, KAR, OFF, PAD and SAA, with
+broken lines: the cup was played under the retail rules, your nation's
+6-club version, and the max disc draws it with its 9-club seeded
+bracket ([`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)).
+The cup had finished by then (its final is on turn 76), so this is the
+converted season's display only, and it is left as it is (Nexxus's
+choice, 2026-12-20). The next season's cups are built by the max disc
+at the roll-over. The first third-tier season isn't seen yet
+([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 **Checked offline:** `save.py fields` on the patched files matches the
 game's serializers both ways on random data, and G006 converted reads

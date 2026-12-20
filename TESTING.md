@@ -466,7 +466,12 @@ results go into
       have their usual sizes, the tiers should play (3 clubs, 5 in your
       nation, with the two clubs that were last in your nation's second
       division), and clubs 442–459 should show their league on their
-      Information screen. Then save and load again
+      Information screen. The new season's lower cups should draw
+      their brackets cleanly (the converted season's own cup brackets
+      are drawn broken, a display bug left as it is). Then save and
+      load again. Ohayoghurt's converted Let's Play career
+      (`OHAYOGHURT-max.ps2`, `-M000`) loads on
+      `LMAST-test-omnibus2.iso`
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
