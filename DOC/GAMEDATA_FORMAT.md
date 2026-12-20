@@ -13,7 +13,7 @@ partial decode. Both files are byte-identical on the Japanese release.
 `python SRC/gamedata.py info DAT/GAME` checks it, and
 `python SRC/gamedata.py dump DAT/GAME/GAMEDATA.BIN 2000 2010` prints
 records. The kick kinds that choose a record are in
-[`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-kick-kinds). The folder overview
+[`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#the-kick-kinds). The folder overview
 is [`GAME_DIR.md`](GAME_DIR.md).
 
 ## `GAMEDATA.BIN`
@@ -27,7 +27,7 @@ is [`GAME_DIR.md`](GAME_DIR.md).
 | `0x13abf0`, `0x13ac20`, `0x13ac58` | compare a record's s16 at `+0x4` with a given index and with another record's `+0x4` |
 | `0x13ab80` | reads the s8 at `+0x8` and multiplies it by π/32 (`0x3dc90fdc`): an angle |
 | `0x13ad00` | reads the s16 pair at `+0x20` / `+0x22` as a range a value is tested against |
-| `0x45f44`–`0x45f84`, `0x98e68`–`0x98e94` | a kick request's s16 at `+0x1c` is a record number. The record's byte `+0x25` picks an entry of the kick kind's variant list (`0x58000`), and bits 16–18 of its u32 at `+0xc` pick how the kick's rating is scaled: 0 (the right foot) and 1 (the left) by `weak_foot` when it is the player's weak foot (`0x97be0`, table `0x26e060`: left-footers are weak with 0, right-footers with 1, two-footed players never), 2 and up by the header parameter ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-kick-kinds)) |
+| `0x45f44`–`0x45f84`, `0x98e68`–`0x98e94` | a kick request's s16 at `+0x1c` is a record number. The record's byte `+0x25` picks an entry of the kick kind's variant list (`0x58000`), and bits 16–18 of its u32 at `+0xc` pick how the kick's rating is scaled: 0 (the right foot) and 1 (the left) by `weak_foot` when it is the player's weak foot (`0x97be0`, table `0x26e060`: left-footers are weak with 0, right-footers with 1, two-footed players never), 2 and up by the header parameter ([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#the-kick-kinds)) |
 
 **Who looks records up** (**confirmed**): `0x13abb8` has 78 call sites,
 in the player loader (`player::CPlayerLoadHandleInterface`'s code,
@@ -93,7 +93,7 @@ of any motion pack (`PLAYERMOTION.HED` has 1,008 entries, `OPTMOTION.PAC`
   order) are spread from `0x26ffb0` to `0x27c36b`, and each is followed by
   that file's data. The next one, `fb_aiswitch.cpp`, is at `0x273d90`, and
   the match's built-in tuning table (`0x270000`, 1,951 entries,
-  [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#where-the-match-reads-the-parameters))
+  [`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#where-the-match-reads-the-parameters))
   ends at `0x273d78` just before it, so the table is `fb_aiparams.cpp`'s
   data. The path is the only trace of an `aiparams` module's name, and
   `AI_PARAM.BIN` is not named.

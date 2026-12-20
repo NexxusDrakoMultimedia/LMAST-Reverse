@@ -201,7 +201,7 @@ press tendency count. The press readers cap it by a per-side value that
 a career match leaves at 2 (cap at level 1), so levels 2-4 acted as 1;
 in each of the two readers of DLL/GAMEPRG.REL the instruction that
 turns a 2 into the cap 1 becomes a nop (0x9a474, 0x9a52c). See
-DOC/PBDATA_FORMAT.md#the-tendencies.
+DOC/MATCH_PARAMETERS.md#the-tendencies.
 
 match-policy (whole disc image only) makes the match read the manager's
 match policy (PlTeamData +0x4889) where it read the selection policy
@@ -259,7 +259,7 @@ its tired players and a lightly injured one first. Its ranking
 so stamina hardly counted, and read no injury; it is rewritten in its
 own words with the mindedness over 99 and a light injury (the PlGiTask
 squad's flag 0x200) taking 1.0 off. See
-DOC/PBDATA_FORMAT.md#the-computers-substitutions.
+DOC/MATCH_PARAMETERS.md#the-computers-substitutions.
 
 rested-clubs caps computer clubs' players' fatigue at 500, as auto-rest
 level 3 keeps yours. SLES 0x24af58 rolls their fatigue afresh from the
@@ -3435,7 +3435,7 @@ def plan_import_legends(f, img):
     return word_jobs(f, img, "import-legends", words)
 
 
-# --- the press tendency's team cap (DOC/PBDATA_FORMAT.md#the-tendencies) -------
+# --- the press tendency's team cap (DOC/MATCH_PARAMETERS.md#the-tendencies) -------
 
 # The press readers (GAMEPRG.REL 0x9a418, 0x9a4c8) clamp a player's press
 # tendency to 0..cap, the cap from byte 0 of the side's record at match
@@ -3894,7 +3894,7 @@ def plan_training_plan(f, img):
         f, img, [(TRAIN_TABLE, table, "the coach's training plan, 8 rows")]))
 
 
-# --- the computer's substitutions (DOC/PBDATA_FORMAT.md#the-computers-substitutions)
+# --- the computer's substitutions (DOC/MATCH_PARAMETERS.md#the-computers-substitutions)
 
 # GAMEPRG.REL 0xf4018 picks who a computer side takes off: it scores each
 # player on the pitch with 0xf4750 and takes the lowest first. The score

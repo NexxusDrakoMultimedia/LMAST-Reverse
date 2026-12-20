@@ -355,7 +355,7 @@ class, and then the nearest vtable method before it is shown. An
 optional namespace (`fb`) keeps only that namespace's classes, so that a
 generic caller such as `match::MatchManager` doesn't hide them. It also
 shows the constant each call passes in `$a1`. See
-[`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#who-reads-each-parameter) for its
+[`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#who-reads-each-parameter) for its
 use on the match's parameter getter.
 
 ## Reading an overlay in Ghidra

@@ -20,6 +20,11 @@ tools, named in the table below. The Japanese release's `GAME/` has no
 loose commentary files and a smaller pack
 ([`JAPANESE_RELEASE.md`](JAPANESE_RELEASE.md)).
 
+The match engine itself has no file here. How it turns each player's
+database record into match parameters, and which AI classes read
+them, is in [`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md); what the
+ball carrier does with them is in [`MATCH_AI.md`](MATCH_AI.md).
+
 ## Directory overview
 
 | Files | Format | Notes |

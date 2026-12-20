@@ -94,7 +94,7 @@ and match tendencies are understood well enough to change.
 - [x] The match: the tendencies (the press team cap, carry and press, the
       thresholds), and the AI's plays, combinations, zone network and
       path kinds
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-tendencies),
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#the-tendencies),
       [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md))
 - [x] The practice injury chance (a random base by fatigue, power,
       motivation and injury resistance, raised by age and the practice
@@ -484,7 +484,7 @@ You can build the mod in three editions from named switches
       stamina weighs 80% and a lightly injured player goes first
       (Nexxus's choice). Built and read back on both releases, and seen
       working in the game ([below](#tests-in-pcsx2))
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions),
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#the-computers-substitutions),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [x] The three candidates from the manager's fields (2026-12-03), all
       in lite: `--mod match-policy` makes the match's tactics changes and
@@ -1064,6 +1064,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
       names, by main position; this confirms the order the
       `player-editor` switch's comment fix follows. `emblem.py` labels their rows and columns for the Player editor
       tab ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-aptitude-blend-table-29))
+- [x] The match engine's sections of `PBDATA_FORMAT.md` (the player
+      parameters, who reads each, the kick kinds, the tendencies and the
+      computer's substitutions, about 650 lines) moved to a doc of their
+      own, linked from `GAME_DIR.md`, with every link to their anchors
+      updated (Nexxus's choice, 2026-12-13)
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md))
 
 ## Tests in PCSX2
 
@@ -1214,7 +1220,7 @@ with L1 and R1 held, SPANVERSE TEST on ✕ (Nexxus's report,
       2026-12-03, own side on auto game plan): a lightly injured player
       came off with a tired one around the 80th minute, so the auto game
       plan runs the same routine
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-computers-substitutions))
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#the-computers-substitutions))
 - [x] The player editor's legends (Nexxus's report, 2026-12-03): a
       player built in the editor and named after a *Captain Tsubasa*
       legend, and one named Beckenbauer, became the legend

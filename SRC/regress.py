@@ -424,7 +424,7 @@ def checks():
         p = "ISO/DLL/" + os.path.basename(r)
         out.append(("snr2_" + name, ["snr2.py", "info", p], [p]))
     # The match's classes from their type information, and the readers of
-    # its player-parameter getter (DOC/PBDATA_FORMAT.md#who-reads-each-parameter).
+    # its player-parameter getter (DOC/MATCH_PARAMETERS.md#who-reads-each-parameter).
     out.append(("snr2_classes_gameprg", ["snr2.py", "classes", "ISO/DLL/GAMEPRG.REL"],
                 ["ISO/DLL/GAMEPRG.REL"]))
     out.append(("snr2_callers_gameprg_param", ["snr2.py", "callers", "ISO/DLL/GAMEPRG.REL",

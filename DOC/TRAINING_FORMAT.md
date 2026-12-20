@@ -373,7 +373,7 @@ and rand(n) a whole number below n. Each is clamped to 0–1000:
 The fatigue term starts at 0 in July and can reach 470 by January and
 870 by June; at its worst it halves the condition. The condition also
 sets the stamina a player starts a match with
-([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-computers-substitutions)).
+([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#the-computers-substitutions)).
 
 **The fix.** `--mod rested-clubs` (LMASTER lite) lowers the fatigue
 clamp's top from 1,000 to 500, as auto-rest level 3 keeps your squad:

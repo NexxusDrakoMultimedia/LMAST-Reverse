@@ -248,7 +248,7 @@ match AI behaves.
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-tendencies))
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#the-tendencies))
 - [ ] Match bugs, caught as save states (the retail disc will do; the
       bugs are in the retail game). When one happens, pause and save a
       state to its own slot straight away, then note the slot, the match

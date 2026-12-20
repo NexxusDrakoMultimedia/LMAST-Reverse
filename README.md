@@ -666,7 +666,7 @@ saves.
 
 | Doc | Covers |
 |---|---|
-| [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md) | the player database: header, bit-packed player/manager/scout records, ability and money tables, the match's player parameters and which AI classes read each |
+| [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md) | the player database: header, bit-packed player/manager/scout records, ability and money tables |
 | [`INITTEAM_FORMAT.md`](DOC/INITTEAM_FORMAT.md) | starting leagues and divisions, last season's order, computer-team squads, where club names come from |
 | [`TEAMINIT_FORMAT.md`](DOC/TEAMINIT_FORMAT.md) | the player's new club: what the league and team style choose (squad, youth team, staff, rival club) |
 | [`SCHEDULE_FORMAT.md`](DOC/SCHEDULE_FORMAT.md) | the season calendar: schedule UIDs, turns, games, pairings, where entrants come from |
@@ -700,6 +700,7 @@ saves.
 | [`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md) | club kits: `UNIFORM_LIST` bit layout, kit designs and colours, the 96 colours, the `COLOR_TBL` clash table, `UNIFORM_GK` keeper kits |
 | [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md) | the match AI's play books: records of player and ball paths, point coordinates, play ids; the `COMBINATION2.CBB` records and the 29 combination commands; how a team picks and starts its combinations |
 | [`MATCH_AI.md`](DOC/MATCH_AI.md) | the match AI's ball carrier: which team-mates he can see, how his dribbles and passes are scored, the backward rule; the throw-in's spots, receiver draw and aim; the fixes proposed for the backwards run and the throw-in out of play |
+| [`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md) | the match engine's player parameters: how they are built from the database, which AI classes read each, the kick kinds, the tendencies (press and carry included) and the computer's substitutions |
 | [`LBI_FORMAT.md`](DOC/LBI_FORMAT.md) | the stadium shadow and wall collision files (`SHADOWCOLLI.PAC`, `WALLCOLLI.PAC`): echidna link bundles of triangles |
 | [`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md) | `GAME/GAMEDATA.BIN`'s 0x30-byte ball-contact records (partial) and the unread `AI_PARAM.BIN` |
 

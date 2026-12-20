@@ -131,7 +131,7 @@ range and is editable in a tab, or is shown to have no effect.
 - [ ] **understand** The tendencies' last match details: the two checks
       that put a team in situation 3 or 4, and which tactics slider sets
       where situation 1 starts
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#still-unknown))
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#still-unknown))
 - [ ] **understand** Staff: the fields only the developers' field table
       names, and the model pattern
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#still-unknown))
@@ -213,8 +213,8 @@ The match:
       calls with no class, the sources of parameters 5, 16 and 24, what
       the kind table's float scales and what the events `0x68`–`0x6d`
       start
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#who-reads-each-parameter),
-      [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#still-unknown))
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#who-reads-each-parameter),
+      [`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#still-unknown))
 
 ## Text
 
@@ -681,11 +681,3 @@ Japanese release as on PAL.
 - [ ] **understand** The overlay loader: where the overlay index comes
       from, and whether anything calls `snDllMove` or `snDllGetFreeMemory`
       ([`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#still-unknown))
-- [ ] **understand** Move the match-engine sections of
-      [`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md) (about 900 lines: player
-      parameters, who reads each, kick kinds, tendencies, press and
-      carry) to a doc of their own (Nexxus's choice, 2026-12-13),
-      linked from
-      [`GAME_DIR.md`](DOC/GAME_DIR.md). Many links point at their
-      anchors (`#the-kick-kinds`, `#the-tendencies`,
-      `#who-reads-each-parameter`), so the split updates them

@@ -22,8 +22,8 @@ tables are in [`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md).
 The player database that holds each player's face number and kit style
 is in [`PBDATA_FORMAT.md`](PBDATA_FORMAT.md), which also covers how the
 game turns abilities into [match
-parameters](PBDATA_FORMAT.md#the-match-engines-player-parameters) and
-[the tendencies](PBDATA_FORMAT.md#the-tendencies).
+parameters](MATCH_PARAMETERS.md#the-match-engines-player-parameters) and
+[the tendencies](MATCH_PARAMETERS.md#the-tendencies).
 
 The `PackData` layout and the role of each block are **confirmed** from the
 game code. Everything else here (what the names mean, counts) is

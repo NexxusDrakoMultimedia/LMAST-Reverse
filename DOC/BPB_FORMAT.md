@@ -110,7 +110,7 @@ These read the tag (the value compared, by type):
 
 | Type | Reader | What the value does |
 |---|---|---|
-| 13, corner taker | `fb::PlayCKKick` `0x105700` | the kick kind at the play's `+0x98`, when the target is a team-mate: 1 and 3–6 give kind 36 (a short corner), 0 and 2 kind 37 (a cross) ([the kick kinds](PBDATA_FORMAT.md#the-kick-kinds)) |
+| 13, corner taker | `fb::PlayCKKick` `0x105700` | the kick kind at the play's `+0x98`, when the target is a team-mate: 1 and 3–6 give kind 36 (a short corner), 0 and 2 kind 37 (a cross) ([the kick kinds](MATCH_PARAMETERS.md#the-kick-kinds)) |
 | 13 | `fb::RoleCKKicker` `0x129f98` | after the kick, values 4 and 5 start the player's play slot `0x12`, `fb::PlaySPAttack` (he follows a path into the attack); the others start nothing more. Slot `0x11` is `fb::PlayCKKick` (the player's plays are set up at `0x92618`–`0x9265c`) |
 | 13 | `RoleCKKicker` vtable `+0x40` (`0x12a050`) | answers 0 for values 1 and 3–5, else 1. The base `fb::Role` answers 1 (`0x2372f8`) and `RoleSPAttacker` 0 (`0x12a220`); what the role code (`0x117bfc`, `0x1181c4`) does with the answer isn't traced |
 | 15, free-kick taker | `fb::PlayFKKick` `0x105df8` (jump table `0x278df0`) | when the target is a team-mate: value 1 gives kind 39 (a cross or long ball), the others kind 38 (a short pass); a target that isn't a team-mate gives kind 40 (a shot) whatever the value. The second word at `+0x9c` is 1 (values 0, 5), 5 (value 1) or 2 (values 3, 4) |
@@ -499,7 +499,7 @@ outright; a pattern record (60 or more) needs a roll (`0xc16a8`): a
 random 0–99 (`0x1c5f00`, the seeded generator) below the ball holder's
 match parameter for its kind:
 
-| Records | Patterns | Parameter ([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#who-reads-each-parameter)) |
+| Records | Patterns | Parameter ([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#who-reads-each-parameter)) |
 |---|---|---|
 | 60–251 | 1–12 (`LS`, `RS`) | 73: attacks down wings |
 | 252–347 | 13–18 (`CT`) | 74: attacks through middle |
@@ -656,7 +656,7 @@ Modes 0 and 4 build the kick with the set plays' pass builder
 (`0x56f68`), which writes the kick kind at `+0x1a`. The pass type in
 `+0x28` picks it (`0x128f68`): 0 a through pass (kind 1), 1 a short pass
 (kind 0), 2 a long pass (kind 3), any other value a short pass. See
-[the kick kinds](PBDATA_FORMAT.md#the-kick-kinds).
+[the kick kinds](MATCH_PARAMETERS.md#the-kick-kinds).
 
 The 29 commands (argument counts at `0x274790`, including the result):
 

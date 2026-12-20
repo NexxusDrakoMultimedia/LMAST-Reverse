@@ -12,7 +12,7 @@ game and for achievement sets. The file formats on the disc are in the
 other docs; the saved copy of a career is in
 [`SAVE_FORMAT.md`](SAVE_FORMAT.md#fields-found-so-far), the match
 engine's player parameters in
-[`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#the-match-engines-player-parameters),
+[`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#the-match-engines-player-parameters),
 the schedule that decides which match is played in
 [`SCHEDULE_FORMAT.md`](SCHEDULE_FORMAT.md) and
 [`REGULATION_FORMAT.md`](REGULATION_FORMAT.md), and where a match day
