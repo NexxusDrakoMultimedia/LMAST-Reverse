@@ -1121,7 +1121,11 @@ and from the team object's `+0x1788`, and read as
     patterns accept one zone, 145 two and 7 three), nearly all in the
     two attacking rows (zones 6 to 11), against 2.29 zones over the
     whole pitch for the basic records in the sets; and every slot needs
-    a player. Which of the two stops most tries isn't measured.
+    a player. Which of the two stops most tries isn't measured; since
+    the night's last match `combiwatch.py watch` counts each club's
+    tries and those that got to the roll, and `--mod force-patterns`
+    (a test tool, [`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)) makes
+    patterns start often enough to judge the alternatives.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).

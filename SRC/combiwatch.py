@@ -34,7 +34,12 @@ Where it reads (PAL addresses; the Japanese release has others):
             (the update has no case for it); +0x6c8 11 combinations of
             0x15c bytes, the record at +0x4c (0xc1180, 0xc2374); +0x160c
             the ball holder the select state was entered for (0xc0e6c,
-            0xc1150)
+            0xc1150); +0x1604 the pattern try counter: the try (0xc0ea0)
+            adds 1 on each call while idle with the ball, and every Pth
+            call (the divu at 0xc10c4) tries the kind 3 records, every
+            attack pattern
+  P         the low half of the word at GAMEPRG base + 0xc10c0: 60 on
+            retail, 6 with --mod force-patterns
   entry     up to 4 participant ids, 0x20 apart, valid when
             (id & 0xfffeffff) < 11 (0xc1b08); +0x80 its combination object
 
@@ -65,7 +70,14 @@ Usage (run from the repo root):
                              PINE fails. A start is a poll in state 4
                              after one that was not, or a new record, so
                              the same combination starting again inside
-                             one interval counts once
+                             one interval counts once. It also counts,
+                             per club, the attack pattern tries (the
+                             try counter's multiples of P) and the tries
+                             whose candidate got to the roll (+0x0
+                             turning to a pattern the club holds; the
+                             same pattern twice in one interval counts
+                             once), so a match shows whether patterns
+                             fail the zone and slot tests or the roll
   selftest                   build a small memory image and check the
                              controller reads, the labels and the watch
                              logic
@@ -91,6 +103,8 @@ TEAM_CTRL = 0x1788
 CTRL_RECORD, CTRL_HOLDER, CTRL_ENTRY, CTRL_STATE = 0x0, 0x10, 0x6C0, 0x6C4
 CTRL_COMBIS, COMBI_SIZE, COMBI_RECORD, COMBIS = 0x6C8, 0x15C, 0x4C, 11
 CTRL_VT_AT, CTRL_LAST, CTRL_TEAM = 0x161C, 0x160C, 0x15BC
+CTRL_TRIES = 0x1604                 # the pattern try counter (0xc10bc)
+TRY_PERIOD_WORD = 0xC10C0           # GAMEPRG.REL: addiu v1, zero, P
 TEAM_SIDE = 0xC                     # [[team] + 0xc], 0xa9d58
 PARTS, PART_STEP, ENTRY_COMBI = 4, 0x20, 0x80
 ID_MASK, NO_ID = 0xFFFEFFFF, 0xFFFFFFFF
@@ -183,6 +197,10 @@ class Match:
                                     (P_CELL, 4)])
         self.key = key
         self.clock = struct.unpack("<f", struct.pack("<I", clock))[0]
+        (word,) = rd([(self.base + TRY_PERIOD_WORD, 4)])
+        self.period = word & 0xFFFF if word >> 16 == 0x2403 else None
+        if not self.period:
+            self.problems.append("the try period's word is 0x%08x, not addiu v1, zero, P" % word)
         self.ids = tuple(rd([(p + P_HOME, 4), (p + P_AWAY, 4)])) if in_ram(p) else (None, None)
         for t in (t0, t1):
             self.teams.append(self._team(rd, t))
@@ -198,15 +216,17 @@ class Match:
             self.problems.append("team 0x%x: controller 0x%x is outside RAM" % (t, c))
             return team
         vals = rd([(c + CTRL_VT_AT, 4), (c + CTRL_RECORD, 4), (c + CTRL_HOLDER, 4),
-                   (c + CTRL_ENTRY, 4), (c + CTRL_STATE, 4), (c + CTRL_LAST, 4)]
+                   (c + CTRL_ENTRY, 4), (c + CTRL_STATE, 4), (c + CTRL_LAST, 4),
+                   (c + CTRL_TRIES, 4)]
                   + [(c + CTRL_COMBIS + i * COMBI_SIZE + COMBI_RECORD, 4) for i in range(COMBIS)])
-        vt, rec, holder, entry, state, last = vals[:6]
+        vt, rec, holder, entry, state, last, tries = vals[:7]
         if vt != self.base + CTRL_VTABLE:
             self.problems.append("controller 0x%x: vtable word 0x%x, not 0x%x"
                                  % (c, vt, self.base + CTRL_VTABLE))
             return team
         team.update(ctrl=c, record=s32(rec), holder=holder, entry=entry, state=s32(state),
-                    last=last, records=[s32(v) for v in vals[6:]], parts=[], side=None)
+                    last=last, tries=tries, records=[s32(v) for v in vals[7:]], parts=[],
+                    side=None)
         if team["state"] == 4 and in_ram(entry):
             parts = rd([(entry + k * PART_STEP, 4) for k in range(PARTS)])
             team["parts"] = [v for v in parts if (v & ID_MASK) < COMBIS]
@@ -321,16 +341,34 @@ class Watcher:
     def __init__(self):
         self.seen = {}          # controller -> (record, entry) while running
         self.tally = {}         # team id -> {record: count}
+        self.counter = {}       # controller -> its try counter at the last read
+        self.tried = {}         # controller -> the record in +0x0 at the last read
+        self.tries = {}         # team id -> pattern tries
+        self.rolls = {}         # team id -> candidates that got to the roll
+        self.period = None
 
     def step(self, m):
         lines = []
+        self.period = m.period or self.period
         for team in m.teams:
             c = team.get("ctrl")
             if c is None:
                 continue
+            key = team["team_id"] if team["team_id"] is not None else "side ?"
+            old = self.counter.get(c)
+            new = team["tries"]
+            if old is not None and m.period and old <= new < old + 0x100000:
+                # the try runs on the calls whose count before the add is a multiple of P
+                n = (new - 1) // m.period - (old - 1) // m.period
+                self.tries[key] = self.tries.get(key, 0) + n
+            self.counter[c] = new
+            rec = team["record"]
+            if (rec >= FIRST_PATTERN and rec != self.tried.get(c) and c in self.tried
+                    and rec in team["records"]):
+                self.rolls[key] = self.rolls.get(key, 0) + 1
+            self.tried[c] = rec
             now = (team["record"], team["entry"]) if team["state"] == 4 else None
             if now is not None and self.seen.get(c) != now:
-                key = team["team_id"] if team["team_id"] is not None else "side ?"
                 counts = self.tally.setdefault(key, {})
                 counts[team["record"]] = counts.get(team["record"], 0) + 1
                 lines.append("%6s  %s  record %d (%s)  participants %s" % (
@@ -346,7 +384,14 @@ class Watcher:
             lines.append("team %s: %d combinations" % (key, sum(counts.values())))
             for r in sorted(counts):
                 lines.append("  %3d x%-3d %s" % (r, counts[r], describe(r)))
-        return lines or ["no combination started"]
+        lines = lines or ["no combination started"]
+        for key in sorted(set(self.tries) | set(self.rolls), key=str):
+            started = sum(n for r, n in self.tally.get(key, {}).items() if r >= FIRST_PATTERN)
+            lines.append("team %s: %d attack pattern tries (every %sth call), %d got to "
+                         "the roll, %d started" % (key, self.tries.get(key, 0),
+                                                    self.period or "?",
+                                                    self.rolls.get(key, 0), started))
+        return lines
 
 
 def cmd_watch(spec, interval):
@@ -382,7 +427,7 @@ def cmd_watch(spec, interval):
 
 # ---------------------------------------------------------------- selftest
 
-def synthetic(state=4, record=300, key=0, id_bit=None, base=0xC75000):
+def synthetic(state=4, record=300, key=0, id_bit=None, base=0xC75000, period=60, tries=0):
     """A memory image with one match: the home club's team A, idle, and the
     away club's team B in `state` with `record`. A plays in side slot `key`
     (as the clubs swap slots at half-time), B in the other; B's player ids
@@ -399,6 +444,7 @@ def synthetic(state=4, record=300, key=0, id_bit=None, base=0xC75000):
     put(p + P_HOME, 1)
     put(p + P_AWAY, 120)
     put(g + G_KEY, key)
+    put(base + TRY_PERIOD_WORD, 0x24030000 | period)
     put(g + G_CLOCK, struct.unpack("<I", struct.pack("<f", 1604.7))[0])
     b_side = 1 - key
     teams = ((0x1C6D390, 0x1C76FD0, key, key, 1, 14,
@@ -416,6 +462,7 @@ def synthetic(state=4, record=300, key=0, id_bit=None, base=0xC75000):
         put(c + CTRL_HOLDER, sb << 16 | 4)
         put(c + CTRL_LAST, sb << 16 | 9)
         put(c + CTRL_STATE, st)
+        put(c + CTRL_TRIES, tries)
         entry = c + 0x120
         put(c + CTRL_ENTRY, entry)
         for k, v in enumerate((4, 9, 7, None)):
@@ -467,6 +514,18 @@ def cmd_selftest():
               ((1, 300), (4, 300), (4, 300), (1, 300), (4, 301), (4, 412))]
     check("watch starts", starts, [0, 1, 0, 0, 1, 1])
     check("tally", w.tally.get(120), {300: 1, 301: 1, 412: 1})
+    # tries: the counter's multiples of P passed; a pattern held in +0x0 got to the roll
+    check("period read", Match(synthetic()).period, 60)
+    check("forced period read", Match(synthetic(period=6)).period, 6)
+    w = Watcher()
+    for n, r in ((1, 300), (61, 300), (121, 412), (150, 412), (181, 12)):
+        w.step(Match(synthetic(state=1, record=r, tries=n)))
+    check("tries", w.tries.get(120), 3)
+    check("rolls", w.rolls.get(120), 1)
+    w = Watcher()
+    for n in (0, 6, 12, 13):
+        w.step(Match(synthetic(state=1, record=12, tries=n, period=6)))
+    check("forced tries", w.tries.get(120), 3)
     # a bad vtable is reported
     bad = bytearray(synthetic().data)
     struct.pack_into("<I", bad, 0x1CAA6D0 + CTRL_VT_AT, 0)

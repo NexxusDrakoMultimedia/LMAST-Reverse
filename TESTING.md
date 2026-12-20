@@ -210,7 +210,7 @@ match AI behaves.
       2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The combinations the retail game never loads,
       `--mod pattern-variants,basic-combinations` (lite since
-      2026-12-20, so every edition; on `LMAST-test-omnibus2.iso`), with PCSX2's PINE
+      2026-12-20, so every edition), with PCSX2's PINE
       on and no EE overclock. Start the match from a memory-card save
       or a state taken in the club menus, never from a state taken in
       a match (the records are chosen at match setup). Match setup
@@ -234,6 +234,14 @@ match AI behaves.
       3. Note for each such record how often it started, whether it
          looked right, and the clock times. The low basic records are
          rare, so a few matches' tallies help.
+      Play on `LMAST-test-patterns.iso`, a max test disc with
+      `--mod force-patterns`, which tries attack patterns ten times as
+      often and without the roll, so they start several times a match
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). At full time
+      `watch` also prints each club's pattern tries, how many got to the
+      roll and how many started; note those three numbers too. A match
+      on a disc without the switch (`LMAST-test-omnibus2.iso`) gives the
+      same numbers for the game as it plays.
       One match is done (Nexxus's report, 2026-12-05, on
       `LMAST-test-alltests.iso`, which has every candidate switch and
       no test tools): basic records 11, 21 and 34 played normally and

@@ -122,7 +122,7 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 easter-eggs (nexxus-sponsors),
 graphics (realism, modern-font, modern-badges, wide-money), eras (club-eras, club-kits, sponsor-eras),
 players (player-editor, import-legends, legend-accents), full-fixes (salesman-coach), and test-tools
-(skip-tutorial, launcher), which is in no edition.
+(skip-tutorial, launcher, force-patterns), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -236,6 +236,14 @@ basic records in no set to the sets of their range: the three tables
 the shuffles take that many. The other 11 can't play as designed (an
 empty area preset, a preset that can fail, or a pass to the far wing).
 See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
+
+force-patterns (test-tools, whole disc image only) makes attack patterns
+start far more often, so a test match shows them: a club in possession
+tries its patterns every 6th call of the try (DLL/GAMEPRG.REL 0xc10c0,
+60 on retail, about once a second) and no pattern needs the ball
+holder's roll (0xc179c: every record passes as a basic one does). The
+zone and slot tests still apply. It changes how the game plays, so it is
+in no edition. See DOC/LMASTER_MOD.md#test-tools.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3784,6 +3792,28 @@ BASIC_ADDED = ((11,), (20, 21), (42, 43, 44, 45, 48, 50, 51, 57))
 BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
                    (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
                    (0x00031880, 0x00661821, 0x8C620000))
+
+
+# force-patterns (test-tools) makes attack patterns start often enough to see
+# in one match. fb::Combination's try (0xc0ea0) tries kind 3 records, every
+# attack pattern, only on each 60th call while the club has the ball (the
+# divu at 0xc10c4 by the 60 loaded at 0xc10c0); the roll (0xc16a8) passes a
+# record below 60 outright (slti at 0xc179c) and makes a pattern beat a
+# random 0-99 with the holder's parameter 72-74. The try becomes every 6th
+# call and the threshold 540, past the last record, so no pattern rolls.
+FORCE_PATTERN_WORDS = (
+    (0xC10C0, 0x2403003C, 0x24030006,
+     "the pattern try's period: 60 calls -> 6"),
+    (0xC179C, 0x2A86003C, 0x2A86021C,
+     "the roll: records below 60 -> below 540 pass outright"),
+)
+
+
+def plan_force_patterns(f, img):
+    """Jobs for --mod force-patterns."""
+    return word_jobs(f, img, "force-patterns", [
+        (GAME_FILE, off, words(old), words(new), "%s 0x%x (%s)" % (GAME_FILE, off, label))
+        for off, old, new, label in FORCE_PATTERN_WORDS])
 
 
 def plan_pattern_repeats_jobs():
@@ -10633,6 +10663,8 @@ SWITCHES = (
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
      "Match: 11 basic combinations no team draws join their sets"),
+    ("force-patterns", plan_force_patterns, [GAME_FILE],
+     "Match: attack patterns are tried ten times as often and need no roll (for testing)"),
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match: a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
@@ -11019,7 +11051,7 @@ GROUPS = (       # (name, title, switches)
     ("saves", "Separate saves", ("mod-saves",)),
     ("easter-eggs", "Easter eggs", ("nexxus-sponsors",)),
     ("sponsor-variety", "Sponsor variety", ("sponsor-shuffle",)),
-    ("test-tools", "Test tools", ("skip-tutorial", "launcher")),
+    ("test-tools", "Test tools", ("skip-tutorial", "launcher", "force-patterns")),
     ("nexxus-streams", "Nexxus Drako streams", ("nexxus-commentator", "nexxus-rival", "nexxus-arena")),
 )
 # LMASTER lite is the bug fixes and the restorations of cut content (Nexxus's

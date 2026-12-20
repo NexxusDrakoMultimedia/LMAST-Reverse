@@ -208,7 +208,7 @@ Each group holds the switches of one feature:
 | `harder-economy` | max | dearer facilities and advertising, smaller sponsor and TV fees, fewer season tickets sold |
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, players who can grow to their full ability (with the top clubs keeping up), and your world rank deciding the size of the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
 | `nexxus-streams` | max-nexxus | the English commentator credited as Nexxus Drako, the rival club and its owner called The FRC, and your stadium named Nexxus Drako Multimedia Arena ([details](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
-| `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
+| `test-tools` | none | the tutorial skip, the developers' debug menu and frequent attack patterns, for testing |
 
 Some switches need files that are not in this repository:
 

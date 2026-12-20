@@ -65,7 +65,7 @@ feature and belongs in one switch.
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
 | `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)) | – | – | – | yes |
 | `even-balance` (title "Even balance") | start-bottom, top-flight-floor ([below](#improvements)) | – | – | yes | yes |
-| `test-tools` | skip-tutorial, launcher | – | – | – | – |
+| `test-tools` | skip-tutorial, launcher, force-patterns | – | – | – | – |
 | `nexxus-streams` (title "Nexxus Drako streams") | nexxus-commentator, nexxus-rival, nexxus-arena ([below](#nexxus-drako-streams)); only in `lmaster-max-nexxus` | – | – | – | – |
 
 **Merged switches** (Nexxus's choice, 2026-11-19). Switches that needed
@@ -4053,8 +4053,8 @@ The code, the margin and what it does not cover are in
 
 ## Test tools
 
-`skip-tutorial` and `launcher` are the group `test-tools`, in no
-edition. They help build test discs and are no part of the mod. A
+`skip-tutorial`, `launcher` and `force-patterns` are the group
+`test-tools`, in no edition. They help build test discs and are no part of the mod. A
 feature on trial can join them until it is seen working, as the third
 tier's Information menu did
 ([`tier-menu`](#the-third-tier-in-the-information-menu)).
@@ -4112,6 +4112,17 @@ tier's Information menu did
   screens, and the launcher's doesn't; they are entries 87 and 88.
   Fixing every entry is Nexxus's goal (2026-12-11). Details:
   [`SQB_FORMAT.md`](SQB_FORMAT.md#the-developer-launcher).
+- **`--mod force-patterns`** (whole disc image only) makes attack
+  patterns start often enough to judge them in one match, for the check
+  of [the unused combinations](#the-unused-combinations). Retail tries a
+  club's patterns about once a second while it has the ball, and each
+  must then pass the ball holder's roll, so a club starts about one a
+  match. Two words of `GAMEPRG.REL` change: the try's period, 60 calls
+  (`0xc10c0`), becomes 6, and the roll's threshold for passing outright,
+  records below 60 (`0xc179c`), becomes 540, so no pattern rolls. The
+  zone and slot tests still decide which pattern fits the moment. It
+  changes how matches play, so it is only for test discs. Not yet seen
+  in PCSX2 ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
 
 ## Planned
 

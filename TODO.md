@@ -448,10 +448,30 @@ be added (Nexxus's choices, 2026-12-11).
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
 - [ ] **test** The unused combinations (`pattern-variants` and
       `basic-combinations`, lite since 2026-12-20) in the game on
-      `LMAST-test-omnibus2.iso`: `combiwatch.py watch pine` through a few
-      matches, judging each new record as it starts; a record that
-      misplays comes out of its table ([`TESTING.md`](TESTING.md#parameters),
+      `LMAST-test-patterns.iso` (`force-patterns`, so patterns start
+      often): `combiwatch.py watch pine` through a few matches, judging
+      each new record as it starts; a record that misplays comes out of
+      its table ([`TESTING.md`](TESTING.md#parameters),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
+- [ ] **understand** How often attack patterns start, for a `balance`
+      switch that makes them more common (Nexxus's plan, 2026-12-20).
+      On the retail game a club starts about one a match, the computer's
+      clubs as rarely as yours, so a club's patterns barely show. The
+      plan, in order:
+      1. Measure. `combiwatch.py watch` counts each club's pattern
+         tries, those that got to the roll and those that started. A
+         few matches on `LMAST-test-omnibus2.iso` show whether the zone
+         and slot test or the roll cuts most tries.
+      2. Choose the lever that cuts most, and how far to move it: the
+         try's period (60 calls, `GAMEPRG.REL 0xc10c0`), the roll (the
+         holder's parameter 72 to 74, `0xc16a8`), or how many pitch
+         zones a pattern accepts (1.66 of 12 on average, in
+         `COMBINATION2.CBB`). The aim is a few patterns per club per
+         match, not every attack.
+      3. **write** it as a switch in `balance` (max), since it changes
+         how matches play, and check in PCSX2 over a season that scores,
+         results and the computer clubs' strength stay believable
+         ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations))
 - [ ] **write** A game randomizer for challenge runs and possible
       speedrun categories (Nexxus's plan, 2026-12-11; an idea kept since
       2026-11-19, [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).
