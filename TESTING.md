@@ -245,10 +245,12 @@ match AI behaves.
       never hung, but the computer club (team 120), holding only
       alternatives, started no attack pattern all match, and nor did
       Liverpool or AC Milan, the clubs with the highest pattern
-      parameters, in a VS match between the two on the computer. No
-      computer club has been seen to start a pattern, base or
-      alternative, so what gates it is to be traced before another
-      match ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)).
+      parameters, in a VS match between the two on the computer. In a
+      later career match Mainz (team 101) started PO02's base move at
+      86:27, the first attack pattern seen from a computer club, while
+      holding its variant 1 at kick-off. Next time run `show` after
+      half-time too, to see which variant the club holds then
+      ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)).
       PINE serves one client
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),

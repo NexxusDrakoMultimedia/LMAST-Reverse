@@ -1089,10 +1089,24 @@ and from the team object's `+0x1788`, and read as
     or alternative, in the whole match. The second leg (Milan at
     home, holding 316, 477 and 508; Liverpool 61, 140 and 525) went
     the same way: five basic records, all Milan's, and no pattern.
-    Across the four matches watched, no computer club has started an attack pattern, while
+    Across those four matches no computer club started an attack pattern, while
     your club started 284 and 252 (base moves) easily, so the
     parameter roll is not the only thing holding the computer back.
     What else gates a computer club's pattern start isn't traced.
+  - A fifth match the same night (Nexxus's report), a career match on
+    the same disc: Mainz (team 101) at home to your club. At kick-off
+    Mainz held 332 (CT05), 477 and 525 (PO02 and PO05, variant 1) and
+    basic record 11; your club 76 (LS01), 236 (RS05), 332 and basic
+    record 20. Ten combinations started. Mainz: 11 twice (2:03, 13:18),
+    12 three times, 6 and 7 once each, and at 86:27 record 476, pattern
+    27 PO02, variant 0 (participants 4, 5 and 6). Your club: 29 and 22.
+    So a computer club does start an attack pattern: the first seen in
+    five matches. It was the base move, though Mainz held PO02's
+    variant 1 at kick-off. Whether the half-time refill drew the base
+    move, or a variant falls back to its base, isn't known: the held
+    records weren't read after half-time. Records 7 and 12 started
+    without being held at kick-off, as record 11 did on 2026-12-05 (a
+    change of team style refills the controller, **inferred**).
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
