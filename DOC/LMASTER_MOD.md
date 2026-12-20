@@ -4126,7 +4126,10 @@ tier's Information menu did
   matches play, so it is only for test discs. The first version, with
   only the period and the roll, was tried in PCSX2 (Nexxus's match,
   2026-12-20): about 500 tries per club and only 2 passed the test, so
-  the zone check was added; that version is not yet seen
+  the zone check was added. With it, the same night, patterns started 18
+  times in a match (Nexxus's report), enough to judge two alternatives
+  in one match. Flank patterns started outside their zones kick the ball
+  out of play, so it is for judging how a move plays, never how often
   ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
 
 ## Planned

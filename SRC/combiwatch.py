@@ -74,9 +74,10 @@ Usage (run from the repo root):
                              per club, the attack pattern tries (the
                              try counter's multiples of P) and the tries
                              whose candidate got to the roll (+0x0
-                             turning to a pattern the club holds; the
-                             same pattern twice in one interval counts
-                             once), so a match shows whether patterns
+                             turning to a pattern the club holds, or a
+                             pattern starting; a pattern tried and
+                             turned down by the roll twice in a row
+                             counts once), so a match shows whether patterns
                              fail the zone and slot tests or the roll
   selftest                   build a small memory image and check the
                              controller reads, the labels and the watch
@@ -363,17 +364,21 @@ class Watcher:
                 self.tries[key] = self.tries.get(key, 0) + n
             self.counter[c] = new
             rec = team["record"]
-            if (rec >= FIRST_PATTERN and rec != self.tried.get(c) and c in self.tried
-                    and rec in team["records"]):
-                self.rolls[key] = self.rolls.get(key, 0) + 1
+            rolled = (rec >= FIRST_PATTERN and rec != self.tried.get(c) and c in self.tried
+                      and rec in team["records"])
             self.tried[c] = rec
             now = (team["record"], team["entry"]) if team["state"] == 4 else None
             if now is not None and self.seen.get(c) != now:
+                # a pattern that starts went through the roll, even when +0x0
+                # held the same record at the last read
+                rolled = rolled or rec >= FIRST_PATTERN
                 counts = self.tally.setdefault(key, {})
                 counts[team["record"]] = counts.get(team["record"], 0) + 1
                 lines.append("%6s  %s  record %d (%s)  participants %s" % (
                     clock_text(m.clock), m.label(team), team["record"], describe(team["record"]),
                     " ".join(player(v) for v in team["parts"]) or "-"))
+            if rolled:
+                self.rolls[key] = self.rolls.get(key, 0) + 1
             self.seen[c] = now
         return lines
 
@@ -526,6 +531,11 @@ def cmd_selftest():
     for n in (0, 6, 12, 13):
         w.step(Match(synthetic(state=1, record=12, tries=n, period=6)))
     check("forced tries", w.tries.get(120), 3)
+    # the same pattern starting twice, with +0x0 unchanged, is two rolls
+    w = Watcher()
+    for st in (1, 4, 1, 4):
+        w.step(Match(synthetic(state=st, record=300, tries=0)))
+    check("repeated start rolls", w.rolls.get(120), 2)
     # a bad vtable is reported
     bad = bytearray(synthetic().data)
     struct.pack_into("<I", bad, 0x1CAA6D0 + CTRL_VT_AT, 0)

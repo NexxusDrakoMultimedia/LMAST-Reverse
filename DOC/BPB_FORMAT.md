@@ -1147,6 +1147,19 @@ and from the team object's `+0x1788`, and read as
     So the try's rate and the roll matter little next to the test: the
     ball holder must stand in one of the few zones a pattern accepts,
     with a player found for every slot, at the moment of a try.
+  - **With the zone check skipped for patterns** (`force-patterns`
+    rebuilt the same night; Nexxus's report): the same fixture, team 92
+    at home to your club. Patterns started 18 times, against 2 the
+    match before: your club's 76 (LS01) nine times and 332 (CT05) once,
+    and team 92's **141** once and **157**, pattern 7 RS00's
+    alternative, seven times. Team 92 didn't hold 157 at kick-off
+    (it held 141, 156 and 412) but did by 14:51. 157 "looked right",
+    as 141 did again. Of about 550 tries 18 started, so the slot test
+    still turns most down even without the zone. And the zones matter:
+    a flank pattern (LS or RS) started outside its zones kicks the ball
+    out of play, since its areas are set for the wing it was made for
+    (Nexxus's report). So a change that makes patterns more common must
+    keep each flank pattern in its own wing's column.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).

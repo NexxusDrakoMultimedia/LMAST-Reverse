@@ -246,7 +246,13 @@ match AI behaves.
       (Nexxus's report, 2026-12-20): alternative 141 played normally,
       the first seen; that version of the switch still started only a
       few patterns a match, because nearly every try failed the zone and
-      slot test, so it now skips the zone (rebuilt 2026-12-20).
+      slot test, so it now skips the zone (rebuilt 2026-12-20). On the
+      rebuilt disc the same night patterns started 18 times in a match,
+      and alternatives 141 and 157 looked right. Cleared so far: basic
+      11, 21 and 34; alternatives 141 and 157. A flank pattern (LS or
+      RS) that starts outside its zones on this disc and kicks out of
+      play is the switch, not the record: judge only what a move does
+      when it starts on its own wing.
       One match is done (Nexxus's report, 2026-12-05, on
       `LMAST-test-alltests.iso`, which has every candidate switch and
       no test tools): basic records 11, 21 and 34 played normally and
