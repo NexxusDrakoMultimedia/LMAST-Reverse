@@ -642,7 +642,9 @@ You can build the mod in three editions from named switches
       A kick names the player its builder aimed at (packed into the
       kick request's `+0x1c`), a player taking the ball clears him, and
       a loose ball, a kick with no receiver and the table's per-frame
-      update set the fallback instead. Read in Ghidra with the
+      update set the fallback instead. The update works out the side
+      in possession (`+0x1c`) first and only re-targets the fallback,
+      so a named receiver stays named. Read in Ghidra with the
       executable and `GAMEPRG.REL` in one program
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-writes-the-named-receiver))
 - [x] `--mod sponsor-rounding` (lite, in `club-fixes`, 2026-12-05):

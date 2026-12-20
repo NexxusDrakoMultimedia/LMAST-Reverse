@@ -218,20 +218,51 @@ So the named receiver is the team-mate the kick was aimed at, as each
 kick builder chose him. It stays named until someone takes the ball
 or the update replaces him.
 
-**The update can replace him** (**inferred**, Ghidra's decompiler).
-Every update (`0x35158`, the call at `0x352f8`), `0x43fa0` keeps one
-"player for the ball" per side, at word `+4` of the side's block
-(`+0x7930` + side × `0x1c30`): the holder or named receiver when he is
-on that side, else the side's best by reach time. While bit 1 of the
-block's flags (`+0x1c20`) is set, it looks at the ball's target
-(holder, else `+0x14`, else `+0x18`). Unless that target is a player
-and the table's word `+0x1c` favours this side (`0x36198`), it names
-the side's player for the ball, or its first outfield player by reach
-time, as the fallback `+0x18`, which clears `+0x14`. `0x36150` sets
-bit 1 for one side and clears it for the other; the update sets it when
-`+0x18` is a player and `0x36198` is false for that side. What `+0x1c`
-and bit 1 mean in play, and so when a pass loses its named receiver,
-is not traced ([Still unknown](#still-unknown)).
+#### The table's update and the side in possession
+
+Every update (`0x35158`) the table first works out which side has the
+ball, then lets each side re-target the fallback. The setters and tests
+are **confirmed** in the disassembly; the rules inside the two long
+functions are **inferred** from Ghidra's decompiler.
+
+- **The side in possession** is the table's word `+0x1c`, 0 or 1
+  (**confirmed**: `0x361b8` stores it as a truth value; `0x361c8` and
+  `0x361d8` read it). `0x45078` (the call at `0x352e0`) sets it: a side
+  forced at `+0x10590` while `+0x10570` is set; else the holder's side;
+  else the named receiver's side. Only while bit 33 of the word
+  `+0xfe10` is set (with `+0xfdc8` above 0) does it compare the two
+  sides' reach times instead. A change with no holder or receiver
+  behind it must hold for 9 updates (counter `+0x20`) before the word
+  flips, and each change is passed to `match::MatchManager` through its
+  vtable entry at `+0x130`. `0x36198(side)` is true when the other side
+  has the ball; it has 47 callers.
+- **The side flags** (bits 0 to 2 of the word `+0x1c20` in each side's
+  block, `+0x7930` + side × `0x1c30`) last one update: `0x43fa0` (the
+  call at `0x352f8`) clears them at the end of each side's pass
+  (`0x446a0`–`0x446d0`, **confirmed**). Bit 0 asks it to choose the
+  side's "player for the ball" again, at word `+4` of the block: the
+  holder or named receiver when he is on that side, else the side's
+  quickest by reach time (keepers skipped while bit 17 of
+  `+0x10538` + side × 4 is set). Bit 1 offers that player the ball:
+  if the ball's target (holder, else `+0x14`, else `+0x18`) is not a
+  player, or this side has the ball, and the side's player for the ball
+  is someone else, `0x36140` names him as the fallback.
+- **Who sets bit 1**: only `0x36150` (**confirmed**: its three calls),
+  which sets it for one side and clears it for the other. A player's
+  report to the table (`0x85250`, seven calls in `fb::Player`'s
+  methods) sets bits 0 and 1 for his side when he is the named
+  receiver. A kick with no receiver (`0x13a660`, from `0x13a300`) sets
+  them for the kicker's side. The update sets bit 1 itself when the
+  fallback `+0x18` is a player and that side has the ball.
+
+So the update never takes a named receiver away (**inferred**). Bit 1
+reaches his side only with bit 0, which makes him that side's player
+for the ball; the other side gets bit 1 only when `+0x18` is set, which
+means `+0x14` is −1. The update only re-targets the fallback: after a
+loose ball, or a kick with no receiver, the side that has the ball
+points it at its quickest player. A pass's named receiver stays named
+until someone takes the ball or kicks it again, so the wrong-side chase
+is not the update changing his name.
 
 ### Who else reads the named receiver
 
@@ -590,6 +621,8 @@ plays.
 | `0x360e0`, `0x353e0` | – | a player taking the ball becomes the holder `+0xc` and `+0x10`, and clears `+0x14` and `+0x18` |
 | `0x36130`, `0x354d0` | – | a kick names the request's receiver (bits 24 to 31 of `+0x1c`) at `+0x14` |
 | `0x36140`, `0x13a300`, `0x43fa0` | – | the fallback `+0x18`, set by a loose ball, a kick with no receiver and the table's update, always clears `+0x14` |
+| `0x361b8`, `0x36198`, `0x352e0` | – | the side in possession `+0x1c`, set by `0x45078` every update; true from `0x36198` for the side without the ball |
+| `0x36150`, `0x446a0` | – | bit 1 of a side's flags `+0x1c20` has one setter; the update clears bits 0 to 2 every pass |
 
 ## Editing
 
@@ -794,11 +827,12 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
 - How state 3's directions 4 to 6 scored 0 with bit 17 set.
 - Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
   look-ahead length in units.
-- When the table's update replaces a pass's named receiver
-  ([Who writes the named receiver](#who-writes-the-named-receiver)):
-  what the word `+0x1c` that `0x36198` reads and bit 1 of a side's
-  flags (`+0x1c20`) mean, and what skips a player in the update's
-  reach-time pick (his bytes `+0x271` and `+0x349`). What duties 5 and 6 mean (duty 3 starts
+- In the table's update
+  ([the side in possession](#the-tables-update-and-the-side-in-possession)):
+  what bit 33 of `+0xfe10` and the side forced at `+0x10590` stand
+  for in play, what a player's report `0x85250` is (it also puts him
+  in state `0x34`), and what skips a player in the reach-time pick
+  (his bytes `+0x271` and `+0x349`). What duties 5 and 6 mean (duty 3 starts
   `PlayFollowBall` like duty 2, 4 and 5 do in roles that ask for it, and
   6 looks like the goalkeeper's); the two reach-time tests that give
   duty 6; what the cases of the switch in `0x118700` test; whether a
@@ -851,6 +885,10 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x353e0 60 --sles ISO/SLES_541.51   #
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x354d0 50 --sles ISO/SLES_541.51   # a kick names its receiver
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x354d0
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x442f0 70 --sles ISO/SLES_541.51   # the update's replacement
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x361b8 12 --sles ISO/SLES_541.51   # the side in possession
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x352d8 12 --sles ISO/SLES_541.51   # possession first, then the side update
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x446a0 12 --sles ISO/SLES_541.51   # the side flags cleared
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x36150
 ```
 
 The readers of the named receiver (the list comes from searching the

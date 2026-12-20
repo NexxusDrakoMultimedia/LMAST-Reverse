@@ -56,8 +56,8 @@ assumes they are being done.
    plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
    in lite since 0.8.0, are seen in context and don't clash. The static
    reading is done (2026-12-10) and the named receiver's writers are
-   found (2026-12-20); left are when the player table's update
-   replaces that receiver, the mode word's open tests, and the two checks
+   found and shown to stay named until the ball is taken or kicked
+   again (2026-12-20); left are the mode word's open tests, and the two checks
    that need Nexxus's save states, the wrong-side receiver and the
    run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
@@ -549,13 +549,13 @@ are menu and data problems; the match bugs come after them.
       `PlayFollowBall` for duty 2 or 3 through one helper, and in every
       mode only the collector gets either when the receiver is on his
       side. Done (2026-12-20): the writers of `+0x14` and its fallback
-      `+0x18`, the player table's own methods, are found
+      `+0x18`, the player table's own methods, are found, and the
+      table's update only re-targets the fallback, never the receiver
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-writes-the-named-receiver)).
       Left, read in Ghidra (`GAMEPRG.REL` beside the executable,
       [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program)),
-      not with `snr2.py dis`: when the table's update replaces the
-      named receiver (the flags it tests) and what the other readers
-      do with him; who starts the plays no role loads; the mode
+      not with `snr2.py dis`: what the other readers do with the
+      named receiver; who starts the plays no role loads; the mode
       word's open tests (mode 3's angles, the kick-kind flag bits,
       `+0xfdc8`, `+0xfe14`) and the two tests that give duty 6; the
       places that load `0x26` for the free kicks, corners and
