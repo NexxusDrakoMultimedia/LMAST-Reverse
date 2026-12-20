@@ -5,7 +5,10 @@ over every section, as a static folder to host (lmaster.nexxusdrako.au, Nexxus's
 2026-11-19) or to open from disk. Standard library only.
 
 The pages mirror the repo: README.md is index.html, INSTALL.md is INSTALL.html,
-DOC/SAVE_FORMAT.md is DOC/SAVE_FORMAT.html, so a relative link only changes .md to .html.
+DOC/SAVE_FORMAT.md is DOC/SAVE_FORMAT.html. Cloudflare serves each file without its
+.html (/DOC/SAVE_FORMAT, and index.html as /) and redirects the .html address there, so
+every link, canonical address, JSON-LD id and sitemap entry uses the served address
+(served()). Opened from disk, site.js puts the .html back on the links.
 A heading's id is doclint.slug's (GitHub's anchor, repeats numbered -1, -2), so every
 #anchor the docs link keeps working. A link to anything else in the repo (a tool in SRC/, a
 CSV) goes to the file on GitHub.
@@ -39,7 +42,17 @@ SITE_TITLE = "LMAST-Reverse"
 SITE_URL = "https://lmaster.nexxusdrako.au/"
 # The link-preview card: the Nexxus Drako Multimedia one, from the main site (1200x630).
 SHARE_IMAGE = "https://nexxusdrako.au/assets/brand/og-1200x630.png"
+# Nexxus Drako Multimedia as nexxusdrako.au's own JSON-LD gives it (same @id, so one entity).
+ORGANIZATION = {
+    "@type": "Organization", "@id": "https://nexxusdrako.au/#organization",
+    "name": "Nexxus Drako Multimedia", "url": "https://nexxusdrako.au/",
+    "logo": {"@type": "ImageObject", "url": "https://nexxusdrako.au/assets/brand/ndm-horizontal-gold.webp",
+             "width": 900, "height": 300},
+    "sameAs": ["https://github.com/NexxusDrakoMultimedia", "https://twitch.tv/nexxus_drako",
+               "https://youtube.com/@nexxusdrako", "https://bsky.app/profile/nexxusdrako.au",
+               "https://www.linkedin.com/company/nexxus-drako-multimedia"]}
 DESCRIPTION_MAX = 155                      # search results cut a longer description
+DESCRIPTION_MIN = 110                      # and site audits call a shorter one too short
 TITLE_MAX = 60                             # and a longer title
 # The guides, in the sidebar's order (the rest of the top folder's Markdown follows them).
 GUIDES = ("README.md", "INSTALL.md", "USAGE.md", "GOALS.md", "TODO.md", "TESTING.md",
@@ -58,8 +71,23 @@ def pages():
 
 
 def page_path(rel):
-    """The site's path for a Markdown file: README.md is the front page."""
+    """The site's file for a Markdown file: README.md is the front page."""
     return "index.html" if rel == "README.md" else rel[:-3] + ".html"
+
+
+def served(path):
+    """The address a site file is served at, from the site's root: index.html is the root
+    ("" here, "/" in a full address), any other X.html is X."""
+    if path == "index.html" or path.endswith("/index.html"):
+        return path[:-len("index.html")]
+    return path[:-5] if path.endswith(".html") else path
+
+
+def relative(dest, here):
+    """The served address of site file `dest` from the page at site file `here`."""
+    out = os.path.relpath(dest, os.path.dirname(here) or ".").replace("\\", "/")
+    out = served(out)
+    return out if out else "./"
 
 
 def title_of(lines, rel):
@@ -107,29 +135,35 @@ def description(lines, title):
         if len(fit) + len(sentence) + 1 > DESCRIPTION_MAX:
             break
         fit = (fit + " " + sentence).strip()
-    if len(fit) >= DESCRIPTION_MAX // 2:
+    if len(fit) >= DESCRIPTION_MIN:
         return fit
     return text[:DESCRIPTION_MAX - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
 def page_title(title):
-    """The <title>: the page's title and the site's, or the page's alone when both won't fit."""
-    full = "%s - %s" % (title, SITE_TITLE)
-    return full if len(full) <= TITLE_MAX else title
+    """The <title>: the page's title and the site's, or the page's alone when both won't fit;
+    a page title that is itself too long gives the part before its colon (the heading and
+    og:title keep it whole)."""
+    head = title.split(": ", 1)[0]
+    for t in ("%s - %s" % (title, SITE_TITLE), title, "%s - %s" % (head, SITE_TITLE), head):
+        if len(t) <= TITLE_MAX:
+            return t
+    return title[:TITLE_MAX - 3].rsplit(" ", 1)[0] + "..."
+
 
 
 def head_meta(title, here, desc):
     """Search and link-preview details: description, canonical address, Open Graph and X card
     tags, and JSON-LD naming the page, the site and Nexxus Drako Multimedia."""
-    url = SITE_URL + ("" if here == "index.html" else here)
+    url = SITE_URL + served(here)
+    org = {"@id": ORGANIZATION["@id"]}
     graph = [
-        {"@type": "Organization", "@id": "https://nexxusdrako.au/#organization",
-         "name": "Nexxus Drako Multimedia", "url": "https://nexxusdrako.au/",
-         "logo": "https://nexxusdrako.au/assets/brand/ndm-horizontal-gold.webp"},
+        ORGANIZATION,
         {"@type": "WebSite", "@id": SITE_URL + "#website", "url": SITE_URL, "name": SITE_TITLE,
-         "inLanguage": "en-AU", "publisher": {"@id": "https://nexxusdrako.au/#organization"}},
+         "inLanguage": "en-AU", "publisher": org},
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title,
-         "description": desc, "inLanguage": "en-AU", "isPartOf": {"@id": SITE_URL + "#website"}},
+         "description": desc, "inLanguage": "en-AU", "isPartOf": {"@id": SITE_URL + "#website"},
+         "publisher": org},
     ]
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
     tags = [('name="description"', desc), ('property="og:type"', "website"),
@@ -148,7 +182,7 @@ def head_meta(title, here, desc):
 def sitemap(rels):
     """sitemap.xml: every page's address."""
     urls = "".join("  <url><loc>%s</loc></url>\n" % html.escape(
-        SITE_URL + ("" if page_path(rel) == "index.html" else page_path(rel))) for rel in rels)
+        SITE_URL + served(page_path(rel))) for rel in rels)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % urls)
 
@@ -180,8 +214,7 @@ class Page:
         dest = os.path.normpath(os.path.join(self.base, path)).replace("\\", "/")
         if dest in self.known:
             self.links.append((self.line, dest, anchor, target))
-            rel_out = os.path.relpath(page_path(dest), os.path.dirname(page_path(self.rel)) or ".")
-            return rel_out.replace("\\", "/") + ("#" + anchor if anchor else "")
+            return relative(page_path(dest), page_path(self.rel)) + ("#" + anchor if anchor else "")
         self.links.append((self.line, None, anchor, target))
         return REPO_URL + dest + ("#" + anchor if anchor else "")
 
@@ -542,6 +575,19 @@ footer .copyright { border-top: 1px solid var(--line-soft); padding-top: 16px; }
 SITE_JS = r"""
 (function () {
   var root = document.body.getAttribute('data-root');
+  // The links are the served addresses (/DOC/X, the root as ../); opened from disk there
+  // is no server to find X.html for X, so put the file name back.
+  var disk = location.protocol === 'file:';
+  function file(h) {
+    if (!disk || /^[a-z]+:|^#/.test(h)) return h;
+    var i = h.indexOf('#'), path = i < 0 ? h : h.slice(0, i), hash = i < 0 ? '' : h.slice(i);
+    if (/\.[a-z]+$/i.test(path)) return h;
+    return (path === '' || /\/$/.test(path) ? path + 'index' : path) + '.html' + hash; }
+  function link(path, anchor) {
+    var h = root + path;
+    return file((h || './') + (anchor ? '#' + anchor : '')); }
+  if (disk) Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+    a.setAttribute('href', file(a.getAttribute('href'))); });
   // The theme: the reader's choice, kept; else the system's.
   var toggle = document.getElementById('theme');
   function stored() { try { return localStorage.getItem('docs-theme'); } catch (e) { return null; } }
@@ -601,7 +647,7 @@ SITE_JS = r"""
     found.slice(0, 60).forEach(function (f) {
       var e = f[1], b = e[3], p = b.toLowerCase().indexOf(words[0]), snip = '';
       if (p >= 0) snip = (p > 60 ? '...' : '') + b.substring(Math.max(0, p - 60), p + 140) + '...';
-      out.push('<a href="' + root + e[0] + (e[1] ? '#' + e[1] : '') + '"><div class="t">' + mark(e[2], words) +
+      out.push('<a href="' + link(e[0], e[1]) + '"><div class="t">' + mark(e[2], words) +
                '</div><div class="where">' + esc(e[4]) + '</div>' +
                (snip ? '<div class="snip">' + mark(snip, words) + '</div>' : '') + '</a>'); });
     hits.innerHTML = out.length ? out.join('') : '<div class="where">Nothing found.</div>';
@@ -674,13 +720,12 @@ AI_CREDIT = ('<a href="https://0rwx.com/">0RWX</a> badge by <a href="https://www
 
 def sidebar(here, entries):
     """The sidebar's HTML for the page at site path `here`."""
-    up = "../" * here.count("/")
     groups = [("Guides", [e for e in entries if "/" not in e[0]]),
               ("Formats and systems", [e for e in entries if e[0].startswith("DOC/")])]
-    out = ['<div class="brand"><div><a href="%sindex.html">%s</a>'
+    out = ['<div class="brand"><div><a href="%s">%s</a>'
            '<div class="sub">Let\'s Make a Soccer Team! (PS2), reverse engineered</div></div>'
            '<button id="menu" type="button" aria-expanded="false" aria-controls="scroll">Menu</button></div>'
-           % (up, SITE_TITLE),
+           % (relative("index.html", here), SITE_TITLE),
            '<div class="tools"><input id="q" type="search" placeholder="Search the docs ( / )" '
            'aria-label="Search the docs" autocomplete="off">'
            '<button id="theme" type="button">Light</button></div>',
@@ -689,8 +734,8 @@ def sidebar(here, entries):
         out.append("<h2>%s</h2><ul>" % name)
         for rel, title in items:
             path = page_path(rel)
-            out.append('<li><a href="%s%s"%s title="%s">%s</a></li>' % (
-                up, path, ' class="here" aria-current="page"' if path == here else "",
+            out.append('<li><a href="%s"%s title="%s">%s</a></li>' % (
+                relative(path, here), ' class="here" aria-current="page"' if path == here else "",
                 html.escape(rel), html.escape(title)))
         out.append("</ul>")
     out.append("</div></div>")
@@ -771,13 +816,13 @@ def sections(rel, lines, page, title):
         m = None if fenced else re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
         if m:
             if buf:
-                out.append([page_path(rel), cur[0], cur[1], plain(buf)[:4000], title])
+                out.append([served(page_path(rel)), cur[0], cur[1], plain(buf)[:4000], title])
             _, hid, text = next(ids)
             cur, buf = (hid, text), []
         else:
             buf.append(line)
     if buf:
-        out.append([page_path(rel), cur[0], cur[1], plain(buf)[:4000], title])
+        out.append([served(page_path(rel)), cur[0], cur[1], plain(buf)[:4000], title])
     return out
 
 

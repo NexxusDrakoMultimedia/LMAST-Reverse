@@ -236,6 +236,13 @@ modded disc's saves apart.
       the same bytes
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#fields-found-so-far),
       [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
+- [x] The docs site's addresses without `.html` (2026-12-20): Cloudflare
+      redirects `X.html` to `X`, so every canonical address, link,
+      JSON-LD id and sitemap entry pointed at a redirect. They now use the
+      served address; titles over 60 characters use the part before
+      their colon, descriptions are at least 110 characters, and the
+      JSON-LD carries the company's logo and profiles as nexxusdrako.au
+      gives them
 - [x] The docs site (2026-12-01): `docsite.py build` turns every guide
       and `DOC/` file into an HTML page with a sidebar, an "On this page"
       list, copy buttons and a search over every section, in the Nexxus
