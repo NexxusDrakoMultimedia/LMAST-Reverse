@@ -122,9 +122,12 @@ analyzeHeadless <project dir> <project> -process SLES_541.51 -noanalysis -readOn
     -scriptPath SRC/ghidra -postScript DecompRange.java <out.c> 0xd32000 0xd3f000
 ```
 
-The second is how every reader of the combinations' distance limits was
-looked for: 288 functions in one run
-([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
+The second decompiles a whole region in one run (288 functions for the
+combination code,
+[`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
+When you grep its output for a field, search for the array form too:
+Ghidra writes a field of a pointer it types as `int *` as an index in
+words, so `+0x44` can appear as `param_2[0x11]`.
 
 On Windows, `analyzeHeadless.bat` splits `-scriptPath` at a `;`, so
 give it one folder: put a script of your own next to the ones in

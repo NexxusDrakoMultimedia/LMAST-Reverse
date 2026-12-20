@@ -4019,7 +4019,7 @@ passes to the far wing, basic records 11, 21 and 34 played normally in
 Nexxus's match of 2026-12-05 (21 again on 2026-12-20, on a lite build's
 code), and the alternatives' distance limits of
 0, which looked as if they might stop them starting, are what 211 of the
-240 base patterns have too, and nothing reads them
+240 base patterns have too, and a first limit of 0 skips the check
 ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)). A
 record seen to misplay is taken out of its table.
 `python SRC/combiwatch.py watch pine` logs each record a team starts,

@@ -988,8 +988,8 @@ You can build the mod in three editions from named switches
       `combination-candidates` group: 27 pattern alternatives and 11
       basic records the retail game never loads now play in every
       edition. They joined on the code's evidence; the distance limits
-      that looked as if they might stop the alternatives are unread, and
-      0 in most of the game's own patterns
+      that looked as if they might stop the alternatives are 0 in them
+      and in most of the game's own patterns, and 0 skips the check
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 
 ## The end point

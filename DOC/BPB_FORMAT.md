@@ -489,15 +489,17 @@ fixes the repeat check
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are in
 LMASTER lite since 2026-12-20).
 
-**The distance limits don't stop a record** (**confirmed** for the
-loader, **inferred** for the readers). The loader `0xc7b6c`–`0xc7bd8`
-reads block C's two halfwords × 10 into the record's `+0x2c` and
-`+0x30` and gives the second 1055.6 only when the first is non-zero;
-`0xc2410` copies them to the combination object's `+0x44` and `+0x48`.
-No code reads those two fields: not in the disassembly of
-`0xbd000`–`0xca000`, nor in Ghidra's decompilation of the 288
-functions there (2026-12-20). Both limits are 0 in 211 of the 240 base
-pattern records the clubs play, so 0 is the usual value, not a block.
+**A first limit of 0 skips the distance check** (**confirmed**). The
+loader `0xc7b6c`–`0xc7bd8` reads block C's two halfwords × 10 into the
+record's `+0x2c` and `+0x30` and gives the second 1055.6 only when the
+first is non-zero; `0xc2410` copies them to the combination object's
+`+0x44` and `+0x48`, which the test before a start (`0xc1e88`, item 3
+under [When a combination is tried](#how-a-team-uses-the-combinations))
+reads only when the first is non-zero. Both limits are 0 in 211 of the
+240 base pattern records the clubs play and in every alternative, so
+for those the check never runs. (An earlier version of this doc said
+nothing read the two fields: a search of Ghidra's output for `+ 0x44)`
+missed the decompiler's array form, `param_2[0x11]`.)
 
 **Which one runs.** No combination belongs to a ball holder. When the
 controller is in its select state (`+0x6c4` = 2), `0xc1438` tests all
@@ -1124,8 +1126,8 @@ and from the team object's `+0x1788`, and read as
 - Whether the 27 alternatives and 11 basic records that
   `pattern-variants` and `basic-combinations` load play sensibly. Seen
   so far: basic records 11 and 21 played normally in one match; no
-  alternative has started yet (their distance limits of 0 don't stop
-  them: [above](#how-a-team-uses-the-combinations))
+  alternative has started yet (their distance limits of 0 skip the
+  distance check: [above](#how-a-team-uses-the-combinations))
   ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
 - Whether a team style change refills the combination controller from
