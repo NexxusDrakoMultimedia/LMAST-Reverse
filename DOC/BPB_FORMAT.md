@@ -1084,8 +1084,10 @@ and from the team object's `+0x1788`, and read as
     half-time Liverpool held 60, 205 and 525. Nineteen combinations
     started, every one a basic record (11 five times, 12 four, 3 three,
     15 and 9 once each); neither club started an attack pattern, base
-    or alternative, in the whole match. Across the three matches
-    watched, no computer club has started an attack pattern, while
+    or alternative, in the whole match. The second leg (Milan at
+    home, holding 316, 477 and 508; Liverpool 61, 140 and 525) went
+    the same way: five basic records, all Milan's, and no pattern.
+    Across the four matches watched, no computer club has started an attack pattern, while
     your club started 284 and 252 (base moves) easily, so the
     parameter roll is not the only thing holding the computer back.
     What else gates a computer club's pattern start isn't traced.
