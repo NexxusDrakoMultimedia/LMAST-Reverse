@@ -1101,6 +1101,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] A retail career converted to the third tier with `save.py
+      convert` (Ohayoghurt's Let's Play career, `LMAST-test-omnibus2.iso`,
+      Nexxus's report, 2026-12-20): it loads on turn 95, and past the
+      July roll-over the second divisions and the tiers have their sizes,
+      the tier clubs their leagues, and it saves and loads
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier))
 - [x] `LMAST-test-teamstats2.iso`, a classic build (Nexxus's report,
       2026-12-18): the Team Stats page with all its rows
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))

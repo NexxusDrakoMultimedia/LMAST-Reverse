@@ -103,8 +103,8 @@ modded: use the memory card.
 A disc with the third tier (LMASTER full and max) changes the save's
 layout, so an older career won't load as it is. `save.py convert` can
 carry one over, from a save made on the season's last turn (late June,
-turn 95), and then `rename` it to `-F` or `-M` as below; that hasn't
-been played in the game yet
+turn 95), and then `rename` it to `-F` or `-M` as below. A converted
+career has played its first third-tier season's start in the game
 ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier)).
 A career from the original game plays on under the rules of any other
 mod.

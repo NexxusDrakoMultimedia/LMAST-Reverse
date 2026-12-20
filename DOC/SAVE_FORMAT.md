@@ -1187,7 +1187,14 @@ bracket ([`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phas
 The cup had finished by then (its final is on turn 76), so this is the
 converted season's display only, and it is left as it is (Nexxus's
 choice, 2026-12-20). The next season's cups are built by the max disc
-at the roll-over. The first third-tier season isn't seen yet
+at the roll-over.
+
+**Tested in PCSX2** (Nexxus's report, 2026-12-20, the same career
+played past the July roll-over into 2013-14): "all fine". The second
+divisions have their usual sizes, the Third German League plays with
+its 5 clubs and the other tiers with 3, clubs 442–459 show their
+league, and the career saves and loads again. The new season's lower
+cups, which start in December, aren't seen yet
 ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 **Checked offline:** `save.py fields` on the patched files matches the
@@ -1345,11 +1352,11 @@ own files name their slot wasn't checked.
 - Whether an LMASTER full or max career edited through `save.py` or the
   save editor loads in the game (decoded and re-encoded byte for byte
   offline; a check in [`TESTING.md`](../TESTING.md#playing-a-mod)).
-- Whether a career converted on turn 95 plays its first third-tier
-  season in the game: the roll-over's movements, the tier clubs' main
-  leagues and rankings ([Converting a career to the third
-  tier](#converting-a-career-to-the-third-tier); a check in
-  [`TESTING.md`](../TESTING.md#the-third-tier)). Whether `pwkOteam_Init`
+- Whether a converted career's lower cups draw cleanly in its first
+  third-tier season (they start in December; [Converting a career to
+  the third tier](#converting-a-career-to-the-third-tier), a check in
+  [`TESTING.md`](../TESTING.md#the-third-tier)), and how it goes on
+  past that season's end. Whether `pwkOteam_Init`
   runs before or after `pwkOteam_Init2` at a new career's start, which
   decides the rank the friendship formula sees (it changes a tier club's
   friendship by at most 1).

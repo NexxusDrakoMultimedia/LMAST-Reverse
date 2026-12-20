@@ -461,19 +461,14 @@ results go into
 
 ### The third tier
 
-- [ ] *Long.* A converted career's first third-tier season. Convert a
-      career saved on turn 95 (late June) with `save.py convert`, copy it
-      to `-M` with `save.py rename`, load it on a max disc and play past
-      the July roll-over into the autumn: the second divisions should
-      have their usual sizes, the tiers should play (3 clubs, 5 in your
-      nation, with the two clubs that were last in your nation's second
-      division), and clubs 442–459 should show their league on their
-      Information screen. The new season's lower cups should draw
-      their brackets cleanly (the converted season's own cup brackets
-      are drawn broken, a display bug left as it is). Then save and
-      load again. Ohayoghurt's converted Let's Play career
-      (`OHAYOGHURT-max.ps2`, `-M000`) loads on
-      `LMAST-test-omnibus2.iso`
+- [ ] A converted career's lower cups. Ohayoghurt's converted Let's
+      Play career (`OHAYOGHURT-max.ps2`, `-M000`, on
+      `LMAST-test-omnibus2.iso`) plays its first third-tier season:
+      leagues, tiers and save and load are fine (Nexxus's report,
+      2026-12-20). Play on to the lower cups' first round (December
+      week 1): each cup should take its tier's clubs and draw its
+      bracket cleanly (the converted season's own brackets were drawn
+      broken, a display bug left as it is)
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
