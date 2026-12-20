@@ -3813,7 +3813,7 @@ BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1,
 # a flank pattern started off its wing kicks the ball out (Nexxus's report),
 # and a row in front could push a move's runs past the goal line. 2.03 zones
 # each on average after.
-COMBO_FILE = DISC + "GAME/COMBINATION2.CBB"
+COMBO_FILE = "GAME/COMBINATION2.CBB"
 patterns_forced = False               # set by main when --mod force-patterns is chosen
 TRY_PERIOD = 0xC10C0
 MORE_PATTERN_PERIOD = 0x2403001E      # addiu v1, zero, 30
