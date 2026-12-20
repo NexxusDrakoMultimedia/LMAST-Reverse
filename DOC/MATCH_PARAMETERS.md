@@ -120,7 +120,15 @@ Four shared helpers do much of the reading:
 
 ## The kick kinds
 
-A kick request carries its kind as a signed byte at `+0x1a`. Two
+A kick request carries its kind as a signed byte at `+0x1a`. Its
+word at `+0x1c` holds the `GAMEDATA.BIN` record number in bits 0–15,
+the kicker in bits 16–23 (side in 16–17, index in 18–23) and the
+player the kick is aimed at in bits 24–31 (side in 24–25, index in
+26–31). Each is read back sign-extended, so all ones is no player
+(**confirmed**: every kick
+builder packs them, as the short pass does at `0x5ab24`–`0x5ab88`,
+and the player table's kick handler `0x354d0` unpacks them;
+[`MATCH_AI.md`](MATCH_AI.md#who-writes-the-named-receiver)). Two
 switches give each kind a meaning (**confirmed** from the code):
 
 - `0x58000` (kind, variant) returns an entry of the kind's variant

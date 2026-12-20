@@ -188,9 +188,50 @@ is a candidate fix ([Editing](#editing)).
 
 **Empirical** (Nexxus's states of 2026-12-05, below): the duty-2 player
 is the one chasing in every state, and header `+0x10` is the last
-player to kick the ball. No comparison of a side frame with world
+player to kick the ball (the code keeps the last player to hold it
+there, [below](#who-writes-the-named-receiver)). No comparison of a side frame with world
 coordinates was found in this code, so the wrong-side chase follows
 from the duty rule alone.
+
+### Who writes the named receiver
+
+The header is the match's player table: a `0x10670`-byte object that
+`0x34750` makes with `new` and the constructor `0x34968`, and stores
+at `GAMEPRG + 0x249058`. The mode at `+0x104d4` and the reach-time
+lists at `+0x10474` above are fields of the same object. Its ball
+fields are written only by its own small methods, through the object
+passed to them, never through the global pointer. That is why a search
+for stores through the pointer found none. **Confirmed** in the
+disassembly and in Ghidra's decompiler (every `jal` to the two setters,
+and every store at `+0x14` or `+0x18` in the table's own code,
+`0x30000`–`0x3a000`; the three others there clear a sub-object or
+another class):
+
+| Field | Written by | When |
+|---|---|---|
+| `+0xc` the holder, `+0x10` | `0x360e0` | a player takes the ball (`0x353e0`): both become him, so `+0x10` is the last player to have held the ball. When the ball goes straight from one player to another, the previous holder is kept at `+0x10664` |
+| `+0x14` the named receiver | `0x36130`, which also sets `+0x18` to −1 | a kick (`0x354d0`): the receiver packed into the kick request ([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#the-kick-kinds)), for every kind but `0x16` and `0x17`. The kick handler runs from `match::MatchManager`'s kick event (slot 19, `0x163fd8`) through `0x19f000`. Set to −1 when a player takes the ball (`0x353e0`) |
+| `+0x18` the fallback | `0x36140`, which also sets `+0x14` to −1 | the ball comes loose with no kick (`0x353e0`): the last holder. A kick with no receiver, in `0x13a300` (from `match::TeamTask` at `0x1adf9c`; it also dispatches kinds `0x1b` to `0x28`): the kicker, or the last holder when there is none, if he is on the task's side. And the table's update, below |
+| all four | `0x34968`, `0x355d8` | −1 when the table is built, and again by `0x355d8` (called from `0x160abc` and `0x16142c`) |
+
+So the named receiver is the team-mate the kick was aimed at, as each
+kick builder chose him. It stays named until someone takes the ball
+or the update replaces him.
+
+**The update can replace him** (**inferred**, Ghidra's decompiler).
+Every update (`0x35158`, the call at `0x352f8`), `0x43fa0` keeps one
+"player for the ball" per side, at word `+4` of the side's block
+(`+0x7930` + side × `0x1c30`): the holder or named receiver when he is
+on that side, else the side's best by reach time. While bit 1 of the
+block's flags (`+0x1c20`) is set, it looks at the ball's target
+(holder, else `+0x14`, else `+0x18`). Unless that target is a player
+and the table's word `+0x1c` favours this side (`0x36198`), it names
+the side's player for the ball, or its first outfield player by reach
+time, as the fallback `+0x18`, which clears `+0x14`. `0x36150` sets
+bit 1 for one side and clears it for the other; the update sets it when
+`+0x18` is a player and `0x36198` is false for that side. What `+0x1c`
+and bit 1 mean in play, and so when a pass loses its named receiver,
+is not traced ([Still unknown](#still-unknown)).
 
 ### Who else reads the named receiver
 
@@ -545,6 +586,10 @@ plays.
 | `0x103ca8` | `PlayFollowBall` Think | steers to the ball's interception point |
 | `0x118ed0`, `0x118f78` | – | the "ball's target player" accessor: holder `+0xc`, else the named receiver `+0x14`, else `+0x18` |
 | `0xf58c0`, `0x128a14` | – | receiver-first readers outside the duty function: a phase check and `RoleCombination` |
+| `0x34750`, `0x34968` | – | the player table (the header) is a `0x10670`-byte object; the constructor sets `+0xc` to `+0x18` to −1 |
+| `0x360e0`, `0x353e0` | – | a player taking the ball becomes the holder `+0xc` and `+0x10`, and clears `+0x14` and `+0x18` |
+| `0x36130`, `0x354d0` | – | a kick names the request's receiver (bits 24 to 31 of `+0x1c`) at `+0x14` |
+| `0x36140`, `0x13a300`, `0x43fa0` | – | the fallback `+0x18`, set by a loose ball, a kick with no receiver and the table's update, always clears `+0x14` |
 
 ## Editing
 
@@ -749,10 +794,11 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
 - How state 3's directions 4 to 6 scored 0 with bit 17 set.
 - Whether `0xb80b8` runs only for throw-ins; what `0x3f0a0` computes; the
   look-ahead length in units.
-- What writes the header's named receiver (`+0x14`) and its fallback
-  `+0x18` (a register-tracked search found no store to either through
-  the header pointer, and the 28-byte records at `0x45928` to `0x459c0`
-  are not the header); what duties 5 and 6 mean (duty 3 starts
+- When the table's update replaces a pass's named receiver
+  ([Who writes the named receiver](#who-writes-the-named-receiver)):
+  what the word `+0x1c` that `0x36198` reads and bit 1 of a side's
+  flags (`+0x1c20`) mean, and what skips a player in the update's
+  reach-time pick (his bytes `+0x271` and `+0x349`). What duties 5 and 6 mean (duty 3 starts
   `PlayFollowBall` like duty 2, 4 and 5 do in roles that ask for it, and
   6 looks like the goalkeeper's); the two reach-time tests that give
   duty 6; what the cases of the switch in `0x118700` test; whether a
@@ -792,6 +838,19 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4dc4 48 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x22f20 32 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4420 16 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb4550 16 --sles ISO/SLES_541.51
+```
+
+Who writes the named receiver (`0x43fa0` reads best in Ghidra,
+[`SNR2_FORMAT.md`](SNR2_FORMAT.md#the-executable-and-an-overlay-in-one-program)):
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x34750 24 --sles ISO/SLES_541.51   # new, the constructor, the global
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x34968 28 --sles ISO/SLES_541.51   # +0xc to +0x18 set to -1
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x360e0 28 --sles ISO/SLES_541.51   # the three setters
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x353e0 60 --sles ISO/SLES_541.51   # a player takes the ball, or it comes loose
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x354d0 50 --sles ISO/SLES_541.51   # a kick names its receiver
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x354d0
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x442f0 70 --sles ISO/SLES_541.51   # the update's replacement
 ```
 
 The readers of the named receiver (the list comes from searching the

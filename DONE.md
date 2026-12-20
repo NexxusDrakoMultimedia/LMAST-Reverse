@@ -636,6 +636,15 @@ You can build the mod in three editions from named switches
       method, checked over 14 states and read back on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#throw-ins-and-chases))
+- [x] Who writes a pass's named receiver: the header the duty function
+      reads is the match's player table, and only its own setters write
+      the holder, the last holder, the named receiver and its fallback.
+      A kick names the player its builder aimed at (packed into the
+      kick request's `+0x1c`), a player taking the ball clears him, and
+      a loose ball, a kick with no receiver and the table's per-frame
+      update set the fallback instead. Read in Ghidra with the
+      executable and `GAMEPRG.REL` in one program
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-writes-the-named-receiver))
 - [x] `--mod sponsor-rounding` (lite, in `club-fixes`, 2026-12-05):
       every sponsor's and supplier's fee is rounded to the nearest £20,000 where the
       candidate list sets it, so the negotiation's "Bid" input can reach
