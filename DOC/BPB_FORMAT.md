@@ -1061,6 +1061,20 @@ and from the team object's `+0x1788`, and read as
     club changed team style: each of its three style records draws its
     own 8 basic records, and the controller is refilled from the new
     one (**inferred**, not traced).
+- **The combinations in lite** (Nexxus's report, 2026-12-20). A career
+  match on `LMAST-test-omnibus2.iso` (LMASTER max, built after the two
+  switches joined lite), your club (team 1) at home to team 120,
+  watched over PINE with `combiwatch.py`. Setup did not hang. At
+  kick-off team 120 held only alternatives, 77, 397 and 413 (patterns
+  2, 22 and 23), and basic record 11 from outside the retail tables;
+  after half-time 61, 77 and 413, and only retail basic records. Your
+  club held 252, 284 and 332, all base moves, and basic record 21.
+  Twelve combinations started: yours 284 (three times), 252, 29
+  (twice), 28 and 21 (at 79:52), and team 120's basic records 6, 3, 8
+  (twice) and 12. Record 21 played normally (Nexxus watched it). Team
+  120 started no attack pattern in the whole match, so no alternative
+  has been seen yet: a pattern needs the ball holder's roll under his
+  match parameter, which this club seldom passed.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).

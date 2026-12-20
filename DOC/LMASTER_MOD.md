@@ -4016,7 +4016,8 @@ on the retail disc and back.
 They joined lite on the code's evidence, before an alternative was seen
 in the game: the static check left out every record that errors or
 passes to the far wing, basic records 11, 21 and 34 played normally in
-Nexxus's match of 2026-12-05, and the alternatives' distance limits of
+Nexxus's match of 2026-12-05 (21 again on 2026-12-20, on a lite build's
+code), and the alternatives' distance limits of
 0, which looked as if they might stop them starting, are what 211 of the
 240 base patterns have too, and nothing reads them
 ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)). A

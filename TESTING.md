@@ -240,7 +240,12 @@ match AI behaves.
       setup never hung, but no alternative pattern started. More
       matches are needed for the alternatives. That disc still had the
       11 basic records taken out later that day; the chase disc has only
-      the 11 that stay. PINE serves one client
+      the 11 that stay. A second match (Nexxus's report, 2026-12-20, on
+      `LMAST-test-omnibus2.iso`): record 21 played normally and setup
+      never hung, but the computer club (team 120), holding only
+      alternatives, started no attack pattern all match. Play the next
+      one against a stronger computer club, whose players pass the
+      pattern roll more often. PINE serves one client
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
