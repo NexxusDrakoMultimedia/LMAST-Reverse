@@ -115,7 +115,7 @@ harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
-world-standing, transfer-stars, full-growth), even-balance (start-bottom,
+world-standing, transfer-stars, full-growth, more-patterns), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -246,6 +246,15 @@ the ball holder's zone (0xc1e9c-0xc1ec4: the candidate test checks the
 kind first and the zone only for basic records). A pattern still needs a
 player for every slot. It changes how the game plays, so it is in no
 edition. See DOC/LMASTER_MOD.md#test-tools.
+
+more-patterns (balance, whole disc image only) makes attack patterns
+start a little more often (Nexxus's choice, 2026-12-20): the try runs on
+every 30th call (DLL/GAMEPRG.REL 0xc10c0) and every pattern in
+GAME/COMBINATION2.CBB also starts one row further from goal than each
+of its zones, in the attacking half and the same column, so a flank
+pattern stays on its wing and no run is pushed past the goal line
+(bpb.widen_pattern_zones). The roll stays. With force-patterns the
+period is force-patterns' 6.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3794,6 +3803,35 @@ BASIC_ADDED = ((11,), (20, 21), (42, 43, 44, 45, 48, 50, 51, 57))
 BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
                    (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
                    (0x00031880, 0x00661821, 0x8C620000))
+
+
+# more-patterns (balance): attack patterns start a little more often. Retail
+# tries them on each 60th call and a pattern accepts the ball holder in 1.65
+# of the 12 zones (Nexxus's match, 2026-12-20: about one pattern a club a
+# match). The try becomes each 30th call, and COMBINATION2.CBB's patterns
+# gain the row behind each zone, in the attacking half, never another column:
+# a flank pattern started off its wing kicks the ball out (Nexxus's report),
+# and a row in front could push a move's runs past the goal line. 2.03 zones
+# each on average after.
+COMBO_FILE = DISC + "GAME/COMBINATION2.CBB"
+patterns_forced = False               # set by main when --mod force-patterns is chosen
+TRY_PERIOD = 0xC10C0
+MORE_PATTERN_PERIOD = 0x2403001E      # addiu v1, zero, 30
+
+
+def plan_more_patterns(f, img, adopted=()):
+    """Jobs for --mod more-patterns: the try's period and the wider zones."""
+    import bpb
+    if patterns_forced:      # every plan sees the original file, so the two would clash
+        jobs, notes = [], ["note: more-patterns leaves the try period to force-patterns"]
+    else:
+        jobs, notes = word_jobs(f, img, "more-patterns", [
+            (GAME_FILE, TRY_PERIOD, words(0x2403003C), words(MORE_PATTERN_PERIOD),
+             "%s 0x%x (the pattern try's period: 60 calls -> 30)" % (GAME_FILE, TRY_PERIOD))])
+    j, n = file_jobs(f, img, COMBO_FILE, bpb.widen_pattern_zones, [], None,
+                     "more-patterns: each attack pattern also starts from the next row of its column",
+                     adopted, "has the wider pattern zones")
+    return jobs + j, notes + n
 
 
 # force-patterns (test-tools) makes attack patterns start often enough to see
@@ -10691,6 +10729,9 @@ SWITCHES = (
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
      "Match: 11 basic combinations no team draws join their sets"),
+    ("more-patterns", plan_more_patterns, [GAME_FILE, COMBO_FILE],
+     "Balance: clubs try their attack patterns twice as often, and each pattern can also "
+     "start a little further from goal, on its own wing or in the centre"),
     ("force-patterns", plan_force_patterns, [GAME_FILE],
      "Match: attack patterns are tried ten times as often, anywhere on the pitch, with no roll "
      "(for testing)"),
@@ -11063,7 +11104,7 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "sponsor-offers", "world-standing", "transfer-stars", "full-growth")),
+      "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
@@ -11368,8 +11409,9 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
         cso.cmd_extract(image, out)
         image, out, in_place = out, None, True
     img = Image(image)
-    global save_letter, board_fees, cave_load
+    global save_letter, board_fees, cave_load, patterns_forced
     save_letter = edition_letter(mods)
+    patterns_forced = "force-patterns" in mods
     # The whole code segment only with a switch that uses its top part (FULL_LOAD_MODS):
     # every other build's executable keeps the size it had before the segment grew.
     cave_load = CAVE_SIZE if any(m in mods for m in FULL_LOAD_MODS) else CAVE_LOAD

@@ -64,6 +64,11 @@ combinations (0xc1180): 8 drawn from a fixed table of basic records
 record first (0xc1438). Only 65 records can ever load.
 
 `info` checks every record against this layout; `cbb` prints records.
+widen_pattern_zones (for patch_disc.py's --mod more-patterns) lets every
+attack pattern, records 60-539, also start one row further from goal
+than each of its zones, inside the two attacking rows (zones 6-11) and
+never in another column, so a flank pattern stays on its wing and no run
+is pushed past the goal line (block C's u16, rewritten in place).
 
 Usage:
     python bpb.py info <file.BPB | file.CBB | dir> ...
@@ -223,6 +228,32 @@ def cbb_records(data):
     if o != len(data):
         raise ValueError("%d records end at 0x%x, file is 0x%x" % (n, o, len(data)))
     return out
+
+
+ATTACK_ROWS = 0x0FC0          # zones 6-11: rows 2 and 3, the attacking half
+ZONE_COLUMNS = 3              # zone = row * 3 + column (0xc2778)
+
+
+def widen_pattern_zones(data):
+    """The .CBB with every attack pattern's zone bits (block C's u16, the
+    bit of the ball holder's zone that 0xc1e88 tests) also holding the row
+    behind each of its zones (one row nearer its own goal, a shift down by
+    ZONE_COLUMNS bits), within zones 6-11 and the same column. None when
+    nothing changes."""
+    out = bytearray(data)
+    o = 4
+    changed = False
+    for i, raw in enumerate(cbb_records(data)):
+        if i >= 60:
+            base = struct.unpack_from("<H", raw, 2)[0]
+            c = o + base + raw[7]          # block C, slot 0
+            (bits,) = struct.unpack_from("<H", out, c)
+            new = bits | ((bits >> ZONE_COLUMNS) & ATTACK_ROWS)
+            if new != bits:
+                struct.pack_into("<H", out, c, new)
+                changed = True
+        o += len(raw)
+    return bytes(out) if changed else None
 
 
 def cbb_area(raw, o):

@@ -453,30 +453,6 @@ be added (Nexxus's choices, 2026-12-11).
       each new record as it starts; a record that misplays comes out of
       its table ([`TESTING.md`](TESTING.md#parameters),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
-- [ ] **understand** How often attack patterns start, for a `balance`
-      switch that makes them more common (Nexxus's plan, 2026-12-20).
-      On the retail game a club starts about one a match, the computer's
-      clubs as rarely as yours, so a club's patterns barely show. The
-      plan, in order:
-      1. ~~Measure~~: done on 2026-12-20. With ten times the tries and
-         no roll, 2 of about 1,080 tries passed the zone and slot test
-         (`0xc1e88`), so the test is the lever, not the try's period or
-         the roll.
-      2. Both parts of the test cut: skipping the zone check took a
-         match from 2 patterns to 18 (2026-12-20), and the slot test
-         still turned down about 97% of the tries. The zones can't go:
-         a flank pattern started outside them kicks the ball out of
-         play (Nexxus's report). So widen them a little and only where
-         a move still fits, for example each pattern also accepting the
-         neighbouring row in the attacking half but never another
-         column for an LS or RS pattern, written into
-         `COMBINATION2.CBB`'s C bits (a `bpb.py` writer for block C).
-         The aim is a few patterns per club per match, not every
-         attack.
-      3. **write** it as a switch in `balance` (max), since it changes
-         how matches play, and check in PCSX2 over a season that scores,
-         results and the computer clubs' strength stay believable
-         ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations))
 - [ ] **write** A game randomizer for challenge runs and possible
       speedrun categories (Nexxus's plan, 2026-12-11; an idea kept since
       2026-11-19, [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).

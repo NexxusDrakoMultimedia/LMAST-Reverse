@@ -440,6 +440,14 @@ results go into
       Late in a career (`mDifficulty` 8 or more), a rank-31 club should
       play noticeably stronger than on a retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] `--mod more-patterns` (max, `balance`): watch two or three
+      matches with `python SRC/combiwatch.py watch` on a max build. Each
+      club should start a few attack patterns a match (retail: about
+      one), from where the move's diagram on the Tactics screen begins
+      or a little deeper on the same wing, and a flank move should not
+      run the ball out of play. Over a season, scores and results
+      should stay believable
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [ ] *Short.* `--mod league-balance` in another rebuilt league: a
       season of a 22-club league, or VS, alternates home and away on the
       Schedule screen. An English career's season is seen (Nexxus's

@@ -1164,6 +1164,13 @@ and from the team object's `+0x1788`, and read as
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
+`bpb.widen_pattern_zones` (for `patch_disc.py --mod more-patterns`)
+rewrites block C's zone bits of records 60-539 in place: each pattern
+also accepts the zone one row behind each of its own (a shift down by 3
+bits), kept to zones 6-11 and so to the same column. 152 of the 480
+patterns gain a zone, from 1.65 to 2.03 on average; no basic record and
+no other byte changes, and the file keeps its size.
+
 ## Still unknown
 
 - The header's `+0x10`, `+0x14` and `+0x1c`, the flags, and the

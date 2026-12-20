@@ -991,6 +991,11 @@ You can build the mod in three editions from named switches
       that looked as if they might stop the alternatives are 0 in them
       and in most of the game's own patterns, and 0 skips the check
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
+- [x] `more-patterns` in max's `balance` (Nexxus's choice, 2026-12-20):
+      measured with `combiwatch.py` and `force-patterns` that the zone
+      and slot test, not the try or the roll, keeps patterns rare, then
+      doubled the tries and gave each pattern the row behind its zones
+      on its own wing ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 
 ## The end point
 
