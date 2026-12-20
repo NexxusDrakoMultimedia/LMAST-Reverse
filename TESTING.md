@@ -243,9 +243,13 @@ match AI behaves.
       the 11 that stay. A second match (Nexxus's report, 2026-12-20, on
       `LMAST-test-omnibus2.iso`): record 21 played normally and setup
       never hung, but the computer club (team 120), holding only
-      alternatives, started no attack pattern all match. Play the next
-      one against a stronger computer club, whose players pass the
-      pattern roll more often. PINE serves one client
+      alternatives, started no attack pattern all match, and nor did
+      Liverpool or AC Milan, the clubs with the highest pattern
+      parameters, in a VS match between the two on the computer. No
+      computer club has been seen to start a pattern, base or
+      alternative, so what gates it is to be traced before another
+      match ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations)).
+      PINE serves one client
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))

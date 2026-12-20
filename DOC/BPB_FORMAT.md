@@ -1075,6 +1075,20 @@ and from the team object's `+0x1788`, and read as
   120 started no attack pattern in the whole match, so no alternative
   has been seen yet: a pattern needs the ball holder's roll under his
   match parameter, which this club seldom passed.
+  - A second match the same night, in VS mode with both sides on the
+    computer: Liverpool (team 12) against AC Milan (team 123), the two
+    clubs whose players' database levels give the highest pattern
+    parameters (Liverpool's mean of parameters 72 to 74 is 78.5,
+    team 120's 66.9). VS mode draws the alternatives: at kick-off
+    Liverpool held 61, 141 and 396 and Milan 316, 445 and 509; after
+    half-time Liverpool held 60, 205 and 525. Nineteen combinations
+    started, every one a basic record (11 five times, 12 four, 3 three,
+    15 and 9 once each); neither club started an attack pattern, base
+    or alternative, in the whole match. Across the three matches
+    watched, no computer club has started an attack pattern, while
+    your club started 284 and 252 (base moves) easily, so the
+    parameter roll is not the only thing holding the computer back.
+    What else gates a computer club's pattern start isn't traced.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
