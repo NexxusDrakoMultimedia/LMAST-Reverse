@@ -236,15 +236,17 @@ match AI behaves.
          rare, so a few matches' tallies help.
       Play on `LMAST-test-patterns.iso`, a max test disc with
       `--mod force-patterns`, which tries attack patterns ten times as
-      often and without the roll, so they start several times a match
+      often, without the roll and wherever the ball is, so they should
+      start several times a match
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). At full time
       `watch` also prints each club's pattern tries, how many got to the
       roll and how many started; note those three numbers too. A match
       on a disc without the switch (`LMAST-test-omnibus2.iso`) gives the
       same numbers for the game as it plays. First match on it
       (Nexxus's report, 2026-12-20): alternative 141 played normally,
-      the first seen; the switch still starts only a few patterns a
-      match, because nearly every try fails the zone and slot test.
+      the first seen; that version of the switch still started only a
+      few patterns a match, because nearly every try failed the zone and
+      slot test, so it now skips the zone (rebuilt 2026-12-20).
       One match is done (Nexxus's report, 2026-12-05, on
       `LMAST-test-alltests.iso`, which has every candidate switch and
       no test tools): basic records 11, 21 and 34 played normally and

@@ -4117,15 +4117,16 @@ tier's Information menu did
   of [the unused combinations](#the-unused-combinations). Retail tries a
   club's patterns about once a second while it has the ball, and each
   must then pass the ball holder's roll, so a club starts about one a
-  match. Two words of `GAMEPRG.REL` change: the try's period, 60 calls
-  (`0xc10c0`), becomes 6, and the roll's threshold for passing outright,
-  records below 60 (`0xc179c`), becomes 540, so no pattern rolls. The
-  zone and slot tests still decide which pattern fits the moment. It
-  changes how matches play, so it is only for test discs. In PCSX2
-  (Nexxus's match, 2026-12-20) it tried each club's patterns about 500
-  times a match, but only 2 of those tries passed the zone and slot
-  test, so patterns still start only a few times a match: the test, not
-  the rate or the roll, is what makes them rare
+  match. In `GAMEPRG.REL`: the try's period, 60 calls (`0xc10c0`),
+  becomes 6; the roll's threshold for passing outright, records below
+  60 (`0xc179c`), becomes 540, so no pattern rolls; and the candidate
+  test (`0xc1e9c`–`0xc1ec4`, 11 words) checks a record's kind before its
+  zone and skips the zone for attack patterns, so a pattern needs only a
+  player for every slot. Basic records keep their zones. It changes how
+  matches play, so it is only for test discs. The first version, with
+  only the period and the roll, was tried in PCSX2 (Nexxus's match,
+  2026-12-20): about 500 tries per club and only 2 passed the test, so
+  the zone check was added; that version is not yet seen
   ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
 
 ## Planned

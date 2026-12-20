@@ -241,9 +241,11 @@ force-patterns (test-tools, whole disc image only) makes attack patterns
 start far more often, so a test match shows them: a club in possession
 tries its patterns every 6th call of the try (DLL/GAMEPRG.REL 0xc10c0,
 60 on retail, about once a second) and no pattern needs the ball
-holder's roll (0xc179c: every record passes as a basic one does). The
-zone and slot tests still apply. It changes how the game plays, so it is
-in no edition. See DOC/LMASTER_MOD.md#test-tools.
+holder's roll (0xc179c: every record passes as a basic one does), nor
+the ball holder's zone (0xc1e9c-0xc1ec4: the candidate test checks the
+kind first and the zone only for basic records). A pattern still needs a
+player for every slot. It changes how the game plays, so it is in no
+edition. See DOC/LMASTER_MOD.md#test-tools.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3801,18 +3803,44 @@ BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1,
 # record below 60 outright (slti at 0xc179c) and makes a pattern beat a
 # random 0-99 with the holder's parameter 72-74. The try becomes every 6th
 # call and the threshold 540, past the last record, so no pattern rolls.
+# Those two left patterns as rare (2 of about 1,080 tries started, Nexxus's
+# match of 2026-12-20): the candidate test (0xc1e88) turns almost every try
+# down. Its first check needs the ball holder's zone bit (+0x1600) in the
+# record's C bits (+0x1c); the second its kind equal to the try's mode
+# (+0x15c4). The two swap places, and the zone check is skipped for kind 3,
+# every attack pattern, so a pattern needs only a player for every slot.
+# Basic records keep their zones. Nothing after 0xc1ec8 reads v0 or v1
+# before writing them, and the exit (0xc1fa8) returns v0, so each branch
+# there leaves v0 at 0.
+FORCE_TEST_OLD = (
+    0x8E631600, 0x96420014, 0x00621007, 0x38420001, 0x30420001, 0x1440003D,
+    0x0000102D, 0x8CA30008, 0x8E6215C4, 0x54620039, 0x0000102D)
+FORCE_TEST_NEW = (
+    0x8CA30008,     # lw v1, 8(a1): the record's kind
+    0x8E6215C4,     # lw v0, 0x15c4(s3): the try's mode
+    0x14620040,     # bne v1, v0, 0xc1fa8: another kind, no
+    0x0000102D,     #  move v0, zero
+    0x38630003,     # xori v1, v1, 3
+    0x10600005,     # beqz v1, 0xc1ec8: an attack pattern skips the zone
+    0x8E631600,     #  lw v1, 0x1600(s3): the holder's zone
+    0x96420014,     # lhu v0, 0x14(s2): the record's zones
+    0x00621007,     # srav v0, v0, v1
+    0x30420001,     # andi v0, v0, 1
+    0x50400038)     # beqzl v0, 0xc1fa8: not this zone, no (v0 is 0)
 FORCE_PATTERN_WORDS = (
-    (0xC10C0, 0x2403003C, 0x24030006,
+    (0xC10C0, (0x2403003C,), (0x24030006,),
      "the pattern try's period: 60 calls -> 6"),
-    (0xC179C, 0x2A86003C, 0x2A86021C,
+    (0xC179C, (0x2A86003C,), (0x2A86021C,),
      "the roll: records below 60 -> below 540 pass outright"),
+    (0xC1E9C, FORCE_TEST_OLD, FORCE_TEST_NEW,
+     "the candidate test: no zone check for an attack pattern"),
 )
 
 
 def plan_force_patterns(f, img):
     """Jobs for --mod force-patterns."""
     return word_jobs(f, img, "force-patterns", [
-        (GAME_FILE, off, words(old), words(new), "%s 0x%x (%s)" % (GAME_FILE, off, label))
+        (GAME_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (GAME_FILE, off, label))
         for off, old, new, label in FORCE_PATTERN_WORDS])
 
 
@@ -10664,7 +10692,8 @@ SWITCHES = (
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
      "Match: 11 basic combinations no team draws join their sets"),
     ("force-patterns", plan_force_patterns, [GAME_FILE],
-     "Match: attack patterns are tried ten times as often and need no roll (for testing)"),
+     "Match: attack patterns are tried ten times as often, anywhere on the pitch, with no roll "
+     "(for testing)"),
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match: a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
