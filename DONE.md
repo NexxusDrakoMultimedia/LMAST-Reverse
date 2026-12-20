@@ -220,6 +220,13 @@ modded disc's saves apart.
       window warns when a save's folder letter and layout disagree
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#editing),
       [`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
+- [x] `save.py convert` carries a retail career to the third tier
+      (2026-12-20): from a save on turn 95 it seeds clubs 442–459 as a
+      new career's start does and the tiers' past records for the
+      roll-over, with your nation's two extra second-division clubs sent
+      down to its tier. `save.py clubs` and the save editor's Other clubs
+      page list clubs 442–459 on a full or max save
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier))
 - [x] The save editor's Candidates page edits (2026-12-01): the scouted
       player's 32-byte record decoded from the game code (club, position,
       id, age, turns, base value, contract years, loan; 13 bytes the game

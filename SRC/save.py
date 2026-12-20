@@ -113,6 +113,11 @@ Every command that reads a save picks its layout from the save's header:
 for the bigger one it applies third-tier's save words (patch_disc.save_code:
 the code segment, the block sizes, block 2's loops and block 5's wrappers)
 to copies of the retail files in --iso, once, in .cache/save_code/.
+`clubs` lists the bigger save's clubs 442-459 too. `convert` into it
+takes a save made on turn 95, the season's last, and seeds what a new
+career on such a disc starts with: the records of clubs 442-459 and the
+tiers' past records, your nation's two extra second-division clubs sent
+down (DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier).
 
 `set` (and the save editor, through Save.encode) checks the new file
 before writing it: decoded again it must give back every byte of the
@@ -1097,6 +1102,25 @@ CLUB_PLAYERS, CLUB_PLAYER = 4, "<hBbBB"
 CLUB_FRIENDSHIP, CLUB_LEAGUE = 0x9a, 0x9c
 CLUB_RANK, CLUB_POINTS, CLUB_WORLD_RANK = 0xa0, 0xa2, 0xa4
 CLUB_RANK_MAX = 31
+# Block 5 +0x260: the past records (last season's tables), 0x98 bytes per
+# competition, u32 team ids from +0x8, 32 slots (pwkRec_GetCompePastRecord
+# 0x253590). The bigger save of --mod third-tier adds the records of
+# competitions 49-55 at block 5's old end, where that switch sends them.
+PAST_OFF, PAST_SIZE, PAST_TEAMS, PAST_SLOTS = 0x260, 0x98, 0x8, 32
+PAST_GROWN = 49
+# The third tier (patch_disc.py --mod third-tier): each nation's second
+# division (competitions 1, 7, 12, 17, 23, 28, the table at 0x51ad70) and
+# its tier (competitions 50-55, England to the Netherlands), 3 clubs, 5 in
+# your nation. Its clubs are 442-459, with the tutorial's squads
+# (initteam.TIER_PLAYERS onward) and 2-year contracts.
+SECOND_COMPE = (1, 7, 12, 17, 23, 28)
+TIER_COMPE = 50
+TIER_CLUBS, TIER_OWN_CLUBS = 3, 5
+TIER_FIRST_CLUB, TIER_CONTRACT = 442, 2
+TUTORIAL_ENTRY = 142            # SCHEDULE_TEAM_ENTRY: the tutorial's playoff, one per nation
+# The last turn of a season (late June): every table is written and the
+# July roll-over, which builds the next season from them, is still to come.
+SEASON_LAST_TURN = 95
 # Block 1 +0x12600: the edit player imported from Virtua Pro Football
 # (PMPLAYER_FORMAT.md), 0x100 bytes (SLES 0x25d478). s16 id at +0 (-1 none,
 # pwkTeam_InitEditWork 0x25d558; 0x7cce in a career, pwkTeam_IsEditWork
@@ -1203,6 +1227,17 @@ class Save:
 
     def at(self, block, off):
         return self.game.offsets[block] + off
+
+    @property
+    def clubs_kept(self):
+        """How many club records block 2 holds: 440 (teams 2-441), or 458
+        in the bigger save of --mod third-tier, whose records 440-457 are
+        clubs 442-459 (pwkOteam_Team2Otindex maps club - 2 there)."""
+        return self.game.sizes[2] // CLUB_SIZE
+
+    def club_teams(self):
+        """The teams with a record in block 2, the rival (2) first."""
+        return [2] + list(range(3, self.clubs_kept + 2))
 
     @property
     def money(self):
@@ -1499,10 +1534,11 @@ class Save:
 
     def club(self, team):
         """{team, offset, friendship, rank, world_rank, players: [(slot, id,
-        age, shirt, years, flags)]} for a resident club (team 2-441)."""
+        age, shirt, years, flags)]} for a club with a record: teams 2-441,
+        and 442-459 in the bigger save."""
         i = 0 if team == 2 else team - 2
-        if not 0 <= i < CLUBS or team < 2:
-            raise ValueError("teams 2-%d are kept in the save" % (CLUBS + 1))
+        if not 0 <= i < self.clubs_kept or team < 2:
+            raise ValueError("teams 2-%d are kept in the save" % (self.clubs_kept + 1))
         o = self.at(2, CLUBS_OFF) + i * CLUB_SIZE
         b = self.blocks
         players = []
@@ -1692,8 +1728,8 @@ class Save:
             if st["kind"] == "M":
                 keys += ["%s:dissat.%d" % (label, n) for n in range(len(st["dissat"]))]
                 keys += ["%s:%s" % (label, n) for n in ("pop_supporters", "pop_players")]
-        for team in range(2, CLUBS + 2):
-            keys += ["club:%d:friendship" % team, "club:%d:rank" % team]
+        for team in self.club_teams():
+            keys +=["club:%d:friendship" % team, "club:%d:rank" % team]
         for name, _, rows in self.candidates():
             keys += ["cand:%s:%d:turns" % (name, r["k"]) for r in rows]
         ep = self.edit_player()
@@ -1855,21 +1891,148 @@ def fresh_file(game, blocks):
     return game.encrypt(plain.ljust(game.file_size(), b"\0")), bits
 
 
+def tier_seed_plan(dat):
+    """[(seeded size of the second division, [the tier's 3 clubs])] per
+    nation, England to the Netherlands, as --mod third-tier seeds them
+    (patch_disc.tier_uids_words): the size is the second division's record
+    in PLRRSRC_INITTEAMDATA.TBB table 1, the clubs the tutorial playoff's
+    opponents (team 1 left out), in that entry's order."""
+    import initteam
+    import pac
+    import schedule
+    init = initteam.InitTeamData(os.path.join(dat, "PARAM", "PLRRSRC_INITTEAMDATA.TBB"))
+    with open(os.path.join(dat, "PARAM", "SCHEDULE_TEAM_ENTRY.PAC"), "rb") as f:
+        _, entries = pac.binpac_blobs(f.read())
+    plan = []
+    for k, d in enumerate(SECOND_COMPE):
+        e = schedule.TeamEntry(entries[TUTORIAL_ENTRY + k])
+        real = [struct.unpack_from("<H", r, 4)[0] for r in e.records["plteamid"]]
+        real = [c for c in real if c != 1]
+        if len(real) != TIER_CLUBS:
+            raise ValueError("the tutorial's entry %d has %d clubs, not %d"
+                             % (TUTORIAL_ENTRY + k, len(real), TIER_CLUBS))
+        plan.append((len([c for c in init.past[d] if c]), real))
+    return plan
+
+
+def seed_tiers(target, blocks, seed):
+    """Fill the records the bigger save adds (`blocks`, a bytearray in
+    `target`'s layout) for a career played on a disc without the third
+    tier, so that the next July roll-over builds the tiers' first season.
+    Returns lines saying what was written.
+
+    Clubs 442-459 get what a new career gives them: pwkOteam_Init
+    (0x24a6a0) writes the team, the squad and friendship (0x24a630: a
+    random 0-10, plus (32 - rank) x 10 / 32, plus 25; `seed` draws it), and
+    pwkOteam_Init2 (0x24a5b0) the rank and points of the club record.
+    Main league -1 (the roll-over's club ranking sets it), world rank
+    positions 442-459 after the clubs already ranked.
+
+    The tiers' past records (competitions 50-55) are seeded as a new
+    career's are, for the roll-over's movements (UID_LIMITS.md): a second
+    division takes its ranks but the last plus its tier's rank 1, a tier
+    its ranks 2-3 (your nation: 2-5) plus the second division's last. In
+    the other nations the tier's record is its three clubs. In your nation
+    the retail second division has two clubs more (the places the retail
+    game keeps for your club and the rival); they go down to the tier's
+    record behind the three, as ScheCallback_ProcPromotion (0x1131c8) moves
+    two clubs at a new career's start, so the tier has 5."""
+    import initteam
+    import pbdata
+    dat = target.dat
+    db = pbdata.PbData(target.pbdata_path)
+    teams = initteam.TeamDb(os.path.join(dat, "PARAM", initteam.SIM_PAC))
+    rng = random.Random(seed)
+    b2, b5 = target.offsets[2], target.offsets[5]
+    if target.sizes[2] // CLUB_SIZE != CLUBS + initteam.TIER_END - initteam.TIER_FIRST:
+        raise ValueError("block 2 holds %d club records, not the bigger save's"
+                         % (target.sizes[2] // CLUB_SIZE))
+    added = b2 + CLUBS * CLUB_SIZE
+    if any(blocks[added:b2 + target.sizes[2]]):
+        raise ValueError("the records of clubs 442-459 aren't empty")
+    for team in range(initteam.TIER_FIRST, initteam.TIER_END):
+        o = b2 + (team - 2) * CLUB_SIZE
+        struct.pack_into("<I", blocks, o, team)
+        for k in range(SQUAD_SLOTS):
+            pid = initteam.TIER_PLAYERS + SQUAD_SLOTS * (team - initteam.TIER_FIRST) + k
+            r = db.record("players", pid).fields
+            struct.pack_into(CLUB_PLAYER, blocks, o + CLUB_PLAYERS + 6 * k,
+                             pid, r["age"], r["shirt"], TIER_CONTRACT, 0)
+        rank = teams.records[team]["rank"]
+        blocks[o + CLUB_FRIENDSHIP] = rng.randint(0, 10) + (32 - rank) * 10 // 32 + 25
+        struct.pack_into("<i", blocks, o + CLUB_LEAGUE, -1)
+        blocks[o + CLUB_RANK] = rank
+        struct.pack_into("<H", blocks, o + CLUB_POINTS, teams.records[team]["world_rank"])
+        struct.pack_into("<H", blocks, o + CLUB_WORLD_RANK, team)
+
+    def past(compe):
+        if compe < PAST_GROWN:
+            return b5 + PAST_OFF + compe * PAST_SIZE
+        return b5 + target.sizes[5] - (TIER_COMPE + len(SECOND_COMPE) - compe) * PAST_SIZE
+
+    def clubs(compe):
+        return [c for c in struct.unpack_from("<%dI" % PAST_SLOTS, blocks, past(compe) + PAST_TEAMS)
+                if c]
+
+    def write(compe, teams_):
+        struct.pack_into("<%dI" % PAST_SLOTS, blocks, past(compe) + PAST_TEAMS,
+                         *(teams_ + [0] * (PAST_SLOTS - len(teams_))))
+
+    plan = tier_seed_plan(dat)
+    sizes = [len(clubs(d)) for d in SECOND_COMPE]
+    own = [k for k, ((size, _), n) in enumerate(zip(plan, sizes)) if n == size + 2]
+    if len(own) != 1 or any(n != size for k, ((size, _), n) in enumerate(zip(plan, sizes))
+                            if k not in own):
+        raise ValueError("the second divisions' tables have %s clubs; a retail career's are "
+                         "%s, with 2 more in your nation" % (sizes, [s for s, _ in plan]))
+    lines = []
+    for k, (d, (size, real)) in enumerate(zip(SECOND_COMPE, plan)):
+        t = TIER_COMPE + k
+        if any(blocks[past(t):past(t) + PAST_SIZE]):
+            raise ValueError("competition %d's past record isn't empty" % t)
+        second = clubs(d)
+        tier = real + second[size:]
+        write(d, second[:size])
+        write(t, tier)
+        lines.append("competition %d: %s%s" % (t, tier, ", from competition %d's last two"
+                                               % d if k in own else ""))
+    return lines
+
+
 def cmd_convert(game, path, out, to_iso):
     """Re-encode a save for another layout of the same game, as a disc with
     --mod third-tier has: each block keeps its bytes, and a block that
-    grew is padded with zeros (the new records start empty)."""
+    grew is padded with zeros. Into the bigger save the third tier's clubs
+    and past records are seeded (seed_tiers), which needs a save made on
+    the season's last turn."""
     import gamever
     target = Game(os.path.join(to_iso, "DLL", "SAVEPRG.REL"), gamever.exe_path(to_iso), game.dat)
     with open(save_path(path), "rb") as f:
-        blocks, _ = game.unpack(game.decrypt(f.read()))
-    new = b""
+        raw = f.read()
+    blocks, _ = game.unpack(game.decrypt(raw))
+    new = bytearray()
     for i in range(NBLOCKS):
         old = blocks[game.offsets[i]:game.offsets[i + 1]]
         if len(old) > target.sizes[i]:
             raise SystemExit("block %d shrinks from %d to %d bytes; not converted"
                              % (i, len(old), target.sizes[i]))
         new += old.ljust(target.sizes[i], b"\0")
+    if target.sizes[2] > game.sizes[2]:
+        year, turn, _, _ = struct.unpack_from("<HBBI", blocks, game.offsets[0] + DATE_OFF)
+        if turn != SEASON_LAST_TURN:
+            raise SystemExit("the save is on turn %d of %d-%d; the third tier's first season "
+                             "starts at a July roll-over, so convert a save made on turn %d "
+                             "(late June), after the season's last game"
+                             % (turn, year, year + 1, SEASON_LAST_TURN))
+        try:
+            lines = seed_tiers(target, new, hashlib.sha1(raw).digest())
+        except ValueError as e:
+            raise SystemExit("not converted: %s" % e)
+        print("seeded clubs %d-%d and the tiers' past records:" % (
+            TIER_FIRST_CLUB, TIER_FIRST_CLUB + 17))
+        for line in lines:
+            print("  " + line)
+    new = bytes(new)
     data, bits = fresh_file(target, new)
     back, _ = target.unpack(target.decrypt(data))
     if back != new:
@@ -2090,7 +2253,7 @@ def cmd_clubs(game, path, teams):
     pnames = {r.db_id: r.name for r in db.records("players")}
     rep_table = reputation_table(game.sles_path)
     rep_names = initteam.category_names(game.mes_path, REPUTATION_CATEGORY, game.lang)
-    for team in teams or [2] + list(range(3, CLUBS + 2)):
+    for team in teams or s.club_teams():
         c = s.club(team)
         if c["team"] != team:
             print("%3d  !! record holds team %d" % (team, c["team"]))

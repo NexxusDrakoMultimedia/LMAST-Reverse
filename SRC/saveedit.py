@@ -630,7 +630,7 @@ class ClubsPage(Page):
                             ("Slot", "Id", "Player", "Age", "Shirt", "Contract", "Flags"),
                             (45, 60, 180, 45, 50, 70, 60), height=6)
         panes.add(bottom, weight=2)
-        for team in [2] + list(range(3, save.CLUBS + 2)):
+        for team in self.app.save.club_teams():
             self.list.insert("", "end", iid=str(team), values=self.row(team))
         if self.current is not None:
             self.list.selection_set(self.current)

@@ -513,7 +513,9 @@ rival (team 2) is record 0 and teams 3–441 are records 1–439. For any
 other club `Team2Otindex` gives −1 (it tests club − 3 < 439), which
 `GetPointer` turns into record 1, club 3's. Clubs from team 442
 (`0x1ba`) on are "non-resident" (`pwkOteam_GetPlOpinfoNonresident`) and
-not in this block. **Confirmed:**
+not in this block, except in [the bigger
+save](#the-bigger-save---mod-third-tier), whose records 440–457 are
+clubs 442–459 (`save.py clubs` lists them there). **Confirmed:**
 
 | Offset | Type | What | Source |
 |---|---|---|---|
@@ -1122,12 +1124,59 @@ copies of `--iso`'s executable and `SAVEPRG.REL`, once, in
 treats its direct calls to `_plBits_BitRead`/`BitWrite` like the
 imports. A folder with a third-tier disc's own two files works as
 `--iso` too. `save.py convert <save> <out> <ISO dir>` re-encodes a save
-for another layout, the new records empty:
+for another layout:
 
 ```bash
 python SRC/save.py convert <card>/BESLES-54151-G006 out.bin <patched ISO folder>
 python SRC/save.py show out.bin --iso <patched ISO folder>
 ```
+
+### Converting a career to the third tier
+
+Into the bigger save `convert` also seeds the records a new career on
+a third-tier disc starts with, so the next July roll-over builds the
+tiers' first season. It takes only a save made on turn 95 (late June):
+by then every table of the season is written, and the roll-over that
+builds the next season from them is still to come. A save from any
+other turn already has its season's schedule (all 96 calendar rows of
+block 6 are filled on turn 0), built by the retail rules, so `convert`
+refuses it.
+
+**Clubs 442–459** (block 2, records 440–457) get what a new career
+gives them. **Confirmed** from `pwkOteam_Init` (`0x24a6a0`) and
+`pwkOteam_Init2` (`0x24a5b0`):
+
+| Field | Seeded with | Source |
+|---|---|---|
+| team, squad | the club, and its 25 players from `initteam.TIER_PLAYERS` (`0x63f7`) on, with the database's age and shirt, 2-year contracts, flags 0 | `pwkOteam_Init`, from the squads `--mod third-tier` adds to `OTEAMMEMBER.TBB` (`initteam.add_tier_squads`) |
+| friendship | a random 0–10, plus (32 − rank) × 10 ÷ 32, plus 25 (35–45 at rank 0) | `0x24a630`; `convert` draws it from a hash of the save |
+| rank, points | the club record's (`PLRESOURCESIM.PAC` entry 3) | `pwkOteam_Init2` |
+| main league | −1 | the roll-over's club ranking sets it ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-third-tier)) |
+| world rank | 442–459, after the clubs already ranked | **empirical**: the ranking holds 459 places with `tier-lists`; the next ranking replaces it |
+
+**The tiers' past records** (competitions 50–55, block 5's added end)
+are seeded as a new career's are, for the roll-over's movements
+([`UID_LIMITS.md`](UID_LIMITS.md#--mod-third-tier-the-tiers-seasons-phase-3)):
+a second division takes its ranks but the last plus its tier's rank 1,
+and a tier its ranks 2–3 (your nation's 2–5) plus the second division's
+last. In the other nations a tier's record is its three clubs, in the
+order the tutorial's entry gives them, so its first club goes up. In
+your nation the retail second division has two clubs more: the retail
+game keeps two places past the record for your club and the rival,
+and `--mod third-tier` sends two clubs down at a new career's start
+(`ScheCallback_ProcPromotion`, `0x1131c8`) instead (Nexxus's report,
+2026-12-20, of a converted career). So the record's last two go to the
+tier's record behind its three clubs, and the tier has 5. `convert`
+refuses a save whose second divisions don't have the seeded sizes, with
+two more in exactly one nation.
+
+**Checked offline** (**empirical**) on Ohayoghurt's LMAST Let's Play
+career, saved on turn 95 of 2012-13 with a German club: the 2nd German League's
+table had 20 clubs (18 seeded), its last two went to the Third German
+League's record, the other five tiers got their three clubs each, and
+the converted save decodes and re-encodes byte for byte; `show` reads
+the same club, date, money and squad as before. Not yet seen in the
+game ([`TESTING.md`](../TESTING.md#the-third-tier)).
 
 **Checked offline:** `save.py fields` on the patched files matches the
 game's serializers both ways on random data, and G006 converted reads
@@ -1284,6 +1333,14 @@ own files name their slot wasn't checked.
 - Whether an LMASTER full or max career edited through `save.py` or the
   save editor loads in the game (decoded and re-encoded byte for byte
   offline; a check in [`TESTING.md`](../TESTING.md#playing-a-mod)).
+- Whether a career converted on turn 95 plays its first third-tier
+  season in the game: the roll-over's movements, the tier clubs' main
+  leagues and rankings ([Converting a career to the third
+  tier](#converting-a-career-to-the-third-tier); a check in
+  [`TESTING.md`](../TESTING.md#the-third-tier)). Whether `pwkOteam_Init`
+  runs before or after `pwkOteam_Init2` at a new career's start, which
+  decides the rank the friendship formula sees (it changes a tier club's
+  friendship by at most 1).
 - The VS data (`BESLES-54151-C000`, main file 16,152 bytes). It uses the
   same key and header (layout CRC `0x8ffb`, version 0), and its `info.bin`
   (1,024 bytes) starts with a date under `FC_EURO_2005`; its `dm.bin` is
@@ -1325,4 +1382,9 @@ python SRC/save.py spec  <card>/BESLES-54151-G003
 python SRC/save.py set   <card>/BESLES-54151-G003 edited.bin money=2000000000 0:all=99
 python SRC/snr2.py dis ISO/DLL/SAVEPRG.REL 0x33140 160 --sles ISO/SLES_541.51
 python SRC/sles_disasm.py ISO/SLES_541.51 dis initialize__Q22MC9CFcEuroIF pwkGen_GetSikin plMisc_AbilExp2Lv
+# converting a turn-95 career for a third-tier disc, and its seeded clubs
+python SRC/sles_disasm.py ISO/SLES_541.51 dis pwkOteam_Init
+python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x24a630 28
+python SRC/save.py convert <card>/BESLES-54151-G000 out.bin <patched ISO folder>
+python SRC/save.py clubs out.bin 442 459 --iso <patched ISO folder>
 ```

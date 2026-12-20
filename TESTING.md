@@ -459,6 +459,15 @@ results go into
 
 ### The third tier
 
+- [ ] *Long.* A converted career's first third-tier season. Convert a
+      career saved on turn 95 (late June) with `save.py convert`, copy it
+      to `-M` with `save.py rename`, load it on a max disc and play past
+      the July roll-over into the autumn: the second divisions should
+      have their usual sizes, the tiers should play (3 clubs, 5 in your
+      nation, with the two clubs that were last in your nation's second
+      division), and clubs 442–459 should show their league on their
+      Information screen. Then save and load again
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#converting-a-career-to-the-third-tier))
 - [ ] The third tier's text in a language other than English (the
       English is tested): the advisor's intro, the Game Over help, the
       2nd German League's rules screen and its season-start news

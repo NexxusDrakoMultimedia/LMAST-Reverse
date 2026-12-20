@@ -328,7 +328,7 @@ prepares; later ones open in about a second.
 | Squad | for each player in the squad or youth team: the 64 abilities (one at a time, or all at once), fatigue, condition, motivation, power, form, age, the injury value, captain and keyman experience, the two policy points (the team's vision: possession to counter-attack, individual to organisation), salary and contract years |
 | Combinations | how well each pair of players works together, shown as the tactics screen's icons: one pair, or all of a player's pairs |
 | Staff | the abilities of the manager, youth manager, coaches and scouts; the manager's, youth manager's and coaches' dissatisfaction and popularity |
-| Other clubs | the other 440 clubs' friendship with your club, and their rank |
+| Other clubs | the other 440 clubs' friendship with your club, and their rank (458 on an LMASTER full or max save, with the third tier's clubs 442-459) |
 | Candidates | the scouted players, youth and staff candidates: pick one to change how many more turns it stays listed (1 to 8); a scouted player's club, value, contract years and loan are shown only |
 | Edit player | the Virtua Pro Football player the career imported, if it has one: the name, the database fields and the abilities |
 

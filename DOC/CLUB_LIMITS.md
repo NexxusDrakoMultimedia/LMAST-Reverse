@@ -79,7 +79,8 @@ works one club at a time goes:
 The loops that fill buffers sized for 441 clubs stay as they are, so
 they leave 442–459 out; [the lists](#--mod-third-tier-the-lists-phase-2b)
 grows them. A save from before the switch has empty records for the new
-clubs; start a new career.
+clubs; `save.py convert` seeds them from a save on a season's last turn
+([`SAVE_FORMAT.md`](SAVE_FORMAT.md#converting-a-career-to-the-third-tier)).
 
 **Tested in PCSX2** (Nexxus's report, 2026-10-26): with `save-expand`,
 `tier-clubs` and `mod-saves`, a new career (tutorial skipped) plays
