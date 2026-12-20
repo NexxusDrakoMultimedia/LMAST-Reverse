@@ -976,6 +976,14 @@ You can build the mod in three editions from named switches
       name copies and the `STATIONMES` translations, whose packs it
       rebuilds ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
+- [x] `pattern-variants` and `basic-combinations` joined lite's
+      `match-fixes` (Nexxus's choice, 2026-12-20), ending the
+      `combination-candidates` group: 27 pattern alternatives and 11
+      basic records the retail game never loads now play in every
+      edition. They joined on the code's evidence; the distance limits
+      that looked as if they might stop the alternatives are unread, and
+      0 in most of the game's own patterns
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 
 ## The end point
 

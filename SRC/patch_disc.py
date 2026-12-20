@@ -107,7 +107,8 @@ overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers,
 sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
 strong-tactics, through-balls, dribble-touchline, chase-nearest,
-pattern-repeats, vpf-styles, vpf-positions),
+pattern-repeats, pattern-variants, basic-combinations, vpf-styles,
+vpf-positions),
 text-fixes (retail-text),
 title-screen (title-banner, credits, intro),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
@@ -121,8 +122,7 @@ third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), name
 easter-eggs (nexxus-sponsors),
 graphics (realism, modern-font, modern-badges, wide-money), eras (club-eras, club-kits, sponsor-eras),
 players (player-editor, import-legends, legend-accents), full-fixes (salesman-coach), and test-tools
-(skip-tutorial, launcher) and combination-candidates (pattern-variants,
-basic-combinations), which are in no edition.
+(skip-tutorial, launcher), which is in no edition.
 modern-font (the game's main text in Roboto Condensed, SRC/fontmod.py) and
 title-banner (the LMASTER Mod's version on the title screen,
 SRC/titlebanner.py) draw with a font file: --font <RobotoCondensed[wght].ttf>,
@@ -10629,10 +10629,10 @@ SWITCHES = (
      "Match: a computer club no longer holds the same attack pattern twice, and a "
      "club with too few patterns can't hang match setup"),
     ("pattern-variants", plan_pattern_variants, [GAME_FILE],
-     "Match (under test): a computer club plays each attack pattern as the base move "
+     "Match: a computer club plays each attack pattern as the base move "
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
-     "Match (under test): 11 basic combinations no team draws join their sets"),
+     "Match: 11 basic combinations no team draws join their sets"),
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match: a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
@@ -10993,10 +10993,8 @@ GROUPS = (       # (name, title, switches)
       "rested-clubs", "crest-layers", "sponsor-rounding", "preseason-repeats")),
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
-      "through-balls", "dribble-touchline", "chase-nearest", "pattern-repeats", "vpf-styles",
-      "vpf-positions")),
-    ("combination-candidates", "Combination candidates (under test)",
-     ("pattern-variants", "basic-combinations")),
+      "through-balls", "dribble-touchline", "chase-nearest", "pattern-repeats",
+      "pattern-variants", "basic-combinations", "vpf-styles", "vpf-positions")),
     ("text-fixes", "Text fixes", ("retail-text", "owner-pronouns")),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

@@ -184,7 +184,7 @@ Each group holds the switches of one feature:
 | `training-fixes` | lite | training camps, drill names, match growth of position familiarity, the salesman's items and the coach's training plan work as intended |
 | `injury-fixes` | lite | two injury-table errors fixed |
 | `club-fixes` | lite | season tickets, PR event odds, popularity, moving advert boards, the crest editor's missing layer parts, computer clubs' fatigue capped as auto-rest caps yours, and sponsor fees in whole £20,000s |
-| `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, the manager's match policy, a much stronger club's tactics, through balls for both sides, a dribble kept 3 m inside the lines (so a throw-in's receiver no longer pushes the ball straight out), a pass that runs past its receiver chased by the nearest team-mate, attack patterns drawn without repeats, and the Virtua Pro Football import |
+| `match-fixes` | lite | the rival's manager, pressing, the computer's substitutions, the manager's match policy, a much stronger club's tactics, through balls for both sides, a dribble kept 3 m inside the lines (so a throw-in's receiver no longer pushes the ball straight out), a pass that runs past its receiver chased by the nearest team-mate, attack patterns drawn without repeats, the attack moves and basic moves the retail game never loads, and the Virtua Pro Football import |
 | `text-fixes` | lite | wrong lines in the game's text, and the game speaking of you, the club owner, as they/them in every language |
 | `title-screen` | lite | a banner on the title screen naming the LMASTER Mod, its version and its edition, the project's contributors and Ko-fi supporters at the end of the credits roll, and LMASTER intro screens before the title |
 | `restorations` | lite | cut content brought back: the injury condition lines, main-sponsor negotiation and the Renew Mobile Site PR event |
@@ -206,7 +206,6 @@ Each group holds the switches of one feature:
 | `balance` | max | more long injuries, dearer transfers, camps, tours, PR and overseas bases, slower reputation that an off year can lose (and a rival that stays at the top when you fall), computer clubs fresh all season, players who can grow to their full ability (with the top clubs keeping up), and your world rank deciding the size of the sponsors offered to you, the scouts' finds and the Transfer List, whose bands get steeper (`sponsor-offers`, `world-standing`, `transfer-stars`, [details](DOC/LMASTER_MOD.md#sponsor-offers)) |
 | `nexxus-streams` | max-nexxus | the English commentator credited as Nexxus Drako, the rival club and its owner called The FRC, and your stadium named Nexxus Drako Multimedia Arena ([details](DOC/LMASTER_MOD.md#nexxus-drako-streams)) |
 | `test-tools` | none | the tutorial skip and the developers' debug menu, for testing |
-| `combination-candidates` | none | the attack moves and basic moves the retail game never loads, under test |
 
 Some switches need files that are not in this repository:
 

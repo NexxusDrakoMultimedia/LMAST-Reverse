@@ -486,8 +486,18 @@ workflow of 2026-12-04 over `COMBINATION2.CBB` and `.CSB`):
 `--mod pattern-variants` and `--mod basic-combinations` let the 27 safe
 alternatives and those 11 basic records load, and `--mod pattern-repeats`
 fixes the repeat check
-([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are under
-test).
+([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are in
+LMASTER lite since 2026-12-20).
+
+**The distance limits don't stop a record** (**confirmed** for the
+loader, **inferred** for the readers). The loader `0xc7b6c`–`0xc7bd8`
+reads block C's two halfwords × 10 into the record's `+0x2c` and
+`+0x30` and gives the second 1055.6 only when the first is non-zero;
+`0xc2410` copies them to the combination object's `+0x44` and `+0x48`.
+No code reads those two fields: not in the disassembly of
+`0xbd000`–`0xca000`, nor in Ghidra's decompilation of the 288
+functions there (2026-12-20). Both limits are 0 in 211 of the 240 base
+pattern records the clubs play, so 0 is the usual value, not a block.
 
 **Which one runs.** No combination belongs to a ball holder. When the
 controller is in its select state (`+0x6c4` = 2), `0xc1438` tests all
@@ -623,7 +633,9 @@ the 328.66 touchline offset (32.9 m) and the default second limit,
 metres. Over the 540 records: A kind 3 in 480, 0 in 56, 1 in 4; the C
 masks are mostly `0x400` (122), `0x240` (111), `0x900`, `0x480` and
 `0x80`; 452 records have both limits 0 (no distance test) and 38 have
-50 and 1055.6.
+50 and 1055.6. The 240 base pattern records (even, 60 to 538) have 0 and 0 in 211,
+150 and 1055.6 in 17, 100 and 1055.6 in 8 and 100 and 300 in 4; all
+240 alternatives have 0 and 0.
 
 ### The combination commands
 
@@ -1082,11 +1094,8 @@ and from the team object's `+0x1788`, and read as
 - Whether the 27 alternatives and 11 basic records that
   `pattern-variants` and `basic-combinations` load play sensibly. Seen
   so far: basic records 11 and 21 played normally in one match; no
-  alternative has started yet. 26 of the 27 alternatives have both
-  distance limits 0 (block C), where the base patterns have values such
-  as 50 and 1055.6; the limits are copied to the candidate's `+0x44`
-  and `+0x48` (`0xc2410`), but nothing found reads them, so whether 0
-  stops an alternative from starting is open
+  alternative has started yet (their distance limits of 0 don't stop
+  them: [above](#how-a-team-uses-the-combinations))
   ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
 - Whether a team style change refills the combination controller from
@@ -1121,6 +1130,9 @@ python SRC/sqb.py dis "DAT/GAME/COMBINATION2.CSB#2"
 python SRC/sles_disasm.py ISO/SLES_541.51 dis GetPLAYBOOK__Q33Pwk12PlayBookData makeBookTop SplitID
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc7a78 60 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc15a8 50 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc7b60 32 --sles ISO/SLES_541.51   # the two limits
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xc2410 8 --sles ISO/SLES_541.51    # copied to +0x44, +0x48
+python SRC/bpb.py cbb DAT/GAME/COMBINATION2.CBB 60 539
 ```
 
 `combiwatch.py` reads each team's combination controller from a save

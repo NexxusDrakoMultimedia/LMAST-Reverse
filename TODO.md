@@ -314,7 +314,7 @@ chosen folders are seen on a disc in the game.
       captain and set-piece badges and the shirt-number digits in Roboto
       Condensed and the detailed main position on the player's detail
       page, on both releases. Play the checks of
-      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-omnibus.iso`
+      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-omnibus2.iso`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
       [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
@@ -408,7 +408,7 @@ be added (Nexxus's choices, 2026-12-11).
       sizes and a discount (50% as your main sponsor, 30% as a sub) on
       an audio room (233) or a club base's set-up in Oceania (234), and
       checked by emulation, on both releases. Left: everything in the
-      game, on `LMAST-test-omnibus.iso` and `LMAST-test-omnibus-jp3.iso`
+      game, on `LMAST-test-omnibus2.iso` and `LMAST-test-omnibus-jp3.iso`
       ([`TESTING.md`](TESTING.md#newer-switches),
       [`TESTING.md`](TESTING.md#the-japanese-release),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
@@ -446,17 +446,12 @@ be added (Nexxus's choices, 2026-12-11).
       need a roll that overrides the table's choice, which the game never
       does, so that is set aside
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
-- [ ] **edit** Candidate: `pattern-variants` and `basic-combinations`
-      (group `combination-candidates`, in no edition) let 38 of the 49
-      distinct unused combination records load (27 alternatives and 11
-      basic records; the other 11 basics can't play as designed). Once the test shows
-      whether they play sensibly, they join LMASTER lite if they can
-      (Nexxus's choice, 2026-12-05: they restore unused records), else
-      full
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
-- [ ] **test** The combination candidates on `LMAST-test-omnibus.iso`:
-      `combiwatch.py watch pine` through a match, judging each new
-      record as it starts ([`TESTING.md`](TESTING.md#parameters))
+- [ ] **test** The unused combinations (`pattern-variants` and
+      `basic-combinations`, lite since 2026-12-20) in the game on
+      `LMAST-test-omnibus2.iso`: `combiwatch.py watch pine` through a few
+      matches, judging each new record as it starts; a record that
+      misplays comes out of its table ([`TESTING.md`](TESTING.md#parameters),
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 - [ ] **write** A game randomizer for challenge runs and possible
       speedrun categories (Nexxus's plan, 2026-12-11; an idea kept since
       2026-11-19, [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).
@@ -498,14 +493,14 @@ are menu and data problems; the match bugs come after them.
 - [ ] **test** Who chases a pass: `--mod chase-nearest` (lite, in
       `match-fixes`) sends the team-mate who reaches a pass in flight
       0.3 s sooner than its receiver; watch passes that run on on
-      `LMAST-test-omnibus.iso`. The code says the receiver should then
+      `LMAST-test-omnibus2.iso`. The code says the receiver should then
       stand: only the collector gets a chase duty, so a state where he
       still runs is the one to save
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
       fixes the kick loops in place; watch both clubs' through balls in
-      both halves on `LMAST-test-omnibus.iso`
+      both halves on `LMAST-test-omnibus2.iso`
       ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
@@ -531,7 +526,7 @@ are menu and data problems; the match bugs come after them.
       [`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
       (lite, in `match-fixes`) keeps a dribble 3 m inside the lines;
-      watch throw-ins and wing play on `LMAST-test-omnibus.iso`
+      watch throw-ins and wing play on `LMAST-test-omnibus2.iso`
       ([`TESTING.md`](TESTING.md#parameters),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9

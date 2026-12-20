@@ -67,7 +67,7 @@ card for them.
 
 | Disc | What it is | For |
 |---|---|---|
-| `LMAST-test-omnibus.iso` | LMASTER max with the stream edition's `nexxus-streams` group and the combination candidates | every PAL check that needs a switch |
+| `LMAST-test-omnibus2.iso` | LMASTER max with the stream edition's `nexxus-streams` group | every PAL check that needs a switch |
 | `LMAST-test-classic.iso` | LMASTER classic | the saves that must load on the retail disc, and the lite switches that max's `fresh-clubs` would hide |
 | `LMAST-test-launcher.iso` | the retail disc with `--mod launcher` only | the developer launcher's entries |
 | `LMAST-test-omnibus-jp3.iso` | LMASTER max on the Japanese release | every Japanese check that needs a switch |
@@ -82,7 +82,7 @@ A check that needs an edit from the mod editor, or a single switch on
 its own, still names its own build.
 
 ```bash
-python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-omnibus.iso --mod lmaster-max-nexxus,combination-candidates --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
+python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-omnibus2.iso --mod lmaster-max-nexxus --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
 python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-classic.iso --mod lmaster-classic --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
 python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-launcher.iso --mod launcher
 python SRC/patch_disc.py patch "<the Japanese image>" LMAST-test-omnibus-jp3.iso --mod lmaster-max --copies --dat DAT_JP --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
@@ -159,7 +159,7 @@ the other records show in the game as the editor says they will.
       new player gets 90 there
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
 - [ ] *Short.* The player editor's items (any disc that reaches the
-      editor, such as `LMAST-test-omnibus.iso`): make one player
+      editor, such as `LMAST-test-omnibus2.iso`): make one player
       in the default outfit and one with the Artificial brain on the
       head (slot A), the rest left as they start. The code reads it that
       the brain player's understandings (the system, tactic and
@@ -193,7 +193,7 @@ the other records show in the game as the editor says they will.
 What these prove: what the match reads from its parameters, and how the
 match AI behaves.
 
-- [ ] The match policy, `--mod match-policy` (`LMAST-test-omnibus.iso`,
+- [ ] The match policy, `--mod match-policy` (`LMAST-test-omnibus2.iso`,
       which also has `strong-tactics`): give a computer club's manager
       match policy 0 ("act boldly") and then 7 ("rarely change") in the
       editor, play a match against it while behind or ahead late, and
@@ -209,9 +209,8 @@ match AI behaves.
       condition policy's new plan is seen, Nexxus's 0.7.0 report,
       2026-12-05) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status))
 - [ ] The combinations the retail game never loads,
-      `--mod pattern-variants,basic-combinations`
-      (on `LMAST-test-omnibus.iso`, which has the combination
-      candidates), with PCSX2's PINE
+      `--mod pattern-variants,basic-combinations` (lite since
+      2026-12-20, so every edition; on `LMAST-test-omnibus2.iso`), with PCSX2's PINE
       on and no EE overclock. Start the match from a memory-card save
       or a state taken in the club menus, never from a state taken in
       a match (the records are chosen at match setup). Match setup
@@ -244,7 +243,7 @@ match AI behaves.
       the 11 that stay. PINE serves one client
       at a time: stop `watch` before running `show` at half-time
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#combination-candidates))
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 - [ ] By eye: what the four dribble styles look like. Give players
       `dribble_style` 0, 1, 2 and 3 (People tab, "Personality and
       condition") and describe how each dribbles in a match
@@ -422,7 +421,7 @@ results go into
 
 - [ ] *Short.* `--mod match-aptitudes` (lite): full backs, centre
       backs, side and attacking midfielders learn their position from
-      matches. On `LMAST-test-omnibus.iso`, save a state just before a
+      matches. On `LMAST-test-omnibus2.iso`, save a state just before a
       match with a left or right back, a centre back and an attacking
       midfielder in the line-up, play it out, and save another state
       after the result. Give both slots to Claude, who compares the
@@ -523,7 +522,7 @@ results go into
 - [ ] The Realism pictures in the endings (2026-11-22; built, read back, not
       seen): `--mod realism` now also writes `ACROBATA/ACROBATAPACKFILE.PAC`
       (same size; ten `EV_TYPE_ENDING_UK1ST_*` scenes change, texture bytes
-      only). On `LMAST-test-omnibus.iso`, play to
+      only). On `LMAST-test-omnibus2.iso`, play to
       an ending (or load a save state at one), and check the ending scenes
       still draw and show the pack's pictures where they replaced the
       retail ones, with no garbled textures; if an ending misbehaves, say
@@ -587,7 +586,7 @@ results go into
       wrong (the euro and pound signs, the voiced half-width katakana)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] *Short.* Bold headlines in the new font (`--mod modern-font`,
-      on `LMAST-test-omnibus.iso`). Boot the disc fresh (a save state
+      on `LMAST-test-omnibus2.iso`). Boot the disc fresh (a save state
       brings back the old code) and load a career save, open the
       newspaper, and look at the headlines: one solid bold line, no
       doubled "!" or "." ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
@@ -735,12 +734,12 @@ checks. `python SRC/p2state.py info <state.p2s>` says whether a match is
 loaded. To take a state: play into a match against a computer club,
 save a state in PCSX2 and send the file (or say its slot), with the
 club's name. Your own club and the rival are skipped. The current test
-disc is `LMAST-test-omnibus.iso` (offset 2, [the test discs](#the-test-discs)),
+disc is `LMAST-test-omnibus2.iso` (offset 2, [the test discs](#the-test-discs)),
 never built with `--skip-tutorial`, which skips the opening playoffs
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
 
 - [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
-      the balance group, max only; on `LMAST-test-omnibus.iso`). In the first season, before any world ranking, the offers
+      the balance group, max only; on `LMAST-test-omnibus2.iso`). In the first season, before any world ranking, the offers
       should look like the retail game's. After the first year end,
       note your club's world position (World Ranking screen) and the
       sponsors offered: `python SRC/sponsoroffers.py bands` gives the
@@ -749,15 +748,14 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] The whole shuffle of the sponsor offers (`--mod sponsor-shuffle`,
       in the `sponsor-variety` group, LMASTER classic and up; on
-      `LMAST-test-classic.iso` or `LMAST-test-omnibus.iso`). Over a few offers, main and sub alike,
+      `LMAST-test-classic.iso` or `LMAST-test-omnibus2.iso`). Over a few offers, main and sub alike,
       the same sponsors should not keep coming back in the same order,
       as they do on the retail disc. On a classic disc, a career saved
       after taking one of the offered sponsors should load and play on
       the retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] Your status gated by your world rank (`--mod world-standing`,
-      in the balance group, max only; needs a new max disc: the
-      2026-12-19 change isn't on `LMAST-test-omnibus.iso`). In the
+      in the balance group, max only; on `LMAST-test-omnibus2.iso`). In the
       first season, before any world ranking, everything should be as
       in the retail game. Once your club has a world position (World
       Ranking screen), it counts as only as big as the lower of its
@@ -772,7 +770,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       should get the PR events' top-club bonus
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The best players on the Transfer List (`--mod transfer-stars`,
-      in the balance group, max only; on `LMAST-test-omnibus.iso`). For a club in the
+      in the balance group, max only; on `LMAST-test-omnibus2.iso`). For a club in the
       biggest band (club rank 26 or more, or world positions 1 to 83
       with `world-standing`), free agents of rank 12 to 14, the stars
       out of contract in the news, should show on the Transfer List and
@@ -786,7 +784,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
-      group, full and max; on `LMAST-test-omnibus.iso`). In
+      group, full and max; on `LMAST-test-omnibus2.iso`). In
       October of your first season, on its first turn, the secretary
       should show you round the Facilities Dept., once only. On the
       first turn of every May she should say that June is the season's
@@ -813,7 +811,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       disc, it should play on as usual
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
-      `easter-eggs` group, full and max; on `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-11
+      `easter-eggs` group, full and max; on `LMAST-test-omnibus2.iso`). Seen (Nexxus's report, 2026-12-11
       and screenshots, on `LMAST-test-090rc1.iso`, whose test-build
       starter signed both, since removed): Nexxus Drako Gaming's logo
       on your kit and both boards at your ground. Still to see, once
@@ -828,14 +826,14 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       save and load a career with either signed, past a year end
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition; on `LMAST-test-omnibus.iso`). The lines are seen through the launcher's CSE
+      every edition; on `LMAST-test-omnibus2.iso`). The lines are seen through the launcher's CSE
       TEST (Nexxus's report, 2026-12-11). Left: after a real ending
       (the 1st Division or the Champions League), the roll should end
       as before. Say which language you played in
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
 - [ ] The player editor (`--mod player-editor`; on
-      `LMAST-test-omnibus.iso`). Seen (Nexxus's report, 2026-12-03): with VPF
+      `LMAST-test-omnibus2.iso`). Seen (Nexxus's report, 2026-12-03): with VPF
       Import Off the offer comes at the year start, Yes opens Player Edit,
       No builds a player through every screen, the legends apply, all ten
       call-name groups open, and the commentator says the call name
@@ -857,7 +855,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] Legends for imported players (`--mod import-legends`, in the
-      `players` group; on `LMAST-test-omnibus.iso`). You
+      `players` group; on `LMAST-test-omnibus2.iso`). You
       need a *Virtua Pro Football* save on the memory card with an edit
       player named as a legend (for example "beckenbauer"), of the
       legend's nation (0xff rows, the *Captain Tsubasa* ones, take any)
@@ -871,7 +869,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players))
 - [ ] Legend names in any case (`--mod legend-accents`, in the
       `players` group, LMASTER classic and up; on
-      `LMAST-test-omnibus.iso`). No retail legend's
+      `LMAST-test-omnibus2.iso`). No retail legend's
       name has an accent, so for now check that nothing broke: in
       Player Edit, build a player named "BECKENBAUER" (capitals,
       Germany, a defender) and one named "beckenbauer"; both should
@@ -929,14 +927,14 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's state in the opening playoffs, 2026-11-19): a group-0 club
       keeps its retail manager and nothing changes in the playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras)). Still to check, on
-      `LMAST-test-omnibus.iso` (offset 2): (3) a whole season plays normally, with
+      `LMAST-test-omnibus2.iso` (offset 2): (3) a whole season plays normally, with
       no freeze at a match or a screen; (4) a third of the clubs change
       manager at each season's start, each club every three seasons, as
       `python SRC/cluberas.py expect DAT <team> <season> 2` gives it. A club's manager is shown nowhere, so it is a
       state: read the team ids in a match with `python SRC/p2state.py
       managers <state.p2s>`
 - [ ] Computer clubs' kits by era (the kit eras part of `--mod club-kits`,
-      on `LMAST-test-omnibus.iso`). **Started:** a state of
+      on `LMAST-test-omnibus2.iso`). **Started:** a state of
       Nexxus's in a match against Hansa Rostock (team 119, era 1) holds
       the plan's bytes exactly, see
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras). Done (Nexxus's
@@ -960,7 +958,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       `python SRC/kiteras.py show DAT <team>`. Put the result into
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras)
 - [ ] Main sponsors by tier (`--mod club-kits`, which holds the sponsor
-      tiers; on `LMAST-test-omnibus.iso`). Done in VS and match states
+      tiers; on `LMAST-test-omnibus2.iso`). Done in VS and match states
       (Nexxus's, 2026-11-19, read with `python SRC/p2state.py kits <state.p2s>
       --offset 3`): the sponsors fall with the tier and each shirt shows the
       logo of its sponsor's name (see
@@ -969,7 +967,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       its slice, and a top club of a big league shows a big-name sponsor.
       Since 2026-12-01 the slice follows the club's world ranking from the
       second season on ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-live-tier)):
-      on `LMAST-test-omnibus.iso`, play past the first
+      on `LMAST-test-omnibus2.iso`, play past the first
       season's end, then find a computer club that moved far up or down
       the world ranking (Information, All Clubs Ranking) and save a state
       in a match against it; `python SRC/p2state.py kits <state.p2s>`
@@ -978,7 +976,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       place (place 1 to 28 is tier 0, the biggest, and every 27 or 28
       places one tier lower)
 - [ ] The moving advert board at the last ground (`--mod moving-boards`,
-      in the `club-fixes` group; on `LMAST-test-omnibus.iso`): in a
+      in the `club-fixes` group; on `LMAST-test-omnibus2.iso`): in a
       career with the moving board bought and a level-4 stadium, check
       that the rotating electric boards show at home games, then buy the
       LCD board and check that it replaces them; also look at a computer
@@ -988,7 +986,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
 - [ ] A youth candidate's second comment in German (`--mod
-      retail-text`, group `text-fixes`; on `LMAST-test-omnibus.iso`).
+      retail-text`, group `text-fixes`; on `LMAST-test-omnibus2.iso`).
       The seven lines now rate charisma in all five languages; English
       is seen (Nexxus's reports, 2026-12-05 and 2026-12-14). At the
       youth academy with the game in German, check that the second line
@@ -997,7 +995,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] The club owner as they/them (`--mod owner-pronouns`, group
-      `text-fixes`; on `LMAST-test-omnibus.iso`). Play a few months in English and say whether any line
+      `text-fixes`; on `LMAST-test-omnibus2.iso`). Play a few months in English and say whether any line
       still calls you he, his or Mr. (The new club's opening
       newspapers are seen in English: Nexxus's report, 2026-12-14.)
       Lines to look for: the fans'
@@ -1037,7 +1035,7 @@ digits in Roboto Condensed and shows a player's main position in detail
 on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
 [`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
-`LMAST-test-omnibus.iso` and the Japanese one `LMAST-test-omnibus-jp3.iso`
+`LMAST-test-omnibus2.iso` and the Japanese one `LMAST-test-omnibus-jp3.iso`
 ([the test discs](#the-test-discs)). Its save check passed with
 classic's (Nexxus's report, 2026-12-14,
 [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
