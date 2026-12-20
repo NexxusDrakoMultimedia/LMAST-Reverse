@@ -241,7 +241,10 @@ match AI behaves.
       `watch` also prints each club's pattern tries, how many got to the
       roll and how many started; note those three numbers too. A match
       on a disc without the switch (`LMAST-test-omnibus2.iso`) gives the
-      same numbers for the game as it plays.
+      same numbers for the game as it plays. First match on it
+      (Nexxus's report, 2026-12-20): alternative 141 played normally,
+      the first seen; the switch still starts only a few patterns a
+      match, because nearly every try fails the zone and slot test.
       One match is done (Nexxus's report, 2026-12-05, on
       `LMAST-test-alltests.iso`, which has every candidate switch and
       no test tools): basic records 11, 21 and 34 played normally and

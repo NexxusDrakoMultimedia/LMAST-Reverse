@@ -458,16 +458,16 @@ be added (Nexxus's choices, 2026-12-11).
       On the retail game a club starts about one a match, the computer's
       clubs as rarely as yours, so a club's patterns barely show. The
       plan, in order:
-      1. Measure. `combiwatch.py watch` counts each club's pattern
-         tries, those that got to the roll and those that started. A
-         few matches on `LMAST-test-omnibus2.iso` show whether the zone
-         and slot test or the roll cuts most tries.
-      2. Choose the lever that cuts most, and how far to move it: the
-         try's period (60 calls, `GAMEPRG.REL 0xc10c0`), the roll (the
-         holder's parameter 72 to 74, `0xc16a8`), or how many pitch
-         zones a pattern accepts (1.66 of 12 on average, in
-         `COMBINATION2.CBB`). The aim is a few patterns per club per
-         match, not every attack.
+      1. ~~Measure~~: done on 2026-12-20. With ten times the tries and
+         no roll, 2 of about 1,080 tries passed the zone and slot test
+         (`0xc1e88`), so the test is the lever, not the try's period or
+         the roll.
+      2. Find which part of the test fails: the ball holder's zone (a
+         pattern accepts 1.66 of 12 on average, in `COMBINATION2.CBB`)
+         or a slot with no player. `combiwatch.py` could count the
+         tries whose holder stood in an accepted zone. Then choose how
+         far to widen it. The aim is a few patterns per club per match,
+         not every attack.
       3. **write** it as a switch in `balance` (max), since it changes
          how matches play, and check in PCSX2 over a season that scores,
          results and the computer clubs' strength stay believable

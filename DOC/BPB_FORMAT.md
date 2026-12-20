@@ -1124,8 +1124,29 @@ and from the team object's `+0x1788`, and read as
     a player. Which of the two stops most tries isn't measured; since
     the night's last match `combiwatch.py watch` counts each club's
     tries and those that got to the roll, and `--mod force-patterns`
-    (a test tool, [`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)) makes
-    patterns start often enough to judge the alternatives.
+    (a test tool, [`LMASTER_MOD.md`](LMASTER_MOD.md#test-tools)) tries
+    patterns ten times as often and without the roll.
+  - **The first alternative seen** (Nexxus's report, 2026-12-20), on
+    `LMAST-test-patterns.iso` (max with `force-patterns`): team 92 at
+    home to your club. Team 92 started **141**, pattern 6 LS05's
+    alternative, at 2:04 (players 8, 7 and 5), and it played as the
+    game's own moves do ("all works"). It also started basic records 12
+    and 11 (twice), and at 90:00 record 156, pattern 7 RS00's base
+    move, though after half-time it held 157, that pattern's
+    alternative; your club started basic record 28. Mainz's 476 at
+    86:27 was the same case: the base move of a pattern whose
+    alternative the club held. Both came late in the match, when the
+    computer changes its team style, and each style record draws its
+    own patterns (a refill from another style, **inferred**: the held
+    records weren't read again before the start).
+  - **The zone and slot test is what holds patterns back.** In that
+    match `combiwatch.py watch` counted each club's pattern tries and
+    those whose candidate passed the test before the roll (`0xc1e88`):
+    your club 590 tries over the match and none passed, team 92 494
+    and 2 passed, and both of those started (no roll on this disc).
+    So the try's rate and the roll matter little next to the test: the
+    ball holder must stand in one of the few zones a pattern accepts,
+    with a player found for every slot, at the moment of a try.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).

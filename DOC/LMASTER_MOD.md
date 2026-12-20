@@ -4121,8 +4121,12 @@ tier's Information menu did
   (`0xc10c0`), becomes 6, and the roll's threshold for passing outright,
   records below 60 (`0xc179c`), becomes 540, so no pattern rolls. The
   zone and slot tests still decide which pattern fits the moment. It
-  changes how matches play, so it is only for test discs. Not yet seen
-  in PCSX2 ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
+  changes how matches play, so it is only for test discs. In PCSX2
+  (Nexxus's match, 2026-12-20) it tried each club's patterns about 500
+  times a match, but only 2 of those tries passed the zone and slot
+  test, so patterns still start only a few times a match: the test, not
+  the rate or the roll, is what makes them rare
+  ([`BPB_FORMAT.md`](BPB_FORMAT.md#how-a-team-uses-the-combinations)).
 
 ## Planned
 
