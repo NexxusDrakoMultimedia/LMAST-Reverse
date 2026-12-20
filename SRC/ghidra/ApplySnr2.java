@@ -15,7 +15,7 @@
 //   stub   an import (jr $ra; nop), made a function so calls show its name
 //   func   a code address (a vtable method or a type-info function)
 //   label  a data or code label (an export, a vtable)
-// See DOC/SNR2_FORMAT.md.
+// See DOC/GHIDRA.md and DOC/SNR2_FORMAT.md.
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;

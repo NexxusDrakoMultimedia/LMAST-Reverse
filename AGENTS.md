@@ -411,13 +411,13 @@ kept as it was received.
 - Capstone has no R5900 mode, so `lq`/`sq`, MMI and VU0 macro-mode
   opcodes disassemble incorrectly in `snr2.py dis` and `sles_disasm.py`.
   Don't trust those lines. For code that uses them, read the function in
-  Ghidra with the Emotion Engine extension (ghidra-emotionengine-reloaded,
-  language `r5900:LE:32:default`): `python SRC/snr2.py ghidra <REL> <out>`
-  writes an overlay's image and names for it, and the steps are in
-  [`SNR2_FORMAT.md`](DOC/SNR2_FORMAT.md#reading-an-overlay-in-ghidra).
-  Ghidra is not part of the repo and no tool runs it; keep its project
-  outside the repo. A finding that comes from its decompiler is
-  **inferred** until another source backs it.
+  Ghidra with the Emotion Engine extension: what to install, the
+  executable and an overlay in one program, and the decompile scripts in
+  `SRC/ghidra/` are in [`GHIDRA.md`](DOC/GHIDRA.md). Ghidra is not part
+  of the repo and no tool runs it; keep its project outside the repo. A
+  finding that comes from its decompiler is **inferred** until another
+  source backs it, and a doc cites the address, never Ghidra's `FUN_`
+  name.
 - Text encodings: European message text is cp850 and Japanese is cp932 with
   extra kana bytes (see `DOC/MBB_FORMAT.md`). Don't assume ASCII or UTF-8 in
   game data.

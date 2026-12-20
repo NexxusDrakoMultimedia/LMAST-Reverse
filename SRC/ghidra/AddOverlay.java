@@ -15,7 +15,7 @@
 //
 // The block is named after the image file and is readable, writable and
 // executable, as the heap block the game loads it into is.
-// See DOC/SNR2_FORMAT.md.
+// See DOC/GHIDRA.md and DOC/SNR2_FORMAT.md.
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;

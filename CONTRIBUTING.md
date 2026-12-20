@@ -97,6 +97,11 @@ changing anything, record a baseline from a clean checkout:
 python SRC/regress.py bless
 ```
 
+To read the game code beyond what `snr2.py dis` shows (the R5900-only
+instructions, or a function as C), set up Ghidra with the Emotion Engine
+extension as [`GHIDRA.md`](DOC/GHIDRA.md) describes. It is optional,
+and no tool needs it.
+
 ## Making a change
 
 1. Fork the repository and make a branch from `master`. Check

@@ -376,22 +376,9 @@ The local relocations need nothing, because the image is linked at base
 export applies all 9,533 external relocations (**empirical**: 4,497
 calls, 3,634 data words, 609 `HI16` and 793 `LO16`) and names 1,134
 imports, 413 labels and 5,080 methods.
-`SRC/ghidra/ApplySnr2.java` applies the table. Ghidra 12.2 with
-ghidra-emotionengine-reloaded 2.1.39 is the tested pair:
-
-`analyzeHeadless` (`analyzeHeadless.bat` on Windows) is in the
-`support` folder of the Ghidra install. Put that folder on your PATH, or
-type the full path to it in the command below. The tools never run
-Ghidra themselves and hold no install path. On Windows the
-`.bat` splits `-scriptPath` at a `;`, so give it one folder: copy any
-script of your own next to `ApplySnr2.java`.
-
-```bash
-python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51
-analyzeHeadless <project dir> <project> -import out/GAMEPRG.img \
-    -loader BinaryLoader -loader-baseAddr 0x0 -processor r5900:LE:32:default \
-    -scriptPath SRC/ghidra -preScript ApplySnr2.java out/GAMEPRG.tsv
-```
+`SRC/ghidra/ApplySnr2.java` applies the table. What to install, and
+the commands that import an image and decompile, are in
+[`GHIDRA.md`](GHIDRA.md).
 
 **The Japanese release** (2026-12-13, **empirical**). For the Japanese
 `GAMEPRG.REL` the export applies 9,483 external relocations and names
@@ -425,12 +412,9 @@ skipped, and the two read the same way:
 | Functions named in `fb::` | 1,232 | 1,232 |
 | Imports called, and the calls to them | 838 of 1,134, 4,490 calls | 834 of 1,128, 4,449 calls |
 
-Leave out `-noanalysis` to let Ghidra analyse (the functions the script
-creates seed it), or add it to name only. Keep the project outside the
-repo: it holds game code. Ghidra's reading of VU0 code and its
-decompiler output are inferred, like any decompile, and a finding taken
-from it is labelled so ([`MATCH_AI.md`](MATCH_AI.md) uses it for
-`0xf7e00`).
+A finding taken from Ghidra's decompiler is labelled **inferred**
+([`GHIDRA.md`](GHIDRA.md#recording-what-ghidra-shows); `MATCH_AI.md`
+uses it for `0xf7e00`).
 
 ### The executable and an overlay in one program
 
@@ -484,17 +468,9 @@ The Japanese `GAMEPRG.REL` links all 1,128 of its imports into
 
 `AddOverlay.java` adds the block (readable, writable and executable,
 like the heap block the game loads it into) and applies its names
-through `ApplySnr2.java`, which must sit in the same folder. Give both
-as pre-scripts, so the analysis covers the two together:
-
-```bash
-python SRC/sles_disasm.py ISO/SLES_541.51 ghidra out
-python SRC/snr2.py ghidra ISO/DLL/GAMEPRG.REL out --sles ISO/SLES_541.51 --base c75000
-analyzeHeadless <project dir> <project> -import ISO/SLES_541.51 \
-    -processor r5900:LE:32:default -scriptPath SRC/ghidra \
-    -preScript ApplySnr2.java out/SLES_541.51.tsv \
-    -preScript AddOverlay.java out/GAMEPRG.img 0xc75000 out/GAMEPRG.tsv
-```
+through `ApplySnr2.java`, which must sit in the same folder; both run
+as pre-scripts, so the analysis covers the two together (the command is
+in [`GHIDRA.md`](GHIDRA.md#the-executable-and-an-overlay-in-one-program-recommended)).
 
 PAL `SLES_541.51` with `GAMEPRG.REL` (Claude's run, 2026-12-19, Ghidra
 12.2 with ghidra-emotionengine-reloaded 2.1.39, about four minutes of
