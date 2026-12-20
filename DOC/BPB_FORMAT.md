@@ -1089,10 +1089,8 @@ and from the team object's `+0x1788`, and read as
     or alternative, in the whole match. The second leg (Milan at
     home, holding 316, 477 and 508; Liverpool 61, 140 and 525) went
     the same way: five basic records, all Milan's, and no pattern.
-    Across those four matches no computer club started an attack pattern, while
-    your club started 284 and 252 (base moves) easily, so the
-    parameter roll is not the only thing holding the computer back.
-    What else gates a computer club's pattern start isn't traced.
+    Across those four matches no computer club started an attack
+    pattern, while your club started 284 and 252 (base moves).
   - A fifth match the same night (Nexxus's report), a career match on
     the same disc: Mainz (team 101) at home to your club. At kick-off
     Mainz held 332 (CT05), 477 and 525 (PO02 and PO05, variant 1) and
@@ -1107,6 +1105,23 @@ and from the team object's `+0x1788`, and read as
     records weren't read after half-time. Records 7 and 12 started
     without being held at kick-off, as record 11 did on 2026-12-05 (a
     change of team style refills the controller, **inferred**).
+  - A sixth, the same night: your club at home to team 96, which held
+    316 (CT04) and the alternatives 413 and 509 in both halves. Four
+    combinations, all basic: team 96's 11 three times (40:17, 59:26,
+    73:13, 78:13) and your club's 22. No pattern.
+  - **So patterns are rare for every club, not blocked for the
+    computer.** The match parameters agree: read over PINE at that
+    match's kick-off (the base bytes `GAMEPRG.REL 0x9bdb8` reads for
+    parameters 72 to 74, at match data `+0x1c0` + side × `0x238c` +
+    player × `0x16c`), your club's players were mostly 44 to 61 and
+    team 96's 40 to 58, with no match modifier, so a try passes the
+    roll about half the time for either. Most tries must fail the test
+    before the roll (`0xc1e88`): an attack pattern accepts the ball
+    holder in only 1.66 of the 12 pitch zones on average (88 base
+    patterns accept one zone, 145 two and 7 three), nearly all in the
+    two attacking rows (zones 6 to 11), against 2.29 zones over the
+    whole pitch for the basic records in the sets; and every slot needs
+    a player. Which of the two stops most tries isn't measured.
 - **Side 1's through balls.** Nexxus's report, 2026-12-11: `--mod through-balls`
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
