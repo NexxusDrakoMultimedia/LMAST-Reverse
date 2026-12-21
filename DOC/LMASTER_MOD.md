@@ -3952,6 +3952,28 @@ reads back the jump, the routine and the kinds 0, 0, 0, 6, 2, 2. Save
 states made on an older disc keep its code, so a career stuck in the
 scene has to load a save from before that turn on the fixed disc.
 
+**The scene's title** (fixed 2026-12-22). With the kind fixed the
+October tour played, but with no header above its window (Nexxus's
+report, 2026-12-22). The header is message N of category 40000 for
+record N, which holds titles for the retail 382 only
+([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-scenes-title)).
+The switch adds messages 382 to 387 to every language slot of that
+category, each a copy of a retail title from the same file, so no
+new text is needed on either release (`CUT_TITLES`):
+
+| Record | Title | Copied from |
+|---|---|---|
+| 382, 383 | Secretary's report (秘書報告) | 1005 (record 301's own is a practice match's report) |
+| 384 | Injury report | 130 |
+| 385 | Agent appears | 309 |
+| 386 | Intl. player return | 376 |
+| 387 | Intl. player return | 347 |
+
+The Japanese release's European slots hold placeholder names, and
+the copies take those too. Checked by building (2026-12-22): both
+releases' `MES.PAC` read back the six titles in every slot, and a
+second pass over the built file changes nothing.
+
 That completes the set: the seven scenes not played repeat live
 moments. The Transfer List alert (`35640`) is left out: the game
 already tells you of that moment in MAIL 365, from the Personnel

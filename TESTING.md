@@ -855,14 +855,17 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
-      group, full and max; on `LMAST-test-cutscenes.iso`, a Max Nexxus
-      build of 2026-12-22 with the scene-kind fix: on the 0.10.0 disc
-      the October scene showed no text and hung, Nexxus's report,
+      group, full and max; on `LMAST-test-cutscenes2.iso`, a Max Nexxus
+      build of 2026-12-22 with the scene-kind and title fixes. On the
+      0.10.0 disc the October scene showed no text and hung; with the
+      kind fix it plays, but had no header: Nexxus's reports,
       2026-12-22). Load a save from before October. In
       October of your first season, on its first turn, the secretary
-      should show you round the Facilities Dept., once only. On the
+      should show you round the Facilities Dept., once only, under the
+      header "Secretary's report". On the
       first turn of every May she should say that June is the season's
-      last month. Check that the scene plays with her face and name,
+      last month, under the same header. Every other scene below
+      should have a header too. Check that the scene plays with her face and name,
       that the text fits its window in English and in one other
       language, and that nothing else in those turns goes missing.
       When two or three of your players are hurt in one match, the

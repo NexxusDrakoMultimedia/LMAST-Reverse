@@ -382,6 +382,32 @@ at `0x2364c8`.
 | `SIMPRG.REL 0x1395c0` | – | the scene player's set-up, the only call; the result goes to `+0x94` (stored at `0x1395e8`) |
 | `SIMPRG.REL 0x138d18` | – | the `entry__TAckStream` calls of the talk callbacks, made for kind 0 or 1 to 13 only |
 
+### The scene's title
+
+The header above a scene's window (for example "Injury report") is
+message N of category 40000 in `MES.PAC`, where N is the record's
+index (the id is **confirmed**; that the title's resource is category
+40000 is **empirical**: its ids 0 to 381 name the retail records'
+scenes one to one, and the place that loads the resource was not
+traced). The scene player's set-up (`SIMPRG.REL
+0x138514`) masks the event id to its record index and builds a
+`WP::CEventTitle` with it (`0x138530`, the constructor at `0x55b08`,
+which keeps the id at `+0x344`). The title's execute step (`0x55dc0`)
+then reads that message of its category (`SetMessage` at `0x55e1c`)
+and shows it (`SetTitle` at `0x55e30`). Category 40000 holds ids 0 to
+381, one title per retail record, in all seven language slots, and
+ids 1000 to 1007, which another caller (`0x1fd20`) uses ("Briefing",
+"First appearance of …"). Ids 382 to 999 are absent, so a record
+added after 382 shows no header unless a message is added for it.
+`cut-scenes` adds one for each new record
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)).
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `SIMPRG.REL 0x138514` | – | `+0x28` (the event id) `and 0xffffff`, passed as the title's id |
+| `SIMPRG.REL 0x55b08` | – | `WP::CEventTitle`'s constructor: the id goes to `+0x344`, `+0x340` = 0 |
+| `SIMPRG.REL 0x55dc0` | – | while `+0x340` is 0: the category from resource 0, `SetMessage` with `+0x344`, `SetTitle`, then `+0x340` = 1 |
+
 ### Dialogue categories
 
 The EVENT message reference names a whole category, and the scene plays it

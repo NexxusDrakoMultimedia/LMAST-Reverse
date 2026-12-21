@@ -295,7 +295,7 @@ The category number says roughly what a file contains (English samples):
 | 30000–30003 | 4 | tutorials, tournament rules, game-over conditions |
 | 35000–35999 | 296 | scripted event dialogue (secretary, salesmen, players), likely what the `EvsDataBin` event tables trigger |
 | 36000–36030 | 31 | season-result speeches |
-| 40000 | 1 | tournament information pages |
+| 40000 | 1 | the title above each event scene's window: ids 0–381 one per EVENT record, 1000–1007 for another caller ([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-scenes-title)) |
 | 50563, 50832, 50833 | 3 | variable lists for the mail/news text in 563/832/833 (see below) |
 | 80000, 90000 | 2 | scout/transfer report text, mail prompts |
 | 100001–120000 | 9 | variants of categories 1, 3, 6, 9, 11, 960, 961, 10000, 20000 with the same ids: mostly identical, but e.g. `100009` has upper-case league names and `120000` longer item names |

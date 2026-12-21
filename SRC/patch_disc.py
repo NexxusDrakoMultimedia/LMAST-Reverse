@@ -6177,9 +6177,22 @@ def cut_scene_table(data):
     return bytes(out)
 
 
+# The scene's title, the header above the window. The scene player (SIMPRG.REL
+# 0x138514) builds WP::CEventTitle (0x55b08) with the event id's low 24 bits, the
+# record index, and the title reads that message of category 40000 (0x55e08):
+# messages 0-381 name the retail records and 1000-1007 another caller's (0x1fd20),
+# so records 382-387 had no title (Nexxus's report, 2026-12-22). Each takes a retail
+# title, copied in every language slot from the same file: the secretary's report
+# for the two secretary notices (record 301's own is a practice match's report), and
+# its base's title for the others.
+CUT_TITLE_CAT = 40000
+CUT_TITLES = ((382, 1005), (383, 1005), (384, 130), (385, 309), (386, 376), (387, 347))
+
+
 def target_cut_scenes(file, data, japanese=False):
-    """MES.PAC with the scenes' text (mbb.MesPack.set over the placeholders); one
-    that has it already, as it is. Any other file as it is."""
+    """MES.PAC with the scenes' text (mbb.MesPack.set over the placeholders) and the
+    new records' titles (CUT_TITLES, mbb.MesPack.add); one that has them already, as
+    it is. Any other file as it is."""
     import mbb
     import tempfile
     if norm(file) != norm(MES_FILE):
@@ -6192,6 +6205,17 @@ def target_cut_scenes(file, data, japanese=False):
     for cat, rid, lang, text in cut_scene_rows(japanese):
         if pack.text(cat, lang, rid) != text:
             pack.set(cat, lang, rid, 0, text)
+    if CUT_COUNT != CUT_TITLES[-1][0] + 1:
+        raise ValueError("cut-scenes: CUT_TITLES names %d titles for %d new records"
+                         % (len(CUT_TITLES), CUT_COUNT - CUT_RETAIL))
+    for rid, src in CUT_TITLES:
+        for lang in range(len(mbb.LANGS)):
+            if (CUT_TITLE_CAT, lang) not in pack.files:
+                continue
+            text = pack.text(CUT_TITLE_CAT, lang, src)
+            if not pack.add(CUT_TITLE_CAT, lang, rid, text) \
+                    and pack.text(CUT_TITLE_CAT, lang, rid) != text:
+                pack.set(CUT_TITLE_CAT, lang, rid, 0, text)
     if not pack.changed:
         return data
     out, _, _, errors = pack.build()
