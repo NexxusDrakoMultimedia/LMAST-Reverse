@@ -575,6 +575,14 @@ results go into
       retail ones, with no garbled textures; if an ending misbehaves, say
       which one
       ([`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#writing))
+- [ ] *Short.* The Bundesliga board at the press conference (2026-12-22;
+      built in `texmap.py`, not seen): Realism's transparent pixels now
+      take the retail texture's colour. On a new max test disc with
+      Realism, load save state 1 (the pre-season press conference in
+      Germany) and check the Bundesliga logo sits on the white backdrop,
+      not a black square, and that the league and crest logos elsewhere
+      (menus, the match) look as before
+      ([`TEXMAP.md`](DOC/TEXMAP.md#putting-the-pack-on-the-disc-apply))
 - [ ] *Short.* A Japanese disc with `--mod realism` (ported 2026-11-21; 12
       files read back equal to `texmap.py apply`'s, not seen in the game):
       on `LMAST-test-omnibus-jp3.iso`, start a career, and look at the club crests

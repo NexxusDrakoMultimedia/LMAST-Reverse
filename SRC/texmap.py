@@ -530,14 +530,26 @@ WRITERS = ("BINPAC pack (pac.py replace)", "loose file", "CSP pack (csp.py repla
            "ACROBATA pack (acrobata.py replace)")
 
 
-def pack_picture(path, size):
+def clear_colour(tex):
+    """The colour the disc texture keeps under its fully transparent pixels
+    (the most common one), or None when it has none. Some scenes draw a
+    texture without alpha (the press conference's league board), and the
+    retail art hides that by painting its transparent area to match."""
+    import collections
+    under = collections.Counter(p[:3] for p in tex.pixels() if p[3] == 0)
+    return under.most_common(1)[0][0] if under else None
+
+
+def pack_picture(path, size, under=None):
     """(pixels, ps2 range) of a pack picture at the disc texture's size, as
     svr.py wants them. A pack made for PCSX2 holds the alpha the GS sees,
     0 to 0x80 (0x80 = opaque). A picture whose most common visible alpha is
     at most 0x80 is taken so and scaled to 0 to 255 first, the exact inverse
     of encode_colors' rounding, with any alpha above 0x80 (the resizing
     that made the mini-crest sheets overshoots to 148) held at 0x80; any
-    other picture is taken as 0 to 255."""
+    other picture is taken as 0 to 255. `under` (an RGB colour) replaces
+    the colour of every fully transparent pixel: an editor saves them black,
+    which shows wherever the game draws without alpha."""
     import collections
     from PIL import Image
     img = Image.open(path).convert("RGBA")
@@ -548,6 +560,8 @@ def pack_picture(path, size):
     px = list(img.getdata())
     if ps2:
         px = [(r, g, b, (min(a, 0x80) * 255 + 127) // 128) for r, g, b, a in px]
+    if under is not None:
+        px = [p if p[3] else tuple(under) + (0,) for p in px]
     return px, ps2
 
 
@@ -713,7 +727,7 @@ def apply_pack(folder, dat, border, sles, emit, title, left_out=LEFT_OUT):
                 if isinstance(pic, tuple):
                     px, ps2 = inset_pixels(tex, pic[1]), False
                 else:
-                    px, ps2 = pack_picture(pic, (tex.width, tex.height))
+                    px, ps2 = pack_picture(pic, (tex.width, tex.height), clear_colour(tex))
                 ps2_pics += ps2
                 bodies[slot] = svr.body_from_pixels(
                     tex, px, new_palette=bool(tex.palette_entries) and not isinstance(pic, tuple))

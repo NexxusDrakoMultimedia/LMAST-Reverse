@@ -151,10 +151,15 @@ the rest make 799 disc textures to write, counting the crest copies in
    resizing, not the highest alpha: the highest alpha stored the resized
    sheets half transparent (Nexxus's report, 2026-11-07, the mini logos
    in the club ranking).
-3. `svr.py`'s writer puts it into the texture with a new palette built
+3. Every fully transparent pixel takes the colour the disc texture keeps
+   under its own transparent pixels (the most common one; `clear_colour`).
+   The pack's pictures store black there, the retail art mostly white,
+   and a scene that draws a texture without alpha shows that colour (see
+   Tested in PCSX2 below).
+4. `svr.py`'s writer puts it into the texture with a new palette built
    from the picture (`body_from_pixels`), halving the mip levels, and the
    file keeps its length.
-4. The entry goes back into its pack (`pac.py`'s `build_binpac`, PRSH
+5. The entry goes back into its pack (`pac.py`'s `build_binpac`, PRSH
    entries recompressed); the pack's header and the rest are untouched.
 
 Left out, and counted in the output: the 1,182 kit pictures (palette
@@ -211,6 +216,19 @@ pack's pictures. Its first build showed the mini logos in the club
 ranking half transparent (Nexxus's screenshot): the resized mini-crest
 sheets reached alpha 148 and were read as 0 to 255. `pack_picture` now
 holds them at `0x80`, and the rebuilt disc works.
+
+Nexxus's report, 2026-12-21 (save state 1 on a max test disc with
+Realism): the pre-season press conference showed Realism's Bundesliga
+logo (`MATCH_TEXTURE.PAC` #11, `FIRST_GERMAN_LEAGUE_L`) on a solid black
+square. The picture's 5,126 transparent pixels were all black; the retail
+logo's 10,844 are white under the alpha (10,390 pure white), which
+matches the white backdrop. So the scene most likely draws the board
+without alpha (**inferred** from the two pictures, not traced in the
+code). `apply` now gives transparent pixels the retail colour (step 3);
+the rebuilt logo has all 5,126 white. The black brush strokes on that
+backdrop are the retail league logo printed into the backdrop picture,
+which the pack does not replace. A disc with the fix is not yet seen in
+the game ([`TESTING.md`](../TESTING.md)).
 
 ## The Japanese release
 
