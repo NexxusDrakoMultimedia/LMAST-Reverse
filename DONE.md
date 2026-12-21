@@ -1122,6 +1122,12 @@ Every folder of `DAT/` has a doc and a tool, and the game code is mapped.
 
 Confirmed in the game; each result is recorded in the doc linked.
 
+- [x] The restored October tour of the Facilities Dept. (record 383)
+      on `LMAST-test-cutscenes2.iso`, a Max Nexxus build (Nexxus's
+      report and screenshot, 2026-12-22): it plays under the header
+      "Secretary's report", with the secretary's name, face and text,
+      after the scene-kind and title fixes
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [x] A retail career converted to the third tier with `save.py
       convert` (Ohayoghurt's Let's Play career, `LMAST-test-omnibus2.iso`,
       Nexxus's report, 2026-12-20): it loads on turn 95, and past the

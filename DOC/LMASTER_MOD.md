@@ -3974,6 +3974,14 @@ the copies take those too. Checked by building (2026-12-22): both
 releases' `MES.PAC` read back the six titles in every slot, and a
 second pass over the built file changes nothing.
 
+Tested in PCSX2 (Nexxus's report and screenshot, 2026-12-22): on
+`LMAST-test-cutscenes2.iso`, a Max Nexxus test build with both fixes,
+loaded from before October of the first season, the October tour
+(record 383, `35666`) plays in week 1 of October under the header
+"Secretary's report", with the secretary's name, face and English text
+in the window, and goes on to its next page. The other restored scenes
+are not yet seen in the game.
+
 That completes the set: the seven scenes not played repeat live
 moments. The Transfer List alert (`35640`) is left out: the game
 already tells you of that moment in MAIL 365, from the Personnel

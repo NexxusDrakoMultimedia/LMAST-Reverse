@@ -202,6 +202,15 @@ match AI behaves.
       managers' changes vary (Nexxus's report, LMASTER Mod 0.9.0 max,
       2026-12-14); setting the policy tells the two apart
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
+- [ ] Late goals in 3D and quick matches, on any disc (retail or
+      LMASTER): over 20 or more matches, write down the minute of every
+      goal from the match's goal list, and whether the score was level
+      or one goal apart just before. Count the goals from the 85th
+      minute on and those in added time. Real football has roughly 7 to
+      9% of goals in added time; the game's code swings both sides'
+      tactics hard in a close game's last five minutes, so expect far
+      more there, and fewer in level games
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))
 - [ ] *Short.* The coach's training plan, `--mod training-plan`, for the
       man-marking policy: give your club's coach training policy 3
       (man-marking), open the Training screen and let the coach make the
@@ -859,10 +868,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       build of 2026-12-22 with the scene-kind and title fixes. On the
       0.10.0 disc the October scene showed no text and hung; with the
       kind fix it plays, but had no header: Nexxus's reports,
-      2026-12-22). Load a save from before October. In
-      October of your first season, on its first turn, the secretary
-      should show you round the Facilities Dept., once only, under the
-      header "Secretary's report". On the
+      2026-12-22. With both fixes the October tour plays under its
+      header, in English: Nexxus's report, 2026-12-22, in `DONE.md`).
+      Still to see: that the tour plays only once, and in one other
+      language. On the
       first turn of every May she should say that June is the season's
       last month, under the same header. Every other scene below
       should have a header too. Check that the scene plays with her face and name,
