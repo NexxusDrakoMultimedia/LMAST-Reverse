@@ -629,8 +629,9 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
 - [ ] *Long.* The restored scenes on the Japanese release
       (`--mod cut-scenes`, ported 2026-12-19; built and read back, not
-      seen in the game): on `LMAST-test-omnibus-jp3.iso`, start a
-      career. On the first turn of October of your first season the
+      seen in the game): on a Japanese max disc built on or after
+      2026-12-22 (`LMAST-test-omnibus-jp3.iso` predates the scene-kind
+      fix and hangs on these scenes), start a career. On the first turn of October of your first season the
       secretary should show you round the Facilities Dept. (施設管理部),
       and on the first turn of May she should say June is the season's
       last month, each with her face and name. When two or three of
@@ -847,7 +848,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
-      group, full and max; on `LMAST-test-omnibus2.iso`). In
+      group, full and max; on `LMAST-test-cutscenes.iso`, a Max Nexxus
+      build of 2026-12-22 with the scene-kind fix: on the 0.10.0 disc
+      the October scene showed no text and hung, Nexxus's report,
+      2026-12-22). Load a save from before October. In
       October of your first season, on its first turn, the secretary
       should show you round the Facilities Dept., once only. On the
       first turn of every May she should say that June is the season's

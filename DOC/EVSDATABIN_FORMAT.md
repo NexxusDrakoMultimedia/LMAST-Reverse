@@ -354,6 +354,34 @@ after the scene. Values 1, 11, 15–17 and 25–27 open a screen that has to
 make sense at that point (a captain or number to choose, players to
 release).
 
+### The scene's kind
+
+Each EVENT record also has a word that lives outside the file: a
+table of 382 words at `SIMPRG.REL 0x23a4a8`, one per record, in
+record order (**confirmed**). The scene player's set-up
+(`EVS::ED_ScenePlayer`, `0x1395c0`) reads it through `0x1398e8`, a
+9-word function that masks the event id to its record index and
+returns that word with no bound check, and keeps it at the scene
+object's `+0x94`. The talk callbacks of the dialogue window
+(`entry__TAckStream` at `0x138d18`) are registered only when the kind
+is 0 (and then by the actor flags at `+0x90`) or 1 to 13 (the jump
+table at `0x23a0e0`). Any other kind plays the scene's animation with
+no window, and the scene waits at state 3 for a stream that never
+ends, so the game hangs. The retail records hold values in that
+range (record 301 holds 0, 309 holds 6, 376 holds 2). A record added
+after 382 reads the words past the table (-1, then 25 to 29), so it
+needs a kind of its own: `cut-scenes` gives each new record its
+base's kind
+([`LMASTER_MOD.md`](LMASTER_MOD.md#restored-scenes)). The Japanese
+release has the same function at `0x137c68` and the same 382 words
+at `0x2364c8`.
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `SIMPRG.REL 0x1398e8` | – | `lui`/`addiu` name the table, `and` with `0xffffff`, `sll 2`, `addu`, `lw`: no bound |
+| `SIMPRG.REL 0x1395c0` | – | the scene player's set-up, the only call; the result goes to `+0x94` (stored at `0x1395e8`) |
+| `SIMPRG.REL 0x138d18` | – | the `entry__TAckStream` calls of the talk callbacks, made for kind 0 or 1 to 13 only |
+
 ### Dialogue categories
 
 The EVENT message reference names a whole category, and the scene plays it

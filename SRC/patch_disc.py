@@ -5842,7 +5842,7 @@ def cut_nt_words(lay=None):
         lw(T9, 0, SP), addiu(SP, SP, 0x10),
         ("label", "back"), lw(V0, 0, SP), jr(T9), NOP])
     out = [(CUT_NT_PICK, pick), (CUT_NT_RUNNER, runner)]
-    for (at, ws), nxt in zip(out, [CUT_NT_RUNNER, CUT_NT_END]):
+    for (at, ws), nxt in zip(out, [CUT_NT_RUNNER, CUT_KIND]):
         if at + 4 * len(ws) > nxt:
             raise ValueError("cut-scenes: the routine at %#x outgrows its room" % at)
     if CUT_INJ_COUNT + 4 * len(cut_injury_words(lay)[-1][1]) > CUT_NT_PICK:
@@ -5861,6 +5861,52 @@ def cut_nt_hook_words(lay=None):
     new = [(jal(CUT_NT_PICK),) + (NOP,) * (len(pick) - 1), (jal(CUT_NT_RUNNER), lw(V0, 0, SP)),
            (jal(CUT_NT_QUAL), qual[1])]
     return [(off, old, ws, what) for (off, old, what), ws in zip(hooks, new)]
+
+
+# The scene's kind. EVS::ED_ScenePlayer's setup (SIMPRG.REL 0x1395c0) asks
+# 0x1398e8 for a word by record index (the event id's low 24 bits) and keeps it at
+# +0x94; only kind 0 (by the actor flags at +0x90) or kinds 1-13 (the jump table at
+# 0x23a0e0) register the talk callbacks at 0x138d18. 0x1398e8 reads a table of 382
+# words (0x23a4a8) with no bound, so a new record read the words past its end (-1,
+# 25-29) and its scene played with no window and never ended (record 383, the October
+# tour; Nexxus's report, 2026-12-22). Its `addu` (0x139900) becomes `j CUT_KIND`,
+# which reads the retail table below 382 and CUT_KINDS, each new record's base's own
+# kind, from 382 on. The Japanese release has the same function and table (0x137c68,
+# 0x2364c8, the same 382 words).
+CUT_KIND = 0xE0000 + 0xFBC0                # CAVE + 0xfbc0, to CUT_NT_END
+CUT_KIND_FUNC = 0x1398E8                   # SIMPRG.REL: the kind getter
+CUT_KIND_HOOK = (0x139900, (0x00832021, 0x03E00008), "the scene kind's table read")
+
+
+def cut_kind_words(kinds):
+    """[(CUT_KIND, words)]: the bounded read ($a0 the index * 4, $v1 the retail table)
+    and the new records' `kinds`, one word each."""
+    table = CUT_KIND + 4 * 9
+    hi, lo = _hilo(table - 4 * CUT_RETAIL)
+    ws = _asm(CUT_KIND, [
+        sltiu(V0, A0, 4 * CUT_RETAIL), ("beqz", V0, "new"), addu(V1, A0, V1),
+        jr(RA), lw(V0, 0, V1),                                   # a retail record
+        ("label", "new"), lui(V1, hi & 0xFFFF), addu(V1, V1, A0),
+        jr(RA), lw(V0, lo, V1)])                                 # CUT_KINDS[index - 382]
+    if len(ws) != 9:
+        raise ValueError("cut-scenes: the scene kind routine is %d words, not 9" % len(ws))
+    ws = list(ws) + [k & 0xFFFFFFFF for k in kinds]
+    if CUT_KIND + 4 * len(ws) > CUT_NT_END:
+        raise ValueError("cut-scenes: the scene kinds outgrow their room")
+    return [(CUT_KIND, ws)]
+
+
+def cut_kinds(f, img):
+    """Each new record's kind: the retail table's word for its base, read from the
+    table 0x1398e8's lui/addiu name in this build's SIMPRG.REL."""
+    _, data = read_file(f, img, NEGO_FILE)
+    at = CUT_KIND_FUNC if img is None or img.port is None else \
+        img.port.map(NEGO_FILE, CUT_KIND_FUNC, 4)[1]
+    w = struct.unpack_from("<4I", data, at)
+    if w[1] >> 16 != 0x3C03 or w[3] >> 16 != 0x2463:
+        raise ValueError("cut-scenes: %s 0x%x is not the scene kind getter" % (NEGO_FILE, at))
+    table = ((w[1] & 0xFFFF) << 16) + (((w[3] & 0xFFFF) ^ 0x8000) - 0x8000)
+    return [struct.unpack_from("<i", data, table + 4 * base)[0] for _, base, _ in CUT_SCENES]
 
 
 def cut_layout(f=None, img=None):
@@ -6127,6 +6173,9 @@ def plan_cut_scenes(f, img, adopted=()):
             "%s 0x%x (CheckCondition's EVENT slot)" % (NEGO_FILE, CUT_CHECK_HOOK))]
     ws += [(NEGO_FILE, off, words(*old), words(*new), "%s 0x%x (%s)" % (NEGO_FILE, off, what))
            for off, old, new, what in cut_injury_hook_words() + cut_nt_hook_words(lay)]
+    off, old, what = CUT_KIND_HOOK
+    ws.append((NEGO_FILE, off, words(*old), words(j(CUT_KIND), NOP),
+               "%s 0x%x (%s)" % (NEGO_FILE, off, what)))
     at = CUT_FLAG_GROUPS + 4 * CUT_AGENT_FLAG
     ws.append((NEGO_FILE, at, struct.pack("<i", CUT_AGENT_GROUP[0]),
                struct.pack("<i", CUT_AGENT_GROUP[1]),
@@ -6139,6 +6188,8 @@ def plan_cut_scenes(f, img, adopted=()):
                 for at, ws_ in cut_injury_words(lay)]
     regions += [(at, words(*ws_), "the national team's routine at %#x" % at)
                 for at, ws_ in cut_nt_words(lay) + cut_qual_words(lay)]
+    regions += [(at, words(*ws_), "the scene kinds at %#x" % at)
+                for at, ws_ in cut_kind_words(cut_kinds(f, img))]
     return word_jobs(f, img, "cut-scenes", list(code_segment_words(f, img)) + ws
                      + _region_jobs(f, img, regions))
 

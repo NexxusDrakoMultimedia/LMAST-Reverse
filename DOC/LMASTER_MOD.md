@@ -3930,6 +3930,27 @@ November. A nation that lost the play-off, or came second in its
 group and waits for the play-off, hears the usual line. `35916`'s
 three variants are new in the five languages.
 
+**The scene's kind** (fixed 2026-12-22). On the 0.10.0 Max Nexxus
+disc the October tour (record 383) showed the secretary with no
+text, and the game hung (Nexxus's report, 2026-12-22, from two save
+states). Its text was loaded and the record was as built: the scene
+player reads a kind for each record from a table of 382 words in
+`SIMPRG.REL` with no bound check, and only kinds 0 to 13 open the
+dialogue window
+([`EVSDATABIN_FORMAT.md`](EVSDATABIN_FORMAT.md#the-scenes-kind)).
+Every new record read the words past the table: -1 for 382, 25 for
+383, up to 29 for 387, so all six would have hung the same way. The
+switch now sends the table read (`0x139900`, `addu` and `jr ra`)
+through a 15-word routine at `CAVE + 0xfbc0`: an index below 382
+reads the retail table, and records 382 to 387 read their own words
+after the routine, each its base's kind (0 for 301 and 130, 6 for
+309, 2 for 376), read from the disc's table when the disc is built.
+On the Japanese release the same two words are at `0x137c80`.
+Checked by building (2026-12-22): a `cut-scenes` disc of each release
+reads back the jump, the routine and the kinds 0, 0, 0, 6, 2, 2. Save
+states made on an older disc keep its code, so a career stuck in the
+scene has to load a save from before that turn on the fixed disc.
+
 That completes the set: the seven scenes not played repeat live
 moments. The Transfer List alert (`35640`) is left out: the game
 already tells you of that moment in MAIL 365, from the Personnel
