@@ -206,8 +206,9 @@ match AI behaves.
       LMASTER): over 20 or more matches, write down the minute of every
       goal from the match's goal list, and whether the score was level
       or one goal apart just before. Count the goals from the 85th
-      minute on and those in added time. Real football has roughly 7 to
-      9% of goals in added time; the game's code swings both sides'
+      minute on and those in added time. A figure often quoted for real
+      top leagues is 7 to 9% of goals in added time (not checked
+      here); the game's code swings both sides'
       tactics hard in a close game's last five minutes, so expect far
       more there, and fewer in level games
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))

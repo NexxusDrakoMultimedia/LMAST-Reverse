@@ -445,11 +445,10 @@ the opponents' back line.
 `0xaaff0`) from `0xa9e58`: 0.3 + *v* / 15 for a value *v* of 0–6,
 so 0.3 to 0.7. *v* (`0xbc538`) is a tactics value of the current
 formation (word `+0x10` of the record `0x14af00` returns; which of the
-7 sliders that is isn't traced), plus a step for the match situation:
-+1 when behind late and −1 when ahead late (`0x2741a0`; the mode 0–4
-from the time and score, as for the
-[match policy](PBDATA_FORMAT.md#the-developers-staff-editors)), or +3 and −3 when
-`0x9ce78` is true. It is clamped to 0–6.
+7 sliders that is isn't traced), plus a step for the score and the
+clock: −1 when behind late and +1 when ahead late, −3 and +3 in the
+last five minutes ([Late in the match](#late-in-the-match)). It is
+clamped to 0–6.
 
 A move into or out of situation 3 or 4 is held back: when match data
 `+0x104d4` is set, `0xab100` only switches after the new value has
@@ -757,6 +756,147 @@ segment first (`0xef3b0`), which maps the step to a record: steps 1,
 attack counts, not a measurement: about 1.5 times the goals in both
 kinds of match.
 
+## Late in the match
+
+Teams in 3D and quick matches score in the last minutes far more often
+than in real football (Nexxus's report, 2026-12-22). Neither engine has
+a par score: nothing sets a target score for a side, counts goals still
+owed, or makes a goal likelier because the match is short of one. What
+the 3D engine does have is three changes that switch on the score and
+the clock, all from the 80th minute, and the strongest of them in the
+last five minutes and added time.
+
+**The score and the clock (confirmed, `GAMEPRG.REL`).** `0xaacc0`
+returns the period of the match: 0 before the 30th minute, then 1 from
+30, 2 from 45, 3 from 60, 4 from 70, 5 from 80 and 6 from 90 (the
+float limits 1,800 to 7,200 seconds against the clock at G+0x8908;
+added time and extra time are all 6). `0xaadd8` returns a side's goals
+minus the other side's, which the callers clamp to −3 to +3.
+
+**1. The computer changes formation** (`0xbf448`, called from
+`0xbab4c`). The table at `0x2491a8` (7 periods × 7 goal differences,
+u32) picks which of the side's three formations to use:
+
+| Period | −3 | −2 | −1 | 0 | +1 | +2 | +3 |
+|---|---|---|---|---|---|---|---|
+| 0–2 (to the 60th minute) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3 (60th) | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 4 (70th) | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| 5 (80th) | 1 | 1 | 1 | 0 | 2 | 2 | 0 |
+| 6 (90th and later) | 1 | 1 | 1 | 0 | 2 | 2 | 2 |
+
+So from the 80th minute a side one goal down moves to its formation 1
+and a side one or two up to its formation 2. Which formation slot is
+the attacking one is **inferred** (1 behind, 2 ahead); for which sides
+the routine runs (only the computer's, or yours too) isn't traced. On
+a change it calls `0xd8868` and sets the team's `+0x17c4`.
+
+**2. A mode from the score and the clock** (`0xbc2d0`). The table at
+`0x2740a8` (the same 7 × 7 layout, each value minus 1) gives a mode 0–4:
+
+| Period | −3 | −2 | −1 | 0 | +1 | +2 | +3 |
+|---|---|---|---|---|---|---|---|
+| 0–1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| 2 (45th) | 3 | 2 | 2 | 2 | 2 | 2 | 1 |
+| 3 (60th) | 4 | 3 | 2 | 2 | 2 | 1 | 1 |
+| 4 (70th) | 4 | 4 | 3 | 3 | 1 | 0 | 1 |
+| 5 (80th) | 4 | 4 | 4 | 3 | 0 | 0 | 1 |
+| 6 (90th and later) | 4 | 4 | 4 | 2 | 0 | 0 | 1 |
+
+Mode 4 is behind late and 0 ahead late (the reverse of the
+[match policy's](PBDATA_FORMAT.md#the-developers-staff-editors) tables
+at `0x249500`, where 0 is behind). Three getters add a step for the
+mode to a tactics value of the current formation and clamp the sum to
+0–6 (the MMI `pmaxw`/`pminw` pair; capstone shows them as `.word`):
+
+| Getter | Formation value (record from `0x14af00`) | Step by mode 0–4 | In the last five minutes |
+|---|---|---|---|
+| `0xbc3b8` | word `+0x14` (`0x14b580`) | `0x274170`: −2, −1, 0, +1, +2 | mode 0: −3; mode 4: +3 |
+| `0xbc490` | word `+0x0c` (`0x14b540`) | `0x274188`: −2, −1, 0, +1, +2 | mode 0: −3; mode 4: +3 |
+| `0xbc538` | word `+0x10` (`0x14b560`) | `0x2741a0`: +1, 0, 0, 0, −1 | mode 0: +3; mode 4: −3 |
+
+Which of the 7 tactics sliders the three words are isn't traced. The
+third feeds the line of play *f* ([The tendencies](#the-tendencies)),
+set at each kick-off. The first two feed `0xbc0a0`, a distance the
+team AI reads live from its phases (`0xbc060`, `0xf6630`): 5 m at
+value 0 to 30 m at value 6 from `0xbc3b8`, plus 0 to 10 m from
+`0xbc490` (0 up to value 3, then (value × 100 − 300) ÷ 3 tenths of a
+metre). It is 5 m for one side at a penalty kick. A distance that
+grows when behind looks like how far up the pitch the back line holds
+(**inferred**).
+
+**3. The last five minutes** (`0x9ce78`, **confirmed**). It is true
+while the match state word (G+0x891c) is 3 or 7, or while the clock is
+within 300 seconds (5 game minutes) of the end of period 2 or 6 of the
+period table at `0x26c238` (5,400 and 7,200 seconds: the 90th and the
+120th minute). The state word stays odd in added time
+([`RAM_MATCH.md`](RAM_MATCH.md)), so 3 and 7 are probably the added
+time of the second half and of extra time (**inferred**). While it is
+true, a side in mode 0 or 4 takes the ±3 of the table above instead of
+its usual step, so near the full range of a 0–6 slider: the side
+behind pushes its line up as far as it goes, and the side ahead drops
+to the deepest. A level match (mode 2 or 3) is not touched.
+
+On a retail disc the 90 game minutes take 4 real minutes, so the five
+minutes are about 13 real seconds plus the whole of added time.
+Stamina also drains with the clock (`0x7aa1c`,
+[Match length](#match-length)), so tired players meet these changes.
+The match policy adds its own step (+2 to four sliders when behind,
+−2 or −1 when ahead, from the 60th minute for the boldest policies)
+through `0xd96e8`;
+whether the getters above read sliders that already hold it isn't
+traced, so the two may stack.
+
+**Why that gives late goals (inferred).** A one-goal game in its last
+minutes has one side in all-out attack with a high line and the other
+packed deep: the leader invites pressure on its box, the chaser leaves
+space behind it for a counter. Real teams do the same, but here the
+swing is close to the slider's whole range and comes at once, for
+every club, in every close game. That fits "like there's a par score":
+it is not steering the score to a target, but the last minutes of a
+close game are the least defended of the match. How many more goals
+it makes has not been measured
+([`TESTING.md`](../TESTING.md#parameters)).
+
+**Simulated matches (confirmed, `SIMPRG.REL`).** The simulator reads
+the score only to decide extra time, the shootout and away goals
+(`0x173178`, `0x173208`, `0x1733f0`, through `needExtraTimeCurrentGame`
+and its neighbours). Its attack contest (`0x172e00`, `0x172eb0`,
+`0x172f90`) compares a random value up to the attacking side's
+strength (`+0x89c`) with one up to the defending side's (`+0x8a0`)
+plus a bonus by attack kind (`0x246468`: 110 in open play, 20 at a set
+piece, 80 for the third kind), with no input from the minute or the
+score. The minute only comes from the step table
+([Match length](#match-length)): a goal's minute is from-minute +
+`fcEuroRand_Get0toI`(to − from), which returns 0 to *n* − 1 (executable
+`0x111730`: (random × *n*) >> 16, and 0 when *n* < 2). So step 8
+(89–90) always gives the 89th minute, and no simulated goal is ever
+scored in the 90th minute or added time. Each of the 9 steps of normal
+time has the same chance of a goal, so about one simulated goal in
+nine comes in the 89th minute, against about one in 45 if goals were
+spread evenly through the match (a projection from the code, not a
+measurement). The opening steps are short too (0–5, 46–50), so the
+first minutes of each half are also over-full.
+
+**Possible fixes** (none built; a balance change, so it would belong
+in max's `balance` group):
+
+- Soften the last-five-minutes swing: change the six ±3 immediates at
+  `0xbc408`/`0xbc40c`, `0xbc4e0`/`0xbc4e4` and `0xbc588`/`0xbc58c` to
+  ±1 (or ±2), or make `0x9ce78` return 0. Close games would still be
+  chased, only less wildly. It is one or two words in `GAMEPRG.REL`.
+- Ease the mode table (`0x2740a8`) or the formation table (`0x2491a8`)
+  so a one-goal margin only reaches mode 0/4 and the changed formation
+  from the 85th minute or not at all.
+- In the simulator, give steps 7 and 8 the same range (80–90), so the
+  last attack's minute is spread over ten minutes; the attack count
+  stays the same. This touches the table `long-matches` already
+  reorders, so the two should be built together.
+
+The trade-off is drama: late equalisers and winners are part of what
+the game is like now, and a softer swing makes late comebacks rarer
+too. Nexxus decides whether to build one.
+
 ## Match ratings
 
 Each player's match rating is stored ×100 by `PlGiTask::SetEval`
@@ -804,6 +944,14 @@ picks the man of the match) and takes 0.6 off the base, 5.0–6.5
 
 ## Still unknown
 
+- Late in the match ([above](#late-in-the-match)): how many of the
+  3D and quick matches' goals come from the 85th minute on, and in
+  added time (not measured; [`TESTING.md`](../TESTING.md#parameters));
+  which tactics sliders the formation words `+0x0c`, `+0x10` and
+  `+0x14` are; whether `0xbf448` changes your own formation as well as
+  the computer's; whether the getters' sliders already hold the match
+  policy's step; what match states 3 and 7 are; and how long added
+  time is (the `*LOSSTIME*` tables, [`GAME_DIR.md`](GAME_DIR.md)).
 - Match ratings ([above](#match-ratings)): what drives the 3D live
   rating before its clamp (the callers of `0x778f0`), what the player
   record's `+0x1b0` (0–15), `+0x4c` and the float at `+0x54` hold, and
@@ -861,4 +1009,9 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x2940 8 --sles ISO/SLES_541.51      
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1665c0 12 --sles ISO/SLES_541.51    # the clock's speed
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x173ef0 10 --sles ISO/SLES_541.51     # the step getter
 python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x172440 100 --sles ISO/SLES_541.51    # the step loop
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x172d08 120 --sles ISO/SLES_541.51    # the attack roll and contests
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xaacc0 70 --sles ISO/SLES_541.51     # the period and the goal difference
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x9ce78 40 --sles ISO/SLES_541.51     # the last five minutes
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xbc2d0 220 --sles ISO/SLES_541.51    # the mode and its three getters
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xbf448 50 --sles ISO/SLES_541.51     # the formation change
 ```
