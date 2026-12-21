@@ -1008,6 +1008,10 @@ You can build the mod in three editions from named switches
       attacks in each long window of a simulated match, after tracing
       the match length byte and the simulator's step table
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-length))
+- [x] `sim-ratings` in max's `balance` (Nexxus's choice, 2026-12-22):
+      traced both rating formulas, then made a simulated match's ratings
+      follow the 3D rule from a base 0.6 lower
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-ratings))
 
 ## The end point
 

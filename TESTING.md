@@ -456,6 +456,13 @@ results go into
       clubs' scores) should show about half as many goals again as
       retail, extra time and penalties still working
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-length))
+- [ ] `--mod sim-ratings` (max, `balance`): on a max build, skip a
+      few matches and look at the other clubs' player ratings (and your
+      own after a simulated match): every rating should be a half point
+      from 4.0 to 9.0, a star in a plain draw about 6.5, and the man of
+      the match still the best rated. Season averages should look like
+      those of your 3D matches
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-ratings))
 - [ ] *Short.* `--mod league-balance` in another rebuilt league: a
       season of a 22-club league, or VS, alternates home and away on the
       Schedule screen. An English career's season is seen (Nexxus's

@@ -116,7 +116,7 @@ tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
 world-standing, transfer-stars, full-growth, more-patterns,
-long-matches), even-balance (start-bottom,
+long-matches, sim-ratings), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -265,6 +265,12 @@ time (5-15, 15-30, 30-45, 50-65 and 65-80 minutes), 14 instead of 9,
 through a map of steps to records that the step getter
 (DLL/SIMPRG.REL 0x173ef0) reads from the code segment. Extra time is
 as it was.
+
+sim-ratings (balance, whole disc image only) makes a simulated match
+rate its players as a 3D match does (Nexxus's choice, 2026-12-22): each
+rating goes through GetEvalPointRev, so it lies in 4.0-9.0 in half
+points (DLL/SIMPRG.REL 0x1728f8), and the base by the player's grade
+(the table at 0x2464b0) is 0.6 lower, 5.0-6.5.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3910,6 +3916,49 @@ def plan_long_matches(f, img, adopted=()):
                     "the step getter: the step's record from the map"),
         simprg_word(SIM_STEP_GET_RESTORE, SIM_STEP_GET_RESTORE_OLD, move(RA, T9),
                     "the step getter's $ra back (the map gave $v1)")])
+
+
+# sim-ratings (balance; Nexxus's choice, 2026-12-22; DOC/MATCH_PARAMETERS.md#match-ratings):
+# a simulated match's ratings follow the 3D rule and start lower. The simulator stores
+# each rating as truncate(float +0x50 x 10) x 10 (SIMPRG.REL 0x1728f8-0x172914), with no
+# clamp, where a 3D match's ends as GetEvalPointRev (0x213bf8) of a value clamped to
+# 4.0-9.0: the half point, 4.0 below 4.25 and 9.0 from 8.75, so the call clamps too. The
+# eight words now call it, keep its result x 10 in $f0 for the man of the match test
+# that follows (0x172918, its own scale), store x 100 in $a3, and put back $a0 (SetEval's
+# PlGiTask, $s7), which the call clobbers. The base (0x174258: the table at 0x2464b0 by
+# the player's grade, / 10) runs 5.6-7.1; each step loses 0.6, so 5.0-6.5.
+SIM_RATING_STORE = 0x1728F8
+SIM_RATING_OLD = (0xC4600050, 0x46150002, 0x46000064, 0x44020800, 0x005E3818,
+                  0x44870000, 0x00000000, 0x46800020)
+GET_EVAL_REV = 0x213BF8                 # PlGiTask::GetEvalPointRev, in the executable
+SIM_RATING_BASE = 0x2464B0
+SIM_RATING_BASE_OLD = bytes((56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 62, 63, 63,
+                             64, 64, 65, 65, 66, 66, 67, 67, 68, 68, 69, 69, 70, 70, 71))
+SIM_RATING_BASE_DROP = 6                # tenths of a point
+
+
+def sim_rating_words(build=None):
+    """The eight words at SIM_RATING_STORE; `build` a Japanese disc's CaveBuild."""
+    lwc1_f12 = 0xC46C0050                       # lwc1 $f12, 0x50($v1): the rating
+    return (lwc1_f12, jal(_at(build, GET_EVAL_REV)), NOP,
+            0x46150002,                         # mul.s $f0, $f0, $f21 (10.0)
+            0x46000064, 0x44020800,             # cvt.w.s $f1, $f0; mfc1 $v0, $f1
+            0x005E3818,                         # mult $a3, $v0, $fp (10): x 100
+            move(A0, 23))                       # move $a0, $s7
+
+
+def plan_sim_ratings(f, img, adopted=()):
+    """Jobs for --mod sim-ratings: the simulator's ratings through GetEvalPointRev, and a
+    base 0.6 lower."""
+    build = CaveBuild(f, img)
+    base_new = bytes(b - SIM_RATING_BASE_DROP for b in SIM_RATING_BASE_OLD)
+    return word_jobs(f, img, "sim-ratings", [
+        (NEGO_FILE, SIM_RATING_STORE, words(*SIM_RATING_OLD), words(*sim_rating_words(build)),
+         "%s 0x%x (a simulated rating: clamped to 4.0-9.0 and rounded to the half point)"
+         % (NEGO_FILE, SIM_RATING_STORE)),
+        (NEGO_FILE, SIM_RATING_BASE, SIM_RATING_BASE_OLD, base_new,
+         "%s 0x%x (the simulated rating's base, 5.6-7.1 -> 5.0-6.5)"
+         % (NEGO_FILE, SIM_RATING_BASE))])
 
 
 # force-patterns (test-tools) makes attack patterns start often enough to see
@@ -10865,6 +10914,9 @@ SWITCHES = (
     ("long-matches", plan_long_matches, [GAME_FILE, NEGO_FILE, SLES_FILE],
      "Balance: 3D matches last 6 real minutes (3-minute halves), and a simulated match "
      "plays two attacks in each long stretch of normal time, 14 in all"),
+    ("sim-ratings", plan_sim_ratings, [NEGO_FILE],
+     "Balance: a simulated match rates its players as a 3D match does, from 4.0 to 9.0 "
+     "in half points, and from a base 0.6 lower"),
     ("force-patterns", plan_force_patterns, [GAME_FILE],
      "Match: attack patterns are tried ten times as often, anywhere on the pitch, with no roll "
      "(for testing)"),
@@ -11238,7 +11290,7 @@ GROUPS = (       # (name, title, switches)
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
       "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns",
-      "long-matches")),
+      "long-matches", "sim-ratings")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),

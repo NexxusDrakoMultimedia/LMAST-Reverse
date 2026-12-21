@@ -797,6 +797,10 @@ and a win lifts them higher. A goal adds 0.2 with nothing to cap it,
 so a forward who scores three in a win can pass 8, where a 3D match
 would stop at 9.0 and round. Under `long-matches` a simulated match
 scores more goals, so these ratings rise with them.
+`--mod sim-ratings` sends the simulator's rating through
+`GetEvalPointRev` as well (4.0–9.0 in half points; the result ×10 still
+picks the man of the match) and takes 0.6 off the base, 5.0–6.5
+([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
 
 ## Still unknown
 
