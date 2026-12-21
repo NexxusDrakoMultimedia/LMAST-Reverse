@@ -216,6 +216,28 @@ The match:
       start
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#who-reads-each-parameter),
       [`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#still-unknown))
+- [ ] **write** Longer matches (Ohayoghurt's idea): 3-minute halves in
+      max's balance group, as a switch `long-matches`. Found so far
+      (static only, not yet in a doc): match setup stores the match
+      length in real minutes, 4, at `GAMEPRG.REL 0x2948` into G+0x976c;
+      the clock runs at 90 ÷ that byte (`0x1665d4`); a table at
+      `0x2902c8` is keyed by lengths 4, 6, 8, 10, 15 and 20, so 6 is a
+      length the engine was built for. Steps:
+      1. Trace quick mode (`0x9c870`, the branch at `0x16655c`): does it
+         follow the byte or set its own speed?
+      2. Find the simulator's goal odds (matches skipped with
+         `0x34d42c == 1`; start from the callers of `PlGiTask::Goal`
+         `0x211830` and `SetGameScore` `0x214070` outside `GAMEPRG`),
+         so simulated matches can score about 1.5× too. Nexxus's choice
+         whether to scale them or leave 3D only.
+      3. Write the switch (6 at `0x2948`, plus steps 1 and 2 if chosen),
+         add the address to `gamever.py` and check `ISO_JP`.
+      4. Write the facts into
+         [`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md) (what the
+         `0x2902c8` values cap is open), the switch into
+         [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md) and the in-game check
+         into `TESTING.md` (half-time at about 3 real minutes, added
+         time, fatigue at full time, quick mode).
 
 ## Text
 
