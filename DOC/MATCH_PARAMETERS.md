@@ -757,8 +757,54 @@ segment first (`0xef3b0`), which maps the step to a record: steps 1,
 attack counts, not a measurement: about 1.5 times the goals in both
 kinds of match.
 
+## Match ratings
+
+Each player's match rating is stored ×100 by `PlGiTask::SetEval`
+(`0x2119e8`, the u16 at the side block's `+0x1a`,
+[`RAM_MATCH.md`](RAM_MATCH.md)). The two kinds of match compute it in
+quite different ways, which is why 3D and quick matches rarely give
+very high or very low ratings while simulated ones do (Nexxus's
+observation, 2026-12-22).
+
+**The 3D match** (**confirmed**). The live rating is a float in the
+array at R+0x2b8c. Its setter (`0x778f0`) clamps every value to
+4.0–9.0 (`max.s`/`min.s`). At full time (`0x3188`–`0x31b4`)
+`GetEvalPointRev` (executable `0x213bf8`) rounds it to the half point
+through the thresholds at `0x531400` (4.25, 4.75 … 8.75) and values at
+`0x531428` (4.0, 4.5 … 8.5; 9.0 above 8.75). So a 3D rating is one of
+11 values from 4.0 to 9.0. What moves the live value during the match
+is not traced.
+
+**The simulated match** (**confirmed**, `SIMPRG.REL 0x172840`–`0x172938`
+and `0x173978`). Each player's rating is the sum of these, then
+truncated to one decimal (`×10`, `cvt.w.s`, `×10`), with no clamp and
+no rounding to the half point:
+
+| Part | Address | Value |
+|---|---|---|
+| Base | `0x174258` | table `0x2464b0`[table `0x2464a0`[the player record's `+0x1b0`, 0–15] + `plMisc_GrowAge2Bonus`] ÷ 10: 5.6 for the weakest, 7.1 for the best |
+| Result | `0x173ac8` | a win: +0.1 per goal of margin; a draw: 0; a loss: −1.0 + 0.1 per goal of margin |
+| Form | `0x173ac8` | (the float at `+0x54` − 12000) ÷ 53535 − 0.5, halved: −0.25 to +0.25 |
+| Playing time | `0x173ac8` | `+0x4c` 1: −1.0; 0: −0.2; else 0 |
+| Keeper | `0x173bc0` | +0.2 per goal; a clean sheet +0.1, else −0.15 per goal conceded; after a shootout +0.5 for the winners' keeper, −0.2 for the losers' |
+| Defender | `0x173c80` | +0.2 per goal; a clean sheet +0.05, else −0.1 per goal conceded |
+| Midfielder | `0x173d50` | +0.2 per goal |
+| Forward | `0x173d90` | +0.2 per goal, −0.1 without one |
+
+The base comes from the player alone, not from how the match went,
+so the best clubs' players start every simulated match at about 7
+and a win lifts them higher. A goal adds 0.2 with nothing to cap it,
+so a forward who scores three in a win can pass 8, where a 3D match
+would stop at 9.0 and round. Under `long-matches` a simulated match
+scores more goals, so these ratings rise with them.
+
 ## Still unknown
 
+- Match ratings ([above](#match-ratings)): what drives the 3D live
+  rating before its clamp (the callers of `0x778f0`), what the player
+  record's `+0x1b0` (0–15), `+0x4c` and the float at `+0x54` hold, and
+  whether a loss's +0.1 per goal of margin (a heavy defeat costing
+  less than a narrow one) is a slip for −0.1.
 - Match length ([above](#match-length)): what the `0x2902c8` value
   caps (added time is a guess), whether quick mode reads the byte, what
   sub-state `0x16ae18` tests, what `0x18eb04` and `0x196218` compute
