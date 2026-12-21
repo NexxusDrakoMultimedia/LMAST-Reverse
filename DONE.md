@@ -1003,6 +1003,11 @@ You can build the mod in three editions from named switches
       and slot test, not the try or the roll, keeps patterns rare, then
       doubled the tries and gave each pattern the row behind its zones
       on its own wing ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [x] `long-matches` in max's `balance` (Ohayoghurt's idea; Nexxus's
+      choices, 2026-12-22): 3-minute halves in 3D matches, and two
+      attacks in each long window of a simulated match, after tracing
+      the match length byte and the simulator's step table
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-length))
 
 ## The end point
 

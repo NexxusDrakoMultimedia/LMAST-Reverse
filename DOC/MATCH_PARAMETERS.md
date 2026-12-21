@@ -9,13 +9,13 @@ of its own: about 140 match parameters, read by the AI classes that
 decide how he plays. This doc covers how those parameters are built,
 which classes read each one, the kick kinds, the tendencies (how
 readily a player picks each kind of play, and the press and carry
-they set) and the computer's substitutions. What the ball carrier
+they set), the computer's substitutions and how long a match lasts. What the ball carrier
 does with them is in [`MATCH_AI.md`](MATCH_AI.md), and the play books
 are in [`BPB_FORMAT.md`](BPB_FORMAT.md).
 
 No tool writes the match parameters: `pbdata.py` edits the database
 fields they come from, and LMASTER switches (`press-tendency`,
-`computer-subs`) change the code that reads them
+`computer-subs`, `long-matches`) change the code that reads them
 ([`LMASTER_MOD.md`](LMASTER_MOD.md)). All addresses are `GAMEPRG.REL`
 image offsets (PAL) unless they name another file.
 
@@ -675,8 +675,95 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x143660 70 --sles ISO/SLES_541.51   
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x7aa00 45 --sles ISO/SLES_541.51    # stamina in play
 ```
 
+## Match length
+
+A 3D match lasts 4 real minutes on a retail disc, 2 a half, whatever
+the clock shows. A simulated match (one you skip, or any match your
+club doesn't play) has no clock: `SIMPRG.REL` plays it as a list of
+attacks, one for each step of a table of minutes.
+`--mod long-matches` changes both
+([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
+
+**The 3D match.** The setup at `0x2948` (`addiu v1, zero, 4`; both
+setup paths reach `0x2944`) stores the match length in real minutes
+at `0x2950`, into the match engine object's byte G+0x976c (G is the
+pointer at `GAMEPRG.REL` base + `0x2490fc`, [`RAM_MATCH.md`](RAM_MATCH.md)).
+**Confirmed**: the clock's controller (`0x1664c8`) loads the byte
+(`0x166520`) and sets its speed to 90 ÷ minutes at `0x1665d4`, and each
+frame adds speed ÷ (vsync multiplier × 59.94) to the clock, G+0x8908 on
+the 90-minute scale (`0x16677c`–`0x1667b4`). While `0x16ae18` returns 1
+(a match sub-state, through the jump table at `0x2901f0`) the speed is
+1.0 or 0 instead, probably while the ball is dead (**inferred**). The
+periods end at the table at `0x26c238` (u16 seconds: 2700, 2700, 5400,
+5400, 6300, 6300, 7200, 7200).
+
+Other readers of the byte (**confirmed** as readers; what they do with
+it is **inferred**):
+
+| Address | What it computes | Probably |
+|---|---|---|
+| `0x7aa1c` | 10 ÷ minutes, added to a player's `+0x158` | the stamina drain, so a longer match tires a player at the same rate per game minute |
+| `0x9e400` | minutes × 0.5 | the half's length |
+| `0x1695f8` | the value of the table at `0x2902c8` for this length | a cap or a time, keyed by length: 4 and 6 → 20.0, 8 and 10 → 30.0, 15 → 40.0, 20 → 50.0 |
+| `0x179c60`, `0x179e18` | 90 ÷ minutes | the clock's speed again |
+| `0x18eb04` | minutes × 0.2 × 5 | – |
+| `0x196218` | returns 10 ÷ minutes | – |
+
+The table at `0x2902c8` (u32 length, float value) shows the lengths
+the engine was built for: 4, 6, 8, 10, 15 and 20 minutes. Quick mode
+runs in the same engine (module 6; its clock read 146.25 in a quick
+match), so it should follow the byte too (**inferred**, not traced).
+
+**The simulated match.** **Confirmed** from `SIMPRG.REL 0x1723c0`
+(the matches skipped with `0x34d42c` = 1): the loop over the step at
+`0x40($sp)` (from `0x172448` to the `beqz` at `0x1725b4`) gets the
+step's record from `0x173ef0`, which returns record min(step, 13) of
+the 8-byte table at `0x2464d0` (u8 period, s8 flag, u16 from-minute,
+u16 to-minute). Each step tries a substitution for each side
+(`0x172b50`, which reads the record's `+6`), picks the attacking side
+(`0x172ca0`) and rolls 0–99 (`0x172d08`): below 81 an open-play contest
+of the sides' ratings (`0x172e00`), 81–90 a set piece (`0x172eb0`),
+91–99 another kind (`0x172f90`). A goal (`0x173070`, then `Goal`
+`0x211830` at `0x172588`) takes a random minute in the step's range.
+`0x172a78` then reads the record's flag: 1 ends normal time unless
+the match goes on to extra time, and −1 ends the match.
+
+| Step | Minutes | Period | Flag |
+|---|---|---|---|
+| 0 | 0–5 | 0 | – |
+| 1 | 5–15 | 0 | – |
+| 2 | 15–30 | 0 | – |
+| 3 | 30–45 | 0 | – |
+| 4 | 46–50 | 1 | – |
+| 5 | 50–65 | 1 | – |
+| 6 | 65–80 | 1 | – |
+| 7 | 80–88 | 1 | – |
+| 8 | 89–90 | 1 | 1 (end of normal time) |
+| 9 | 91–95 | 2 | – |
+| 10 | 95–105 | 2 | – |
+| 11 | 106–110 | 3 | – |
+| 12 | 110–118 | 3 | – |
+| 13 | 119–120 | 3 | −1 (the end) |
+
+So a simulated match gets 9 attacks in normal time, at most one goal
+each. After the loop, its injuries and cards take the minute of a
+random earlier step (`0x17271c`, `0x1727d0`). The 3D match makes about
+10 attack-pattern tries a match (4–19; [`BPB_FORMAT.md`](BPB_FORMAT.md)).
+
+With `long-matches` the getter calls a routine in the LMASTER code
+segment first (`0xef3b0`), which maps the step to a record: steps 1,
+2, 3, 5 and 6 each come twice, so normal time has 14 attacks (steps
+0–13) and extra time follows as steps 14–18. A projection from the
+attack counts, not a measurement: about 1.5 times the goals in both
+kinds of match.
+
 ## Still unknown
 
+- Match length ([above](#match-length)): what the `0x2902c8` value
+  caps (added time is a guess), whether quick mode reads the byte, what
+  sub-state `0x16ae18` tests, what `0x18eb04` and `0x196218` compute
+  for, and what the third outcome of the simulator's roll
+  (`0x172f90`) is.
 - Tendencies ([The tendencies](#the-tendencies)): what the two checks
   that make the team's situation 3 or 4 test (`0xf5728`, `0xf5c18`),
   which tactics slider sets where situation 1 starts, which side
@@ -720,4 +807,8 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x7aa00 45 --sles ISO/SLES_541.51    
 ```bash
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1435a8 120 --sles ISO/SLES_541.51   # the parameter builder
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x9bdb8 40 --sles ISO/SLES_541.51     # the parameter getter
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x2940 8 --sles ISO/SLES_541.51       # the match length, 4
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1665c0 12 --sles ISO/SLES_541.51    # the clock's speed
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x173ef0 10 --sles ISO/SLES_541.51     # the step getter
+python SRC/snr2.py dis ISO/DLL/SIMPRG.REL 0x172440 100 --sles ISO/SLES_541.51    # the step loop
 ```

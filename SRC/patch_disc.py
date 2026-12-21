@@ -115,7 +115,8 @@ harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
 tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
-world-standing, transfer-stars, full-growth, more-patterns), even-balance (start-bottom,
+world-standing, transfer-stars, full-growth, more-patterns,
+long-matches), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -255,6 +256,15 @@ of its zones, in the attacking half and the same column, so a flank
 pattern stays on its wing and no run is pushed past the goal line
 (bpb.widen_pattern_zones). The roll stays. With force-patterns the
 period is force-patterns' 6.
+
+long-matches (balance, whole disc image only) makes matches longer
+(Ohayoghurt's idea; Nexxus's choice, 2026-12-22): a 3D match lasts 6
+real minutes instead of 4 (DLL/GAMEPRG.REL 0x2948), and a simulated
+match plays two attacks in each of the five long stretches of normal
+time (5-15, 15-30, 30-45, 50-65 and 65-80 minutes), 14 instead of 9,
+through a map of steps to records that the step getter
+(DLL/SIMPRG.REL 0x173ef0) reads from the code segment. Extra time is
+as it was.
 
 dribble-touchline (a candidate, whole disc image only) keeps a dribble
 3 m inside the lines, so a throw-in's receiver no longer pushes the ball
@@ -3834,6 +3844,74 @@ def plan_more_patterns(f, img, adopted=()):
     return jobs + j, notes + n
 
 
+# long-matches (balance; Ohayoghurt's idea, Nexxus's choice of 3-minute halves and of
+# two attacks in each long window, 2026-12-22; DOC/MATCH_PARAMETERS.md#match-length).
+# A 3D match lasts the real minutes in the byte G+0x976c, which the setup at
+# GAMEPRG.REL 0x2948 sets to 4 (`addiu v1, zero, 4`, stored at 0x2950); the clock
+# (0x1665d4) runs at 90 / minutes, and the engine's own table at 0x2902c8 is keyed by 4,
+# 6, 8, 10, 15 and 20, so 6 is a length it was built for. A simulated match
+# (SIMPRG.REL 0x1723c0) plays one attack a step, each step's minutes and period read by
+# 0x173ef0, which returns record min(step, 13) of the table at 0x2464d0: steps 0-8 are
+# normal time (9 attacks), 9-13 extra time. The getter now calls LONG_STEP_CAVE first,
+# which turns the step into a record through a 19-step map, so the five long windows of
+# normal time (5-15, 15-30, 30-45, 50-65, 65-80) each come twice: 14 attacks, extra time
+# as it was. Its two lui words keep their relocations; the record's +1 flag still ends
+# normal time (new step 13) and the match (new step 18). Substitutions are tried each
+# step, so a simulated match has more tries at its limit of them.
+MATCH_MINUTES = 0x2948
+MATCH_MINUTES_OLD, MATCH_MINUTES_NEW = 0x24030004, 0x24030006   # addiu v1, zero, 4 -> 6
+SIM_STEP_GET = 0x173EF0
+SIM_STEP_GET_OLD = (0x2C82000E, 0x50400006)     # sltiu v0, a0, 14; beql v0, zero, 0x173f10
+SIM_STEP_GET_RESTORE = 0x173F00
+SIM_STEP_GET_RESTORE_OLD = 0x000418C0           # sll v1, a0, 3
+LONG_STEP_CAVE = 0xE0000 + 0xF3B0               # CAVE + 0xf3b0, past LEGEND_FOLD's table
+LONG_STEP_MAP = 0xE0000 + 0xF3D0                # CAVE + 0xf3d0, before Team Stats' TS_OPEN
+LONG_STEP_RECORDS = (0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 9, 10, 11, 12, 13)
+LONG_STEP_LAST = 13                             # the getter's record for any later step
+
+
+def long_step_map():
+    """The byte map at LONG_STEP_MAP: each step's record times 8, padded to words."""
+    out = bytes(8 * r for r in LONG_STEP_RECORDS)
+    return out + bytes(-len(out) % 4)
+
+
+def long_step_words():
+    """The routine at LONG_STEP_CAVE: $v1 = 8 * the record of step $a0. It keeps $a0,
+    $v0 (the getter's lui, in the jal's delay slot) and $t9 (the getter's $ra)."""
+    hi = (LONG_STEP_MAP + 0x8000) >> 16
+    lo = LONG_STEP_MAP - (hi << 16)
+    out = _asm(LONG_STEP_CAVE, [
+        sltiu(T0, A0, len(LONG_STEP_RECORDS)),
+        ("beqz", T0, "done"),
+        addiu(V1, ZERO, 8 * LONG_STEP_LAST),       #  a later step: the last record
+        lui(T0, hi), addu(T0, T0, A0), lbu(V1, lo, T0),
+        ("label", "done"),
+        jr(RA), NOP])
+    if 4 * len(out) > LONG_STEP_MAP - LONG_STEP_CAVE:
+        raise ValueError("long-matches' code outgrows its space")
+    return out
+
+
+assert LONG_STEP_MAP + len(long_step_map()) <= 0xE0000 + 0xF400   # Team Stats' TS_OPEN follows
+
+
+def plan_long_matches(f, img, adopted=()):
+    """Jobs for --mod long-matches: 6-minute 3D matches, and the simulator's map of
+    steps to records in the code segment, called from its step getter."""
+    regions = [(LONG_STEP_CAVE, words(*long_step_words()), "the simulator's step map code"),
+               (LONG_STEP_MAP, long_step_map(), "the simulator's step map")]
+    return word_jobs(f, img, "long-matches", list(code_segment_words(f, img)) +
+                     _region_jobs(f, img, regions) + [
+        (GAME_FILE, MATCH_MINUTES, words(MATCH_MINUTES_OLD), words(MATCH_MINUTES_NEW),
+         "%s 0x%x (a 3D match's real minutes: 4 -> 6)" % (GAME_FILE, MATCH_MINUTES)),
+        simprg_word(SIM_STEP_GET, SIM_STEP_GET_OLD[0], move(T9, RA), "the step getter keeps $ra"),
+        simprg_word(SIM_STEP_GET + 4, SIM_STEP_GET_OLD[1], jal(LONG_STEP_CAVE),
+                    "the step getter: the step's record from the map"),
+        simprg_word(SIM_STEP_GET_RESTORE, SIM_STEP_GET_RESTORE_OLD, move(RA, T9),
+                    "the step getter's $ra back (the map gave $v1)")])
+
+
 # force-patterns (test-tools) makes attack patterns start often enough to see
 # in one match. fb::Combination's try (0xc0ea0) tries kind 3 records, every
 # attack pattern, only on each 60th call while the club has the ball (the
@@ -6505,7 +6583,8 @@ CAVE_LOAD = 0xC500
 cave_load = CAVE_LOAD
 # The switches with code or data past CAVE_LOAD: a build with any of them loads the
 # whole segment (cmd_patch), or their code would sit in RAM the program header leaves zero.
-FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats", "cut-scenes")
+FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats", "cut-scenes",
+                  "long-matches")
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
@@ -10732,6 +10811,9 @@ SWITCHES = (
     ("more-patterns", plan_more_patterns, [GAME_FILE, COMBO_FILE],
      "Balance: clubs try their attack patterns twice as often, and each pattern can also "
      "start a little further from goal, on its own wing or in the centre"),
+    ("long-matches", plan_long_matches, [GAME_FILE, NEGO_FILE, SLES_FILE],
+     "Balance: 3D matches last 6 real minutes (3-minute halves), and a simulated match "
+     "plays two attacks in each long stretch of normal time, 14 in all"),
     ("force-patterns", plan_force_patterns, [GAME_FILE],
      "Match: attack patterns are tried ten times as often, anywhere on the pitch, with no roll "
      "(for testing)"),
@@ -11104,7 +11186,8 @@ GROUPS = (       # (name, title, switches)
     ("balance", "Balance",
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
-      "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns")),
+      "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns",
+      "long-matches")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),

@@ -448,6 +448,14 @@ results go into
       run the ball out of play. Over a season, scores and results
       should stay believable
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] `--mod long-matches` (max, `balance`): on a max build, play a
+      3D match and time it: half-time should come after about 3 real
+      minutes, with added time as usual and the players no more tired
+      at full time than on a retail disc. Then a quick match: does it
+      run at the same pace? Over a season, simulated results (the other
+      clubs' scores) should show about half as many goals again as
+      retail, extra time and penalties still working
+      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-length))
 - [ ] *Short.* `--mod league-balance` in another rebuilt league: a
       season of a 22-club league, or VS, alternates home and away on the
       Schedule screen. An English career's season is seen (Nexxus's
