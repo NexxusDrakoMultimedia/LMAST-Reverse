@@ -26,8 +26,8 @@ on a disc:
   needs a katakana name too.
 - The position fits the row's template. Positions match by group (GK;
   DF; MF, LWB to OM; FW), so an MF member takes a row whose template
-  plays in midfield: rows 78, 88, 90, 91, 92, 93, 94 or 99, and a GK
-  one of rows 79 to 82.
+  plays in midfield: rows 78, 83, 88 to 94 or 99, and a GK one of
+  rows 79 to 82.
 
 ## Members
 
@@ -35,6 +35,11 @@ on a disc:
 |---|---|---|---|---|---|
 | Cloughie | Luís A. Cardoso | `"cardoso"`, `"luís a. cardoso"`, `"cloughie"` | MF | 78 | yes, implicitly, by Discord DM (Nexxus's report, 2026-12-13) |
 | Nexxus Drako | Vyktory Drake | `"drake"`, `"vyktory drake"`, `"nexxus drako"` | GK | 79 | yes (Nexxus's own entry, 2026-12-13) |
+| Nexxus Drako | Jarlu Drako | `"jarlu drako"` | MF | 88 | yes (Nexxus's own entry, 2026-12-23) |
+| Nexxus Drako | Celeste Drako | `"celeste drako"` | MF | 90 | yes (Nexxus's own entry, 2026-12-23) |
+| Nexxus Drako | Vega Drako | `"vega drako"` | MF | 91 | yes (Nexxus's own entry, 2026-12-23) |
+| Nexxus Drako | Zyvir Drako | `"zyvir drako"` | MF | 94 | yes (Nexxus's own entry, 2026-12-23) |
+| Nexxus Drako | Zeta Drako | `"zeta drako"` | FW | 95 | yes (Nexxus's own entry, 2026-12-23) |
 
 An open call for members is posted on the LMAST Discord (Nexxus's
 report, 2026-12-13). A member's implicit yes, such as a reply by
@@ -47,6 +52,27 @@ stays on the disc.
 Each member takes the first free row whose template fits their
 position (Nexxus's choice, 2026-12-13): row 78 (Oliver Atton, an OM)
 and row 79 (Benjamin Price, a GK) on the retail disc.
+
+The five Drako legends are Nexxus's own, limited to names that could
+be a man's or either (Nexxus's choices, 2026-12-23 and 24). Their rows
+were drawn at random, mostly in midfield. Nexxus's own entries always
+leave the community at least three free rows in each group: GK, DF, MF
+and FW. Rows already taken, Vyktory Drake's and Cloughie's included,
+don't count towards the three (Nexxus's choice, 2026-12-24).
+
+Each of the five has one string, the first name and surname, and no
+surname or third spelling: the first match wins, so a shared `"drako"`
+would only ever give one of them. When the names go on a disc, that
+string fills all three of the row's messages.
+
+Free for the community, 15 rows:
+
+| Position | Free rows |
+|---|---|
+| GK | 80, 81, 82 |
+| DF | 84, 85, 86, 87 |
+| MF | 83, 89, 92, 93, 99 |
+| FW | 96, 97, 98 |
 
 Cloughie's full name, Luís Alberto Cardoso, is 20 characters, one over
 the limit, so the legend's full name is Luís A. Cardoso (Nexxus's
