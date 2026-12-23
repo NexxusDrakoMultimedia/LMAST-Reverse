@@ -185,8 +185,11 @@ Decided (Nexxus, 2026-10-09):
 - **A running PCSX2.** PCSX2 may keep a folder card's files open or write
   them back while the game runs. The Club page and
   [`INSTALL.md`](../INSTALL.md#editing-a-save) tell you to close the game
-  first. The editor is to warn when PCSX2 is running, and let you carry
-  on (Nexxus's choice, 2026-12-13); not built yet.
+  first. The editor warns before a save when a PCSX2 process is running,
+  and lets you carry on (Nexxus's choice, 2026-12-13; built 2026-12-24,
+  `saveedit.pcsx2_running`: `tasklist` on Windows, `ps` elsewhere; not
+  yet run on Linux). Still open is what PCSX2 does with a card's files
+  while the game runs.
 - **Japanese saves.** The window opens `BISLPM-66316-` saves since
   2026-11-21: the release comes from the folder's name (`saveedit.RELEASES`),
   the game code from `ISO_JP/` and the names from `DAT_JP/` (the Japanese

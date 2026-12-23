@@ -343,10 +343,6 @@ releases.
       code in the sister project: how VPF numbers a new edit player, the
       record bytes the import doesn't read, and `file.inf`'s check
       ([`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#still-unknown))
-- [ ] **edit** A warning in the save editor when PCSX2 is running,
-      which lets you carry on (Nexxus's choice, 2026-12-13); on
-      Windows and Linux
-      ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md#still-unknown))
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))

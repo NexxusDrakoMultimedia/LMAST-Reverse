@@ -71,7 +71,9 @@ writes the edit into the copy, logging `ps2mc.py copy` before those two.
 Either way the save on the card must still be the one opened.
 
 Close the game in PCSX2 before saving, so it doesn't write the card
-over the edit.
+over the edit. When a PCSX2 process is running, File > Save and Save to
+new slot say so first and ask whether to save anyway (No is the default);
+if the list of processes can't be read, they save without asking.
 
 Run it from the repo root: it reads names from DAT/ (PBDATA_EU.PAC and
 MES.PAC) and the save code from ISO/. A Japanese save (BISLPM-66316-...)
@@ -85,6 +87,7 @@ Usage:
 import datetime
 import os
 import shutil
+import subprocess
 import sys
 import threading
 
@@ -99,6 +102,29 @@ import save
 
 WINDOW = (1280, 720)
 RELEASES = {"BESLES-54151-": ("ISO", "DAT"), "BISLPM-66316-": ("ISO_JP", "DAT_JP")}   # save prefix: its folders
+
+
+def process_names():
+    """The names of the running programs, from `tasklist` on Windows and `ps` elsewhere; none
+    if the list can't be read, so a missing tool never stops a save."""
+    windows = os.name == "nt"
+    cmd = ["tasklist", "/FO", "CSV", "/NH"] if windows else ["ps", "-A", "-o", "comm="]
+    try:
+        # CREATE_NO_WINDOW: no console flashes up when the editor runs under pythonw.
+        text = subprocess.run(cmd, capture_output=True, timeout=10, check=True,
+                              creationflags=subprocess.CREATE_NO_WINDOW if windows else 0
+                              ).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if windows:
+        return [line.split('"')[1] for line in text.splitlines() if line.startswith('"')]
+    return [os.path.basename(line.strip()) for line in text.splitlines() if line.strip()]
+
+
+def pcsx2_running(names=None):
+    """True when a PCSX2 program is running (pcsx2-qt.exe, pcsx2-qt, an AppImage named
+    pcsx2-..., the old pcsx2.exe)."""
+    return any(n.lower().startswith("pcsx2") for n in (process_names() if names is None else names))
 
 
 def release_of(path, card_folder=None):
@@ -1115,11 +1141,26 @@ class App:
 
     # saving
 
+    def ok_to_write(self):
+        """True unless PCSX2 is running and the user chooses not to save (Nexxus's choice,
+        2026-12-13: warn, and let them carry on)."""
+        if not pcsx2_running():
+            return True
+        if messagebox.askyesno("PCSX2 is running", "PCSX2 is running. If this memory card is in use, "
+                               "the game can write its own save over your edit.\n\nClose the game "
+                               "first, or save anyway if it isn't using this card.\n\nSave anyway?",
+                               icon="warning", default="no"):
+            return True
+        self.status("Not saved: PCSX2 is running")
+        return False
+
     def write(self):
         """Back up the main file, write the edited save over it and log the
         save.py set command that gives the same bytes from the backup."""
         if self.save is None or not self.changes:
             return True
+        if not self.ok_to_write():
+            return False
         if self.card:
             return self.write_card()
         s = self.save
@@ -1164,7 +1205,7 @@ class App:
         and write the edited save into the copy, leaving the original as it
         is. Logs `save.py copy` and the `save.py set` that writes the same
         bytes from the original, then opens the copy."""
-        if self.save is None:
+        if self.save is None or not self.ok_to_write():
             return False
         if self.card:
             return self.write_card_new_slot()

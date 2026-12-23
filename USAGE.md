@@ -268,8 +268,10 @@ looks wrong.
 
 **Close the game in PCSX2 before you save an edit.** PCSX2 can write the
 memory card while the game runs, which would put the old save back
-over your edit. The editor also refuses to save if the save changed on
-the card after you opened it.
+over your edit. If PCSX2 is running when you save, the editor warns you
+and asks whether to save anyway; choose Yes only if the game isn't using
+that card. The editor also refuses to save if the save changed on the
+card after you opened it.
 
 ### Opening a save
 
