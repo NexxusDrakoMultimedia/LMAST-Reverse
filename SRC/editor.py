@@ -190,6 +190,10 @@ Tabs:
              DOC/SQB_FORMAT.md#the-detail-screen-comments), with each
              message number's text. --copies carries the pack into
              PRELOAD/STATIONFILE.PAC.
+    Randomizer  a randomized disc of LMASTER full (randomize.py build;
+             DOC/RANDOMIZER.md): a box per part, the seed and the run
+             string that names both, each following the other. It builds
+             from the original disc and leaves the mod folder out.
     Log      the commands the saves stood for, as written to editor.log.
              Undo last save puts back the files the last save replaced
              (and removes the ones it made); Export as commands writes
@@ -211,6 +215,7 @@ import io
 import json
 import os
 import re
+import secrets
 import shutil
 import struct
 import subprocess
@@ -229,6 +234,7 @@ import patch_disc
 import pbdata
 import plrcommon
 import plrsim
+import randomize
 import camp
 import clubevent
 import clubrank
@@ -6862,6 +6868,249 @@ def find_original(japanese=False):
     return ""
 
 
+def run_tool(cmd, show, started):
+    """Run the tool cmd[0] of SRC/ with the arguments cmd[1:], giving its output to
+    `show` as it comes and the process to `started`; returns its exit code."""
+    # UTF-8 on both ends of the pipe, whatever the console's code page.
+    proc = subprocess.Popen([sys.executable, "-u", os.path.join(SRC_DIR, cmd[0])] + cmd[1:],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    started(proc)
+    # A character or a "\r\n" can straddle two reads: decode incrementally
+    # and hold back a trailing "\r" until the next read.
+    decoder = codecs.getincrementaldecoder("utf-8")("replace")
+    held = ""
+    while True:
+        data = proc.stdout.read1(4096)
+        text = held + decoder.decode(data, final=not data)
+        held = ""
+        if data and text.endswith("\r"):
+            text, held = text[:-1], "\r"
+        text = text.replace("\r\n", "\n")
+        if text:
+            show(text)
+        elif not data:
+            return proc.wait()
+
+
+class RandomizerTab(Tab):
+    """One randomized disc from a run string (randomize.py): a box per part, the seed,
+    and the build. It edits no file of the mod folder and uses none: a run string stands
+    for the same disc everywhere only when it starts from the original one."""
+    title = "Randomizer"
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.proc, self.running, self.queue = None, False, []
+        self.lock = threading.Lock()
+        self.loading = False
+        form = ttk.Frame(self.frame)
+        form.pack(fill="x", padx=10, pady=10)
+        form.columnconfigure(1, weight=1)
+        ttk.Label(form, text="Builds LMASTER full with the ticked parts randomized. The same run "
+                             "string gives the same disc to everyone with this version. The disc "
+                             "is built from the original, without the edits in this mod folder, "
+                             "and its careers are saved on their own (-R).",
+                  wraplength=1100, justify="left").grid(row=0, column=0, columnspan=3, sticky="w",
+                                                        pady=(0, 8))
+        self.run_string, self.seed = tk.StringVar(), tk.StringVar()
+        self.original, self.output = tk.StringVar(), tk.StringVar()
+        ttk.Label(form, text="Run string").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=3)
+        self.run_entry = ttk.Entry(form, textvariable=self.run_string, font="TkFixedFont")
+        self.run_entry.grid(row=1, column=1, sticky="ew", pady=3)
+        ttk.Button(form, text="Copy", command=self.copy).grid(row=1, column=2, padx=(8, 0), pady=3)
+        ttk.Label(form, text="Seed (8 hex digits)").grid(row=2, column=0, sticky="w",
+                                                        padx=(0, 8), pady=3)
+        self.seed_entry = ttk.Entry(form, textvariable=self.seed, font="TkFixedFont", width=12)
+        self.seed_entry.grid(row=2, column=1, sticky="w", pady=3)
+        self.new_button = ttk.Button(form, text="New seed", command=self.new_seed)
+        self.new_button.grid(row=2, column=2, padx=(8, 0), pady=3)
+        boxes = ttk.Frame(form)
+        boxes.grid(row=3, column=0, columnspan=3, sticky="w", pady=6)
+        self.parts, self.boxes = {}, {}
+        for letter, (name, what) in randomize.PARTS.items():
+            self.parts[letter] = tk.IntVar(value=1)
+            self.boxes[letter] = ttk.Checkbutton(
+                boxes, text="%s: %s" % (name.capitalize(), what), variable=self.parts[letter],
+                command=self.controls_changed)
+            self.boxes[letter].pack(anchor="w")
+        self.note = ttk.Label(form, foreground="#555", wraplength=1100, justify="left")
+        self.note.grid(row=4, column=0, columnspan=3, sticky="w", pady=(0, 6))
+        for row, (text, var, save) in enumerate((("Original disc image", self.original, False),
+                                                 ("Randomized disc image", self.output, True)), 5):
+            ttk.Label(form, text=text).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=3)
+            ttk.Entry(form, textvariable=var).grid(row=row, column=1, sticky="ew", pady=3)
+            ttk.Button(form, text="Browse...", command=lambda v=var, s=save: self.browse(v, s)
+                       ).grid(row=row, column=2, padx=(8, 0), pady=3)
+        self.build_button = ttk.Button(form, text="Build", command=self.build)
+        self.build_button.grid(row=7, column=2, pady=6)
+        out = ttk.Frame(self.frame)
+        out.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        self.text = tk.Text(out, wrap="word", font="TkFixedFont", height=8, state="disabled")
+        sb = ttk.Scrollbar(out, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.text.pack(fill="both", expand=True)
+        # A run string that is typed or pasted sets the boxes and the seed, and they set it.
+        self.run_string.trace_add("write", lambda *a: self.string_changed())
+        self.seed.trace_add("write", lambda *a: self.controls_changed())
+        self.run = None
+        try:
+            self.version = randomize.lmaster_version()
+        except ValueError:
+            self.version = None
+        self.original.set(find_original())
+        self.new_seed()
+
+    def new_seed(self):
+        self.seed.set("%08X" % secrets.randbits(32))
+
+    def controls_changed(self):
+        """The run string from the boxes and the seed."""
+        if self.loading:
+            return
+        parts = "".join(p for p, var in self.parts.items() if var.get())
+        try:
+            if not re.fullmatch("[0-9A-Fa-f]{1,8}", self.seed.get()):
+                raise ValueError
+            run = randomize.Run(self.version or "0.0.0", parts, int(self.seed.get(), 16))
+        except ValueError:
+            run = None
+        self.loading = True
+        self.run_string.set(str(run) if run else "")
+        self.loading = False
+        self.show(run, "Tick at least one part." if not parts else
+                  "The seed is 1 to 8 hex digits (0-9, A-F).")
+
+    def string_changed(self):
+        """The boxes and the seed from the run string."""
+        if self.loading:
+            return
+        try:
+            run = randomize.Run.parse(self.run_string.get().strip())
+        except ValueError as e:
+            self.show(None, str(e))
+            return
+        self.loading = True
+        for p, var in self.parts.items():
+            var.set(int(p in run.parts))
+        self.seed.set("%08X" % run.seed)
+        self.loading = False
+        self.show(run)
+
+    def show(self, run, why=""):
+        """Name what `run` does and whether it can be built here, or say `why` there is none."""
+        old, self.run = self.run, run
+        if old and self.output.get() == self.file_name(old) or not self.output.get():
+            self.output.set(self.file_name(run) if run else "")
+        ready = False
+        if self.app.mod.japanese:
+            why = "The randomizer builds on the PAL release only."
+        elif self.version is None:
+            why = ("Building needs a clone of the LMASTER-Mod repository beside this one "
+                   "(its version, font and logos).")
+        elif run and run.version != self.version:
+            why = ("This run is for LMASTER %s, and the LMASTER-Mod clone here is %s: check out "
+                   "that version of both repositories to build it." % (run.version, self.version))
+        elif run:
+            ready = True
+            why = ""
+            if "E" in run.parts:
+                why = "The seed turns on these economy switches: %s." % (
+                    ", ".join(randomize.economy(run)) or "none")
+        self.note.configure(text=why)
+        self.build_button.configure(state="normal" if ready and not self.running else "disabled")
+
+    @staticmethod
+    def file_name(run):
+        return "%s.iso" % run
+
+    def copy(self):
+        self.app.root.clipboard_clear()
+        self.app.root.clipboard_append(self.run_string.get())
+        self.app.status("Copied %s" % self.run_string.get())
+
+    def browse(self, var, save):
+        from tkinter import filedialog
+        ask = filedialog.asksaveasfilename if save else filedialog.askopenfilename
+        path = ask(initialdir=os.path.dirname(os.path.abspath(var.get() or ".")),
+                   filetypes=[("Disc images", "*.iso")])
+        if path:
+            var.set(shown_path(path))
+
+    def command(self):
+        return ["randomize.py", "build", str(self.run), self.original.get(), self.output.get(),
+                "--dat", shown_path(self.app.mod.dat)]
+
+    def write(self, text):
+        self.text.configure(state="normal")
+        self.text.insert("end", text)
+        self.text.see("end")
+        self.text.configure(state="disabled")
+
+    def build(self):
+        original, output = self.original.get(), self.output.get()
+        if not os.path.isfile(original):
+            messagebox.showerror("Randomizer", "Choose the original disc image.")
+            return
+        if not output or os.path.exists(output):
+            messagebox.showerror("Randomizer", "%s exists. Choose a new file name." % output
+                                 if output else "Choose where to write the disc image.")
+            return
+        need = os.path.getsize(original) + (64 << 20)
+        free = shutil.disk_usage(os.path.dirname(os.path.abspath(output))).free
+        if free < need:
+            messagebox.showerror("Randomizer", "The disc needs about %d MB free; there are %d MB."
+                                 % (need >> 20, free >> 20))
+            return
+        cmd = self.command()
+        shown = " ".join(["python", "SRC/" + cmd[0]] + [quote(a) for a in cmd[1:]])
+        self.running = True
+        self.build_button.configure(state="disabled")
+        self.write("> %s\n" % shown)
+
+        def show(text):
+            with self.lock:
+                self.queue.append(text)
+
+        def started(proc):
+            self.proc = proc
+
+        def work():
+            try:
+                code = run_tool(cmd, show, started)
+            except OSError as e:
+                show("!! %s\n" % e)
+                code = 1
+            with self.lock:
+                self.queue.append((shown, output, code))
+
+        threading.Thread(target=work, daemon=True).start()
+        self.poll()
+
+    def poll(self):
+        with self.lock:
+            chunks, self.queue = self.queue, []
+        for c in chunks:
+            if isinstance(c, tuple):
+                self.finished(*c)
+            else:
+                self.write(c)
+        if self.running:
+            self.frame.after(100, self.poll)
+
+    def finished(self, shown, output, code):
+        self.running, self.proc = False, None
+        done = "Built %s" % output if code == 0 else "The randomized disc wasn't built"
+        self.write(done + ".\n")
+        log = ["# %s  Randomizer" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), shown,
+               "# built" if code == 0 else "# stopped with exit code %d" % code]
+        self.app.mod.log(log)
+        self.app.write_log(log)
+        self.app.status(done)
+        self.show(self.run, self.note.cget("text"))
+
+
 class BuildDialog:
     """Build a disc image from the mod folder with patch_disc.py, and an
     xdelta patch of it with vcdiff.py, running the same commands a user
@@ -7316,41 +7565,24 @@ class BuildDialog:
                             self.queue.append("!! %s\n" % e)
                         ok = False
                         break
-                try:
-                    # UTF-8 on both ends of the pipe, whatever the console's code page.
-                    self.proc = subprocess.Popen(
-                        [sys.executable, "-u", os.path.join(SRC_DIR, cmd[0])] + cmd[1:],
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-                except OSError as e:
-                    with self.lock:
-                        self.queue.append("!! %s\n" % e)
-                    ok = False
-                    if tee:
-                        tee.close()
-                    break
-                # A character or a "\r\n" can straddle two reads: decode incrementally
-                # and hold back a trailing "\r" until the next read.
-                decoder = codecs.getincrementaldecoder("utf-8")("replace")
-                held = ""
-                while True:
-                    data = self.proc.stdout.read1(4096)
-                    text = held + decoder.decode(data, final=not data)
-                    held = ""
-                    if data and text.endswith("\r"):
-                        text, held = text[:-1], "\r"
-                    text = text.replace("\r\n", "\n")
-                    if not text:
-                        if not data:
-                            break
-                        continue
+                def show(text):
                     if tee:
                         tee.write(text)
                     with self.lock:
                         self.queue.append(text)
-                if tee:
-                    tee.close()
-                code = self.proc.wait()
+
+                def started(proc):
+                    self.proc = proc
+                try:
+                    code = run_tool(cmd, show, started)
+                except OSError as e:
+                    with self.lock:
+                        self.queue.append("!! %s\n" % e)
+                    ok = False
+                    break
+                finally:
+                    if tee:
+                        tee.close()
                 if code != 0:
                     ok = False
                     with self.lock:
@@ -7465,6 +7697,8 @@ class App:
                      self.links, self.nations, self.stadiums, self.bases, self.regulations, self.clubrank, self.training, self.camps, self.tours,
                      self.facilities, self.clubevents, self.tactics, self.kits, self.crests,
                      self.playeredit, self.text, self.comments]
+        self.randomizer = RandomizerTab(self)
+        self.tabs.append(self.randomizer)
         self.log_tab = LogTab(self)
         for tab in self.tabs + [self.log_tab]:
             self.notebook.add(tab.frame, text=tab.title)
@@ -7497,6 +7731,12 @@ class App:
         return ok
 
     def quit(self):
+        if self.randomizer.running:
+            if not messagebox.askyesno("Randomizer", "A randomized disc is still being built. "
+                                       "Stop it and close?"):
+                return
+            if self.randomizer.proc:
+                self.randomizer.proc.terminate()
         if any(t.dirty() for t in self.tabs):
             answer = messagebox.askyesnocancel("Unsaved changes",
                                                "Save the changes before closing?")

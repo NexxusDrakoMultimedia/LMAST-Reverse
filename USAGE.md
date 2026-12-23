@@ -94,6 +94,7 @@ Each kind of data has a tab along the top:
 | Player editor | the tables the game's player editor makes a new player from: base abilities by position and nation, the personality, ability, tendency and growth ranges, and the overrides for the editor's choices. Pick a table at the top and a row on the left; each byte of the row has its own box. Abilities take 0–99, tendencies 0–4, the rest 0–255, and an edit that would put a minimum above its maximum, or make a cumulative row fall, is refused. Nothing here is checked in the game yet |
 | Text | any message in the game, in all its language slots |
 | Comments | the comment lines on the player, manager, coach and scout detail screens |
+| Randomizer | a randomized disc from a seed ([below](#building-a-randomized-disc)) |
 | Log | the commands your saves stood for (below) |
 
 Most tabs work the same way: search or pick from the list on the left,
@@ -262,6 +263,28 @@ files from it. Build the patch from the unmodified Redump image, or it
 only applies to your own file; the dialog warns you if the original
 looks wrong.
 
+### Building a randomized disc
+
+The Randomizer tab builds LMASTER full with parts of the game shuffled.
+Everyone who builds the same **run string** with the same LMASTER
+version gets the same disc, so it suits races and challenge runs.
+
+1. Tick the parts to randomize. The boxes say what each does;
+   [`RANDOMIZER.md`](DOC/RANDOMIZER.md#the-parts) has the details.
+2. Press **New seed**, or type a seed of up to 8 hex digits. To play
+   someone else's run, paste their run string instead: it sets the boxes
+   and the seed. **Copy** copies yours.
+3. Choose the original disc image and a new file name, and press
+   **Build**. It takes about 20 minutes, and the box at the bottom ends
+   with the disc's SHA-256, which two players can compare.
+
+The tab works on the PAL release only and needs the LMASTER-Mod and
+LMAST-Realism folders beside this one. It builds from the original disc
+and leaves out the edits in your mod folder. The title screen shows the
+run string, and careers are saved in `-R`. Start a new game for each
+run: every randomized disc shares those saves, and a career from another
+run holds that run's leagues and squads.
+
 ## The save editor
 
 ### Close the game first
@@ -284,7 +307,8 @@ Cards shows where). A card is either:
 
 Career saves are named `BESLES-54151-G000`, `-G001` and so on. A
 modded disc with its own saves uses `-F000` and up (LMASTER full) or
-`-M000` and up (LMASTER max, or any build with a difficulty switch).
+`-M000` and up (LMASTER max, or any build with a difficulty switch), and
+a randomized disc `-R000` and up.
 The editor opens these too: a career from LMASTER full or max has a
 bigger save (the third tier), and the title bar then says
 "LMASTER full/max save". If a save sits in the wrong kind of folder
