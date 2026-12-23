@@ -487,6 +487,37 @@ KNOCKOUT_MAX = 128          # slots are u8: the last winner slot, 2n - 3, must f
 LABELS = ("none", "final", "all")   # which games get a round number (Game.round)
 
 
+# The leagues of the six nations: a first and a second division each, and the
+# third tiers of patch_disc.py --mod third-tier (competitions 50-55).
+LEAGUE_COMPES = (0, 1, 6, 7, 11, 12, 16, 17, 22, 23, 27, 28) + tuple(range(50, 56))
+
+
+def shuffle_leagues(data, rng_of):
+    """(SCHEDULE_COMPETITION.PAC bytes, [UIDs]) with the entrant slots of
+    each national league UID renumbered in the pairings, in an order from
+    `rng_of(uid)` (an lmseed.Rng). Each slot plays another slot's games, so
+    the clubs meet in another order while every round, every return game and
+    every run at one venue stays as built. The entrants, counts and game
+    days don't change, so the pack keeps its size and its header."""
+    h, blobs = pac.binpac_blobs(data)
+    if len(blobs) not in LAYOUTS:
+        raise ValueError("%d entries, expected %s" % (len(blobs), " or ".join(map(str, LAYOUTS))))
+    done = []
+    for uid in LAYOUTS[len(blobs)]:             # a UID's entry is its own number
+        c = Competition(blobs[uid])
+        if c.compe not in LEAGUE_COMPES or c.type != 0 or not c.pairs:
+            continue
+        slots = list(range(c.entrants))
+        rng_of(uid).shuffle(slots)
+        c.pairs = [(slots[a], slots[b]) for a, b in c.pairs]
+        blobs[uid] = c.encode()
+        done.append(uid)
+    new = pac.build_binpac(data[:h.header_size], blobs)
+    if len(new) != len(data):
+        raise ValueError("the pack changed size")
+    return new, done
+
+
 def knockout_bracket(n):
     """The bracket for entrant slots 0..n-1 as a tree of nested pairs (a
     leaf is a slot), in slot order left to right. Each node splits its

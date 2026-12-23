@@ -1232,7 +1232,8 @@ changing the letter after the serial, one byte each:
 (`harder-economy`, `balance`) is on and `F` otherwise, so a career never
 loads on a disc whose economy differs from the one it was played on,
 while VS teams are the same on both and share `-V` (Nexxus's choice,
-2026-10-27). Discs built before then used `-M` and `-D`; `python
+2026-10-27). A disc of the [randomizer](RANDOMIZER.md) takes `R` whatever
+its switches. Discs built before then used `-M` and `-D`; `python
 SRC/save.py rename <folder> <parent> V` moves old VS data to `-V`, and
 `rename <folder> <parent> F` a career to full's letter.
 

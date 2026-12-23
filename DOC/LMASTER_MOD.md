@@ -117,6 +117,14 @@ Changing the seed or the generator changes the sponsors, the boards, the
 managers, the kits and the sponsors' ratings of every Classic, Full and Max disc, so it needs a new disc, not a patch of
 an old one.
 
+The [randomizer](RANDOMIZER.md) does this on purpose: `patch_disc.py
+--reroll` gives the sponsors', the kits' or the managers' streams a run's
+own seed. Two more streams exist only for it: `kit-swap`, which deals the
+clubs' starting kits out again, and `fixtures`, which changes the clubs'
+places in the fixture lists. The multipliers of `random-sponsors` and
+`sponsor-eras` have to spread the sponsors well, and a draw that doesn't
+is passed over; LMASTER's own seed passes at the first draw.
+
 **Which edition a switch goes in** (Nexxus's rule, 2026-11-01, made exact
 2026-11-21): lite is the bug fixes and the restorations of cut content,
 nothing else: no balance changes (those are max's) and no graphical changes
@@ -247,7 +255,7 @@ what a build changes from the retail game.
 |---|---|
 | `edition` | Lite, Full, Max or Custom (`patch_disc.edition_title`) |
 | `switches` | every switch the build turned on, in table order, with its group and description |
-| `options` | the flags a switch reads: `eras-offset`, `skip-nation`, `font` and `realism` (the file or folder name only, not its path), `version`, `test-build` |
+| `options` | the flags a switch reads: `eras-offset`, `skip-nation`, `font` and `realism` (the file or folder name only, not its path), `version`, `test-build`, and a randomized disc's `run` and `reroll` ([`RANDOMIZER.md`](RANDOMIZER.md)) |
 | `seed` | the LMASTER seed ([above](#the-lmaster-seed)) |
 | `tool` | the repository's commit (a `+` after it when `SRC/` had uncommitted changes) and the version given to the title banner |
 | `writes` | with `--log`: each file write `patch_disc.py` printed, with what changed it, the switch it belongs to (`switch`) and how many bytes differ (`--no-writes` leaves them out) |

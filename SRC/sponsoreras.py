@@ -47,6 +47,7 @@ Usage:
 default (ISO_JP for DAT_JP: the record table is found through gamever.py).
 """
 import collections
+import functools
 import os
 import re
 import sys
@@ -71,7 +72,23 @@ M32 = 0xFFFFFFFF
 def mults():
     """(A, B) of the step hash: odd numbers from the LMASTER seed."""
     rng = lmseed.stream("sponsor-eras")
-    return rng.next32() | 1, rng.next32() | 1
+    while True:
+        ab = rng.next32() | 1, rng.next32() | 1
+        if good_mults(ab):
+            return ab
+
+
+@functools.lru_cache(maxsize=None)
+def good_mults(ab):
+    """Whether the multipliers spread the steps: at each of the first 8 eras between a fifth
+    and a half of the sponsors go down, stay and go up. LMASTER's own pass; a draw that
+    doesn't is passed over (patch_disc.py --reroll)."""
+    count = LAST - FIRST + 1
+    for k in range(1, 9):
+        steps = [step(s, k, ab) for s in range(FIRST, LAST + 1)]
+        if not all(count / 5 <= steps.count(d) <= count / 2 for d in (-1, 0, 1)):
+            return False
+    return True
 
 
 def era_of(sponsor, season, offset=0):

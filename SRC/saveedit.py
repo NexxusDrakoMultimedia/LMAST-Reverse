@@ -51,7 +51,7 @@ cap, a pair's cap), so only the full sequence gives the same file.
 
 File > Save to new slot keeps the original instead: it copies the save
 folder to the card's lowest free slot (save.copy_save; slots 0-100, the
-same letter, -G, -F or -M), writes the edited save into the copy and opens
+same letter, -G, -F, -M or -R), writes the edited save into the copy and opens
 it. The log gets the two commands that do the same:
 
     python SRC/save.py copy <save folder> <slot>
@@ -141,7 +141,7 @@ def release_of(path, card_folder=None):
 
 def layout_warning(folder, s, retail):
     """Why the save `s` won't load from where it sits, or None. The game keeps
-    a modded disc's careers apart by the folder's letter (-F, -M; the retail
+    a modded disc's careers apart by the folder's letter (-F, -M, -R; the retail
     game's -G), and each disc loads only its own layout (the header's layout
     CRC): LMASTER full and max have the bigger save (save.Game.for_save).
     `retail` is the release's retail Game."""
@@ -154,8 +154,8 @@ def layout_warning(folder, s, retail):
     if letter == "G" and bigger:
         return ("%s is in the retail game's folder (-G) but holds a save of LMASTER full or max "
                 "(the bigger save): the retail game won't load it, nor will LMASTER lite. Move it "
-                "back to a -F or -M folder (python SRC/save.py rename)." % name)
-    if letter in "FM" and not bigger:
+                "back to a -F, -M or -R folder (python SRC/save.py rename)." % name)
+    if letter in "FMR" and not bigger:
         return ("%s is in a modded disc's folder (-%s) but holds the retail game's layout: it "
                 "loads on a disc built with mod-saves and no third tier, not on LMASTER full or "
                 "max." % (name, letter))
@@ -798,7 +798,7 @@ def card_work(card, folder):
 
 
 def card_saves(card):
-    """The career saves (-G, -F and -M folders) on a card file, in name order."""
+    """The career saves (-G, -F, -M and -R folders) on a card file, in name order."""
     names = []
     for name in card.folders():
         try:
@@ -972,7 +972,7 @@ class App:
             return
         if not names:
             messagebox.showerror("Save editor", "%s holds no career saves (BESLES-54151-G, "
-                                                "-F or -M folders, or BISLPM-66316-G)." % path)
+                                                "-F, -M or -R folders, or BISLPM-66316-G)." % path)
             return
         top = tk.Toplevel(self.root)
         top.title("Saves on %s" % os.path.basename(path))

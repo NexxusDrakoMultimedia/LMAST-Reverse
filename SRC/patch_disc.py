@@ -36,10 +36,17 @@ its name, or "header"), e.g. MESSAGE/MES.PAC#7 or PRELOAD/SIMFILE0.PAC#Regulatio
 Usage:
     python patch_disc.py locate <image> <path> ...                        # where each file's bytes are
     python patch_disc.py copies <DAT> <target> ...                        # other places holding the same bytes
-    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--font-jp <font.ttf>] [--logos <folder>] [--version <x.y.z>] [--test-build]
+    python patch_disc.py patch  <image> <out_image> <target>=<file> ... [--copies] [--dat DAT] [--rename disc:<path>=<NAME>] [--mod <switch>,...] [--skip-nation <nation>] [--eras-offset <0-9>] [--realism <pack folder>] [--font <font.ttf>] [--font-jp <font.ttf>] [--logos <folder>] [--version <x.y.z>] [--test-build] [--reroll <name>,...=<hex>] [--run <run string>]
     python patch_disc.py patch  <image> --in-place <target>=<file> ... [--copies] [--dat DAT] [--mod <switch>,...]
     python patch_disc.py verify <image> <path>=<file> ...                 # does the image hold these bytes?
     python patch_disc.py switches                                         # the editions, groups and switches
+
+--reroll and --run are the randomizer's (randomize.py, DOC/RANDOMIZER.md).
+--reroll gives a seed of 8 hex digits to some of what LMASTER draws from its
+own seed (lmseed.REROLLS): fixtures (needs league-balance; each league's clubs
+change places in its fixture list), sponsors and kits (club-kits; kits also
+swaps the clubs' starting kits) and managers (club-eras). --run puts the run
+string on the title screen's banner and saves careers to -R.
 
 `patch` re-reads every patched range afterwards. Keep an unmodified copy
 of the disc: --in-place cannot be undone except by patching the original
@@ -677,6 +684,7 @@ of the archive on the disc and rewrites the ones that change; that needs
 the whole disc image. See DOC/REBUILD.md#archives.
 """
 import bisect
+import functools
 import os
 import re
 import shutil
@@ -2081,9 +2089,10 @@ def plan_sponsor_rounding(f, img):
 # full) and M on one with any of their switches (LMASTER max), since a
 # career from one economy isn't one to load in the other; VS data takes V
 # on both, as a VS team is the same either way (Nexxus's choice,
-# 2026-10-27; earlier builds used M and D).
+# 2026-10-27; earlier builds used M and D). A randomized disc (--run) takes R,
+# whatever its switches: its careers hold the squads and leagues of its own seed.
 SLES_FILE = DISC + "SLES_541.51"
-SAVE_LETTERS = {"full": "F", "max": "M"}
+SAVE_LETTERS = {"full": "F", "max": "M", "random": "R"}
 VS_LETTER = "V"
 save_letter = "F"                                   # set by cmd_patch from the switches
 
@@ -2336,7 +2345,17 @@ def target_league_balance(file, data):
     import schedule
     if norm(file) != norm(COMPE_FILE):
         return data
-    return schedule.balance_pack(data)[0]
+    return reroll_fixtures(schedule.balance_pack(data)[0])
+
+
+def reroll_fixtures(data):
+    """The balanced leagues with their clubs' places in the fixture list
+    shuffled, when --reroll names the fixtures."""
+    import lmseed
+    import schedule
+    if not lmseed.rerolled("fixtures"):
+        return data
+    return schedule.shuffle_leagues(data, lambda uid: lmseed.stream("fixtures", uid))[0]
 
 
 def plan_league_balance(f, img, adopted=()):
@@ -2349,7 +2368,8 @@ def plan_league_balance(f, img, adopted=()):
                     % COMPE_FILE]
     path, data = read_file(f, img, COMPE_FILE)
     new, done = schedule.balance_pack(data)
-    if not done:
+    new = reroll_fixtures(new)
+    if new == data:
         return [], ["note: %s already has its leagues balanced" % COMPE_FILE]
     return diff_jobs(path, 0, data, new, "league-balance: no more than two games running "
                      "at one venue (UIDs %s)" % " ".join(map(str, done))), []
@@ -4991,7 +5011,38 @@ def sponsor_mults():
     (lmseed.py, 0x31031996; they were 0x9E3779B1, 0x85EBCA6B and 0xC2B2AE35 before)."""
     import lmseed
     rng = lmseed.stream("random-sponsors")
-    return tuple(rng.next32() | 1 for _ in range(3))
+    while True:
+        mults = tuple(rng.next32() | 1 for _ in range(3))
+        if good_sponsor_mults(*mults):
+            return mults
+
+
+@functools.lru_cache(maxsize=None)
+def good_sponsor_mults(a, b, c):
+    """Whether these multipliers of the sponsor hash spread well: over 20 seasons every
+    sponsor and supplier comes up, no club keeps both, and in a tier's slice (12 or 13
+    sponsors, sponsortiers.py) a club keeps its sponsor about as rarely as chance (1 in
+    12) and has at least 4. LMASTER's own pass; about 1 random seed in 10 doesn't
+    (400 tried), most of them leaving clubs with one or two sponsors for good, so such a
+    draw is passed over (--reroll)."""
+    sponsors, suppliers, kept, clubs = set(), set(), 0, range(3, 460)
+    for team in clubs:
+        rows = []
+        for season in range(20):
+            x = (team * a + season * b) & 0xFFFFFFFF
+            rows.append((x >> 11, ((x * c & 0xFFFFFFFF) >> 16) % SUPPLIER_KINDS))
+        pairs = [(s % SPONSOR_KINDS, k) for s, k in rows]
+        sponsors.update(s for s, _ in pairs)
+        suppliers.update(k for _, k in pairs)
+        if any(p == q for p, q in zip(pairs, pairs[1:])):
+            return False
+        for size in (12, 13):
+            places = [s % size for s, _ in rows]
+            if len(set(places)) < 4:
+                return False
+            kept += sum(p == q for p, q in zip(places, places[1:]))
+    return (len(sponsors) == SPONSOR_KINDS and len(suppliers) == SUPPLIER_KINDS
+            and kept <= 2 * 19 * len(clubs) // 8)
 
 
 def sponsor_hash(team, season):
@@ -10538,6 +10589,7 @@ TITLE_PACKS_JP = ["CSE/SC_TITLEBG.CSP"]
 banner_version = None                    # set by main from --version
 banner_edition = "Custom"                # set by main from the switches chosen
 banner_test = False                      # set by main from --test-build: "TEST BUILD", no version
+run_string = None                        # set by main from --run: the randomizer's string, for the banner
 LMASTER_VERSION_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                     "..", "LMASTER-Mod", "VERSION")
 
@@ -10545,7 +10597,7 @@ LMASTER_VERSION_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.absp
 def banner_version_text():
     """The version for the banner: --version, else a LMASTER-Mod clone's VERSION; none
     for --test-build."""
-    if banner_test:
+    if banner_test or run_string:        # a run string names the version itself
         return ""
     if banner_version:
         return banner_version
@@ -10582,6 +10634,8 @@ def file_title_banner(f, img, dat):
 def plan_title_banner(f, img, adopted=()):
     """--mod title-banner writes no bytes of its own: its packs are whole files
     (file_title_banner)."""
+    if run_string:
+        return [], ["note: title-banner: the banner names the run %s on the title screen" % run_string]
     return [], ["note: title-banner: the banner names %s %s on the title screen"
                 % (banner_version_text() or "(no version)", banner_edition)]
 
@@ -11332,6 +11386,8 @@ SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus
                  "modern-badges", "team-stats", "cut-scenes")
 # Switches whose plan writes no bytes (their files are all whole files above).
 WHOLE_FILES_ONLY = ("realism",)
+REROLL_NEEDS = {"fixtures": "league-balance", "sponsors": "club-kits", "kits": "club-kits",
+                "managers": "club-eras"}         # --reroll's names: the switch that draws them
 SWITCH_IMPLIES = {"third-tier": ("mod-saves",), "fresh-clubs": ("rested-clubs",)}
 SWITCH_ALIASES = {name: "third-tier" for name in ("save-expand", "tier-clubs", "tier-lists",
                                                   "tier-uids", "one-season-end", "tier-menu")}
@@ -11441,7 +11497,10 @@ DIFFICULTY = set(sum((GROUP_SWITCHES[g] for g in DIFFICULTY_GROUPS), ()))
 
 def edition_letter(mods):
     """The career save letter --mod-saves writes for the switches `mods`:
-    max's with any difficulty switch, full's without."""
+    max's with any difficulty switch, full's without; the randomizer's
+    with --run."""
+    if run_string:
+        return SAVE_LETTERS["random"]
     return SAVE_LETTERS["max" if DIFFICULTY & set(mods) else "full"]
 
 
@@ -12016,6 +12075,20 @@ def main(argv):
     if "--test-build" in args:
         args.remove("--test-build")
         banner_test, banner_edition = True, "Test Build"      # the banner reads TEST BUILD
+    global run_string
+    run_string = _opt(args, "--run", None)
+    if run_string:
+        # on two lines, or the letters are too small: LMR1-0.11.0 and SLAFPKME-1234ABCD
+        head = run_string.split("-")
+        banner_edition = "-".join(head[:2]) + "\n" + "-".join(head[2:])
+    import lmseed
+    try:
+        rolls = lmseed.reroll(_opt(args, "--reroll", ""))
+    except ValueError as e:
+        raise SystemExit("--reroll: %s" % e)
+    for name in sorted(rolls):
+        if REROLL_NEEDS[name] not in mods:
+            raise SystemExit("--reroll %s goes with --mod %s" % (name, REROLL_NEEDS[name]))
     font_named = any(n == "modern-font" for v in values for n in v.lower().split(","))
     for switch in ("modern-font", "title-banner", "modern-badges", "intro"):
         named_here = any(n == switch for v in values for n in v.lower().split(","))

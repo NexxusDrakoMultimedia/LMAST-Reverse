@@ -107,9 +107,8 @@ class Plan:
 
 def mults():
     """(A, B): the first two odd multipliers of patch_disc.sponsor_mults()."""
-    import lmseed
-    rng = lmseed.stream("random-sponsors")
-    return tuple(rng.next32() | 1 for _ in range(3))[:2]
+    import patch_disc
+    return patch_disc.sponsor_mults()[:2]
 
 
 def default_paths(dat, rel=None):

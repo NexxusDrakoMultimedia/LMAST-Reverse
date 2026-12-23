@@ -78,7 +78,7 @@ Usage:
     python save.py convert   <save> <out> <ISO dir>       # re-encode for another layout (--mod third-tier)
     python save.py blocks                                 # block sizes and offsets in .bin
     python save.py fields    [rounds]                     # re-record and check the field list
-    python save.py rename    <save folder> <parent> [F|M|V|G|C]  # copy a save between -G/-C and a modded disc's -F/-M/-V
+    python save.py rename    <save folder> <parent> [F|M|R|V|G|C]  # copy a save between -G/-C and a modded disc's -F/-M/-R/-V
     python save.py copy      <save folder> [slot]          # copy a save to the card's next free slot (0-100)
 
 <save> is a BESLES-54151-Gnnn folder (a modded disc's saves are -Fnnn or
@@ -99,8 +99,8 @@ refuses a value the build's save can't hold. See
 DOC/SAVE_FORMAT.md#the-japanese-release.
 
 A modded disc patched with patch_disc.py --mod-saves keeps its career
-saves in BESLES-54151-Fnnn (LMASTER full) or -Mnnn (LMASTER max) and its
-VS data in BESLES-54151-Vnnn instead of -G and -C, so the original game
+saves in BESLES-54151-Fnnn (LMASTER full), -Mnnn (LMASTER max) or -Rnnn
+(a randomized disc, randomize.py) and its VS data in BESLES-54151-Vnnn instead of -G and -C, so the original game
 never loads them (discs built before 2026-10-27 used -M and -D). `rename`
 copies a save from one name to another, to carry a career into a mod
 that keeps the save layout (or back): a modded save goes back to -G or
@@ -2528,11 +2528,11 @@ def cmd_spec(game, path=None):
 # eCATEGORY: 0 game saves ("-G" + %03d), 1 VS data ("-C"), 2
 # "BESLES-54153FASYS" (Virtua Pro Football's save). patch_disc.py
 # --mod-saves moves a modded disc's career saves to "-F" (LMASTER full) or
-# "-M" (max) and its VS data to "-V" (patch_disc.mod_saves); discs built
+# "-M" (max; "-R" for a randomized disc) and its VS data to "-V" (patch_disc.mod_saves); discs built
 # before 2026-10-27 used "-M" and "-D". `rename` copies a save between them.
 # The Japanese release names them BISLPM-66316-G and -C.
-CAREER_LETTERS, VS_LETTERS = "GFM", "CVD"        # the first of each is the retail game's
-SAVE_NAME = r"(BESLES-54151-|BISLPM-66316-)([GFMCVD])(\d*)"
+CAREER_LETTERS, VS_LETTERS = "GFMR", "CVD"       # the first of each is the retail game's
+SAVE_NAME = r"(BESLES-54151-|BISLPM-66316-)([GFMRCVD])(\d*)"
 # MC::CFcEuroIF::setNo (0x12aea0) takes slots 0-100 (0x65 and up become 0).
 SLOT_MAX = 100
 
@@ -2543,7 +2543,7 @@ def save_name(folder):
     name = os.path.basename(os.path.normpath(folder))
     m = re.fullmatch(SAVE_NAME, name)
     if not m:
-        raise ValueError("expected a BESLES-54151- or BISLPM-66316-G/F/M/C/V/Dnnn folder, got %s"
+        raise ValueError("expected a BESLES-54151- or BISLPM-66316-G/F/M/R/C/V/Dnnn folder, got %s"
                          % name)
     return m.groups()
 
@@ -2624,7 +2624,7 @@ def cmd_copy(src, slot=None):
     try:
         prefix, letter, _ = save_name(src)
         if letter not in CAREER_LETTERS:
-            raise ValueError("only career saves (-G, -F, -M) have slots")
+            raise ValueError("only career saves (-G, -F, -M, -R) have slots")
         card = os.path.dirname(os.path.normpath(src))
         n = free_slot(card, letter, prefix) if slot is None else slot
         if not 0 <= n <= SLOT_MAX:

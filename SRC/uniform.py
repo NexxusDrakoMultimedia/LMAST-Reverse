@@ -923,7 +923,11 @@ def apply_kits(blob, kits=None, standard=False, player=None):
     teams 3-459 (flag 1 or 3) gets keeper number colours and a captain's band that
     show on the keeper's colours (keeper_standard). It reads UNIFORM_GK.TBB,
     COLOR_TBL.TBB and EDIT_UNIFORM_CLUT from the folder `player` (KEEPER_FILES;
-    DAT/PLAYER by default)."""
+    DAT/PLAYER by default).
+
+    When the randomizer rerolls the kits (lmseed.reroll), the clubs swap kits
+    last (swap_kits); then the edit isn't one to run twice on a file."""
+    import lmseed
     kits = read_kits() if kits is None else kits
     keepers = KeeperData(player) if standard else None
     off = struct.unpack_from("<I", blob, 0x10)[0]
@@ -968,7 +972,27 @@ def apply_kits(blob, kits=None, standard=False, player=None):
             for _, side, fp, gk in SIDES:
                 fields[gk:gk + KIT_LEN] = keeper_standard(keepers, fields[gk:gk + KIT_LEN])
             out[base + i * ROW_SIZE:base + (i + 1) * ROW_SIZE] = pack(row, fields)
+    if lmseed.rerolled("kit-swap"):
+        swap_kits(out, base, n, lmseed.stream("kit-swap"))
     return None if bytes(out) == bytes(blob) else bytes(out)
+
+
+def swap_kits(out, base, n, rng):
+    """Deal the kits of the computer clubs with a generated kit (teams 3-459, flag 1 or 3)
+    out again among them, in the table at `base` of bytearray `out` (`n` rows). A club gets
+    another's whole row, home, away and keeper kits with their numbers and flag, so each set
+    still goes together. A licensed club's kit is a texture of its own and stays."""
+    rows = {}
+    for i in range(min(n, KEEPER_LAST - FIRST_TEAM + 1)):
+        fields = unpack(bytes(out[base + i * ROW_SIZE:base + (i + 1) * ROW_SIZE]))
+        if fields[0] == i + FIRST_TEAM and fields[1] in KEEPER_FLAGS:
+            rows[i] = fields
+    order = sorted(rows)
+    rng.shuffle(order)
+    old = {i: bytes(out[base + i * ROW_SIZE:base + (i + 1) * ROW_SIZE]) for i in rows}
+    for i, source in zip(sorted(rows), order):
+        out[base + i * ROW_SIZE:base + (i + 1) * ROW_SIZE] = pack(
+            old[i], [i + FIRST_TEAM] + rows[source][1:])
 
 
 def keep_kit_edits(old, mine, kits=None, standard=False, player=None):

@@ -295,7 +295,11 @@ def build(dat, rel=None, last=TEAM_LAST):
         if rows[-1][0] == rows[0][0]:                                  # the cycle's seam
             s = rows[-1][6]
             shirts = [d for d in plan.lists[s][0] if d not in PLAIN and d != rows[0][0]]
-            rows[-1] = (shirts[rng.below(len(shirts))],) + rows[-1][1:]
+            h = shirts[rng.below(len(shirts))]
+            if h == rows[-2][0]:                         # nor the variant before (LMASTER's seed has none)
+                shirts = [d for d in shirts if d != h]
+                h = shirts[rng.below(len(shirts))]
+            rows[-1] = (h,) + rows[-1][1:]
         plan.club[team] = rows
     build_standards(plan)
     return plan

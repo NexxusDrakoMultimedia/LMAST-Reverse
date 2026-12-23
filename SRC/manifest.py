@@ -14,7 +14,8 @@ The manifest is written next to the output by Build disc (the editor adds
 
   edition   Lite, Classic, Full, Max or Custom (patch_disc.edition_title)
   switches  every switch the build turned on, with its group and description
-  options   the flags a switch reads (--eras-offset, --skip-nation, ...)
+  options   the flags a switch reads (--eras-offset, --skip-nation, ...), and a
+            randomized disc's --run and --reroll (randomize.py)
   seed      the LMASTER seed
   tool      the repository's commit (when git is there) and LMASTER version
   writes    the file writes the build logged (with --log): file, what
@@ -313,7 +314,7 @@ def rebuild_args(m):
     import patch_disc
     mods = patch_disc.mod_names({s["name"] for s in m["switches"]})
     out = ["--mod", ",".join(mods)] if mods else []
-    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version"):
+    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version", "reroll", "run"):
         if key in m["options"]:
             out += ["--" + key, str(m["options"][key])]
     if m["options"].get("test-build"):
@@ -328,7 +329,7 @@ def options_from(args):
     while "--mod" in args:
         values.append(_opt(args, "--mod"))
     options = {k: _opt(args, "--" + k) for k in ("eras-offset", "skip-nation", "font", "realism",
-                                                 "logos", "version")}
+                                                 "logos", "version", "reroll", "run")}
     if options["font"]:
         values.append("modern-font")
     if options["realism"]:
@@ -394,7 +395,8 @@ def check_problems(path, args):
         bad.append("missing switch %s" % name)
     for name in sorted(have - mods):
         bad.append("extra switch %s" % name)
-    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version", "test-build"):
+    for key in ("eras-offset", "skip-nation", "font", "realism", "logos", "version", "test-build",
+                "reroll", "run"):
         want = options.get(key)
         got = m["options"].get(key)
         if (want in (None, False)) != (got in (None, False)) or (want not in (None, False) and str(want) != str(got)):

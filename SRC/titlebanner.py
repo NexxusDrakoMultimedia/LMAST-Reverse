@@ -106,7 +106,8 @@ def box_mask(w, h, inset, cut):
 
 
 def draw(font_path, version, edition, size=SIZE):
-    """The banner as an RGBA picture of `size` pixels."""
+    """The banner as an RGBA picture of `size` pixels. An `edition` of two lines (a
+    randomized disc's run string, patch_disc.py --run) takes the version's place too."""
     from PIL import Image, ImageDraw
     s = SCALE
     w, h = size[0] * s, size[1] * s
@@ -132,6 +133,14 @@ def draw(font_path, version, edition, size=SIZE):
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).text((tx, ty), "LMASTER MOD", font=title, fill=255)
     img.paste(gradient(w, h, *GOLD), (0, 0), mask)
+    if "\n" in edition:
+        lines = edition.split("\n")
+        sub = fit(font_path, max(lines, key=len), 13, 600, room)
+        for i, line in enumerate(lines):
+            at = (w - d.textlength(line, font=sub)) / 2, (34 + 13 * i) * s
+            d.text((at[0] + s // 2, at[1] + s // 2), line, font=sub, fill=SHADOW + (255,))
+            d.text(at, line, font=sub, fill=LIGHT + (255,))
+        return img.resize(size, Image.BOX)
     line2 = ("v%s   %s" % (version, edition.upper())) if version else edition.upper()
     sw = d.textlength(line2, font=sub)
     d.text(((w - sw) / 2 + s // 2, 40 * s + s // 2), line2, font=sub, fill=SHADOW + (255,))

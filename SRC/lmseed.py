@@ -20,6 +20,11 @@ What uses it:
   sponsor-eras    sponsoreras.mults: the two odd multipliers of the step hash of the
                   sponsors' operation ratings
 
+`reroll` gives some of these another seed, for the randomizer (randomize.py,
+patch_disc.py --reroll): REROLLS names the sets it can change. Two of them,
+kit-swap and fixtures, are used only then: a build without a reroll leaves
+each club its own kit and the leagues their own fixture lists.
+
 Usage:
     python lmseed.py selftest      # known answers of the generator and the properties
                                    # random-sponsors relies on; !! on any difference
@@ -30,6 +35,15 @@ import zlib
 
 SEED = 0x31031996
 M32 = 0xFFFFFFFF
+
+# What --reroll can give another seed: name -> the streams that take it.
+REROLLS = {
+    "fixtures": ("fixtures",),
+    "sponsors": ("random-sponsors", "sponsor-boards", "sponsor-eras"),
+    "kits": ("kit-swap", "kit-eras", "kit-standards", "kit-standards-supplier", "keeper-kits"),
+    "managers": ("club-eras",),
+}
+_rerolled = {}                  # stream name -> its seed, set by reroll()
 
 
 def mix(a, b):
@@ -85,10 +99,36 @@ class Rng:
         return seq[self.below(len(seq))]
 
 
+def reroll(text, but=()):
+    """Give sets of streams another seed: 'kits,sponsors=1234ABCD' (names of REROLLS, 8 hex
+    digits). Each stream mixes its own name in, so one seed serves them all. Returns the
+    set of names; an empty text puts every stream back on SEED. The streams of `but` stay on
+    SEED (randomize.py info compares with and without the swap)."""
+    _rerolled.clear()
+    if not text:
+        return set()
+    names, _, seed = text.partition("=")
+    names = names.split(",")
+    bad = [n for n in names if n not in REROLLS]
+    if bad or len(seed) != 8 or seed.strip("0123456789abcdefABCDEF"):
+        raise ValueError("a reroll is <name>,...=<8 hex digits>, the names being %s; not %r"
+                         % (", ".join(REROLLS), text))
+    for n in names:
+        for s in REROLLS[n]:
+            if s not in but:
+                _rerolled[s] = int(seed, 16)
+    return set(names)
+
+
+def rerolled(name):
+    """Whether the stream `name` has a seed of its own (reroll)."""
+    return name in _rerolled
+
+
 def stream(*parts):
-    """The generator for one use: the seed mixed with each part, a string (by its
-    CRC-32) or an int."""
-    h = SEED
+    """The generator for one use: the seed (or the one reroll gave it) mixed with each part,
+    a string (by its CRC-32) or an int."""
+    h = _rerolled.get(parts[0], SEED)
     for p in parts:
         h = mix(h, zlib.crc32(p.encode()) if isinstance(p, str) else p & M32)
     return Rng(h)
@@ -120,6 +160,16 @@ def cmd_selftest():
     s = stream("s").sample(range(50), 10)
     if len(set(s)) != 10:
         bad.append("sample repeats")
+    # a reroll moves the streams it names and no other, and can be undone
+    names = [n for streams in REROLLS.values() for n in streams]
+    before = {n: stream(n).next32() for n in names}
+    reroll("kits=1234ABCD")
+    moved = {n for n in names if stream(n).next32() != before[n]}
+    if moved != set(REROLLS["kits"]):
+        bad.append("a reroll of the kits moves %s" % sorted(moved))
+    reroll("")
+    if any(stream(n).next32() != before[n] for n in names):
+        bad.append("a reroll isn't undone")
     # random-sponsors: every sponsor and supplier comes up and no club keeps both
     import patch_disc
     sponsors, suppliers, kept = set(), set(), 0
