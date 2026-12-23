@@ -14,8 +14,7 @@ check is done when someone has played it and the result is in the doc
 it links.
 
 The checks are grouped by the goals of [`TODO.md`](TODO.md), in its
-order, so you can see what each one proves. A goal's **test** line in
-`TODO.md` points to its section here.
+order, so you can see what each one proves.
 
 ## How to take part
 
@@ -26,10 +25,11 @@ order, so you can see what each one proves. A goal's **test** line in
    match the Redump image ([`INSTALL.md`](INSTALL.md) shows how to check
    it). Make the edit with the mod editor and use File > Build disc
    ([`USAGE.md`](USAGE.md)), or run the command the check gives. A
-   check that names an `LMAST-test-*.iso` refers to a disc Nexxus
-   built; [the test discs](#the-test-discs) gives the command for
-   each, and the Discord can help you build the same one. Game data is never shared, so each
-   tester builds their own disc. What each LMASTER switch does is in
+   check that names the Max, Classic or Japanese Max disc means that
+   edition of the released LMASTER Mod, and one that names an
+   `LMAST-test-*.iso` means a disc you build yourself: both are under
+   [the test discs](#the-test-discs), and the Discord can help. Game
+   data is never shared, so each tester makes their own disc. What each LMASTER switch does is in
    [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md).
 3. **Play it** and note what you see. A screenshot (F8 in PCSX2) or a
    save state helps, and for numbers a save state is best: the exact
@@ -60,35 +60,49 @@ it stays in its doc's "Still unknown" list.
 
 ## The test discs
 
-The open checks use four discs (Nexxus's choice, 2026-12-13: as few
-discs as possible), built from the Redump images. PCSX2 treats each as
-a new game, with its own settings and states; use a separate memory
-card for them.
+Most open checks use the released LMASTER Mod, 0.11.0 or later, so
+there is nothing special to build: apply the edition's patch to your
+own disc ([`INSTALL.md`](INSTALL.md)). PCSX2 treats each disc as a new
+game, with its own settings and states; use a separate memory card for
+them.
 
 | Disc | What it is | For |
 |---|---|---|
-| `LMAST-test-omnibus2.iso` | LMASTER max with the stream edition's `nexxus-streams` group | every PAL check that needs a switch |
-| `LMAST-test-classic.iso` | LMASTER classic | the saves that must load on the retail disc, and the lite switches that max's `fresh-clubs` would hide |
+| the Max disc | LMASTER Max 0.11.0 for the PAL release | every PAL check that needs a switch |
+| the Classic disc | LMASTER Classic 0.11.0 for the PAL release | the saves that must load on the retail disc, and the lite switches that max's `fresh-clubs` would hide |
+| the Japanese Max disc | LMASTER Max 0.11.0 for the Japanese release | every Japanese check that needs a switch |
 | `LMAST-test-launcher.iso` | the retail disc with `--mod launcher` only | the developer launcher's entries |
-| `LMAST-test-omnibus-jp3.iso` | LMASTER max on the Japanese release | every Japanese check that needs a switch |
+| `LMAST-test-patterns.iso` | LMASTER max with `force-patterns` | [the unused combinations](#parameters) |
 
-All but the launcher disc are built with `--test-build` (the title
-banner reads TEST BUILD) and `--eras-offset 2` (two thirds of the
-computer clubs are in era 1 from the first season), and none with
-`--skip-tutorial`, which skips the opening playoffs. On the omnibus
-disc the rival is The FRC and your stadium Nexxus Drako Multimedia
-Arena ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams)).
+Nexxus's own Max disc is the Max Nexxus build, Max with the
+`nexxus-streams` group: on it the rival is The FRC and your stadium
+Nexxus Drako Multimedia Arena
+([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-drako-streams)). The
+checks are the same on both.
+
+The last two discs hold test tools, which no edition includes, so
+build them when you want those checks:
+
+```bash
+python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-launcher.iso --mod launcher
+python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-patterns.iso --mod lmaster-max,force-patterns --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --test-build
+```
+
+On a released disc every computer club is in era 0 in the first
+season, and a third of them move on at the start of each season after
+it, so a check of the club or kit eras starts in the second season. To
+see era 1 from the first season, build the edition yourself with
+`--eras-offset 2 --test-build` (two thirds of the clubs start in era 1,
+and the title banner reads TEST BUILD). Don't use `--skip-tutorial`:
+it skips the opening playoffs.
+
+The older test discs named in results below and in the docs (such as
+`LMAST-test-omnibus2.iso`) are gone; 0.11.0 replaces them.
+
 A check that needs an edit from the mod editor, or a single switch on
 its own, still names its own build.
 
-```bash
-python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-omnibus2.iso --mod lmaster-max-nexxus --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
-python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-classic.iso --mod lmaster-classic --copies --dat DAT --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
-python SRC/patch_disc.py patch "<the PAL image>" LMAST-test-launcher.iso --mod launcher
-python SRC/patch_disc.py patch "<the Japanese image>" LMAST-test-omnibus-jp3.iso --mod lmaster-max --copies --dat DAT_JP --realism ../LMAST-Realism --font "../LMASTER-Mod/fonts/RobotoCondensed[wght].ttf" --logos ../LMASTER-Mod/logos --eras-offset 2 --test-build
-```
-
-The Japanese build finds Noto Sans JP for `modern-font` in the
+A Japanese build finds Noto Sans JP for `modern-font` in the
 system's fonts (or pass `--font-jp`).
 
 ## The starting season
@@ -159,7 +173,7 @@ the other records show in the game as the editor says they will.
       new player gets 90 there
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#edit_playertbb))
 - [ ] *Short.* The player editor's items (any disc that reaches the
-      editor, such as `LMAST-test-omnibus2.iso`): make one player
+      editor, such as the Max disc): make one player
       in the default outfit and one with the Artificial brain on the
       head (slot A), the rest left as they start. The code reads it that
       the brain player's understandings (the system, tactic and
@@ -193,7 +207,7 @@ the other records show in the game as the editor says they will.
 What these prove: what the match reads from its parameters, and how the
 match AI behaves.
 
-- [ ] The match policy, `--mod match-policy` (`LMAST-test-omnibus2.iso`,
+- [ ] The match policy, `--mod match-policy` (the Max disc,
       which also has `strong-tactics`): give a computer club's manager
       match policy 0 ("act boldly") and then 7 ("rarely change") in the
       editor, play a match against it while behind or ahead late, and
@@ -251,7 +265,7 @@ match AI behaves.
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)). At full time
       `watch` also prints each club's pattern tries, how many got to the
       roll and how many started; note those three numbers too. A match
-      on a disc without the switch (`LMAST-test-omnibus2.iso`) gives the
+      on a disc without the switch (the Max disc) gives the
       same numbers for the game as it plays. First match on it
       (Nexxus's report, 2026-12-20): alternative 141 played normally,
       the first seen; that version of the switch still started only a
@@ -380,6 +394,12 @@ editor's edits load in the game.
       the same question is under [the Japanese
       release](#the-japanese-release)
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#the-japanese-release))
+- [ ] *Short.* A career saved on LMASTER 0.10.0 loads on 0.11.0 of the
+      same edition: load it from the memory card (not a save state, which
+      brings back the old disc's code), play a few turns, save and load
+      again. None of 0.11.0's changes stores anything new in a save, but
+      nobody has tried it yet. Use a copy of the card
+      ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))
 - [ ] The manager's Special Mention texts for dissatisfaction kinds 0–3,
       a save edit per kind
       ([`SAVE_FORMAT.md`](DOC/SAVE_FORMAT.md#still-unknown))
@@ -395,12 +415,12 @@ edition plays through a season.
 
 ### LMASTER classic's saves
 
-Use `LMAST-test-classic.iso` ([the test discs](#the-test-discs)) and keep
+Use the Classic disc ([the test discs](#the-test-discs)) and keep
 the untouched retail disc to hand. Both use the same memory card. The
 results go into
 [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game).
 
-- [ ] **Camp Nou at 110,000** on the classic disc: Barcelona's ground
+- [ ] **Camp Nou at 110,000** on the Classic disc: Barcelona's ground
       is the `ho04a` bowl and shows 110,000, as the Special stadium
       holds without `special-stadium`
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#stadiums))
@@ -484,7 +504,7 @@ results go into
 
 - [ ] *Short.* `--mod match-aptitudes` (lite): full backs, centre
       backs, side and attacking midfielders learn their position from
-      matches. On `LMAST-test-omnibus2.iso`, save a state just before a
+      matches. On the Max disc, save a state just before a
       match with a left or right back, a centre back and an attacking
       midfielder in the line-up, play it out, and save another state
       after the result. Give both slots to Claude, who compares the
@@ -515,7 +535,7 @@ results go into
 
 - [ ] A converted career's lower cups. Ohayoghurt's converted Let's
       Play career (`OHAYOGHURT-max.ps2`, `-M000`, on
-      `LMAST-test-omnibus2.iso`) plays its first third-tier season:
+      the Max disc) plays its first third-tier season:
       leagues, tiers and save and load are fine (Nexxus's report,
       2026-12-20). Play on to the lower cups' first round (December
       week 1): each cup should take its tier's clubs and draw its
@@ -527,7 +547,7 @@ results go into
       2nd German League's rules screen and its season-start news
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-text))
 - [ ] *Long.* The game over in your first real season (`--mod
-      third-tier`, full and max; a new max disc). Since 2026-12-15 the
+      third-tier`, full and max; on the Max disc). Since 2026-12-15 the
       check starts from 2006: before, a club last in the second division
       in 2006-07 dropped into the third tier instead (Nexxus's report,
       LMASTER Mod 0.9.0 max). Finish 2006-07 last in a second division:
@@ -542,7 +562,7 @@ results go into
       opening playoffs (every switch works on the Japanese release since
       2026-12-11; a third-tier disc boots, starts a career and saves and
       loads, Nexxus's reports 2026-11-12). On
-      `LMAST-test-omnibus-jp3.iso`, start a career,
+      the Japanese Max disc, start a career,
       play through the playoffs into the first season and a few turns
       of it, save and load. Report anything that freezes, garbles or
       looks wrong, with a save state if you can
@@ -552,7 +572,7 @@ results go into
       career and reaches the tutorial's playoffs with the same teams as
       on the PAL release, the German 2nd division starts with 18 clubs without
       Siegen or Offenbach (a screenshot), and a save loads. Still to
-      check: on `LMAST-test-omnibus-jp3.iso`, start a new career (a max
+      check: on the Japanese Max disc, start a new career (a max
       build's saves go to `BISLPM-66316-M`), and see
       that a season's end moves one club each way as on the PAL release,
       and that the third tier itself stays hidden
@@ -572,21 +592,22 @@ results go into
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#the-editors-on-the-japanese-release))
 - [ ] A Japanese disc with `--mod club-kits,club-eras` (ported 2026-11-21,
       built and read back byte for byte, not seen in the game): on
-      `LMAST-test-omnibus-jp3.iso`, start a career, see
-      that a computer club's manager differs from the retail one (a new
+      the Japanese Max disc, start a career, see
+      that a computer club's manager differs from the retail one from
+      the second season on (a new
       name and tactics in its squad screen or the match, as on PAL), and in a match look at a
       computer club's kit: a sponsor and a supplier logo on the shirt (as on
-      PAL), a new kit from era 1 on (two thirds of the clubs are in era 1
-      from the start on this disc), and a club-creation preset's
+      PAL), a new kit from era 1 on (a third of the clubs reach it at
+      the start of the second season), and a club-creation preset's
       number showing on the front. Report what shows; a blank
       sponsor would mean the Japanese sponsor textures are numbered
       differently ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-kits),
       [`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
 - [ ] *Short.* A Japanese disc with `--mod title-banner` (ported
       2026-11-21; the pack read back from a built disc equals the generated
-      one, not seen in the game): on `LMAST-test-omnibus-jp3.iso`, start
-      the game and look at the title screen: "LMASTER MOD" over "TEST
-      BUILD" in a navy and gold box in the sky at the top left, readable, with the
+      one, not seen in the game): on the Japanese Max disc, start
+      the game and look at the title screen: "LMASTER MOD" over
+      "v0.11.0 MAX" in a navy and gold box in the sky at the top left, readable, with the
       logo, the menu and the stadium as before. Say whether the box moves or
       flashes with the opening zoom (the scene draws the photograph at other
       scales then) and whether its colours look right
@@ -594,38 +615,38 @@ results go into
 - [ ] The Realism pictures in the endings (2026-11-22; built, read back, not
       seen): `--mod realism` now also writes `ACROBATA/ACROBATAPACKFILE.PAC`
       (same size; ten `EV_TYPE_ENDING_UK1ST_*` scenes change, texture bytes
-      only). On `LMAST-test-omnibus2.iso`, play to
-      an ending (or load a save state at one), and check the ending scenes
+      only). On the Max disc, play to an ending (or load a save state at one), and check the ending scenes
       still draw and show the pack's pictures where they replaced the
       retail ones, with no garbled textures; if an ending misbehaves, say
       which one
       ([`ACROBATA_DIR.md`](DOC/ACROBATA_DIR.md#writing))
 - [ ] *Short.* The Bundesliga board at the press conference (2026-12-22;
       built in `texmap.py`, not seen): Realism's transparent pixels now
-      take the retail texture's colour. On a new max test disc with
-      Realism, load save state 1 (the pre-season press conference in
-      Germany) and check the Bundesliga logo sits on the white backdrop,
+      take the retail texture's colour. On the Max disc, load a memory card save
+      from before the pre-season press conference in Germany (a save
+      state brings back the old disc's pictures), play to it and check
+      the Bundesliga logo sits on the white backdrop,
       not a black square, and that the league and crest logos elsewhere
       (menus, the match) look as before
       ([`TEXMAP.md`](DOC/TEXMAP.md#putting-the-pack-on-the-disc-apply))
 - [ ] *Short.* A Japanese disc with `--mod realism` (ported 2026-11-21; 12
       files read back equal to `texmap.py apply`'s, not seen in the game):
-      on `LMAST-test-omnibus-jp3.iso`, start a career, and look at the club crests
+      on the Japanese Max disc, start a career, and look at the club crests
       (the club ranking, the squad screen), the match pictures and a
       stadium's facilities screen: they should be Realism's, with no
       half-transparent logos or garbling
       ([`TEXMAP.md`](DOC/TEXMAP.md#the-japanese-release))
 - [ ] *Short.* A Japanese disc with `--mod real-names` (on
-      `LMAST-test-omnibus-jp3.iso`): start
+      the Japanese Max disc): start
       a career, and look at the club names in the league table, the
       schedule and the player's own club field, a stadium name and the
       competitions' names: the katakana names should show and fit, with
       no garbling or cut-off text (you needn't read them: they are
       unchecked, Nexxus's choice, 2026-12-03)
       ([`JAPANESE_RELEASE.md`](DOC/JAPANESE_RELEASE.md#patching-a-japanese-disc))
-- [ ] *Short.* A Japanese disc with `--mod nexxus-sponsors` and
-      `--test-build` (ported 2026-12-11; built and read back, not seen in
-      the game): on `LMAST-test-omnibus-jp3.iso`, start a new career, and
+- [ ] *Short.* A Japanese disc with `--mod nexxus-sponsors`
+      (ported 2026-12-11; built and read back, not seen in
+      the game): on the Japanese Max disc, start a new career, and
       open the Sponsor screen over a few turns: Nexxus Drako Gaming, a
       small company, should be among a new club's offers now and then,
       with its logo and its name in Latin letters. Signed as main
@@ -634,8 +655,7 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] *Short.* Team Stats on the Japanese release (`--mod team-stats`,
       ported 2026-12-19; built and read back, not seen in the game): on
-      `LMAST-test-omnibus-jp3.iso` (the Japanese omnibus disc rebuilt
-      with it), start or load a career and open the Information menu.
+      the Japanese Max disc, start or load a career and open the Information menu.
       A fifth heading, チームスタッツ, after トロフィー, should open a
       page with six headings and a number under each: club status,
       status rank, club rank, popularity rank, world ranking points and
@@ -646,9 +666,8 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats))
 - [ ] *Long.* The restored scenes on the Japanese release
       (`--mod cut-scenes`, ported 2026-12-19; built and read back, not
-      seen in the game): on a Japanese max disc built on or after
-      2026-12-22 (`LMAST-test-omnibus-jp3.iso` predates the scene-kind
-      fix and hangs on these scenes), start a career. On the first turn of October of your first season the
+      seen in the game): on the Japanese Max disc (0.11.0 or later;
+      0.10.0 hangs on these scenes), start a career. On the first turn of October of your first season the
       secretary should show you round the Facilities Dept. (施設管理部),
       and on the first turn of May she should say June is the season's
       last month, each with her face and name. When two or three of
@@ -660,14 +679,14 @@ results go into
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] *Short.* A Japanese disc with `--mod modern-font` (ported
       2026-12-11; built and read back, not seen in the game): on
-      `LMAST-test-omnibus-jp3.iso`, look at the title menu, a few menus of a career and a match: the
+      the Japanese Max disc, look at the title menu, a few menus of a career and a match: the
       kana and kanji in the new, thinner face, the half-width letters
       and numbers in Roboto Condensed, nothing cut off at a cell's edge
       and no stray dots beside the letters. Note any sign that looks
       wrong (the euro and pound signs, the voiced half-width katakana)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
 - [ ] *Short.* Bold headlines in the new font (`--mod modern-font`,
-      on `LMAST-test-omnibus2.iso`). Boot the disc fresh (a save state
+      on the Max disc). Boot the disc fresh (a save state
       brings back the old code) and load a career save, open the
       newspaper, and look at the headlines: one solid bold line, no
       doubled "!" or "." ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-font))
@@ -802,25 +821,22 @@ or something else. Put the result into
 Each of these switches has been built and is waiting for someone to play it.
 
 **Reading a state.** Several checks below ask for a save state taken in a
-match against a computer club. `python SRC/p2state.py kits <state.p2s>
---offset 2` reads the state's memory (the file is a zip; 7-Zip is the
+match against a computer club. `python SRC/p2state.py kits <state.p2s>`
+reads the state's memory (the file is a zip; 7-Zip is the
 fallback for the newer compression), finds the match's two clubs, and
 prints each club's sponsor, supplier and both kits as the game holds
 them, a `!!` marking a club whose bytes differ from what the build's plan
-gives. `python SRC/p2state.py managers <state.p2s> --offset 2` does the
-same for the manager. The `--offset` is the `--eras-offset` the disc was
-built with (the test discs use 2); the build's switches and tables are
-read from the code in memory, so a disc built with another seed still
+gives. `python SRC/p2state.py managers <state.p2s>` does the same for the
+manager. The build's era offset, switches and tables are read from the
+code in memory, so a disc built with another offset or seed still
 checks. `python SRC/p2state.py info <state.p2s>` says whether a match is
 loaded. To take a state: play into a match against a computer club,
 save a state in PCSX2 and send the file (or say its slot), with the
-club's name. Your own club and the rival are skipped. The current test
-disc is `LMAST-test-omnibus2.iso` (offset 2, [the test discs](#the-test-discs)),
-never built with `--skip-tutorial`, which skips the opening playoffs
-([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
+club's name. Your own club and the rival are skipped. Use the Max disc
+([the test discs](#the-test-discs)).
 
 - [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
-      the balance group, max only; on `LMAST-test-omnibus2.iso`). In the first season, before any world ranking, the offers
+      the balance group, max only; on the Max disc). In the first season, before any world ranking, the offers
       should look like the retail game's. After the first year end,
       note your club's world position (World Ranking screen) and the
       sponsors offered: `python SRC/sponsoroffers.py bands` gives the
@@ -829,14 +845,14 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] The whole shuffle of the sponsor offers (`--mod sponsor-shuffle`,
       in the `sponsor-variety` group, LMASTER classic and up; on
-      `LMAST-test-classic.iso` or `LMAST-test-omnibus2.iso`). Over a few offers, main and sub alike,
+      the Classic or Max disc). Over a few offers, main and sub alike,
       the same sponsors should not keep coming back in the same order,
-      as they do on the retail disc. On a classic disc, a career saved
+      as they do on the retail disc. On the Classic disc, a career saved
       after taking one of the offered sponsors should load and play on
       the retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
 - [ ] Your status gated by your world rank (`--mod world-standing`,
-      in the balance group, max only; on `LMAST-test-omnibus2.iso`). In the
+      in the balance group, max only; on the Max disc). In the
       first season, before any world ranking, everything should be as
       in the retail game. Once your club has a world position (World
       Ranking screen), it counts as only as big as the lower of its
@@ -851,7 +867,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       should get the PR events' top-club bonus
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] The best players on the Transfer List (`--mod transfer-stars`,
-      in the balance group, max only; on `LMAST-test-omnibus2.iso`). For a club in the
+      in the balance group, max only; on the Max disc). For a club in the
       biggest band (club rank 26 or more, or world positions 1 to 83
       with `world-standing`), free agents of rank 12 to 14, the stars
       out of contract in the news, should show on the Transfer List and
@@ -865,12 +881,10 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's report, 2026-12-15)
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#transfer-stars))
 - [ ] The restored scenes (`--mod cut-scenes`, in the `cut-scenes`
-      group, full and max; on `LMAST-test-cutscenes2.iso`, a Max Nexxus
-      build of 2026-12-22 with the scene-kind and title fixes. On the
-      0.10.0 disc the October scene showed no text and hung; with the
-      kind fix it plays, but had no header: Nexxus's reports,
-      2026-12-22. With both fixes the October tour plays under its
-      header, in English: Nexxus's report, 2026-12-22, in `DONE.md`).
+      group, full and max; on the Max disc, 0.11.0 or later, since
+      0.10.0 hangs on these scenes). The October tour plays under its
+      header, in English (Nexxus's report, 2026-12-22, on a test build
+      with 0.11.0's fixes, in [`DONE.md`](DONE.md)).
       Still to see: that the tour plays only once, and in one other
       language. On the
       first turn of every May she should say that June is the season's
@@ -898,7 +912,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       disc, it should play on as usual
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#restored-scenes))
 - [ ] The Nexxus sponsors (`--mod nexxus-sponsors`, in the
-      `easter-eggs` group, full and max; on `LMAST-test-omnibus2.iso`). Seen (Nexxus's report, 2026-12-11
+      `easter-eggs` group, full and max; on the Max disc). Seen (Nexxus's report, 2026-12-11
       and screenshots, on `LMAST-test-090rc1.iso`, whose test-build
       starter signed both, since removed): Nexxus Drako Gaming's logo
       on your kit and both boards at your ground. Still to see, once
@@ -913,14 +927,14 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       save and load a career with either signed, past a year end
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
 - [ ] The credits roll (`--mod credits`, in the `title-screen` group,
-      every edition; on `LMAST-test-omnibus2.iso`). The lines are seen through the launcher's CSE
+      every edition; on the Max disc). The lines are seen through the launcher's CSE
       TEST (Nexxus's report, 2026-12-11). Left: after a real ending
       (the 1st Division or the Champions League), the roll should end
       as before. Say which language you played in
       ([`CREDITS.md`](DOC/CREDITS.md),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#credits))
 - [ ] The player editor (`--mod player-editor`; on
-      `LMAST-test-omnibus2.iso`). Seen (Nexxus's report, 2026-12-03): with VPF
+      the Max disc). Seen (Nexxus's report, 2026-12-03): with VPF
       Import Off the offer comes at the year start, Yes opens Player Edit,
       No builds a player through every screen, the legends apply, all ten
       call-name groups open, and the commentator says the call name
@@ -942,7 +956,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`EMBLEM_DIR.md`](DOC/EMBLEM_DIR.md#the-call-names),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-player-editor))
 - [ ] Legends for imported players (`--mod import-legends`, in the
-      `players` group; on `LMAST-test-omnibus2.iso`). You
+      `players` group; on the Max disc). You
       need a *Virtua Pro Football* save on the memory card with an edit
       player named as a legend (for example "beckenbauer"), of the
       legend's nation (0xff rows, the *Captain Tsubasa* ones, take any)
@@ -956,7 +970,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#legends-for-imported-players))
 - [ ] Legend names in any case (`--mod legend-accents`, in the
       `players` group, LMASTER classic and up; on
-      `LMAST-test-omnibus2.iso`). No retail legend's
+      the Max disc). No retail legend's
       name has an accent, so for now check that nothing broke: in
       Player Edit, build a player named "BECKENBAUER" (capitals,
       Germany, a defender) and one named "beckenbauer"; both should
@@ -972,35 +986,20 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#random-sponsors))
 - [ ] A whole LMASTER max disc, with every group together (the third tier,
       real names, graphics, Club eras, the economy and balance groups, the
-      Realism pack), built 2026-11-19 as `LMAST-test-max.iso` (which froze
-      on the Edit Emblem screen after the kits were edited in club creation:
-      Nexxus's report; that freeze came from `--skip-tutorial`, which leaves
-      the heap too fragmented for the emblem editor, and not from any
-      switch: a max disc built without it, `LMAST-test-bis-g.iso`, did not
-      freeze, see [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools). The
-      logo gate and the sponsors' code also leave your club, the rival and
-      the VS teams to the game, see
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#random-sponsors)) with
-      `--mod lmaster-max --copies --dat DAT --realism ../LMAST-Realism
-      --test-build --eras-offset 2` (no `skip-tutorial`: it skips the opening
-      playoffs, which test builds always keep; pick Germany yourself; the title
-      banner reads TEST BUILD; the offset puts two thirds of the clubs in
-      era 1 from 2006-07). Never run as one disc: the code segment grew to
-      0x1400 bytes and holds the third tier, the sponsors, the logo gate
-      and the managers' code together (no overlap; the segment now sits at
-      `0xe0000` and is `0xc000` bytes, since 2026-11-19). Check: it boots and the
-      banner reads TEST BUILD; a career starts in Germany; a season plays
-      to its end with no freeze, saving and loading once; the third tier
-      (England's at the foot of the second division) and the real names
-      show; kits carry a sponsor and a supplier logo, none blank, and the
-      grounds' advert boards vary; and a computer club's manager is the
-      plan's (`cluberas.py expect DAT <team> <season> 2`, read at
-      `0xf8500` (`0xe0500` since the move on 2026-11-19) after a match
-      loads). Edit Emblem after a kit edit can freeze
-      on any skip-tutorial disc (see above), so test it on a disc built
-      without `skip-tutorial`; and see that your
-      club's and the rival's sponsors are the game's own (the sponsor
-      screen, and the rival's kit in a match)
+      Realism pack), on the Max disc. The freeze on the Edit Emblem
+      screen after a kit edit (Nexxus's report, 2026-11-19, on
+      `LMAST-test-max.iso`) came from `--skip-tutorial`, not from any
+      switch, and a max disc built without it, `LMAST-test-bis-g.iso`,
+      did not freeze ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools)).
+      Check: a career starts in Germany; a season plays to its end with
+      no freeze, saving and loading once; the third tier (England's at
+      the foot of the second division) and the real names show; kits
+      carry a sponsor and a supplier logo, none blank, and the grounds'
+      advert boards vary; a computer club's manager is the plan's
+      (`python SRC/p2state.py managers <state.p2s>`); and your club's and
+      the rival's sponsors are the game's own (the sponsor screen, and
+      the rival's kit in a match)
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#random-sponsors))
 
 - [ ] Club eras (`--mod club-eras`; PCSX2 treats each disc as a new game).
       Seen working (Nexxus's save states, 2026-11-19, `LMAST-test-eras-s0.iso`,
@@ -1014,14 +1013,15 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       Nexxus's state in the opening playoffs, 2026-11-19): a group-0 club
       keeps its retail manager and nothing changes in the playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras)). Still to check, on
-      `LMAST-test-omnibus2.iso` (offset 2): (3) a whole season plays normally, with
+      the Max disc: (3) a whole season plays normally, with
       no freeze at a match or a screen; (4) a third of the clubs change
       manager at each season's start, each club every three seasons, as
-      `python SRC/cluberas.py expect DAT <team> <season> 2` gives it. A club's manager is shown nowhere, so it is a
+      `python SRC/cluberas.py expect DAT <team> <season>` gives it (season
+      0 is 2006-07). A club's manager is shown nowhere, so it is a
       state: read the team ids in a match with `python SRC/p2state.py
       managers <state.p2s>`
 - [ ] Computer clubs' kits by era (the kit eras part of `--mod club-kits`,
-      on `LMAST-test-omnibus2.iso`). **Started:** a state of
+      on the Max disc). **Started:** a state of
       Nexxus's in a match against Hansa Rostock (team 119, era 1) holds
       the plan's bytes exactly, see
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras). Done (Nexxus's
@@ -1029,23 +1029,24 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       era 1 match the plan. Still open are an era 0 club as the control, a
       third-tier club past era 1, and the later seasons. Start a career
       in any nation. The era is
-      (season + offset + team id mod 3) div 3, so with the offset 2 in
-      season 0 the clubs whose team id leaves 1 or 2 when divided by 3 are
-      in era 1 and those that leave 0 are in era 0. Check: (1) a club in
+      (season + team id mod 3) div 3, rounded down, so in season 0
+      every club is in era 0, in season 1 the clubs whose team id leaves
+      2 when divided by 3 are in era 1, in season 2 those that leave 1
+      or 2, and in season 3 every club. Check: (1) a club in
       era 1 shows a supplier's shirt and shorts design in a match, with its home
       colours (shirt colours 1 and 2) as before, and the supplier logo on
       the shirt is the supplier whose design it wears; (2) its away kit
       has new colours that do not clash with the home kit (the away kit
       is worn when the two clubs' home colours clash); (3) your club, the
       rival and the national teams are untouched; (4) a club in era 0
-      still has its retail kit; (5) after the season rolls on (season 1)
-      the other clubs' kits change too, and the first group's again after
+      still has its retail kit; (5) after the season rolls on, the
+      other clubs' kits change too, and the first group's again after
       the next era. Any match against a computer club will do: save a state
       in it, read the two team ids as above, and compare the kit bytes with
       `python SRC/kiteras.py show DAT <team>`. Put the result into
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras)
 - [ ] Main sponsors by tier (`--mod club-kits`, which holds the sponsor
-      tiers; on `LMAST-test-omnibus2.iso`). Done in VS and match states
+      tiers; on the Max disc). Done in VS and match states
       (Nexxus's, 2026-11-19, read with `python SRC/p2state.py kits <state.p2s>
       --offset 3`): the sponsors fall with the tier and each shirt shows the
       logo of its sponsor's name (see
@@ -1054,7 +1055,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       its slice, and a top club of a big league shows a big-name sponsor.
       Since 2026-12-01 the slice follows the club's world ranking from the
       second season on ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-live-tier)):
-      on `LMAST-test-omnibus2.iso`, play past the first
+      on the Max disc, play past the first
       season's end, then find a computer club that moved far up or down
       the world ranking (Information, All Clubs Ranking) and save a state
       in a match against it; `python SRC/p2state.py kits <state.p2s>`
@@ -1063,7 +1064,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       place (place 1 to 28 is tier 0, the biggest, and every 27 or 28
       places one tier lower)
 - [ ] The moving advert board at the last ground (`--mod moving-boards`,
-      in the `club-fixes` group; on `LMAST-test-omnibus2.iso`): in a
+      in the `club-fixes` group; on the Max disc): in a
       career with the moving board bought and a level-4 stadium, check
       that the rotating electric boards show at home games, then buy the
       LCD board and check that it replaces them; also look at a computer
@@ -1073,7 +1074,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#status),
       [`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#the-request-in-a-match))
 - [ ] A youth candidate's second comment in German (`--mod
-      retail-text`, group `text-fixes`; on `LMAST-test-omnibus2.iso`).
+      retail-text`, group `text-fixes`; on the Max disc).
       The seven lines now rate charisma in all five languages; English
       is seen (Nexxus's reports, 2026-12-05 and 2026-12-14). At the
       youth academy with the game in German, check that the second line
@@ -1082,7 +1083,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`EVS_PROCEDURES.md`](DOC/EVS_PROCEDURES.md#youth-candidates-comments-partly-confirmed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] The club owner as they/them (`--mod owner-pronouns`, group
-      `text-fixes`; on `LMAST-test-omnibus2.iso`). Play a few months in English and say whether any line
+      `text-fixes`; on the Max disc). Play a few months in English and say whether any line
       still calls you he, his or Mr. (The new club's opening
       newspapers are seen in English: Nexxus's report, 2026-12-14.)
       Lines to look for: the fans'
@@ -1109,7 +1110,7 @@ never built with `--skip-tutorial`, which skips the opening playoffs
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#with-retail-text),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [ ] The Japanese rival calls you さん (`--mod owner-pronouns`, on
-      `LMAST-test-omnibus-jp3.iso`). Play until the rival's first letter arrives in
+      the Japanese Max disc). Play until the rival's first letter arrives in
       your mail (he writes after a winning run or a big signing) and
       say whether it opens 「やあ<your name>さん。」 instead of くん
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#owner-pronouns))
@@ -1122,7 +1123,7 @@ digits in Roboto Condensed and shows a player's main position in detail
 on his detail page
 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
 [`ICON_SHEET.md`](DOC/ICON_SHEET.md)). The PAL checks use
-`LMAST-test-omnibus2.iso` and the Japanese one `LMAST-test-omnibus-jp3.iso`
+the Max disc and the Japanese one the Japanese Max disc
 ([the test discs](#the-test-discs)). Its save check passed with
 classic's (Nexxus's report, 2026-12-14,
 [`SAVE_SAFE_EDITION_PLAN.md`](DOC/SAVE_SAFE_EDITION_PLAN.md#checks-in-the-game)).
@@ -1130,7 +1131,7 @@ classic's (Nexxus's report, 2026-12-14,
 - [ ] Each language (English, French, German, Italian, Spanish): the
       labels read right and sit inside their tiles; the Italian TQ reads
       as TQ.
-- [ ] *Short.* On `LMAST-test-omnibus-jp3.iso`, look at the
+- [ ] *Short.* On the Japanese Max disc, look at the
       detail page and a squad list: SB, OM and CAP in the new letters,
       and the detailed badges as in the first check.
 

@@ -1339,6 +1339,9 @@ own files name their slot wasn't checked.
   the league factor of a status change, the three weighted values behind
   the world rank points (`SIMPRG.REL 0x151568`), and whether the club
   rank limits the players an AI club signs.
+- Whether a career saved on LMASTER 0.10.0 loads and plays on 0.11.0.
+  None of 0.11.0's changes stores anything new in a save; not yet
+  tried ([`TESTING.md`](../TESTING.md#playing-a-mod)).
 - Whether `start-bottom` shows your club last in the All Clubs Ranking
   after the opening playoffs, and whether the live tier then gives it the
   sponsors and kits of a club ranked last. Not yet seen in the game

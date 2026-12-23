@@ -39,27 +39,21 @@ tasks here: they are all in [`TESTING.md`](TESTING.md), and the plan below
 assumes they are being done.
 
 1. **The LMASTER Mod: the developer launcher's entries** (Nexxus's
-   goal, 2026-12-11): why 17 of the 61 hang, and a fix for each in the
-   `launcher` switch. The four that go straight back are explained,
-   and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS are fixed; of the
-   17 that hang, every one is explained, and GAME and BC TEST now
-   run VS mode; SIDE MENU is left as it is (Nexxus's choice,
-   2026-12-13) ([the task](#the-lmaster-mod)). Tried in PCSX2
-   (Nexxus's report, 2026-12-15): five leave as planned; still failing
-   are GAME (music, no picture), BC TEST, SAKAUE TEST, ARRAY BLOCK
-   TEST and HAYASI TEST (hang), CSE TEST (hangs after the roll), BOOT
-   CHECK (crashes to the BIOS) and INITIAL PERSONNEL AFFAIRS (crashes
-   deeper in its menu)
-   ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
+   goal, 2026-12-11): a fix in the `launcher` switch for each of the
+   eight entries that still fail: GAME (music, no picture), BC TEST,
+   SAKAUE TEST, ARRAY BLOCK TEST and HAYASI TEST (hang), CSE TEST
+   (hangs after the roll), BOOT CHECK (crashes to the BIOS) and INITIAL
+   PERSONNEL AFFAIRS (crashes deeper in its menu; Nexxus's report,
+   2026-12-15). Why each entry failed on the retail disc is answered
+   ([the task](#the-lmaster-mod),
+   [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)).
 2. **The LMASTER Mod: the rest of the match AI review** (Nexxus's
    request, 2026-12-05): the roles, the duty function `0xb42f0` and the
-   plays, so `chase-nearest`, `through-balls` and `dribble-touchline`,
-   in lite since 0.8.0, are seen in context and don't clash. The static
-   reading is done (2026-12-10) and the named receiver's writers are
-   found and shown to stay named until the ball is taken or kicked
-   again (2026-12-20); left are the mode word's open tests, and the two checks
-   that need Nexxus's save states, the wrong-side receiver and the
-   run-back bug ([the task](#the-lmaster-mod),
+   plays. The three switches it was to protect, `chase-nearest`,
+   `through-balls` and `dribble-touchline`, are seen working (Nexxus's
+   report, 2026-12-11). Left are the mode word's open tests, and the two
+   checks that need Nexxus's save states, the wrong-side receiver and
+   the run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 3. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
    2026-12-11; design settled 2026-12-13): `SRC/randomize.py` and its
@@ -69,11 +63,10 @@ assumes they are being done.
    ([the task](#the-lmaster-mod)).
 4. **The LMASTER Mod: the Japanese release in the game**: every
    switch of LMASTER max now builds on the Japanese release or has
-   nothing to change there, but 13 of its checks (9 of them short)
-   have not been seen in the game. `LMAST-test-omnibus-jp3.iso`
-   (2026-12-19) holds every ported switch, so most of them can be
-   made on one disc. They settle the goal's "every switch works on
-   the Japanese release"
+   nothing to change there, but 13 of its checks (7 of them short)
+   have not been seen in the game. LMASTER 0.11.0's Japanese Max disc
+   holds every ported switch, so most of them can be made on one disc.
+   They settle the goal's "every switch works on the Japanese release"
    ([`TESTING.md`](TESTING.md#the-japanese-release)).
 
 ## The goals, and what each still needs
@@ -87,9 +80,9 @@ in the same order.
 | [**Data**](#data) | players, staff, clubs, kits, crests and flags, facilities, training, camps, tours, the tactics presets, the PR events, the player links, and the stadiums' looks and boards: writers and tabs | the remaining player and staff fields; the other stadium tables |
 | [**Parameters**](#parameters) | every `PARAM/` table's layout is known and `tbb.py replace` swaps any table; the economy's constants in the executable are traced and changed by named switches | the open fields of the parameter files, the match AI's files and the match parameters |
 | [**Text**](#text) | every message in every language, with a writer and the Text tab; real names for every league, club and nation | the screen-set variables and a few message categories |
-| [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes, Adboards and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
+| [**Graphics and sound**](#graphics-and-sound) | textures to PNG, models to OBJ and glTF, sound to WAV and MIDI; kits, crests and stadium looks edited as data; every texture file rebuilt and rewritten, with LMAST Realism's crests, match pictures and Fixes and Leagues folders on a disc, seen in the game | a changed-size texture in a CSP, `ACROBATA` or `PackData` pack (the same-size writers exist); the kits stay Realism-only |
 | [**Playing a mod**](#playing-a-mod) | xdelta patches against the Redump image, CSO, ZSO and CHD inputs, separate saves for a modded disc, the players' guide, the save editor | faster CHD decoding; a Japanese save edited and played |
-| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch works on the Japanese release, the four editions included | the developer launcher's entries, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
+| [**The LMASTER Mod**](#the-lmaster-mod) | lite, classic, full and max build, with most switches tested in PCSX2; every switch of the four editions that applies there builds on the Japanese release | the developer launcher's entries, the candidates and the bugs reported in play (the in-game checks are in `TESTING.md`) |
 | [**The end point**](#the-end-point) | every folder of `DAT/` has a doc and a tool; about 12,600 symbols are named; the Japanese release is extracted and read through `gamever.py` | every doc's "Still unknown" list; the editors' Japanese edits seen in the game (`TESTING.md`) |
 
 ## The starting season
@@ -310,13 +303,6 @@ chosen folders are seen on a disc in the game.
       executable), and whether every screen shares one window style.
       Then a switch, probably in the graphics group. Nothing is traced
       yet
-- [ ] **test** Modern badges (built 2026-12-06): the position, staff,
-      captain and set-piece badges and the shirt-number digits in Roboto
-      Condensed and the detailed main position on the player's detail
-      page, on both releases. Play the checks of
-      [`TESTING.md`](TESTING.md#modern-badges) on `LMAST-test-omnibus2.iso`
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#modern-badges),
-      [`ICON_SHEET.md`](DOC/ICON_SHEET.md))
 
 ## Playing a mod
 
@@ -375,9 +361,12 @@ switch tested in PCSX2 ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md)).
 
 **Works today:** the four editions build, with the switches grouped as
 [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-switch-levels) lists them, and
-most are tested in PCSX2. LMASTER 0.9.0 (2026-12-12) shipped lite,
-classic, full and max for both releases. Every switch builds on the Japanese release but
-`import-legends`, which has nothing to change there (no VPF import);
+most are tested in PCSX2. LMASTER 0.11.0 (2026-12-22) shipped lite,
+classic, full and max for both releases. Every switch of those editions
+builds on the Japanese release but `import-legends` and
+`legend-accents`, which have nothing to change there (no VPF import,
+and names in kana). The stream edition's `nexxus-rival` and
+`nexxus-arena` are PAL only too;
 `modern-font` and `title-banner` draw with a font file (`--font`, and
 on the Japanese release `--font-jp` for `modern-font`'s kana and
 kanji).
@@ -395,33 +384,12 @@ be added (Nexxus's choices, 2026-12-11).
       could become community members', which also takes the Tsubasa
       names off the disc. Nexxus picks the members (Nexxus's choice,
       2026-12-04), and the rows left over get fictional names Nexxus
-      writes (Nexxus's choice, 2026-12-13). Needs each member's
+      writes (Nexxus's choice, 2026-12-13). Seven of the 22 rows are
+      filled (2026-12-24) and 15 are free. Needs each member's
       consent and a name of at most 19
       characters, lower case, in all five languages. The members
       so far are in [`COMMUNITY_LEGENDS.md`](COMMUNITY_LEGENDS.md)
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
-- [ ] **test** The Nexxus sponsors (`--mod nexxus-sponsors`, in
-      the new `easter-eggs` group of full and max; Nexxus's idea,
-      2026-12-04): Nexxus Drako Multimedia (id 233) and Nexxus Drako
-      Gaming (id 234) are built, with their names, descriptions, logos,
-      boards at your ground, fees just above the best of their company
-      sizes and a discount (50% as your main sponsor, 30% as a sub) on
-      an audio room (233) or a club base's set-up in Oceania (234), and
-      checked by emulation, on both releases. Left: everything in the
-      game, on `LMAST-test-omnibus2.iso` and `LMAST-test-omnibus-jp3.iso`
-      ([`TESTING.md`](TESTING.md#newer-switches),
-      [`TESTING.md`](TESTING.md#the-japanese-release),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#nexxus-sponsors))
-- [ ] **test** Sponsor offers by your world rank in the game: built
-      as `sponsor-offers` and checked by emulation; left the offers
-      over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-offers))
-- [ ] **test** Your status gated by your world rank, and the best
-      players on the Transfer List, in the game: built as
-      `world-standing` and `transfer-stars` and checked by emulation;
-      left the scouts' finds, a star's signing, the Transfer List,
-      salaries asked and season tickets over a few seasons ([`TESTING.md`](TESTING.md#newer-switches),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#world-standing))
 - [ ] **understand** Each player's hidden numbers, such as home and
       overseas popularity, in Your Player Info (Nexxus's choice,
       2026-12-15): what the two values
@@ -446,13 +414,6 @@ be added (Nexxus's choices, 2026-12-11).
       need a roll that overrides the table's choice, which the game never
       does, so that is set aside
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
-- [ ] **test** The unused combinations (`pattern-variants` and
-      `basic-combinations`, lite since 2026-12-20) in the game on
-      `LMAST-test-patterns.iso` (`force-patterns`, so patterns start
-      often): `combiwatch.py watch pine` through a few matches, judging
-      each new record as it starts; a record that misplays comes out of
-      its table ([`TESTING.md`](TESTING.md#parameters),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 - [ ] **write** A game randomizer for challenge runs and possible
       speedrun categories (Nexxus's plan, 2026-12-11; an idea kept since
       2026-11-19, [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).
@@ -474,6 +435,7 @@ be added (Nexxus's choices, 2026-12-11).
       a clear end condition the game shows on screen
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
+
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the
 game code, then a switch or a decision to set it aside. The first few
@@ -491,18 +453,6 @@ are menu and data problems; the match bugs come after them.
       paused as the pass is chosen
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
-- [ ] **test** Who chases a pass: `--mod chase-nearest` (lite, in
-      `match-fixes`) sends the team-mate who reaches a pass in flight
-      0.3 s sooner than its receiver; watch passes that run on on
-      `LMAST-test-omnibus2.iso`. The code says the receiver should then
-      stand: only the collector gets a chase duty, so a state where he
-      still runs is the one to save
-      ([`TESTING.md`](TESTING.md#parameters),
-      [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
-- [ ] **test** Side 1's through balls: `--mod through-balls` (lite)
-      fixes the kick loops in place; watch both clubs' through balls in
-      both halves on `LMAST-test-omnibus2.iso`
-      ([`TESTING.md`](TESTING.md#parameters))
 - [ ] **understand** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
       The 2026-12-05 state caught the decision right after a run: a
@@ -525,11 +475,6 @@ are menu and data problems; the match bugs come after them.
       decision. Waits for a save state taken while the ball lies still
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
       [`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
-- [ ] **test** Throw-ins that go out: `--mod dribble-touchline`
-      (lite, in `match-fixes`) keeps a dribble 3 m inside the lines;
-      watch throw-ins and wing play on `LMAST-test-omnibus2.iso`
-      ([`TESTING.md`](TESTING.md#parameters),
-      [`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
       and the receiver's late change of direction; a state the moment
       the receiver has the ball, before his first touch, and one a few
@@ -570,52 +515,21 @@ are menu and data problems; the match bugs come after them.
       late goals first (the `TESTING.md` check under Parameters) so the
       switch can be compared with retail
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))
-- [ ] **understand** Why each developer launcher entry that hangs or
-      goes straight back fails (21 of the 61: 17 that hang and 4 that
-      go straight back, listed in
-      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher)): what
-      each test module expects that the launcher's new game doesn't set
-      up (a file, an overlay, a task, a heap, a competition under way).
-      CSE TEST waited for the French Club Cup and is fixed; the four
-      that go straight back are explained
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#why-entries-go-straight-back)).
-      Of the 17 that hang, four are empty tests that wait for a
-      button, EMBLEM EDIT TEST can never leave (left as it is, Nexxus's
-      choice, 2026-12-13) and SPRITE TEST lists a
-      folder on the developers' PC
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#empty-tests-that-wait-for-a-button)).
-      PLAYER CONTRACT and PLAYER EDIT lacked their overlay, which
-      `--mod launcher` now loads for them (both open in PCSX2), and
-      BOOT CHECK lacked `saveprg`, now loaded too (to test,
-      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-overlay-the-player-entries-need)).
-      Five more are real tests that leave on ✕ or △
-      ([`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#tests-that-leave-on-a-button)).
-      SIDE MENU, which needs a parent screen, is left as it is
-      (Nexxus's choice, 2026-12-13). GAME and BC TEST started a
-      match with nothing set up; `--mod launcher` now runs VS mode for
-      them (to test,
-      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-match-entries)). GAME
-      INCOME was to get a match only if that fix gave one it could
-      reuse (Nexxus's choice, 2026-12-13); it doesn't, since GAME
-      INCOME needs a career match, so it stays as it is.
-      Tried in PCSX2 (Nexxus's report, 2026-12-15): 3D TEST, TOUMURA
-      TEST, MANA PLAN TEST, INOUE TEST and SPANVERSE TEST leave as
-      planned. Still to explain: GAME plays VS mode's music with no
-      picture and BC TEST hangs; SAKAUE TEST and ARRAY BLOCK TEST hang
-      on ✕ and HAYASI TEST on △ instead of leaving; CSE TEST hangs
-      after the roll; BOOT CHECK runs the memory card check, then
+- [ ] **write** The developer launcher's last eight entries, fixed in
+      the `launcher` switch one at a time as each cause is found, so
+      every entry of the menu works (Nexxus's goal, 2026-12-11). Tried
+      in PCSX2 (Nexxus's report, 2026-12-15): GAME plays VS mode's music
+      with no picture and BC TEST hangs; SAKAUE TEST and ARRAY BLOCK
+      TEST hang on ✕ and HAYASI TEST on △ instead of leaving; CSE TEST
+      hangs after the roll; BOOT CHECK runs the memory card check, then
       crashes to the BIOS; INITIAL PERSONNEL AFFAIRS opens (a Financial
       support box, then an early Personnel menu) but crashes deeper in.
-      Nexxus's goal (2026-12-11) is every entry working
-- [ ] **test** `--mod match-aptitudes` (lite): a full back's or
-      attacking midfielder's position experience rises after a match
-      ([`TESTING.md`](TESTING.md#fixes-and-stadiums))
-- [ ] **write** Fix the launcher entries in the `launcher` switch, one
-      at a time as each cause is found, so every entry of the menu
-      works (Nexxus's goal, 2026-12-11). Done: CSE TEST (four words of
-      `TESTPRG.REL`), and IWASAKI TEST and INITIAL PERSONNEL AFFAIRS
-      (a real setup in place of each stub)
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools))
+      Why each entry failed on the retail disc, and the fixes so far,
+      are in
+      [`SQB_FORMAT.md`](DOC/SQB_FORMAT.md#the-developer-launcher) and
+      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#test-tools). EMBLEM EDIT
+      TEST, SIDE MENU and GAME INCOME stay as they are (Nexxus's
+      choices, 2026-12-13)
 
 ## The end point
 
