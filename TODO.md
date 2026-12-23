@@ -344,6 +344,13 @@ releases.
       code in the sister project: how VPF numbers a new edit player, the
       record bytes the import doesn't read, and `file.inf`'s check
       ([`PMPLAYER_FORMAT.md`](DOC/PMPLAYER_FORMAT.md#still-unknown))
+- [ ] **distribute** The mod editor, the save editor and the
+      randomizer as standalone Windows `.exe` files that need no Python,
+      as part of the 1.0.0 release of LMAST-Reverse's own tools
+      (Nexxus's wish, 2026-12-24). In the way: the editor and the
+      randomizer run the other tools as `python SRC/<tool>.py`, which a
+      packed program has no Python for; the tools find their CSV tables
+      beside the scripts; and `PIL` and `capstone` have to be packed too
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))

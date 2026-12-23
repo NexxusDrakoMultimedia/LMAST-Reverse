@@ -995,17 +995,19 @@ You can build the mod in three editions from named switches
       [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#retail-text-fixes))
 - [x] `pattern-variants` and `basic-combinations` joined lite's
       `match-fixes` (Nexxus's choice, 2026-12-20), ending the
-      `combination-candidates` group: 27 pattern alternatives and 11
-      basic records the retail game never loads now play in every
-      edition. They joined on the code's evidence; the distance limits
+      `combination-candidates` group: 27 pattern alternatives and
+      three basic records the retail game never loads now play in every
+      edition (eight more until 2026-12-24, taken out after Nexxus saw
+      one send its ball holder backwards). They joined on the code's evidence; the distance limits
       that looked as if they might stop the alternatives are 0 in them
       and in most of the game's own patterns, and 0 skips the check
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-unused-combinations))
 - [x] `more-patterns` in max's `balance` (Nexxus's choice, 2026-12-20):
       measured with `combiwatch.py` and `force-patterns` that the zone
       and slot test, not the try or the roll, keeps patterns rare, then
-      doubled the tries and gave each pattern the row behind its zones
-      on its own wing ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+      doubled the tries. The wider start zones it also had upset the
+      real combinations, and came out again (Nexxus's report,
+      2026-12-24) ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [x] `long-matches` in max's `balance` (Ohayoghurt's idea; Nexxus's
       choices, 2026-12-22): 3-minute halves in 3D matches, and two
       attacks in each long window of a simulated match, after tracing

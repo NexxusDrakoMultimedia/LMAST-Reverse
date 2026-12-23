@@ -231,11 +231,12 @@ can't hang match setup. pattern-variants (a candidate, with
 pattern-repeats' words) stores each drawn pattern as its base record or
 its alternative 16p + 45, which retail never loads, by a bit of the draw
 already made (0x14c728-0x14c77c), and names an alternative as its
-pattern (0x14ccd8). basic-combinations (a candidate) adds 11 of the
-basic records in no set to the sets of their range: the three tables
-(0x28c7f0, 0x28c820, 0x28c850) become byte tables of 13, 14 and 20, and
-the shuffles take that many. The other 11 can't play as designed (an
-empty area preset, a preset that can fail, or a pass to the far wing).
+pattern (0x14ccd8). basic-combinations adds basic records 11, 20 and
+21, which are in no set, to the sets of their range: two of the three
+tables (0x28c7f0, 0x28c820) become byte tables of 13 and 14, and their
+shuffles take that many. The others can't play as designed (an empty
+area preset, a preset that can fail, a pass to the far wing, or no
+command that hands the receiver back to his own play).
 See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
 
 force-patterns (test-tools, whole disc image only) makes attack patterns
@@ -250,12 +251,8 @@ edition. See DOC/LMASTER_MOD.md#test-tools.
 
 more-patterns (balance, whole disc image only) makes attack patterns
 start a little more often (Nexxus's choice, 2026-12-20): the try runs on
-every 30th call (DLL/GAMEPRG.REL 0xc10c0) and every pattern in
-GAME/COMBINATION2.CBB also starts one row further from goal than each
-of its zones, in the attacking half and the same column, so a flank
-pattern stays on its wing and no run is pushed past the goal line
-(bpb.widen_pattern_zones). The roll stays. With force-patterns the
-period is force-patterns' 6.
+every 30th call (DLL/GAMEPRG.REL 0xc10c0). The zones and the roll stay.
+With force-patterns the period is force-patterns' 6.
 
 long-matches (balance, whole disc image only) makes matches longer
 (Ohayoghurt's idea; Nexxus's choice, 2026-12-22): a 3D match lasts 6
@@ -3804,16 +3801,20 @@ NAME_TAIL_NEW = (
     0x03E00008,     # jr ra
     0x00021103)     #  sra v0, v0, 4: the pattern
 
-# basic-combinations (a candidate) adds 11 basic records that are in no set
-# to the set of their number range. Of the 22 that can start (all but 0, 1
-# and 18, whose block A kind 1 never triggers), 2, 5, 10, 13 and 17 call an
-# empty Combi3 preset (0x249370; Combi3 returns -1 at 0xc3ed4), 24-26 use
-# preset 6, which gives up when its line doesn't fit, 27 and 34 pass to the
-# far wing, and 35 sent its pass to a runner too far away (Nexxus's state,
-# 2026-12-05). The three tables become byte tables in their own 0x30 bytes,
-# the copy loops read bytes (lbu, the sll gone), and the shuffles take 13,
-# 14 and 20 indices: 0x14c2a8 writes them at the caller's sp, inside its 0xb0
-# frame, and never reads its a1. The loops still take 8 of each.
+# basic-combinations adds basic records that are in no set to the set of
+# their number range. Of the 22 that can start (all but 0, 1 and 18, whose
+# block A kind 1 never triggers), 2, 5, 10, 13 and 17 call an empty Combi3
+# preset (0x249370; Combi3 returns -1 at 0xc3ed4), 24-26 use preset 6, which
+# gives up when its line doesn't fit, 27 and 34 pass to the far wing, and 35
+# sent its pass to a runner too far away (Nexxus's state, 2026-12-05). 42-45,
+# 48, 50, 51 and 57 never call Combi11, which hands a receiver back to his own
+# play and which every script the game loads calls (8 ends in Combi13, the
+# kick): taken out 2026-12-24, when one with no name ran its ball holder back
+# half the pitch (Nexxus's report). A table with records added becomes a byte
+# table in its own 0x30 bytes, its copy loop reads bytes (lbu, the sll gone),
+# and its shuffle takes that many indices: 0x14c2a8 writes them at the caller's
+# sp, inside its 0xb0 frame, and never reads its a1. The loops still take 8 of
+# each. Set 2 has nothing added and stays the game's own.
 BASIC_COUNTS = (0x14C468, 0x14C4F4, 0x14C564)
 BASIC_LOADS = (0x14C4A8, 0x14C51C, 0x14C58C)
 BASIC_TABLES = (0x28C7F0, 0x28C820, 0x28C850)
@@ -3822,39 +3823,29 @@ BASIC_SETS = (
     (22, 23, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39),
     (40, 41, 46, 47, 49, 52, 53, 54, 55, 56, 58, 59),
 )
-BASIC_ADDED = ((11,), (20, 21), (42, 43, 44, 45, 48, 50, 51, 57))
+BASIC_ADDED = ((11,), (20, 21), ())
 BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
                    (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
                    (0x00031880, 0x00661821, 0x8C620000))
 
 
-# more-patterns (balance): attack patterns start a little more often. Retail
-# tries them on each 60th call and a pattern accepts the ball holder in 1.65
-# of the 12 zones (Nexxus's match, 2026-12-20: about one pattern a club a
-# match). The try becomes each 30th call, and COMBINATION2.CBB's patterns
-# gain the row behind each zone, in the attacking half, never another column:
-# a flank pattern started off its wing kicks the ball out (Nexxus's report),
-# and a row in front could push a move's runs past the goal line. 2.03 zones
-# each on average after.
-COMBO_FILE = "GAME/COMBINATION2.CBB"
+# more-patterns (balance): attack patterns are tried twice as often. Retail tries them
+# on each 60th call (Nexxus's match, 2026-12-20: about one pattern a club a match); now
+# on each 30th. The switch also let a pattern start one row behind its zones until
+# 2026-12-24, which upset the real combinations in play (Nexxus's report), so the zones
+# are the game's own.
 patterns_forced = False               # set by main when --mod force-patterns is chosen
 TRY_PERIOD = 0xC10C0
 MORE_PATTERN_PERIOD = 0x2403001E      # addiu v1, zero, 30
 
 
 def plan_more_patterns(f, img, adopted=()):
-    """Jobs for --mod more-patterns: the try's period and the wider zones."""
-    import bpb
+    """Jobs for --mod more-patterns: the try's period."""
     if patterns_forced:      # every plan sees the original file, so the two would clash
-        jobs, notes = [], ["note: more-patterns leaves the try period to force-patterns"]
-    else:
-        jobs, notes = word_jobs(f, img, "more-patterns", [
-            (GAME_FILE, TRY_PERIOD, words(0x2403003C), words(MORE_PATTERN_PERIOD),
-             "%s 0x%x (the pattern try's period: 60 calls -> 30)" % (GAME_FILE, TRY_PERIOD))])
-    j, n = file_jobs(f, img, COMBO_FILE, bpb.widen_pattern_zones, [], None,
-                     "more-patterns: each attack pattern also starts from the next row of its column",
-                     adopted, "has the wider pattern zones")
-    return jobs + j, notes + n
+        return [], ["note: more-patterns leaves the try period to force-patterns"]
+    return word_jobs(f, img, "more-patterns", [
+        (GAME_FILE, TRY_PERIOD, words(0x2403003C), words(MORE_PATTERN_PERIOD),
+         "%s 0x%x (the pattern try's period: 60 calls -> 30)" % (GAME_FILE, TRY_PERIOD))])
 
 
 # long-matches (balance; Ohayoghurt's idea, Nexxus's choice of 3-minute halves and of
@@ -4113,6 +4104,8 @@ def plan_basic_combinations(f, img):
     """Jobs for --mod basic-combinations."""
     jobs = []
     for k in range(3):
+        if not BASIC_ADDED[k]:
+            continue
         n = len(BASIC_SETS[k]) + len(BASIC_ADDED[k])
         jobs.append((GAME_FILE, BASIC_COUNTS[k], words(0x2406000C), words(0x24060000 | n),
                      "%s 0x%x (set %d shuffles %d records)" % (GAME_FILE, BASIC_COUNTS[k], k, n)))
@@ -10991,10 +10984,9 @@ SWITCHES = (
      "Match: a computer club plays each attack pattern as the base move "
      "or its alternative, which the retail game never loads"),
     ("basic-combinations", plan_basic_combinations, [GAME_FILE],
-     "Match: 11 basic combinations no team draws join their sets"),
-    ("more-patterns", plan_more_patterns, [GAME_FILE, COMBO_FILE],
-     "Balance: clubs try their attack patterns twice as often, and each pattern can also "
-     "start a little further from goal, on its own wing or in the centre"),
+     "Match: three basic combinations no team draws join their sets"),
+    ("more-patterns", plan_more_patterns, [GAME_FILE],
+     "Balance: clubs try their attack patterns twice as often"),
     ("long-matches", plan_long_matches, [GAME_FILE, NEGO_FILE, SLES_FILE],
      "Balance: 3D matches last 6 real minutes (3-minute halves), and a simulated match "
      "plays two attacks in each long stretch of normal time, 14 in all"),

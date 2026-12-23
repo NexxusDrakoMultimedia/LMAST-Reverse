@@ -480,11 +480,28 @@ workflow of 2026-12-04 over `COMBINATION2.CBB` and `.CSB`):
     centre. 35, the +x mirror of 34, was seen to fail in the game: its
     second pass went into space about 150 units from its runner, and an
     opponent reached it first ([Tested in PCSX2](#tested-in-pcsx2)).
-  The other 11 (11, 20, 21, 42–45, 48, 50, 51 and 57) send their runners
-  to their own wing or the centre, as the game's records do.
+- The other 11 (11, 20, 21, 42–45, 48, 50, 51 and 57) send their runners
+  to their own wing or the centre, as the game's records do. But **42–45,
+  48, 50, 51 and 57 never call `Combi11`** (**empirical**, every script
+  read), the command that hands a player back to his own play and waits
+  until he has the ball. Every basic record and base pattern the game
+  can start calls it for its receivers, but for 8, which ends in a kick
+  (`Combi13`). These eight use `Combi14`, which waits for nothing.
+  - 48 is the only loaded record to use `Combi2` types 6 and 7, the
+    least advanced gap of a whole half at any depth, so it can send its
+    runners a long way back. It also loops on `Combi15` until
+    participant 0 has the ball again.
+  - A match on an LMASTER disc showed a combination with a blank name
+    whose ball holder ran backwards for half the pitch (Nexxus's report,
+    2026-12-24). All 30 pattern names have text (category 1, ids
+    620–649) and `0x14ccd8` gives no name below record 60, so it was a
+    basic record. Its number wasn't read: 48 is the likeliest
+    (**inferred**), and what kept the holder running isn't traced. All
+    eight came out of `basic-combinations`.
 
 `--mod pattern-variants` and `--mod basic-combinations` let the 27 safe
-alternatives and those 11 basic records load, and `--mod pattern-repeats`
+alternatives and basic records 11, 20 and 21 load (the eight above until
+2026-12-24), and `--mod pattern-repeats`
 fixes the repeat check
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are in
 LMASTER lite since 2026-12-20).
@@ -1164,12 +1181,13 @@ and from the team object's `+0x1788`, and read as
   works on LMASTER 0.8.0, where every edition has it
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#status)).
 
-`bpb.widen_pattern_zones` (for `patch_disc.py --mod more-patterns`)
-rewrites block C's zone bits of records 60-539 in place: each pattern
-also accepts the zone one row behind each of its own (a shift down by 3
-bits), kept to zones 6-11 and so to the same column. 152 of the 480
-patterns gain a zone, from 1.65 to 2.03 on average; no basic record and
-no other byte changes, and the file keeps its size.
+- **Wider start zones, tried and taken out.** Until 2026-12-24 `--mod
+  more-patterns` also let 152 of the 480 patterns start one row behind
+  their own zones, on the same wing. In play that upset the real
+  combinations (Nexxus's report, 2026-12-24), so the patterns have the
+  game's own zones again. The likely reason (**inferred**): a pattern's
+  areas are set for the zones it was made for, along the pitch as well
+  as across it.
 
 ## Still unknown
 
@@ -1197,11 +1215,12 @@ no other byte changes, and the file keeps its size.
 - What fills `PlTeamData +0x498c`/`+0x498f` (the attack patterns of
   your club in a match), and what `+0x15e0` and `0xc6288` do when a
   candidate is tried.
-- Whether the 27 alternatives and 11 basic records that
+- Whether the 27 alternatives and three basic records that
   `pattern-variants` and `basic-combinations` load play sensibly. Seen
-  so far: basic records 11 and 21 played normally in one match; no
-  alternative has started yet (their distance limits of 0 skip the
-  distance check: [above](#how-a-team-uses-the-combinations))
+  so far: basic records 11 and 21 and alternatives 141 and 157 looked
+  right, and more of these records come up in play (Nexxus's report,
+  2026-12-24, without their numbers). 20 and the other 25 alternatives
+  aren't identified in a match yet
   ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
 - Whether a team style change refills the combination controller from

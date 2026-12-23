@@ -244,7 +244,9 @@ match AI behaves.
          pattern records should be three different patterns, some odd
          (an alternative, "variant 1"); patterns 17–19 only as 316, 332
          and 348; never 382. Each club's basic records may include
-         ones marked "in no set". Your own club's patterns should all
+         11, 20 and 21, marked "in no set", and no others so marked
+         (42–45, 48, 50, 51 and 57 came out on 2026-12-24, after one
+         ran its ball holder backwards: Nexxus's report). Your own club's patterns should all
          be even, as on the retail disc. If none of this holds, the
          patch didn't take: stop.
       2. For the whole match run `python SRC/combiwatch.py watch pine`.
@@ -474,8 +476,8 @@ results go into
       matches with `python SRC/combiwatch.py watch` on a max build. Each
       club should start a few attack patterns a match (retail: about
       one), from where the move's diagram on the Tactics screen begins
-      or a little deeper on the same wing, and a flank move should not
-      run the ball out of play. Over a season, scores and results
+      (the wider zones are gone since 2026-12-24), and the ordinary
+      combinations should play as usual. Over a season, scores and results
       should stay believable
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
 - [ ] `--mod goal-limit` (`match-fixes`): win a 3D match with ten

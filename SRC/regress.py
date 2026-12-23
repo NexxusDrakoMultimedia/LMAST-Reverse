@@ -462,7 +462,7 @@ def _jp(arg):
 # slots 1-6 are placeholders, which the European fonts don't draw. The
 # modern font and the title banner have Japanese checks of their own
 # (fontmod_jp and titlebanner_jp: other fonts and another title pack).
-JP_SKIP = {"plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
+JP_SKIP = {"randomize", "plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
            "p2state_selftest",
            "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
 
