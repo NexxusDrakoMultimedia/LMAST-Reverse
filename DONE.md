@@ -268,6 +268,9 @@ modded disc's saves apart.
       (People twice, Regulations, Text, a division size), replayed to the
       same 12 files, then undone back to the first People save's bytes
       ([`USAGE.md`](USAGE.md#undo-and-export))
+- [x] The save editor asks before it writes to a card while PCSX2 is
+      running, since PCSX2 can write its own copy back over the edit
+      ([`SAVE_EDITOR_PLAN.md`](DOC/SAVE_EDITOR_PLAN.md))
 
 ## The LMASTER Mod
 
@@ -1012,6 +1015,10 @@ You can build the mod in three editions from named switches
       traced both rating formulas, then made a simulated match's ratings
       follow the 3D rule from a base 0.6 lower
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-ratings))
+- [x] The randomizer's first stage, `randomize.py`: a run string that
+      rebuilds the identical LMASTER full disc, and the squads part,
+      which deals the computer clubs' players out again position for
+      position ([`RANDOMIZER.md`](DOC/RANDOMIZER.md))
 
 ## The end point
 

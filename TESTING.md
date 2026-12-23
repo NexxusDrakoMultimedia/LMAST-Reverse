@@ -478,6 +478,12 @@ results go into
       run the ball out of play. Over a season, scores and results
       should stay believable
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] The randomizer's squads: build a disc with `python
+      SRC/randomize.py build LMR1-0.11.0-S-1234ABCD <retail disc>
+      <out>` and start a new game. Do the other clubs' squads hold
+      players from all over, each with eleven sensible positions in a
+      match, and does a season run to its end with transfers working?
+      ([`RANDOMIZER.md`](DOC/RANDOMIZER.md#still-unknown))
 - [ ] `--mod long-matches` (max, `balance`): on a max build, play a
       3D match and time it: half-time should come after about 3 real
       minutes, with added time as usual and the players no more tired

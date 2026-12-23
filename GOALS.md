@@ -203,10 +203,11 @@ the final goal (Nexxus's choice, 2026-11-19).
 
 ## Later goals (variants and long-term mods)
 
-Ideas Nexxus chose to keep (2026-11-19). None is started, and the
-stages above come first.
+Ideas Nexxus chose to keep (2026-11-19). Only the randomizer is
+started, and the stages above come first.
 
-- **Randomizer and speedrun variants** (planned since 2026-12-11, for
+- **Randomizer and speedrun variants** (started:
+  [`RANDOMIZER.md`](DOC/RANDOMIZER.md); planned since 2026-12-11, for
   challenge runs and possible speedrun categories; the
   [task](TODO.md#the-lmaster-mod)). Builds that use the LMASTER seed
   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed)) and the

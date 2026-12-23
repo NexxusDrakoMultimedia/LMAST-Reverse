@@ -309,6 +309,8 @@ def checks():
         ("lmseed", ["lmseed.py", "selftest"], []),
         # The build manifest: make, show, diff and rebuild round trip.
         ("manifest", ["manifest.py", "selftest"], []),
+        # The randomizer: fixed seeds give the frozen squads, each player used once.
+        ("randomize", ["randomize.py", "info", "DAT"], ["DAT/PARAM"]),
         ("cluberas_info", ["cluberas.py", "info", "DAT"], ["DAT"]),
         ("cluberas_check", ["cluberas.py", "check", "DAT"], ["DAT"]),
         ("cluberas_selftest", ["cluberas.py", "selftest", "DAT"], ["DAT"]),
