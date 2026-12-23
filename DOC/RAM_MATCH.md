@@ -473,7 +473,7 @@ pointer on use is cheap and safe. P, R and G change every match.
   record + 0x20c means sent off. For injuries, treat a set 0x100 or
   0x200 bit as "a match injury was reported" until the light and heavy
   naming is settled. Logs hold at most 9 goals, 3 injuries and 28 cards
-  per side.
+  per side ([the nine-goal limit](#the-nine-goal-limit)).
 - **Man of the match.** The live pick at P + 0x7574 and P + 0x7578
   reads 0 and 0 when unset, so it is ambiguous with side 0 slot 0.
   Prefer the byte at B + 0x1e4e3 + side*0x7d0 + slot*0x50 after the
@@ -597,6 +597,10 @@ above), and the demo and VS flag clear addresses (demo is 0x210ff0, VS is
   side 0 the home side?
 - The Japanese release has its own offsets; none of these were checked
   with `gamever.py`.
+- How the screens show a two-figure score and more than nine scorers.
+  The scorer list at `GAMEPRG.REL 0x1e81a4` reads the engine's event log
+  and takes 18 rows (`0x1e78b0`), scrolling past four; the newspaper
+  (`SIMPRG.REL 0x14e770`) reads the result's list.
 
 ### Checking the claims
 
@@ -640,6 +644,56 @@ The result decision (0 home, 1 away, 2 draw) and the match-day gate
 python SRC/sles_disasm.py ISO/SLES_541.51 dis plRec_GameResult2Win
 python SRC/sles_disasm.py ISO/SLES_541.51 addr 0x210918 6
 ```
+
+### The nine-goal limit
+
+A side that scores more than nine goals has only nine of them counted
+in the official result, so this is more than a display fault: a 10-9
+win goes into the table as a 9-9 draw, and a 12-0 win as 9-0. The
+extra goals are missing from the scorers' records too.
+
+The match engine counts right (its event log holds 396 entries), but
+the result isn't taken from it. **Confirmed**, in this order:
+
+1. After the match, `GAMEPRG.REL 0x2f70` replays the goals into the goal
+   log of `PlGiTask` (`Goal` `0x211830`). A simulated match writes there
+   directly (`SIMPRG.REL 0x172588`), as do the other clubs' matches.
+2. The log holds 9 goals a side (`addiu $a3, $zero, 9` at `0x2124f8`).
+   When it is full, `add` (`0x214140`) writes each new goal over the
+   last, so the log keeps the first eight and the latest one.
+3. `CnvResult` (`0x210b50`) clears the result and adds 1 to its goals
+   for each goal in the log. `0x10e0` stores that as the match's result
+   (`setCurrentGameResult`), and nothing puts the live score back.
+4. The same loop copies the goals into a list of 18 rows for both sides,
+   from which `GAMEPRG.REL 0x1310` counts each player's goals and
+   assists. The list's end mark sits after the last row, so at 9-9 it
+   lands on the first injury, and the match's injuries are lost.
+
+The score kept by `SetGameScore` (`0x214070`) is read only by the
+tactics screen's information bar (`GetGameScore`, `0x2140a0`).
+
+`--mod goal-limit` ([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements))
+raises the log to 32 goals a side and counts them all. The list of
+scorers keeps the first 17 goals, the home side's first, so in a match
+with 18 or more the last ones are still missing from the players'
+records, though not from the score.
+
+**How likely it is.** No goal rate has been measured, so this is a
+calculation, not a finding: goals taken as random and even through the
+match (a Poisson count), and in proportion to its length. It gives how
+often one side reaches ten goals.
+
+| A side's average in a retail 3D match | 2-minute halves (retail) | 2.5-minute halves | 3-minute halves (`long-matches`) |
+|---|---|---|---|
+| 2 goals | 1 in 21,506 | 1 in 3,606 | 1 in 907 |
+| 3 goals | 1 in 907 | 1 in 188 | 1 in 59 |
+| 4 goals | 1 in 123 | 1 in 31 | 1 in 12 |
+| 5 goals | 1 in 31 | 1 in 10 | 1 in 4 |
+
+A side averaging 6 in a retail match would pass 32 in 3-minute halves
+about once in 1.7 billion matches. A simulated match can't: it has 9
+attacks in normal time and 5 in extra time, or 14 and 5 with
+`long-matches`, at most one goal each.
 
 ## The ball and the pitch
 

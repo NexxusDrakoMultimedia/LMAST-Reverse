@@ -108,7 +108,7 @@ sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
 strong-tactics, through-balls, dribble-touchline, chase-nearest,
 pattern-repeats, pattern-variants, basic-combinations, vpf-styles,
-vpf-positions),
+vpf-positions, goal-limit),
 text-fixes (retail-text),
 title-screen (title-banner, credits, intro),
 harder-economy (facility-tiers, wider-tickets, dearer-ads, sponsor-fees,
@@ -265,6 +265,13 @@ time (5-15, 15-30, 30-45, 50-65 and 65-80 minutes), 14 instead of 9,
 through a map of steps to records that the step getter
 (DLL/SIMPRG.REL 0x173ef0) reads from the code segment. Extra time is
 as it was.
+
+goal-limit (match-fixes, whole disc image only) lets a side score more
+than nine (Nexxus's choice, 2026-12-24). The recorded result is counted
+from a log of 9 goals a side, so the retail game records 10-9 as 9-9;
+the log now holds 32 a side, every goal counts, and the result's list of
+scorers, which both sides share, keeps the first 17 (SLES_541.51
+0x210068, 0x2101f0, 0x210204, 0x210c64, 0x210cc0 and 0x2124f8).
 
 sim-ratings (balance, whole disc image only) makes a simulated match
 rate its players as a 3D match does (Nexxus's choice, 2026-12-22): each
@@ -3916,6 +3923,59 @@ def plan_long_matches(f, img, adopted=()):
                     "the step getter: the step's record from the map"),
         simprg_word(SIM_STEP_GET_RESTORE, SIM_STEP_GET_RESTORE_OLD, move(RA, T9),
                     "the step getter's $ra back (the map gave $v1)")])
+
+
+# goal-limit (match-fixes; Nexxus's choice, 2026-12-24; DOC/RAM_MATCH.md#the-nine-goal-limit):
+# a side can score more than nine. The official result is counted after the match from
+# PlGiTask's goal log, not taken from the live score, and the log holds 9 goals a side
+# (ResetGameIf 0x2124f8; add 0x214140 then rewrites the last one), so a 10-9 win was
+# recorded as a 9-9 draw. The log's buffers move to the end of the PlGiTask buffer, which
+# grows by GOAL_CAP goals a side: a simulated match has at most 19 attacks with
+# long-matches, and a 3D match lasts 6 real minutes. CnvResult (0x210b50) copies the log
+# into a pack of 18 rows for both sides, which stopped the count too, and with 18 goals
+# ran into the pack's injuries. Its loop now counts every goal and keeps the first
+# GOAL_ROWS rows: while the pack is full each further goal is written to row 18, which the
+# list's end mark then takes. $a3 (the rows so far) and $t0 (room for one more) live
+# through the loop's two calls, 0x210298 and findNext, which use neither.
+GOAL_CAP, GOAL_ROWS = 32, 17
+GOAL_RECORD = 12
+GOAL_BUFFER = 0x2101F0              # the getter of a side's goal buffer: its stride
+GOAL_BUFFER_AT = 0x210204           # and the buffers' place, low half (0x30000 above)
+GOAL_SIZE = 0x210068                # need_bufer_size's low half
+GOAL_LOG_CAP = 0x2124F8             # ResetGameIf: the log's capacity
+GOAL_LOOP_TOP = 0x210C64            # CnvResult's goal loop: three words around a call
+GOAL_LOOP_END = 0x210CC0            # and its last seven
+# (the PlGiTask buffer's size, the goal buffers' place), low halves
+GOAL_PLACES, GOAL_PLACES_JP = (0x2668, 0x23A0), (0x265C, 0x2394)
+
+
+def goal_limit_words(japanese=False):
+    """[(address, old words, new words, what)] of the switch, at PAL addresses."""
+    size, at = GOAL_PLACES_JP if japanese else GOAL_PLACES
+    call, back = 0x0C0840A6, 0x1600FFE2     # jal 0x210298; bnez $s0, the loop's top
+    return [
+        (GOAL_SIZE, (ori(V0, V0, size),), (ori(V0, V0, size + 2 * GOAL_CAP * GOAL_RECORD),),
+         "the match buffer: room for %d goals a side" % GOAL_CAP),
+        (GOAL_BUFFER, (addiu(V0, ZERO, 9 * GOAL_RECORD),), (addiu(V0, ZERO, GOAL_CAP * GOAL_RECORD),),
+         "a side's goal buffer: 9 goals -> %d" % GOAL_CAP),
+        (GOAL_BUFFER_AT, (ori(V1, V1, at),), (ori(V1, V1, size),),
+         "the goal buffers: at the end of the match buffer"),
+        (GOAL_LOG_CAP, (addiu(A3, ZERO, 9),), (addiu(A3, ZERO, GOAL_CAP),),
+         "the goal log's capacity: 9 -> %d" % GOAL_CAP),
+        (GOAL_LOOP_TOP, (addiu(V1, V1, 1), call, sw(V1, 0xC, SP)),
+         (lw(A3, 0xC, SP), call, slti(T0, A3, GOAL_ROWS)),
+         "the result: is there a row left for this goal"),
+        (GOAL_LOOP_END, (lw(A0, 0xC, SP), move(S0, V0), slti(V0, A0, 18), beqz(V0, 3),
+                         addiu(S1, S1, 0x14), back, lw(V1, 0xC, SP)),
+         (addu(A3, A3, T0), move(S0, V0), sw(A3, 0xC, SP), addiu(V1, S1, 0x14),
+          movn(S1, V1, T0), back, NOP),
+         "the result: count every goal, list the first %d" % GOAL_ROWS)]
+
+
+def plan_goal_limit(f, img, adopted=()):
+    """Jobs for --mod goal-limit."""
+    return word_jobs(f, img, "goal-limit", [
+        sles_words(*w) for w in goal_limit_words(img.port is not None)])
 
 
 # sim-ratings (balance; Nexxus's choice, 2026-12-22; DOC/MATCH_PARAMETERS.md#match-ratings):
@@ -10941,6 +11001,9 @@ SWITCHES = (
     ("sim-ratings", plan_sim_ratings, [NEGO_FILE],
      "Balance: a simulated match rates its players as a 3D match does, from 4.0 to 9.0 "
      "in half points, and from a base 0.6 lower"),
+    ("goal-limit", plan_goal_limit, [SLES_FILE],
+     "Match: the result counts every goal of a side that scores more than nine, where the "
+     "retail game records 10-9 as 9-9"),
     ("force-patterns", plan_force_patterns, [GAME_FILE],
      "Match: attack patterns are tried ten times as often, anywhere on the pitch, with no roll "
      "(for testing)"),
@@ -11305,7 +11368,8 @@ GROUPS = (       # (name, title, switches)
     ("match-fixes", "Match and import fixes",
      ("rival-manager", "press-tendency", "computer-subs", "match-policy", "strong-tactics",
       "through-balls", "dribble-touchline", "chase-nearest", "pattern-repeats",
-      "pattern-variants", "basic-combinations", "vpf-styles", "vpf-positions")),
+      "pattern-variants", "basic-combinations", "vpf-styles", "vpf-positions",
+      "goal-limit")),
     ("text-fixes", "Text fixes", ("retail-text", "owner-pronouns")),
     ("harder-economy", "Harder economy",
      ("facility-tiers", "wider-tickets", "dearer-ads", "sponsor-fees", "tv-fees",

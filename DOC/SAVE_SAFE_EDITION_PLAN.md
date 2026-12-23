@@ -85,6 +85,7 @@ then on.
 | rival-manager | both ways | the rival's manager is picked at career start; any of the four is a retail manager |
 | press-tendency, computer-subs, match-policy, strong-tactics, through-balls, dribble-touchline, chase-nearest | both ways | match code (the last two `GAMEPRG.REL` only; in lite from 0.8.0, Nexxus's choice, 2026-12-08) |
 | pattern-repeats | both ways | match code; it changes the draws of the saved seed `g_gameSeed`, so a career takes another course, which nothing checks |
+| goal-limit | both ways | the result code; a result is stored in the retail bytes, only with the goals that were scored |
 | vpf-styles, vpf-positions | both ways | the imported player's styles and positions are stored in the retail fields with retail values (13 is "none") |
 | injury-lines, sponsor-negotiation | both ways | restorations from the Japanese release's code; the negotiated fee is stored like any fee ([`SPONSOR_NEGOTIATION.md`](SPONSOR_NEGOTIATION.md)) |
 | mobile-site | both ways | **confirmed** (2026-12-05): a booked event is its number in the saved calendar, and the day runs it through `plClubEvent_Execute` without the list the retail disc keeps it off, so a Renew Mobile Site booked on a lite disc runs on the retail disc too ([`CLUBEVENT_FORMAT.md`](CLUBEVENT_FORMAT.md#the-offer-record-32-bytes)) |

@@ -478,6 +478,13 @@ results go into
       run the ball out of play. Over a season, scores and results
       should stay believable
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] `--mod goal-limit` (`match-fixes`): win a 3D match with ten
+      goals or more on one side, against a very weak club. Does the
+      score after the match, in the results and in the newspaper show
+      them all, and does the league table's goal difference grow by the
+      full margin? How do the screens fit a two-figure score and more
+      than nine scorers?
+      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-nine-goal-limit))
 - [ ] The randomizer's squads: build a disc with `python
       SRC/randomize.py build LMR1-0.11.0-S-1234ABCD <retail disc>
       <out>` and start a new game. Do the other clubs' squads hold

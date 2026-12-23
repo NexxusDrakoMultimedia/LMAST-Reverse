@@ -701,7 +701,7 @@ it is **inferred**):
 
 | Address | What it computes | Probably |
 |---|---|---|
-| `0x7aa1c` | 10 ÷ minutes, added to a player's `+0x158` | the stamina drain, so a longer match tires a player at the same rate per game minute |
+| `0x7aa1c` | 10 ÷ minutes, added to a player's `+0x158` | **confirmed**: every change to the live stamina in play is multiplied by it (`0x7aa38`–`0x7aa48`), so a longer match has more updates, each smaller, and tires a player the same over 90 game minutes |
 | `0x9e400` | minutes × 0.5 | the half's length |
 | `0x1695f8` | the value of the table at `0x2902c8` for this length | a cap or a time, keyed by length: 4 and 6 → 20.0, 8 and 10 → 30.0, 15 → 40.0, 20 → 50.0 |
 | `0x179c60`, `0x179e18` | 90 ÷ minutes | the clock's speed again |

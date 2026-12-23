@@ -1015,6 +1015,11 @@ You can build the mod in three editions from named switches
       traced both rating formulas, then made a simulated match's ratings
       follow the 3D rule from a base 0.6 lower
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-ratings))
+- [x] `goal-limit` in `match-fixes`, so in every edition (Nexxus's
+      question and choice, 2026-12-24): traced why the official result
+      counts at most nine goals a side, so that a 10-9 win is recorded
+      as a 9-9 draw, and raised the limit to 32
+      ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-nine-goal-limit))
 - [x] The randomizer's first stage, `randomize.py`: a run string that
       rebuilds the identical LMASTER full disc, and the squads part,
       which deals the computer clubs' players out again position for
