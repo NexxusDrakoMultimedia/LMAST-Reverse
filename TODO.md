@@ -55,14 +55,7 @@ assumes they are being done.
    checks that need Nexxus's save states, the wrong-side receiver and
    the run-back bug ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
-3. **The LMASTER Mod: the game randomizer** (Nexxus's plan,
-   2026-12-11; design settled 2026-12-13): `SRC/randomize.py` builds
-   an identical disc from one seed string, with the squads as its first
-   part. Left are the other parts, each on its own toggle and drawing on
-   the existing writers, and the `editor.py` tab
-   ([the task](#the-lmaster-mod),
-   [`RANDOMIZER.md`](DOC/RANDOMIZER.md)).
-4. **The LMASTER Mod: the Japanese release in the game**: every
+3. **The LMASTER Mod: the Japanese release in the game**: every
    switch of LMASTER max now builds on the Japanese release or has
    nothing to change there, but 13 of its checks (7 of them short)
    have not been seen in the game. LMASTER 0.11.0's Japanese Max disc
@@ -418,25 +411,11 @@ be added (Nexxus's choices, 2026-12-11).
       need a roll that overrides the table's choice, which the game never
       does, so that is set aside
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
-- [ ] **write** The rest of the game randomizer, for challenge runs
-      and possible speedrun categories (Nexxus's plan, 2026-12-11; an
-      idea kept since 2026-11-19,
-      [`GOALS.md`](GOALS.md#later-goals-variants-and-long-term-mods)).
-      `SRC/randomize.py` turns one short string (version, parts, seed)
-      into the identical disc on LMASTER full, and shuffles the computer
-      clubs' squads ([`RANDOMIZER.md`](DOC/RANDOMIZER.md)). Still to
-      build (Nexxus's choices, 2026-12-13: everything a writer covers,
-      each part on its own toggle): where each club starts in the
-      leagues (`initteam.py`), players' abilities (`pbdata.py`), the
-      schedules (`schedule.py`), sponsors, kits and the economy's
-      switches; then a tab in `editor.py` (a seed box and a tick box for
-      each part). It is to serve seeded challenge runs and fixed
-      categories (such as "win the top division" from a random club). A
-      speedrun category
-      also needs a fixed start (no randomness the runner can reroll) and
-      a clear end condition the game shows on screen
-      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed),
-      [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests))
+- [ ] **understand** A speedrun category for the randomizer
+      ([`RANDOMIZER.md`](DOC/RANDOMIZER.md#still-unknown); Nexxus's plan,
+      2026-12-11), such as "win the top division" from a random club: a
+      fixed start (no randomness the runner can reroll) and a clear end
+      condition the game shows on screen
 
 Bugs and ideas reported in play (Nexxus's reports, 2026-11-10). None is
 investigated yet unless it says so: each needs the cause found in the

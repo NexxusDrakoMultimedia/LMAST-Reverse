@@ -309,8 +309,11 @@ def checks():
         ("lmseed", ["lmseed.py", "selftest"], []),
         # The build manifest: make, show, diff and rebuild round trip.
         ("manifest", ["manifest.py", "selftest"], []),
-        # The randomizer: fixed seeds give the frozen squads, each player used once.
-        ("randomize", ["randomize.py", "info", "DAT"], ["DAT/PARAM"]),
+        # The randomizer: fixed seeds give each part's frozen result, and nothing is lost or
+        # used twice. Squads and abilities decode every player, so they run on their own.
+        ("randomize_squads", ["randomize.py", "info", "DAT", "S"], ["DAT/PARAM"]),
+        ("randomize_abilities", ["randomize.py", "info", "DAT", "A"], ["DAT/PARAM"]),
+        ("randomize_rest", ["randomize.py", "info", "DAT", "LFPKME"], ["DAT", "ISO/DLL"]),
         ("cluberas_info", ["cluberas.py", "info", "DAT"], ["DAT"]),
         ("cluberas_check", ["cluberas.py", "check", "DAT"], ["DAT"]),
         ("cluberas_selftest", ["cluberas.py", "selftest", "DAT"], ["DAT"]),
@@ -462,7 +465,8 @@ def _jp(arg):
 # slots 1-6 are placeholders, which the European fonts don't draw. The
 # modern font and the title banner have Japanese checks of their own
 # (fontmod_jp and titlebanner_jp: other fonts and another title pack).
-JP_SKIP = {"randomize", "plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
+JP_SKIP = {"randomize_squads", "randomize_abilities", "randomize_rest",
+           "plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
            "p2state_selftest",
            "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
 

@@ -487,11 +487,20 @@ results go into
       full margin? How do the screens fit a two-figure score and more
       than nine scorers?
       ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-nine-goal-limit))
-- [ ] The randomizer's squads: build a disc with `python
-      SRC/randomize.py build LMR1-0.11.0-S-1234ABCD <retail disc>
-      <out>` and start a new game. Do the other clubs' squads hold
-      players from all over, each with eleven sensible positions in a
-      match, and does a season run to its end with transfers working?
+- [ ] The randomizer: build a disc with `python SRC/randomize.py build
+      LMR1-0.11.0-SLAFPKME-1234ABCD <retail disc> <out>` and start a new
+      game.
+      - Can you read the run string on the title screen's banner?
+      - Do the league tables mix clubs from all six nations, and do the
+        other clubs' squads hold players from all over, each with eleven
+        sensible positions in a match?
+      - Are the clubs' kits swapped, with the right numbers and a keeper
+        who stands out, and do licensed clubs still wear their own?
+      - Does the Schedule screen still alternate home and away?
+      - Does the career save to `BESLES-54151-R000` and load again?
+      - Does a season run to its end, with transfers, promotion and
+        relegation working?
+
       ([`RANDOMIZER.md`](DOC/RANDOMIZER.md#still-unknown))
 - [ ] `--mod long-matches` (max, `balance`): on a max build, play a
       3D match and time it: half-time should come after about 3 real

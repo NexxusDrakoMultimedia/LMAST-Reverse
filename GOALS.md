@@ -204,12 +204,13 @@ the final goal (Nexxus's choice, 2026-11-19).
 ## Later goals (variants and long-term mods)
 
 Ideas Nexxus chose to keep (2026-11-19). Only the randomizer is
-started, and the stages above come first.
+built, and the stages above come first.
 
-- **Randomizer and speedrun variants** (started:
-  [`RANDOMIZER.md`](DOC/RANDOMIZER.md); planned since 2026-12-11, for
-  challenge runs and possible speedrun categories; the
-  [task](TODO.md#the-lmaster-mod)). Builds that use the LMASTER seed
+- **Randomizer and speedrun variants** (planned 2026-12-11, for
+  challenge runs and possible speedrun categories). The randomizer is
+  built and waits for its check in the game
+  ([`RANDOMIZER.md`](DOC/RANDOMIZER.md)); the speedrun variant is open
+  (the [task](TODO.md#the-lmaster-mod)). Builds that use the LMASTER seed
   ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#the-lmaster-seed)) and the
   build manifest ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests)):
   a "share this build" string that rebuilds the identical patch from its
@@ -217,7 +218,7 @@ started, and the stages above come first.
   team put at a random place within the leagues, among other choices) and
   a speedrun variant (shorter seasons, no tutorial, fixed events). The
   randomizer is a tool of its own over the data writers, with a tab in
-  the editor (Nexxus's choices, 2026-12-13; the task holds them).
+  the editor (Nexxus's choices, 2026-12-13).
 - **Custom leagues from a file.** A league pack (clubs, nation, tier,
   kit era) imported from a CSV, so the community can make fantasy
   leagues or historical seasons without the editor. It builds on

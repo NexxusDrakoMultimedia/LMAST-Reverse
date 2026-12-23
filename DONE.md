@@ -1022,10 +1022,11 @@ You can build the mod in three editions from named switches
       counts at most nine goals a side, so that a 10-9 win is recorded
       as a 9-9 draw, and raised the limit to 32
       ([`RAM_MATCH.md`](DOC/RAM_MATCH.md#the-nine-goal-limit))
-- [x] The randomizer's first stage, `randomize.py`: a run string that
-      rebuilds the identical LMASTER full disc, and the squads part,
-      which deals the computer clubs' players out again position for
-      position ([`RANDOMIZER.md`](DOC/RANDOMIZER.md))
+- [x] The randomizer, `randomize.py` (Nexxus's plan, 2026-12-11): a run
+      string that rebuilds the identical LMASTER full disc, with eight
+      parts to turn on or off (squads, leagues, abilities, fixtures,
+      sponsors, kits, managers, economy), and a Randomizer tab in
+      `editor.py` ([`RANDOMIZER.md`](DOC/RANDOMIZER.md))
 
 ## The end point
 
