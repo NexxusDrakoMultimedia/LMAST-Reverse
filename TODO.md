@@ -411,6 +411,38 @@ be added (Nexxus's choices, 2026-12-11).
       need a roll that overrides the table's choice, which the game never
       does, so that is set aside
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
+- [ ] **write** Real players as good as the made-up greats, for max
+      (Nexxus's choice, 2026-12-24). The game hides made-up players of
+      all-time-great level around the world, so that nobody signs players
+      by name alone: T. Langerak and M. Furtwangler average 82 of 99 over
+      the 64 abilities, while the real greats of 2005 average about 70 to
+      74 (Ballack 73.5, Ronaldinho 71.9, Zidane 70.0). In max the real
+      players' scale moves up to match, best to best; the made-up players
+      stay as they are.
+      - The rise goes mostly to the best and fades out around an average
+        of 60 (Nexxus's choice, 2026-12-24), so the early game stays close
+        to how it is: only 4 of the second divisions' 3,150 players
+        average 65 or more, and none of the third tier's. The first
+        divisions get harder. Of the 39 players who average 74 or more,
+        37 are made-up free agents, so signing them is how a small club
+        catches up today (Nexxus's point).
+      - Real players aged 23 and under also get the ceiling of the career
+        they went on to have, Lionel Messi (record 4115, now 67.7) and
+        Cristiano Ronaldo (record 257, now 71.3) above all. A football
+        statistics database may supply the careers (Nexxus's choice,
+        2026-12-24), one whose licence allows it.
+      - Only raise players: those the game rates far above their real
+        careers, such as Scott Carson, keep that (Nexxus's choice,
+        2026-12-24).
+      - The way in is the abilities: a player's ceiling is his database
+        abilities, and the potential field moves it by a few levels at
+        most
+        ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#potential-and-the-starting-abilities)).
+      - Needs a way to tell the real players from the made-up ones, a
+        rule for the new levels, the list for Nexxus to look over, and
+        the national teams' copies changed with their players (Messi's
+        is record 27370). Measure how much harder the big clubs'
+        matches get, cup ties in the first season among them.
 - [ ] **understand** A speedrun category for the randomizer
       ([`RANDOMIZER.md`](DOC/RANDOMIZER.md#still-unknown); Nexxus's plan,
       2026-12-11), such as "win the top division" from a random club: a
