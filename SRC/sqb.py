@@ -475,6 +475,56 @@ def csb_scripts(data):
     return [pac.prs_decompress(data[o:o + size]) for _, size, o in pack.blocks]
 
 
+def combi_script(source):
+    """A combination script's TBB from text, one command a line: `[mN =] name arg ...`.
+    The result goes to m3[0] unless `mN =` names a word of memory 2; an argument is a
+    number or mN. Raises ValueError on an unknown command or a broken label."""
+    names = {name: (t, c, argc) for t, cmds in SETS["combi"].items()
+             for c, (name, argc) in enumerate(cmds)}
+    cmds, pos = [], 0
+    for line in source.strip().splitlines():
+        result, _, call = line.rpartition("=")
+        name, *args = call.split()
+        if name not in names:
+            raise ValueError("no combination command %r" % name)
+        table, cmd, argc = names[name]
+        result = result.strip()
+        values = [(2, int(result[1:])) if result else (3, 0)]
+        values += [(2, int(a[1:])) if a.startswith("m") else (0, int(a)) for a in args]
+        if len(values) != argc:
+            raise ValueError("%s takes %d arguments, not %d" % (name, argc - 1, len(args)))
+        cmds.append(Command(pos, table, cmd, name, values))
+        pos += 8 * (argc + 1)
+    problems = check(cmds)[1]
+    if problems:
+        raise ValueError("; ".join(problems))
+    body = encode(cmds)
+    blob = struct.pack("<4s3I16x", b"TBB1", 0x10, 1, 0)[:12] + struct.pack("<I", 0x30 + len(body))
+    blob += struct.pack("<I12x", 0x20) + struct.pack("<4s3I", b"SQB1", 0x10, len(body), 0) + body
+    return blob + bytes(-len(blob) % 16)
+
+
+def replace_csb_scripts(data, scripts):
+    """A .CSB with scripts {number: TBB bytes} written into their own blocks, or None when
+    it already holds them. A block keeps its place, so the new PRS stream must fit it."""
+    import packdata
+    held = csb_scripts(data)
+    if all(held[n] == blob for n, blob in scripts.items()):
+        return None
+    pack = packdata.PackData(data)
+    out = bytearray(data)
+    for n, blob in scripts.items():
+        _, size, top = pack.blocks[n]
+        room = size + -(8 + size) % 16
+        packed = pac.prs_compress(blob)
+        if len(blob) > 0x800 or len(packed) > room:
+            raise ValueError("script %d doesn't fit its block (%d bytes of %d)"
+                             % (n, len(packed), room))
+        struct.pack_into("<I", out, top - 4, len(packed))
+        out[top:top + room] = packed + bytes(room - len(packed))
+    return bytes(out)
+
+
 def load(spec):
     """Bytes of a script: a file, `pack.PAC#entry` for a BINPAC entry, or
     `file.CSB#n` for script n of a .CSB."""

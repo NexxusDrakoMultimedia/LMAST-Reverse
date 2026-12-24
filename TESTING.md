@@ -244,9 +244,8 @@ match AI behaves.
          pattern records should be three different patterns, some odd
          (an alternative, "variant 1"); patterns 17–19 only as 316, 332
          and 348; never 382. Each club's basic records may include
-         11, 20 and 21, marked "in no set", and no others so marked
-         (42–45, 48, 50, 51 and 57 came out on 2026-12-24, after one
-         ran its ball holder backwards: Nexxus's report). Your own club's patterns should all
+         11, 20, 21, 42–45, 48, 50, 51 and 57, marked "in no set", and
+         no others so marked. Your own club's patterns should all
          be even, as on the retail disc. If none of this holds, the
          patch didn't take: stop.
       2. For the whole match run `python SRC/combiwatch.py watch pine`.
@@ -257,6 +256,12 @@ match AI behaves.
          runner, and does play carry on normally within about 10
          seconds? For 77, 109, 173, 205, 301, 381, 477, 493, 509 and
          525, watch the fourth player `watch` lists: does he stand idle?
+         The eight from 42 on have repaired scripts, new on 2026-12-24
+         and not seen in the game yet, so they matter most. Each move is
+         described in
+         [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#the-repaired-combinations).
+         If a player runs back with the ball, or the combination
+         cutscene shows no name, save a state at once and note the slot.
       3. Note for each such record how often it started, whether it
          looked right, and the clock times. The low basic records are
          rare, so a few matches' tallies help.

@@ -238,12 +238,13 @@ can't hang match setup. pattern-variants (a candidate, with
 pattern-repeats' words) stores each drawn pattern as its base record or
 its alternative 16p + 45, which retail never loads, by a bit of the draw
 already made (0x14c728-0x14c77c), and names an alternative as its
-pattern (0x14ccd8). basic-combinations adds basic records 11, 20 and
-21, which are in no set, to the sets of their range: two of the three
-tables (0x28c7f0, 0x28c820) become byte tables of 13 and 14, and their
-shuffles take that many. The others can't play as designed (an empty
-area preset, a preset that can fail, a pass to the far wing, or no
-command that hands the receiver back to his own play).
+pattern (0x14ccd8). basic-combinations adds 11 of the basic records in
+no set to the sets of their range: the three tables (0x28c7f0, 0x28c820,
+0x28c850) become byte tables of 13, 14 and 20, and the shuffles take that
+many. Eight of them (42-45, 48, 50, 51 and 57) get repaired scripts in
+GAME/COMBINATION2.CSB, since their own never wait for a receiver to get
+the ball. The other 11 can't play as designed (an empty area preset, a
+preset that can fail, or a pass to the far wing).
 See DOC/BPB_FORMAT.md#how-a-team-uses-the-combinations.
 
 force-patterns (test-tools, whole disc image only) makes attack patterns
@@ -3892,14 +3893,11 @@ NAME_TAIL_NEW = (
 # preset (0x249370; Combi3 returns -1 at 0xc3ed4), 24-26 use preset 6, which
 # gives up when its line doesn't fit, 27 and 34 pass to the far wing, and 35
 # sent its pass to a runner too far away (Nexxus's state, 2026-12-05). 42-45,
-# 48, 50, 51 and 57 never call Combi11, which hands a receiver back to his own
-# play and which every script the game loads calls (8 ends in Combi13, the
-# kick): taken out 2026-12-24, when one with no name ran its ball holder back
-# half the pitch (Nexxus's report). A table with records added becomes a byte
-# table in its own 0x30 bytes, its copy loop reads bytes (lbu, the sll gone),
-# and its shuffle takes that many indices: 0x14c2a8 writes them at the caller's
-# sp, inside its 0xb0 frame, and never reads its a1. The loops still take 8 of
-# each. Set 2 has nothing added and stays the game's own.
+# 48, 50, 51 and 57 play from repaired scripts (COMBI_REPAIRS). A table with
+# records added becomes a byte table in its own 0x30 bytes, its copy loop reads
+# bytes (lbu, the sll gone), and its shuffle takes that many indices: 0x14c2a8
+# writes them at the caller's sp, inside its 0xb0 frame, and never reads its a1.
+# The loops still take 8 of each.
 BASIC_COUNTS = (0x14C468, 0x14C4F4, 0x14C564)
 BASIC_LOADS = (0x14C4A8, 0x14C51C, 0x14C58C)
 BASIC_TABLES = (0x28C7F0, 0x28C820, 0x28C850)
@@ -3908,10 +3906,106 @@ BASIC_SETS = (
     (22, 23, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39),
     (40, 41, 46, 47, 49, 52, 53, 54, 55, 56, 58, 59),
 )
-BASIC_ADDED = ((11,), (20, 21), ())
+BASIC_ADDED = ((11,), (20, 21), (42, 43, 44, 45, 48, 50, 51, 57))
 BASIC_LOADS_OLD = ((0x00021080, 0x00471021, 0x8C430000),     # sll; addu; lw v1, (v0)
                    (0x00031880, 0x00661821, 0x8C620000),     # sll; addu; lw v0, (v1)
                    (0x00031880, 0x00661821, 0x8C620000))
+
+# The eight records' own scripts loop on Combi14, which always answers 1, where
+# every script the game loads calls Combi11: it sends the receiver to the ball
+# and waits until he has it. Without it he is told to pass before the ball
+# comes and may keep his last run, back toward his own goal (Nexxus's report,
+# 2026-12-24, fits this; their taking out that day lasted until these repairs,
+# Nexxus's idea). Each keeps its record's players, zones and idea, and borrows
+# the rest from a script the game loads. Combi0 always runs to area 0, the last
+# area made without `mN =` (DOC/BPB_FORMAT.md#the-repaired-combinations).
+COMBI_FILE = "GAME/COMBINATION2.CSB"
+CENTRE_LAY_OFF = """
+    Combi2 4
+    Frame 0
+    Frame 1
+    Combi0 1
+    Combi0 2
+    Combi4 0 2
+    Combi11 1
+    End"""
+DECOY_RUN = """
+    m3 = Combi2 %d
+    Frame 0
+    Frame 1
+    m2 = Combi16 1
+    Combi1 1 m3
+    Combi5 0 m2 2
+    Combi11 2
+    End"""
+# As record 30 does on the wing: feet to 1, who plays 2 in behind.
+CENTRE_THROUGH_BALL = """
+    m2 = Combi2 4
+    Combi2 5
+    Frame 0
+    Frame 1
+    Combi0 2
+    Combi1 1 m2
+    Combi5 0 m2 2
+    Combi11 1
+    Combi4 1 2
+    Combi11 2
+    End"""
+COMBI_REPAIRS = {
+    42: CENTRE_LAY_OFF, 43: CENTRE_LAY_OFF,
+    44: DECOY_RUN % 2, 45: DECOY_RUN % 0,
+    # A one-two, then a ball to either wing: its own runs went to area 0, the
+    # first gap, and half the time nobody got the last pass. The end is 49's.
+    48: """
+    Combi2 4
+    Frame 0
+    Frame 1
+    Combi0 1
+    Combi4 0 1
+    Combi11 1
+    Combi6 1 0 1
+    Combi11 0
+    m2 = Combi2 2
+    Combi1 2 m2
+    m3 = Combi2 0
+    Combi1 3 m3
+    m1 = Combi25 50
+    JumpIfZero m1 0
+    Combi5 0 m2 2
+    Combi11 2
+    JumpIfZero 0 1
+    Label 0
+    Combi5 0 m3 2
+    Combi11 3
+    JumpIfZero 0 1
+    Label 1
+    End""",
+    50: CENTRE_THROUGH_BALL, 51: CENTRE_THROUGH_BALL,
+    # 2's run went to area 0 before anything was in it.
+    57: """
+    m2 = Combi2 4
+    Combi3 3
+    Frame 0
+    Frame 1
+    Combi0 1
+    Combi1 2 m2
+    Combi4 0 1
+    Combi3 2
+    Combi0 0
+    Combi11 1
+    Combi5 1 m2 1
+    Combi3 4
+    Combi0 1
+    Combi11 2
+    End""",
+}
+
+
+def repair_combinations(data):
+    """COMBINATION2.CSB with the eight repaired scripts, or None when it has them."""
+    import sqb
+    return sqb.replace_csb_scripts(data, {n: sqb.combi_script(s)
+                                          for n, s in COMBI_REPAIRS.items()})
 
 
 # more-patterns (balance): attack patterns are tried twice as often. Retail tries them
@@ -4185,12 +4279,10 @@ def basic_table(entries):
     return data + bytes(0x30 - len(data))
 
 
-def plan_basic_combinations(f, img):
-    """Jobs for --mod basic-combinations."""
+def plan_basic_combinations(f, img, adopted=()):
+    """Jobs for --mod basic-combinations: the sets, and the repaired scripts."""
     jobs = []
     for k in range(3):
-        if not BASIC_ADDED[k]:
-            continue
         n = len(BASIC_SETS[k]) + len(BASIC_ADDED[k])
         jobs.append((GAME_FILE, BASIC_COUNTS[k], words(0x2406000C), words(0x24060000 | n),
                      "%s 0x%x (set %d shuffles %d records)" % (GAME_FILE, BASIC_COUNTS[k], k, n)))
@@ -4201,7 +4293,15 @@ def plan_basic_combinations(f, img):
         jobs.append((GAME_FILE, BASIC_TABLES[k], words(*BASIC_SETS[k]),
                      basic_table(BASIC_SETS[k] + BASIC_ADDED[k]),
                      "%s 0x%x (set %d's records)" % (GAME_FILE, BASIC_TABLES[k], k)))
-    return word_jobs(f, img, "basic-combinations", jobs)
+    jobs, notes = word_jobs(f, img, "basic-combinations", jobs)
+    if norm(COMBI_FILE) in adopted:
+        return jobs, notes + ["note: basic-combinations' scripts are in the target's %s" % COMBI_FILE]
+    path, data = read_file(f, img, COMBI_FILE)
+    new = repair_combinations(data)
+    if new is None:
+        return jobs, notes + ["note: %s already has the repaired combinations" % COMBI_FILE]
+    return jobs + diff_jobs(path, 0, data, new, "basic-combinations: eight unused "
+                            "combinations repaired"), notes
 
 
 # --- the coach's training plan (DOC/PBDATA_FORMAT.md#the-developers-staff-editors)
@@ -11154,8 +11254,8 @@ SWITCHES = (
     ("pattern-variants", plan_pattern_variants, [GAME_FILE],
      "Match: a computer club plays each attack pattern as the base move "
      "or its alternative, which the retail game never loads"),
-    ("basic-combinations", plan_basic_combinations, [GAME_FILE],
-     "Match: three basic combinations no team draws join their sets"),
+    ("basic-combinations", plan_basic_combinations, [GAME_FILE, COMBI_FILE],
+     "Match: 11 basic combinations no team draws join their sets, eight of them repaired"),
     ("more-patterns", plan_more_patterns, [GAME_FILE],
      "Balance: clubs try their attack patterns twice as often"),
     ("long-matches", plan_long_matches, [GAME_FILE, NEGO_FILE, SLES_FILE],

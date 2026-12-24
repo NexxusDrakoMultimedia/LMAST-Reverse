@@ -487,22 +487,36 @@ workflow of 2026-12-04 over `COMBINATION2.CBB` and `.CSB`):
   until he has the ball. Every basic record and base pattern the game
   can start calls it for its receivers, but for 8, which ends in a kick
   (`Combi13`). These eight use `Combi14`, which waits for nothing.
-  - 48 is the only loaded record to use `Combi2` types 6 and 7, the
-    least advanced gap of a whole half at any depth, so it can send its
-    runners a long way back. It also loops on `Combi15` until
-    participant 0 has the ball again.
-  - A match on an LMASTER disc showed a combination with a blank name
-    whose ball holder ran backwards for half the pitch (Nexxus's report,
-    2026-12-24). All 30 pattern names have text (category 1, ids
-    620–649) and `0x14ccd8` gives no name below record 60, so it was a
-    basic record. Its number wasn't read: 48 is the likeliest
-    (**inferred**), and what kept the holder running isn't traced. All
-    eight came out of `basic-combinations`.
+  - In 42, 43, 48 and 51 participant 0 passes to participant 1, who is
+    already running to the centre gap nearest his own goal (`Combi2`
+    type 4, with no lower limit on its depth found). 48 and 51 then
+    order him to pass on (`Combi6`, `Combi9`) without waiting for him to
+    get the ball, and wait until that pass is made (`0xc5a08`,
+    `0xc4dd8`); 42 and 43 end once the first pass is made. In 57 he runs
+    to preset 3, another centre gap, and is ordered to pass on. In 50 he
+    runs to the type 4 gap too, but the pass goes behind the line, to
+    participant 2's run. In 44 and 45 he runs to a wing and the pass
+    goes to the zone he started from.
+  - A match on an LMASTER disc showed the combination cutscene with a
+    blank name, and a ball holder who ran backwards for half the pitch,
+    as Nexxus recalls just after he received a pass (Nexxus's report,
+    2026-12-24). The record's number wasn't read. 48 and 51 fit best
+    (**inferred**): if the receiver's own pass never happens, he would
+    keep his last order, the run back. All eight now play from
+    [repaired scripts](#the-repaired-combinations).
+  - The blank name isn't explained. `0x14ccd8` gives no name below
+    record 60, and all 30 pattern names have text (category 1, ids
+    620–649), which points to a basic record. But the cutscene's own
+    test (`0xad78`) refuses a record with no name, and basic records
+    don't usually bring the cutscene up (Nexxus's report, 2026-12-24).
+    The name is looked up again as it is drawn (`0x5e70`), from one
+    number that either team's next combination overwrites (`0x29f410`),
+    so a pattern may have opened the cutscene before a basic record took
+    over (**inferred**).
 
 `--mod pattern-variants` and `--mod basic-combinations` let the 27 safe
-alternatives and basic records 11, 20 and 21 load (the eight above until
-2026-12-24), and `--mod pattern-repeats`
-fixes the repeat check
+alternatives and those 11 basic records load, the eight above with
+repaired scripts, and `--mod pattern-repeats` fixes the repeat check
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#status); the two loaders are in
 LMASTER lite since 2026-12-20).
 
@@ -714,7 +728,7 @@ The 29 commands (argument counts at `0x274790`, including the result):
 | `Combi16` | *x* | makes participant *x*'s own zone the area (`0xc62a8`, which finds the zone of that participant's player) |
 | `Combi17`–`Combi24` | – | each makes an area around participant 0 by `0xc6150` with a fixed direction: 5, 1, 3, 7, 4, 6, 2 and 8 in command order (below) |
 | `Combi25` | *c* | stores 1 with a chance of *c* % (`fcEuroRand_Get0to1`, the game's seeded random numbers), else 0 |
-| `Combi26` | *p*, *d* | makes an area *d* × 10 from participant *p*, trying sideways offsets of 20, 30 or 50 until `0xc63a8` accepts one |
+| `Combi26` | *r*, *d* | makes an area *d* × 10 from area 0's point in direction *r* (`0xa5978`, the unit vectors at `0x26fbb0`: 1 forward, 3 and 7 across, 5 back, the even numbers between them). It then looks for a zone (`0xc63a8`) 10 further forward (20 for *d* 6–10, 30 above), then 50 beyond that, and keeps the plain point if neither has one |
 
 **The directions of `Combi17`–`Combi24`** (**confirmed**): `0xc6188`
 mirrors the value through `0x274870` (0, 5, 6, 7, 8, 1, 2, 3, 4) when
@@ -747,6 +761,40 @@ only for the other side, `0xa5af8`). So:
 
 Which of 0° and 180° is the left as the attacking team sees it isn't
 checked.
+
+### The repaired combinations
+
+`--mod basic-combinations` gives eight basic records new scripts in
+`COMBINATION2.CSB` (Nexxus's idea, 2026-12-24). Their records in the
+`.CBB`, so their players, start zones and limits, are the game's own.
+**Not seen in the game yet**
+([`TESTING.md`](../TESTING.md#parameters)).
+
+What was wrong (**empirical**, from the scripts, beside the 35 basic
+records the game loads):
+
+- All eight loop on `Combi14`, which always answers 1, where the game's
+  own records call `Combi11`.
+- 48's two late runs use `Combi0`, which goes to area 0, but their areas
+  are made as areas 2 and 3. So both players run to the first gap. In
+  half its plays nobody gets a last pass.
+- 57's participant 2 runs to area 0 before the script has made one.
+- 48, 51 and 57 leave out `Frame 0` and `Frame 1`, which every basic
+  record the game loads has before its first order.
+
+| Record | The move now | Modelled on |
+|---|---|---|
+| 42, 43 | two players come to the centre gap in front of the line; 1 gets the pass | 40, 41 |
+| 44, 45 | 1 runs to the wing and the pass goes into the space he left, for 2 | its own idea, with `Combi11` |
+| 48 | a one-two with 1, then a pass to 2 or 3 running down either wing, half the time each | 49 |
+| 50, 51 | a pass to 1's feet in the centre, who plays 2 in behind the line | 30, 31 |
+| 57 | a pass to 1, who gives it to 2 in the centre gap while 0 and 1 run in behind | its own idea, with `Combi11` |
+
+57 is the least certain: it keeps presets 2, 3 and 4, which no record
+the game loads uses. The scripts are `COMBI_REPAIRS` in `patch_disc.py`,
+as text; `sqb.combi_script` turns them into bytes, and rebuilds all 539
+of the game's scripts that decode byte for byte. Each fits its own
+block, so the file keeps its size and no other script moves.
 
 ### `Combi2`'s areas
 
@@ -1215,7 +1263,9 @@ and from the team object's `+0x1788`, and read as
 - What fills `PlTeamData +0x498c`/`+0x498f` (the attack patterns of
   your club in a match), and what `+0x15e0` and `0xc6288` do when a
   candidate is tried.
-- Whether the 27 alternatives and three basic records that
+- Whether the eight [repaired
+  combinations](#the-repaired-combinations) play as meant, 57 above all.
+- Whether the 27 alternatives and basic records 11, 20 and 21 that
   `pattern-variants` and `basic-combinations` load play sensibly. Seen
   so far: basic records 11 and 21 and alternatives 141 and 157 looked
   right, and more of these records come up in play (Nexxus's report,
@@ -1223,6 +1273,10 @@ and from the team object's `+0x1788`, and read as
   aren't identified in a match yet
   ([`TESTING.md`](../TESTING.md#parameters)). Also what the
   combination controller does after a script error.
+- Which record ran in the match with the blank cutscene name, what kept
+  its ball holder running back, and how the cutscene came up without a
+  name ([above](#how-a-team-uses-the-combinations)). A save state taken
+  while the cutscene shows would give the record (`combiwatch.py`).
 - Whether a team style change refills the combination controller from
   that style's record, with its own draw of 8 basic records (the likely
   reason a computer club started a record its controller did not hold
