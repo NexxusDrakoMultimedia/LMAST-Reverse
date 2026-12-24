@@ -106,7 +106,7 @@ numbers. The uses:
 | `club-eras`, one stream per tier | `club-eras` ([below](#club-eras)) | the order of the clubs inside each tier, so which club gets which manager is not just by rank |
 | `kit-eras` | `kit-eras` ([below](#kit-eras)) | the designs and colours of each club's six kit variants: the shirt and shorts designs from the supplier's lists, and the away colours |
 | none of its own (the `random-sponsors` stream) | `sponsor-tiers` ([below](#sponsor-tiers)) | nothing new: its pick runs on the first two multipliers of the `random-sponsors` stream, from a slice of the sponsors instead of all 199 |
-| `keeper-kits`, one stream per club | `kit-standards` ([below](#kit-standards)) | which of the colour schemes of its keeper design a converted club's keeper kits take |
+| `keeper-kits`, one stream per club | `kit-standards` ([below](#kit-standards)) | which of the colour schemes of `UNIFORM_GK.TBB` a converted club's keeper kits take |
 | `sponsor-eras` | `sponsor-eras` ([below](#sponsor-eras)) | the two odd multipliers of the step hash the game's code runs, so which sponsors rise and fall in each era |
 | `kit-standards`, one stream per club | `kit-standards` ([below](#kit-standards)) | the collar, the number design and the emblem pair of each of a club's six variants, each rolled on its own, and whether the away kit takes the home kit's value |
 
@@ -1408,16 +1408,21 @@ How the game makes a keeper kit is in
 
 | Part | Rule |
 |---|---|
-| The 114 converted clubs | the licensed rows held placeholder keeper kits (shirt design 0, shorts and socks colour 0, all 228). Each now gets a home and an away keeper kit made as the game makes them for teams 1, 2 and the VS teams: the outfield shirt design picks the keeper's designs from `UNIFORM_GK.TBB`, and one of that design's six colour schemes the colours, a scheme not clashing in `COLOR_TBL.TBB` with the club's shirt colour 1 (the game's own skip), drawn from the [LMASTER seed](#the-lmaster-seed) (stream `keeper-kits`); the away keeper also keeps clear of the home keeper's shirt colour 1 where it can |
+| The 114 converted clubs | the licensed rows held placeholder keeper kits (shirt design 0, shorts and socks colour 0, all 228). Each now gets a home and an away keeper kit made as the game makes them for teams 1, 2 and the VS teams: the outfield shirt design picks the keeper's designs from `UNIFORM_GK.TBB`, and one of the file's 108 colour schemes the colours (the game takes one of the design's own six), a scheme not clashing in `COLOR_TBL.TBB` with the club's shirt colour 1 (the game's own skip), drawn from the [LMASTER seed](#the-lmaster-seed) (stream `keeper-kits`); the away keeper also keeps clear of the home keeper's shirt colour 1 where it can |
 | Every computer club's keeper kit | 914 kits (teams 3 to 459): the shirt number colour, the shorts number colour and the captain's band by the outfield rule above, against the keeper's own shirt colours 1 and 2 and shorts colours 1 and 2. The collar and the rest stay |
 
 The numbers (`uniform.py keepers`, **empirical**): of the 914 keeper
 kits, 510 had a shirt number under 3 to 1 against the shirt's colours 1
 and 2 and 367 number colours clashed with colour 1 in `COLOR_TBL.TBB`;
-after, 317 are under 3 and none clash. The variety is low: 225 of the
-228 converted kits map to keeper design 35 (the game's table, which sends
-54 outfield designs to it), so the 114 clubs show 9 different home and 6
-different away keeper kits.
+after, 328 are under 3 and none clash. 225 of the 228 converted kits map
+to keeper design 35 (the game's table sends 54 outfield designs to it),
+so with that design's own six schemes the 114 clubs showed 9 different
+home and 6 different away keeper kits. Drawn from the schemes of every
+keeper design (Nexxus's choice, 2026-12-24), they show 72 and 74, in 34
+and 36 main colours, and no more than 6 clubs share a kit.
+`UNIFORM_GK.TBB` itself stays retail, since the game reads it for your
+club's and the rival's keepers. The new colours are not seen in the game
+yet.
 
 **The club-creation presets** (`clubpresets.py`, applied by
 `plan_kit_standards`). When you create a club the game copies one of 32
@@ -1448,8 +1453,8 @@ computer club's emblem is drawn at all
 ([`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#still-unknown)); whether the
 supplier logo really takes the number colour on a computer club's kit
 (Nexxus saw it for your club's kit); whether a converted club's keeper
-shows in a match as planned, and the keeper variety (9 home and 6 away
-kits for 114 clubs, [`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#still-unknown));
+shows in a match as planned, in its wider choice of colours
+([`UNIFORM_FORMAT.md`](UNIFORM_FORMAT.md#still-unknown));
 how the presets look in the club editor.
 
 ## Sponsor tiers

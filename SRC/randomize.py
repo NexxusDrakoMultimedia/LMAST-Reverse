@@ -407,8 +407,9 @@ def cmd_build(run, image, out, dat, font, realism, logos):
     return 0
 
 
-# The CRC-32 of each part's result for fixed seeds, frozen for LMR1 on 2026-12-24: a change
-# here changes every run, and needs a new FORMAT.
+# The CRC-32 of each part's result for fixed seeds, frozen for LMR1 on 2026-12-24 (K again
+# later that day, for club-kits' wider keeper kits, before any release had the randomizer): a
+# change here changes every run, and needs a new FORMAT.
 SEEDS = (0x00000000, 0x31031996, 0xFFFFFFFF)
 KNOWN = {
     "S": (0x3d036e5f, 0x926bfd05, 0x4a7063c4),
@@ -416,7 +417,7 @@ KNOWN = {
     "A": (0x358f137e, 0x1c5aa114, 0x53c26f98),
     "F": (0xce79d34f, 0xc6d97d5e, 0xe028964c),
     "P": (0xf5971147, 0x7f5f7c6b, 0x96414c34),
-    "K": (0x0730c22f, 0x13f94c6b, 0xb8367fee),
+    "K": (0xc0054b29, 0x5c73cd6c, 0x2392222d),
     "M": (0xcdbe117c, 0xaa2a3fa6, 0xae4dced7),
     "E": (0x2cc2b8c0, 0x0dd2a428, 0x83408aba),
 }

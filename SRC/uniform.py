@@ -70,8 +70,8 @@ fields and marks any difference with `!!`.
 
 `keepers` shows what club-kits' `standard` (apply_kits) does to the keeper
 kits: keeper_kit() builds the 114 kits.csv clubs' keeper kits from their outfield kits
-the way the game does for teams 1 and 2, and keeper_standard() sets the number
-colours and captain's band of every computer club's keeper kit (teams 3-459).
+the way the game does for teams 1 and 2, but with the colour schemes of every
+keeper design to draw from, and keeper_standard() sets the number colours and captain's band of every computer club's keeper kit (teams 3-459).
 
 `gk` lists UNIFORM_GK: which outfield shirt designs get each keeper design,
 and its 6 schemes. `setgk` writes an edited copy. A field is named
@@ -824,13 +824,19 @@ class KeeperData:
             raise ValueError("%s: %d rows of %d" % (COLOR_TBL, rows, line))
         self.clash = [[data[a * line + b] != 0 for b in range(COLOURS)] for a in range(COLOURS)]
         self.swatches = colour_swatches(player)
+        self.schemes = []           # every keeper design's colour schemes, each once, in file order
+        for design in range(GK_SHIRTS):
+            for n in range(SCHEMES):
+                s = scheme(self.gk1, design, n)
+                if _scheme_ok(s) and s not in self.schemes:
+                    self.schemes.append(s)
 
 
 def _scheme_ok(s):
     return not scheme_problems(s) and any(s)       # keeper designs 0-19 hold all-zero schemes
 
 
-def keeper_kit(data, outfield, old=None, apart=None, rng=None):
+def keeper_kit(data, outfield, old=None, apart=None, rng=None, schemes=None):
     """The 15-field keeper kit the game would make from an outfield kit (the 15
     fields of `outfield`): UNIFORM_GK's table 0 row of its shirt design gives the
     keeper shirt, shorts and socks designs, and one of that shirt design's 6
@@ -840,7 +846,8 @@ def keeper_kit(data, outfield, old=None, apart=None, rng=None):
     `rng`'s pick of them (the first without one). `apart` is a keeper's shirt
     colour 1 to keep this one away from: a scheme that does not clash with it
     comes first, then one that merely differs. When every scheme clashes, the
-    one that contrasts most with the outfield shirt wins. The collar is
+    one that contrasts most with the outfield shirt wins. `schemes` are the colour
+    schemes to choose from in place of the keeper design's own 6. The collar is
     `old`'s (a kit's field 4) or 0. ValueError for an outfield shirt design
     the table has no row for."""
     shirt_design = outfield[0]
@@ -850,7 +857,8 @@ def keeper_kit(data, outfield, old=None, apart=None, rng=None):
     for (name, _, limit), v in zip(GK_ROW_FIELDS, row):
         if v >= limit:
             raise ValueError("keeper %s design %d >= %d" % (name, v, limit))
-    schemes = [s for s in (scheme(data.gk1, row[0], n) for n in range(SCHEMES)) if _scheme_ok(s)]
+    if schemes is None:
+        schemes = [s for s in (scheme(data.gk1, row[0], n) for n in range(SCHEMES)) if _scheme_ok(s)]
     if not schemes:
         raise ValueError("keeper design %d has no scheme" % row[0])
     clash, own = data.clash, outfield[1]
@@ -901,13 +909,17 @@ def _keeper_rows(blob):
 def apply_keeper_kits(fields, data, team):
     """Give an unpacked row (of a club converted to a generated kit) real keeper
     kits from its outfield kits: the home one first, then the away one, which also
-    keeps its shirt colour away from the home keeper's. Draws from
-    lmseed.stream('keeper-kits', team)."""
+    keeps its shirt colour away from the home keeper's. The colours come from the
+    schemes of every keeper design, not the kit's own design alone: 225 of these 228
+    kits have design 35, whose 6 schemes would dress nearly every keeper alike.
+    UNIFORM_GK.TBB itself, which the game reads for your club and the rival, is not
+    edited. Draws from lmseed.stream('keeper-kits', team)."""
     import lmseed
     rng = lmseed.stream("keeper-kits", team)
     apart = None
     for _, side, fp, gk in SIDES:
-        kit = keeper_kit(data, fields[fp:fp + KIT_LEN], fields[gk:gk + KIT_LEN], apart, rng)
+        kit = keeper_kit(data, fields[fp:fp + KIT_LEN], fields[gk:gk + KIT_LEN], apart, rng,
+                         data.schemes)
         fields[gk:gk + KIT_LEN] = kit
         apart = kit[1]
 

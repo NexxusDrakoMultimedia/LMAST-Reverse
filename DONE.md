@@ -359,7 +359,10 @@ You can build the mod in three editions from named switches
       clubs `random-sponsors` turns from licensed into generated get real
       keeper kits, made the way the game makes them for the VS teams, and
       every computer club's keeper kit gets number colours and a captain's
-      band by the standard's rule. `uniform.py keepers` shows them
+      band by the standard's rule. Since 2026-12-24 the converted clubs'
+      colours come from the schemes of every keeper design, so they show
+      72 different home and 74 away keeper kits, not 9 and 6 (Nexxus's
+      choice). `uniform.py keepers` shows them
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-standards),
       [`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
 - [x] The club-creation presets follow the kit standard (Nexxus's idea,

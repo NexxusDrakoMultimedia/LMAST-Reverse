@@ -404,16 +404,6 @@ be added (Nexxus's choices, 2026-12-11).
       emblem is drawn at all. A Uniform Viewer or kit editor check with
       save states
       ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#the-kit-editors-items-and-their-bytes))
-- [ ] **edit** The keeper kits' variety: 225 of the 228
-      converted keeper kits map to keeper design 35, because the game's
-      table (`UNIFORM_GK.TBB`) has 6 colour schemes of one design for the
-      outfield designs those clubs get, so there are only 9 different home
-      and 6 different away kits. The variety comes from the colours
-      only: the table's six colour schemes are edited, with no new code
-      (Nexxus's choice, 2026-12-13). Other designs would
-      need a roll that overrides the table's choice, which the game never
-      does, so that is set aside
-      ([`UNIFORM_FORMAT.md`](DOC/UNIFORM_FORMAT.md#uniform_gktbb-keeper-kits-made-from-the-outfield-kit))
 - [ ] **understand** A speedrun category for the randomizer
       ([`RANDOMIZER.md`](DOC/RANDOMIZER.md#still-unknown); Nexxus's plan,
       2026-12-11), such as "win the top division" from a random club: a

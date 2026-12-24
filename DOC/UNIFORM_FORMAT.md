@@ -618,7 +618,7 @@ above for teams 1, 2 and the VS teams:
 | Step | What it does |
 |---|---|
 | Designs | table 0's row for the outfield shirt design gives the keeper shirt, shorts and socks designs (step 1 above) |
-| Scheme | one of that keeper design's 6 schemes whose shirt colour 1 does not clash in `COLOR_TBL` with the outfield shirt colour 1 (step 2). The game takes the first; the tool takes a seeded pick of them (stream `keeper-kits`), and for the away kit prefers one clear of the home keeper's shirt colour 1 |
+| Scheme | one of the 108 schemes of all 18 used keeper designs (the game: one of the kit's own design's 6) whose shirt colour 1 does not clash in `COLOR_TBL` with the outfield shirt colour 1 (step 2). The game takes the first; the tool takes a seeded pick of them (stream `keeper-kits`), and for the away kit prefers one clear of the home keeper's shirt colour 1 |
 | Every scheme clashes | the game leaves the stale data in the kit ([above](#how-a-scheme-is-chosen)); the tool takes the scheme that contrasts most with the outfield shirt |
 | Collar | table 1 has none: the row's own keeper collar stays |
 
@@ -627,8 +627,12 @@ colours and the captain's band) of every computer club's keeper kit, as
 the outfield standard does it, against the keeper's own shirt and shorts
 colours. **Empirical**: 225 of the 228 converted keeper kits map to
 keeper design 35 and the other three to 23, 29 and 30, because table 0
-sends 54 outfield shirt designs to 35 ([above](#the-data)), so the
-variety of the converted keepers is low. The counts before and
+sends 54 outfield shirt designs to 35 ([above](#the-data)). The variety
+therefore comes from the colours: the 108 schemes are all different and
+have 41 main colours, and drawing from all of them gives the 114 clubs 72
+different home and 74 different away keeper kits, where design 35's own
+six gave 9 and 6. The disc's `UNIFORM_GK.TBB` is not edited, since the
+game reads it for your club and the rival. The counts before and
 after are in [`LMASTER_MOD.md`](LMASTER_MOD.md#the-keepers-and-the-presets).
 Not seen in a match.
 
@@ -753,10 +757,8 @@ disc:SLES_541.51=out/SLES_541.51`. Edits to `UNIFORM_LIST.TBB` and
   they should; not checked).
 - The keeper kits of the converted clubs
   ([above](#keeper-kits-of-the-converted-clubs)): whether a converted
-  club's keeper shows in a match as planned, and the low variety (225 of
-  228 kits on keeper design 35, so 9 different home and 6 different away
-  keeper kits for 114 clubs): more would need a table of our own, which
-  is not started.
+  club's keeper shows in a match as planned, and how another design's
+  colour scheme looks on design 35.
 - The club-creation presets ([above](#the-club-creation-presets)): how
   the standard's version of each preset looks in the club editor and in a
   match, and the Japanese addresses (the records are `0x100` lower; the
