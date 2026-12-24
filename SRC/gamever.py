@@ -139,6 +139,8 @@ ADDRESSES = (
     ("patch_disc", "STYLE_COLUMN", "exe", 0xc),
     ("patch_disc", "THROUGH_LOOPS", "GAMEPRG.REL", 0x14),
     ("patch_disc", "DRIBBLE_TEST", "GAMEPRG.REL", 0x14),
+    ("patch_disc", "BACK_RULE", "GAMEPRG.REL", 0x10),
+    ("patch_disc", "ROOM_SCAN", "GAMEPRG.REL", 0x38),
     ("patch_disc", "CHASE_BRANCH", "GAMEPRG.REL", 0x10),
     ("patch_disc", "CHASE_BACK", "GAMEPRG.REL", 0x10),
     ("patch_disc", "CHASE_CAVE", "GAMEPRG.REL", 0x88),

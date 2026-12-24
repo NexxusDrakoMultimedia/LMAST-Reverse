@@ -1039,6 +1039,12 @@ You can build the mod in three editions from named switches
       and 183 players fading when they really did
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-levels))
 
+- [x] `backward-runs` in max's `balance` (Nexxus's choice, 2026-12-24,
+      for 0.12.0): traced the carrier's Keep and ADribble decisions,
+      found two ways the game sends a player back toward his own goal
+      with the ball, and closed both on both releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+
 ## The end point
 
 Every folder of `DAT/` has a doc and a tool, and the game code is mapped.

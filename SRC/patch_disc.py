@@ -123,7 +123,7 @@ tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
 world-standing, transfer-stars, full-growth, more-patterns,
-long-matches, sim-ratings, real-levels), even-balance (start-bottom,
+long-matches, sim-ratings, real-levels, backward-runs), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -291,6 +291,13 @@ short look-ahead with the on-pitch test at margin 0 (0xe3d1c); it now
 tests it at -30, so a dribble whose look-ahead ends within 30 units of
 a touchline or goal line is invalid, along the line too. See
 DOC/MATCH_AI.md#editing.
+
+backward-runs (balance, whole disc image only) stops a player with the ball
+running back toward his own goal by choice: the game's rule against a
+dribble back holds in the attacking third too (DLL/GAMEPRG.REL 0xe3fe0),
+and a player who has beaten his man but finds no room stops and shields
+the ball, where the retail game sent one side toward its own goal
+(0xfa920). Both releases. See DOC/MATCH_AI.md#editing.
 
 chase-nearest (a candidate) sends the team-mate who would reach a pass in
 flight first after it, when he is an outfield player and 0.3 s sooner
@@ -3699,6 +3706,57 @@ def plan_dribble_touchline(f, img):
         (GAME_FILE, DRIBBLE_TEST, words(*DRIBBLE_TEST_OLD), words(*DRIBBLE_TEST_NEW),
          "%s 0x%x (a dribble's look-ahead kept 30 inside the lines)"
          % (GAME_FILE, DRIBBLE_TEST))])
+
+
+# backward-runs (LMASTER max, in balance; Nexxus's choice, 2026-12-24): a player with the
+# ball no longer runs back toward his own goal by choice (DOC/MATCH_AI.md#editing). Two
+# faults of the retail game, the same words in both releases:
+#   1. The rule that gives a dribble back (directions 4 to 6) score 0 is skipped in the
+#      team's situations 2 (play near the opponents' last line) and 3. A dribble chosen
+#      there is kept while it stays valid, so it could go on for half the pitch. It is now
+#      skipped in 3 alone.
+#   2. Past his man, PlayADribble (0xf95c8) looks for a direction with room and tries 0,
+#      +1, +2 and +3 steps from a base (its second side is never tried: the inner loop
+#      stops after one). With none it kept direction 0, which 0xa5930 turns into world
+#      angle 2 pi and 0xa5dd8 doesn't mirror: +y, side 1's own goal, at a run. He now stops
+#      (gait 0x17) facing away from the way he meant to go (the play's +0x80), as PlayKeep
+#      shields the ball. The inner loop's dead words make the room.
+# Branches inside the block only and no jal, so no relocation.
+BACK_RULE = 0xE3FE0
+BACK_RULE_OLD = (0x2442FFFE, 0x2C420002, 0x5440000B, 0x0200202D)
+BACK_RULE_NEW = (
+    0x2442FFFD,     # addiu $v0, $v0, -3
+    0x2C420001,     # sltiu $v0, $v0, 1: situation 3 alone
+    0x5440000B,     # bnel $v0, $zero, 0xe4018 (kept)
+    0x0200202D)     #  move $a0, $s0 (kept)
+ROOM_SCAN = 0xFA920
+ROOM_SCAN_OLD = (
+    0x45000003, 0x00000000, 0x0200A82D, 0x46000506, 0x12400003, 0x00000000, 0x5656FFE9,
+    0x26310001, 0x56A00006, 0x97A50142, 0x26520001, 0x2A420004, 0x5440FFE3, 0x0000882D)
+ROOM_SCAN_NEW = (
+    0x4501000A,     # fa920 bc1t 0xfa94c: this direction has room
+    0x26520001,     #        addiu $s2, $s2, 1
+    0x2A420004,     # fa928 slti $v0, $s2, 4
+    0x1440FFF0,     #       bnez $v0, 0xfa8f0: try the next
+    0x0260202D,     #        move $a0, $s3 (the base direction)
+    0xC6950080,     # fa934 lwc1 $f21, 0x80($s4): none has, so the way he meant to go
+    0x3C014049,     #       lui $at, 0x4049 (3.1406, half a turn)
+    0x44810000,     #       mtc1 $at, $f0
+    0x24020017,     #       addiu $v0, $zero, 0x17: stop and turn
+    0x10000014,     #       b 0xfa998 (stores the gait)
+    0x4600AD40,     #        add.s $f21, $f21, $f0
+    0x0200A82D,     # fa94c move $s5, $s0: the direction with room
+    0x46000506,     #       mov.s $f20, $f0
+    0x00000000)
+
+
+def plan_backward_runs(f, img):
+    """Jobs for --mod backward-runs."""
+    return word_jobs(f, img, "backward-runs", [
+        (GAME_FILE, BACK_RULE, words(*BACK_RULE_OLD), words(*BACK_RULE_NEW),
+         "%s 0x%x (no dribble back in the attacking third)" % (GAME_FILE, BACK_RULE)),
+        (GAME_FILE, ROOM_SCAN, words(*ROOM_SCAN_OLD), words(*ROOM_SCAN_NEW),
+         "%s 0x%x (past his man with no room: stop, not run)" % (GAME_FILE, ROOM_SCAN))])
 
 
 # chase-nearest (a candidate): while a pass is in flight, the duty function
@@ -11273,6 +11331,9 @@ SWITCHES = (
     ("dribble-touchline", plan_dribble_touchline, [GAME_FILE],
      "Match: a dribble stays 3 m inside the lines, so a throw-in's "
      "receiver no longer pushes the ball straight out"),
+    ("backward-runs", plan_backward_runs, [GAME_FILE],
+     "Match: a player with the ball no longer dribbles back from the attacking third, and one "
+     "with no room past his man shields the ball, not running at his own goal"),
     ("chase-nearest", plan_chase_nearest, [GAME_FILE],
      "Match: a pass that runs past its receiver is chased by the "
      "team-mate who reaches it first (0.3 s sooner), not the receiver across the pitch"),
@@ -11652,7 +11713,7 @@ GROUPS = (       # (name, title, switches)
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
       "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns",
-      "long-matches", "sim-ratings", "real-levels")),
+      "long-matches", "sim-ratings", "real-levels", "backward-runs")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),

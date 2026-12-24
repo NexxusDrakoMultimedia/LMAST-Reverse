@@ -524,6 +524,25 @@ results go into
       clubs' scores) should show about half as many goals again as
       retail, extra time and penalties still working
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#match-length))
+- [ ] `--mod backward-runs` (max, `balance`, new for 0.12.0), on
+      `LMAST-test-backward.iso` (LMASTER max with `--test-build`) or
+      any max build of 0.12.0 or later. Watch a few whole matches, both
+      halves, since the retail fault sends only one of the two sides
+      the wrong way:
+      1. Does a player with the ball in the attacking third still turn
+         and run back toward his own goal? Stopping with his back to a
+         marker, going sideways and passing back are all fine.
+      2. When a player has gone past an opponent and is boxed in, does
+         he stop and shield the ball, then carry on within a few
+         seconds? Note it if he stands still for long, or keeps turning
+         on the spot.
+      3. Do attacks still feel normal, or do forwards lose the ball
+         much more often?
+      If anyone still runs back with the ball, pause at once, save a
+      state while he is running, and note the slot, the clock and
+      whether a combination cutscene had just played. The Japanese
+      release has the same words, so a short look there is enough
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] `--mod sim-ratings` (max, `balance`): on a max build, skip a
       few matches and look at the other clubs' player ratings (and your
       own after a simulated match): every rating should be a half point

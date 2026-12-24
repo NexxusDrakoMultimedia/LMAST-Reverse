@@ -8,8 +8,9 @@ next, how a throw-in picks its receiver, and who goes for a pass in
 flight. All three run in `GAMEPRG.REL`, the match overlay, with no data
 file of their own: the weights come from parameter tables in memory
 whose source is not found yet. `patch_disc.py` changes the code through
-two candidate switches, `dribble-touchline` and `chase-nearest`, and
-lists the other candidates under [Editing](#editing). Three match bugs
+three switches, `dribble-touchline`, `chase-nearest` and
+`backward-runs`, and lists the other candidates under
+[Editing](#editing). Three match bugs
 Nexxus reported trace to it: players who turn and run back toward their
 own goal with the ball, a throw-in that the receiver dribbles straight
 out of play, and a pass chased by its receiver across the pitch.
@@ -76,7 +77,11 @@ special (below). **Confirmed:**
 - **The backward rule** (`0xe3fc0` to `0xe4010`): directions 4 to 6 get
   score 0, unless bit 17 of `+0x190` is set or the team's situation
   (`0xda508`) is 2 or 3. It tests the raw direction byte, so direction 0
-  is never zeroed.
+  is never zeroed. Situation 2 is play near the opponents' last line
+  ([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md)), so in the attacking
+  third a dribble back is allowed. The rule belongs to the scoring, and
+  a running dribble is kept while its validity holds (`0x11b0f4`), so
+  one that starts there can go on after the team has dropped back.
 - **Direction 0 is "stop and hold the ball"**: gait `0x17`, whose
   speed is 0 (`0xe4058` to `0xe4078`, the speed table's entry
   `0x98420`), and no direction vector (`0xe4adc`). On the ball owner's
@@ -103,6 +108,43 @@ special (below). **Confirmed:**
   (`0x11b0fc`, `0x11b124`).
 - `PlayRWTB::Update` (`0xf9088`) carries out the choice at gait `0x18`
   through `0x113040`.
+
+### Keep and ADribble
+
+The carrier's two other ways to hold on to the ball. Both need an
+opponent nearer the goal they attack than the carrier is, and both
+measure from that goal: the point at `0x29fbd0`, (0, 527.81), written by
+`0xa7990` and mirrored for side 1 by `0xa5af8`. **Inferred** from
+Ghidra's decompiler except where a line says otherwise.
+
+- **Keep** (`0xe5768`, `PlayKeep` `0x103ee8`) is allowed in situations 1
+  to 3 only. The play turns the carrier's back on the opponent (the
+  direction to him plus π) through `0x113010`, which stops and turns on
+  the spot, so it can't carry the ball anywhere (**confirmed** in the
+  disassembly).
+- **ADribble** (`0xe6748`, `PlayADribble` `0xf95c8`) takes on an
+  opponent within 250 units of the ball. It aims at the goal or 45° to
+  either side (`0xe7038`), and keeps that angle at the play's `+0x80`.
+  `0xfaf78` picks one of six steps each update.
+- **Step 3, past the opponent.** With no room to knock the ball on, he
+  looks for a direction with room (`0xfa7ac` to `0xfa99c`,
+  **confirmed** in the disassembly). The search starts from the way he
+  runs, turned right round when he already faces within 45° of it, so
+  the first direction tried is straight behind him. It then tries one,
+  two and three steps (45° each) to one side. The code for the other
+  side is there (`0xfa900`), but the inner loop ends after one pass
+  (`0xfa8e0`).
+- **No room at all** (**confirmed**): the direction stays 0. `0xa5dd8`
+  leaves 0 as it is for both sides, and `0xa5930` gives it the angle
+  2π, which is world +y. Side 0 attacks +y; for side 1 it is straight at
+  its own goal. If he can't safely stand still either, he runs that way
+  at gait `0x18`.
+- **Step 4, level with or past the opponent**, turns him right round
+  when the ball's next position is off the pitch (`0xfae2c`).
+
+Both releases have the same code here: 3,532 words of 19 functions
+differ only in moved addresses, and the 1,951 tuning entries
+(`0x270000`) are identical.
 
 ## The throw-in
 
@@ -697,6 +739,32 @@ named receiver and still see the receiver
 after the ball is not checked. The test is in
 [`TESTING.md`](../TESTING.md#parameters).
 
+**`--mod backward-runs`** (group `balance`, so LMASTER max; Nexxus's
+choice, 2026-12-24, for 0.12.0; whole disc image only) stops the two
+ways a carrier chooses to run back toward his own goal:
+
+| Address | Retail | Now |
+|---|---|---|
+| `0xe3fe0`–`0xe3fe4` | the backward rule is skipped in situations 2 and 3 | skipped in 3 alone |
+| `0xfa920`–`0xfa954` | past his man with no room: direction 0, side 1's own goal | he stops (gait `0x17`) facing away from the way he meant to go, as `PlayKeep` does |
+
+A stop, a dribble to the side and a pass back are still open to him in
+the attacking third. Situation 3 keeps its exception: `0xf5728` looks
+like the test for danger near the team's own goal (**inferred**), where
+turning back can be right. The second change uses the words of the
+search's dead second side; when a direction has room, the result is
+retail's. Both blocks hold only branches inside themselves and no
+relocation, so the words are the same on the Japanese release (at
+`0xe3818` and `0xfa120`). Run in an emulator over every base direction,
+side and pattern of room on both releases, 7,680 cases with room gave
+retail's result and all 512 without stopped, where retail sent side 1
+at its own goal in 128. What it does not cover: bit 17 still lifts the
+backward rule, step 4 still turns a carrier round at the pitch's edge,
+and a combination's script can send its ball holder anywhere
+([`BPB_FORMAT.md`](BPB_FORMAT.md#the-repaired-combinations)). Not
+checked in the game; the test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
 The other candidates, each to be tested in the game before it joins an
 edition:
 
@@ -706,7 +774,7 @@ edition:
 | Throw-in out of play | Move the three slots further infield (the floats at `0x274498`) | data only, low risk, a lite candidate; more room before the line, the choice itself unchanged |
 | Throw-in out of play | Lead the throw on the `PlayTIThrow` path only (the call at `0x1080fc`) | `0x6c7c8` is also called from `0x55190`, `0x55318` and `0x6c718`, so not at `0x6c8c4` |
 | Throw-in out of play | Weight the receiver draw against players near the line (around `0x12bb60`) | – |
-| Running back | Apply the backward rule to direction 0 too, or give direction 0 the pitch test | needs direction 0's steering traced first |
+| Running back | Let step 3 of ADribble search both sides (`0xfa8e0`) | would change how every carrier goes on past an opponent |
 | Running back | Widen the pass cones to 3π/2 (`0x4096cbe5` at `0x11b5a4` and `0x11b7f4`) | every carrier on both sides; the passes still face the front-pass validity `0xdf158` |
 | Running back | Raise the vision radius's floor of 100, or finish its ramp (`0x9a728`) | the carrier's adjusted vision (`0x9bdb8`) is not traced |
 
@@ -735,8 +803,12 @@ below was checked by a second reader (**empirical**).
     Controllability was 0 for every forward direction.
   - Directions 4 to 6 scored 0 (the backward rule), but direction 0 is
     exempt, and an older state (2026-12-04, state 3) had a leftover
-    pool whose best dribble was direction 0. So direction 0 is the
-    strongest candidate for the run itself (**inferred**).
+    pool whose best dribble was direction 0. Direction 0 stops on the
+    spot, so it was not the run. ADribble's step 3 fits it best
+    (**inferred**): he was on side 1, which it sends straight at its
+    own goal, with every way forward blocked
+    ([above](#keep-and-adribble)). The state doesn't hold which
+    intention he was on.
 - **States 2 and 3, the throw-in (63:14 and 63:47).** State 3's throw
   restarts where state 2's ball went out. In both, and in the
   2026-12-04 state 4 before its throw, the receiver was the slot 1
@@ -803,9 +875,11 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
   play (Nexxus's report, 2026-12-19: the players seem to refuse a
   still ball). Which mode `+0x104d4` holds then, and which player, if
   any, has duty 2. Needs a save state taken while the ball lies still.
-- Which intention drove the backwards run: direction-0 dribble, Keep
-  or ADribble. What direction 0 steers toward (`+0x1c0`, the play's
-  `+0x14`, `0x113010`), and whether side 1 gets an extra π on it.
+- Whether a backwards run seen in a match is ADribble's step 3, a
+  dribble back in situation 2 or something else: no state shows the
+  intention during a run. Whether `backward-runs` ends them.
+- What the tests behind situations 3 and 4 (`0xf5728`, `0xf5c18`)
+  measure.
 - What Controllability (`0xcb170`) computes, and why direction 0 reads 0
   where direction 3 reads 1 in the same state.
 - What `0xdab78` tests and what sets bit 17; the fallback when nothing
@@ -820,7 +894,7 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
   Whether the touch that sent state 3's ball out came from direction 7
   or from the direction-1 play turning from his facing.
 - What sets how far the ball rolls after a dribble touch (77 to 91
-  units in the states), and whether ADribble or Keep, which
+  units in the states), and whether ADribble, which
   `dribble-touchline` does not change, can also push a ball out.
 - What fp (validity's third argument, byte 3 of the PlayerAI slot)
   means: with it 1 and bit 16 clear, validity returns 0.

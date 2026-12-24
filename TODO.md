@@ -52,8 +52,8 @@ assumes they are being done.
    plays. The three switches it was to protect, `chase-nearest`,
    `through-balls` and `dribble-touchline`, are seen working (Nexxus's
    report, 2026-12-11). Left are the mode word's open tests, and the two
-   checks that need Nexxus's save states, the wrong-side receiver and
-   the run-back bug ([the task](#the-lmaster-mod),
+   checks that need a match in the game, the wrong-side receiver (a
+   save state) and `backward-runs` ([the task](#the-lmaster-mod),
    [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown)).
 3. **The LMASTER Mod: the Japanese release in the game**: every
    switch of LMASTER max now builds on the Japanese release or has
@@ -434,17 +434,14 @@ are menu and data problems; the match bugs come after them.
       paused as the pass is chosen
       ([`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight))
-- [ ] **understand** Bug: a player with the ball in the attacking third
+- [ ] **test** Bug: a player with the ball in the attacking third
       sometimes turns and sprints back, passing only in his own third.
-      The 2026-12-05 state caught the decision right after a run: a
-      180° pass cone and a vision radius of 100 hide the forwards, and
-      every forward dribble scores 0 while a marker stands goal-side.
-      Dribble direction 0 escapes the backward rule and is the likely
-      run, but what it steers toward is not traced. Next: two or three
-      states 0.5 to 1 s apart while a carrier runs back, then trace
-      direction 0. Nexxus now sees combinations run where players used
-      to turn back
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#how-a-dribble-is-scored),
+      Two causes are found in the code and fixed by `backward-runs`
+      (max's `balance`, for 0.12.0). Left: see in the game that the
+      runs stop ([`TESTING.md`](TESTING.md#parameters)). If one still
+      happens, two or three states 0.5 to 1 s apart while he runs show
+      which decision drives it
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#keep-and-adribble),
       [`BPB_FORMAT.md`](DOC/BPB_FORMAT.md#tested-in-pcsx2))
 - [ ] **understand** Bug: the ball sticks at a player's feet or in no
       man's land and the player stands still for a while, in quick play
