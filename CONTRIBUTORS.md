@@ -72,13 +72,16 @@ from these. The repo holds only the project's own results
 The project builds on these and includes none of their code, except
 where a row says a tool reimplements an algorithm. Each keeps its own
 license; a license is named here only where the project's docs or code
-state it.
+state it. The standalone programs `makeexe.py` makes do include Python,
+Pillow and Capstone, with their licences in the programs' `licenses/`
+folder.
 
 | Project | Used for |
 |---|---|
 | [Python](https://www.python.org/) | every tool in `SRC/`, standard library only, with `tkinter` for the editors |
 | [Pillow](https://python-pillow.org/) | the PNG commands (`svr`, `csp`, `zbf`) and the textures in `ninja.py`'s exports (optional) |
 | [Capstone](https://www.capstone-engine.org/) | disassembly in `sles_disasm.py` and `snr2.py` (optional) |
+| [PyInstaller](https://pyinstaller.org/) | packing the mod editor, the save editor and the randomizer as programs that need no Python (`makeexe.py`; optional) |
 | [PCSX2](https://pcsx2.net/) | running the game for the in-game tests, its memory card images and save states, and its PINE interface for tracing the running game ([`WIDESCREEN.md`](DOC/WIDESCREEN.md)); its texture-replacement naming and hashing, read from its source, which `texmap.py` reproduces ([`TEXMAP.md`](DOC/TEXMAP.md)) |
 | [Redump](https://redump.info/) | the checksums of the PAL and Japanese discs (disc [12334](https://redump.info/disc/12334/) and [30266](https://redump.info/disc/30266/)) that `extract_disc.py verify` compares an image with, and the image every patch is made against |
 | [xdelta3](https://github.com/jmacd/xdelta) | the patch format of shared mods (VCDIFF, RFC 3284); `vcdiff.py` makes and applies these patches in Python and reads xdelta3's LZMA and DJW compression ([`REBUILD.md`](DOC/REBUILD.md)). Players apply patches with a tool such as Delta Patcher or xdelta UI ([`INSTALL.md`](INSTALL.md)), which this project does not include |

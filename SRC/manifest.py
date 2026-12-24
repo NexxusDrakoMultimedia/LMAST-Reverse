@@ -59,8 +59,10 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import toolrun                                      # noqa: E402
 
 FORMAT = 1
+COMMIT_FILE = "commit.txt"                          # beside the tools in a standalone program
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The line patch_disc.cmd_patch prints for each write it makes.
 WRITE_LINE = re.compile(r"^(?P<path>.*?): (?P<label>.+?) <- (?P<why>.+), (?P<bytes>\d+) bytes differ")
@@ -82,7 +84,12 @@ def _opt(args, flag, default=None):
 
 def repo_commit():
     """The repository's short commit, "+" after it when the tools have uncommitted
-    changes, or None when git or the repository is not there."""
+    changes, or None when git or the repository is not there. A standalone program
+    gives the commit it was packed from (makeexe.py)."""
+    if toolrun.frozen():
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), COMMIT_FILE),
+                  encoding="utf-8") as f:
+            return f.read().strip() or None
     try:
         head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
                               capture_output=True, text=True, timeout=10)

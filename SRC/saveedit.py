@@ -99,6 +99,7 @@ import initteam
 import pbdata
 import ps2mc
 import save
+import toolrun
 
 WINDOW = (1280, 720)
 RELEASES = {"BESLES-54151-": ("ISO", "DAT"), "BISLPM-66316-": ("ISO_JP", "DAT_JP")}   # save prefix: its folders
@@ -1410,10 +1411,17 @@ class App:
 
 
 def main(argv):
+    code = toolrun.dispatch(argv)
+    if code is not None:
+        return code
     args = argv[2:]
     cmd = argv[1] if len(argv) > 1 else ""
+    if toolrun.frozen() and not cmd:
+        cmd = "open"                    # saveeditor.exe started from its icon
     if cmd == "open" and len(args) <= 2:
         if not os.path.isdir("DAT") and not os.path.isdir("DAT_JP"):
+            if toolrun.frozen():
+                return editor.no_data("LMAST save editor", "DAT")
             raise SystemExit("DAT: not found; run from the repo root")
         App(*args).run()
         return 0

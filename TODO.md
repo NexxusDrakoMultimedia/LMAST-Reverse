@@ -340,13 +340,12 @@ releases.
 - [ ] **distribute** The mod editor, the save editor and the
       randomizer as standalone Windows `.exe` files that need no Python,
       as part of the 1.0.0 release of LMAST-Reverse's own tools
-      (Nexxus's wish, 2026-12-24). The programs can already run the
-      other tools without a Python (`toolrun.py`, 2026-12-24). Left: a
-      packing recipe that includes every tool the programs start by name,
-      the CSV tables beside the scripts, `PIL` and `capstone`; where
-      files kept beside `SRC/` go (`.cache/`, `CONTRIBUTORS.md`); and a
-      check that a build's output still reaches a program without a
-      console
+      (Nexxus's wish, 2026-12-24), and with each LMASTER Mod release
+      (Nexxus's choice, 2026-12-24). All three pack with `makeexe.py`
+      ([`USAGE.md`](USAGE.md#without-python)), and LMASTER-Mod's
+      `build_release.py` zips them. Left: an icon, a window for the first
+      disc extraction in place of the terminal, and a try on a PC that has
+      never had Python
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))
@@ -471,18 +470,6 @@ are menu and data problems; the match bugs come after them.
       `MATCH_AI.md`'s "Still unknown" first
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
-- [ ] **understand** Late goals (Nexxus's report, 2026-12-22). Measure
-      only: Nexxus isn't sure they should go, so no switch is built until
-      Nexxus decides (2026-12-24). Simulated matches are worked out: 15%
-      of goals from the 85th minute, where an even spread gives 6%. 3D
-      matches are for the testers. If a switch is wanted, it goes in
-      max's `balance` group: it softens the 3D match's last-five-minutes swing (the ±3 of
-      `0x9ce78`'s three getters to ±1 or ±2, or the tables `0x2740a8`
-      and `0x2491a8` eased), and spreads the simulator's 89th-minute
-      attack over the 80th to 90th minutes, built together with
-      `long-matches`, which reorders the same step table. The count in 3D
-      matches is the `TESTING.md` check under Parameters
-      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))
 - [ ] **write** The developer launcher's last eight entries, fixed in
       the `launcher` switch one at a time as each cause is found, so
       every entry of the menu works (Nexxus's goal, 2026-12-11). Tried

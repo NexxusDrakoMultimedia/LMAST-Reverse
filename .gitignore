@@ -20,5 +20,7 @@ __pycache__/
 /*.xdelta
 # Name tables made from the game's text (SRC/mbb.py names), to fill in
 /names/
+# The standalone programs (SRC/makeexe.py build dist)
+/dist/
 # The docs site (SRC/docsite.py build site)
 /site/

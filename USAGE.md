@@ -28,6 +28,41 @@ with Python.
 Run every command from the project folder (the one holding `SRC/`,
 `DAT/` and this file).
 
+### Without Python
+
+The mod editor, the save editor and the randomizer also come as Windows
+programs that run on a PC with no Python. They will be a download of
+their own beside each LMASTER Mod release, from the version after
+0.11.0. To make them yourself from the project:
+
+```bash
+pip install pyinstaller pillow capstone
+python SRC/makeexe.py build dist
+```
+
+Keep everything in that folder together: the three programs share the
+files in `_internal/`. It takes the place of
+the project folder in this guide:
+
+1. Open a terminal in the folder and extract your disc into it:
+
+   ```text
+   .\randomizer.exe --tool extract_disc.py all "<disc>.iso"
+   ```
+
+2. Double-click `editor.exe` or `saveeditor.exe`. The mod editor opens
+   the mod folder `mod/` beside it.
+3. `randomizer.exe` has no window of its own (the editor's
+   [Randomizer tab](#building-a-randomized-disc) has the same builds).
+   In a terminal it takes the commands of `randomize.py`.
+
+Any other command of this guide works too, with
+`.\randomizer.exe --tool` in place of `python` and without the `SRC/`.
+Building an edition needs the same extra files as before
+([`INSTALL.md`](INSTALL.md#4-building-a-patch)); the `LMASTER-Mod` and
+`LMAST-Realism` folders go beside the programs' folder (the download has
+them there already).
+
 ## The mod editor
 
 ### Opening it

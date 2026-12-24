@@ -177,6 +177,11 @@ LMAST Realism's pictures go on a disc.
 You can turn edits into a bootable disc or an xdelta patch, and keep a
 modded disc's saves apart.
 
+- [x] **distribute** The mod editor, the save editor and the randomizer
+      as Windows programs that need no Python: `makeexe.py` packs them,
+      with every tool they start, into one folder; the extraction and a randomized
+      disc made with them are the same as Python's, byte for byte
+      ([`USAGE.md`](USAGE.md#without-python))
 - [x] `patch_disc.py`: files of any size, moved files, a grown disc, every
       copy updated, archives rebuilt, with `--skip-tutorial` and
       `--launcher` for testing

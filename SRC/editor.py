@@ -7755,6 +7755,23 @@ def _opt(args, flag, default=None):
     return default
 
 
+NO_DATA = """The game's files are not here yet:
+%s
+
+Open a terminal in this program's folder and fill it from your own disc image:
+
+.\\randomizer.exe --tool extract_disc.py all "<your disc>.iso"
+
+Then start this program again."""
+
+
+def no_data(title, dat):
+    """A standalone program's message that `dat` is missing: it has no console to print to."""
+    tk.Tk().withdraw()
+    messagebox.showerror(title, NO_DATA % os.path.abspath(dat))
+    return 1
+
+
 def main(argv):
     code = toolrun.dispatch(argv)
     if code is not None:
@@ -7763,8 +7780,12 @@ def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     dat = _opt(args, "--dat", "DAT")
     iso = _opt(args, "--iso", "ISO")
+    if toolrun.frozen() and not cmd:
+        cmd = "open"                    # editor.exe started from its icon
     if cmd == "open" and len(args) <= 1:
         if not os.path.isdir(dat):
+            if toolrun.frozen():
+                return no_data("LMAST mod editor", dat)
             raise SystemExit("%s: not found; run from the repo root or give --dat" % dat)
         App(Mod(args[0] if args else "mod", dat, iso)).run()
         return 0

@@ -82,7 +82,8 @@ output are git-ignored ([Data layout](#data-layout)).
   `*.xdelta` patches in the repo root, `mod/` (the editor's default mod
   folder, which holds edited game files), `.regress/` (regression
   baselines, which list names and counts from the disc), `.cache/`
-  (`save.py`'s recorded field list and `gamever.py`'s address results)
+  (`save.py`'s recorded field list and `gamever.py`'s address results),
+  `dist/` (the standalone programs `makeexe.py build dist` makes)
   and `names/` (the name tables `mbb.py names` writes for the user to
   fill in).
 - The Japanese release (SLPM-66316) extracts to `ISO_JP/` and `DAT_JP/`,

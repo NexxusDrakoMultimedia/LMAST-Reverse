@@ -69,6 +69,7 @@ finished.
 | `.regress/` | `regress.py`'s baselines, which list file names and counts from your disc | no |
 | `.cache/` | `save.py`'s recorded field list and `gamever.py`'s address results | no |
 | `names/` | the name tables `mbb.py names` writes for you to fill in | no |
+| `dist/` | the standalone programs `makeexe.py build dist` makes | no |
 | `site/` | the docs site `docsite.py build site` writes | no |
 | `*.iso`, `*.cso`, `*.zso`, `*.chd`, `*.xdelta` in the top folder | disc images (the Redump dump, built test discs) and patches | no |
 
@@ -99,6 +100,8 @@ politics along, this isn't the place for you either.
   (`--realism`, `--font`, `--logos`)
 - `pip install capstone` for disassembly (`sles_disasm.py dis` and `addr`,
   `snr2.py dis`)
+- `pip install pyinstaller` for `makeexe.py`, which packs the editors
+  and the randomizer as programs that need no Python (6.22.3 tested)
 - Optional: Ghidra 12.2 with ghidra-emotionengine-reloaded 2.1.39, to
   read and decompile the game code ([`GHIDRA.md`](DOC/GHIDRA.md)); no
   tool runs it
@@ -281,6 +284,7 @@ on the executable's named code
 | [`manifest.py`](SRC/manifest.py) | writes a build's manifest (edition, switches, options, seed, tools commit, and its logged writes), shows it in plain words, lists each switch's writes (`changes`), diffs two builds, prints the options that rebuild one and `check`s that a manifest holds exactly a named build (a release's manifest has no date or writes and carries its patch's SHA-256 and the executable's PCSX2 CRC); File > Build disc writes one beside its output, with the writes from its `<name>.build.log`; `selftest` checks the round trip | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#build-manifests) |
 | [`randomize.py`](SRC/randomize.py) | the randomizer: one run string (LMASTER version, parts, seed) gives everyone the same randomized LMASTER full disc; `new` makes a string, `show` explains one, `build` builds its disc and prints the SHA-256 to compare, `data` writes only the randomized files and `info` checks fixed seeds. Its eight parts: squads, leagues, abilities, fixtures, sponsors, kits, managers and the economy | [`RANDOMIZER.md`](DOC/RANDOMIZER.md) |
 | [`toolrun.py`](SRC/toolrun.py) | how the mod editor and the randomizer start the other tools: with Python from the repository, and through the program itself (`--tool`) when it is a standalone one with no Python; `selftest` starts tools both ways and compares them | – |
+| [`makeexe.py`](SRC/makeexe.py) | packs the mod editor, the save editor and the randomizer as Windows programs that need no Python: `build` makes one folder with `editor.exe`, `saveeditor.exe`, `randomizer.exe` and everything they share, `check` runs every packed tool and compares it with Python. LMASTER-Mod's release build runs both | [`USAGE.md`](USAGE.md#without-python) |
 | [`cluberas.py`](SRC/cluberas.py) | the data behind `patch_disc.py --mod club-eras`: from the club records, the manager database and the team-init tables it builds the 16 club tiers and the manager pool, proves one manager per club over 100 seasons (`check`), prints the plan (`info`), the manager it gives a club in a season (`expect`) and runs the switch's machine code against it (`selftest`) | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#club-eras) |
 | [`kiteras.py`](SRC/kiteras.py) | the data behind `patch_disc.py --mod club-kits`: for every computer club it plans six kit variants, each a kit supplier drawn by the club's tier (from `cluberas.py`) with a place either side, home shirt and shorts designs from that supplier's own lists, and an away kit whose colours do not clash with the home shirt (the editor's own rule); `info` prints the plan, `check` proves it, `show <team>` lists one club's variants and `selftest` runs the switch's machine code against the plan. It also holds the kit standard of `--mod club-kits` (front and shorts numbers, emblem types 1 and 2, number colours and the captain's band chosen to show on the kit, collar, number design and emblems rolled again for each variant) and the third-tier range of `--mod club-kits` (teams 442-459 as well as 3-441); `info`, `check` and `selftest` run both ranges | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#kit-eras), [`kit-standards`](DOC/LMASTER_MOD.md#kit-standards), [`tier-3-eras`](DOC/LMASTER_MOD.md#tier-3-eras) |
 | [`sponsortiers.py`](SRC/sponsortiers.py) | the data behind `patch_disc.py --mod club-kits`: the 199 main sponsors sorted by fee (read from `SIMPRG.REL`) cut into one slice for each of the 16 club tiers of `cluberas.py`, so a club's main sponsor is still drawn by the per-season hash but only from its tier's slice; builds the machine code of the routine the sponsors' code calls and its tables; `info` prints the slices and clubs per tier, `check` proves the plan for teams 3-441 and 3-459, `selftest` runs the machine code against it | [`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#sponsor-tiers) |
@@ -551,7 +555,8 @@ listed (`afs.py`, `bpb.py`, `chd.py`, `cvs.py`, `gamedata.py`,
 | `lmseed.py` | nothing (`selftest` imports `patch_disc.py` and `cluberas.py`) |
 | `manifest.py` | `patch_disc.py` (the switch tables), `lmseed.py` |
 | `randomize.py` | `initteam.py`, `pbdata.py`, `teaminit.py`, `lmseed.py`; `info` also uses `patch_disc.py`, `schedule.py`, `sponsoreras.py` and `uniform.py`; `build` runs `patch_disc.py` and `manifest.py` through `toolrun.py`, and takes the retail image's hash from `vcdiff.py` |
-| `toolrun.py` | nothing (`selftest` runs `editor.py`, `randomize.py`, `vcdiff.py`, `lmseed.py` and `manifest.py`) |
+| `toolrun.py` | nothing (`selftest` runs `editor.py`, `saveedit.py`, `randomize.py`, `vcdiff.py`, `lmseed.py` and `manifest.py`) |
+| `makeexe.py` | `toolrun.py`, `manifest.py`; PyInstaller, Pillow and capstone; packs every other tool but `regress.py`, `docsite.py` and `doclint.py` |
 | `cluberas.py` | `lmseed.py`, `initteam.py`, `pbdata.py`, `tbb.py`, `teaminit.py`; `selftest` also imports `patch_disc.py` |
 | `kiteras.py` | `cluberas.py`, `lmseed.py`, `uniform.py`, `initteam.py`; `selftest` also imports `patch_disc.py`, and the kit-standard test `sponsortiers.py` |
 | `sponsortiers.py` | `lmseed.py`, `gamever.py`, `kiteras.py`, `mbb.py`; `selftest` also imports `cluberas.py` and `patch_disc.py` |

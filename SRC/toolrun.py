@@ -76,7 +76,7 @@ def cmd_selftest():
     import subprocess
     global frozen
     real, bad = frozen, 0
-    programs = ("editor.py", "randomize.py")          # the programs that start tools
+    programs = ("editor.py", "saveedit.py", "randomize.py")     # the programs makeexe.py packs
     # vcdiff.py without arguments prints its usage; a wrong command line of sles_disasm.py
     # ends with an error. Each must come out the same however the tool is started.
     cases = (["vcdiff.py"], ["lmseed.py", "selftest"], ["SRC/manifest.py", "make"])
