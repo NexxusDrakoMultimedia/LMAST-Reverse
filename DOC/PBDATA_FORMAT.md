@@ -1097,6 +1097,24 @@ to 8 levels past it at levels 60 to 90, and his position's own
 abilities further, up to 99
 ([`LMASTER_MOD.md`](LMASTER_MOD.md#improvements)).
 
+**Four of the nine rows look swapped** (**empirical**, a retail data
+bug). The rows follow `plMisc_Apos2Epos`: GK, SB, CB, WB, DM, SM, OM, WG,
+FW. Each holds 20 for its own position's aptitude (33–41), but the rest
+of row 1 (SB) suits a centre back: 15 for tackle, intercept, ball winning,
+marking and the centre leaning. Row 2 (CB) has 7 for cross and 15 for
+each of the left and right leanings. Rows 5 (SM: 15 for short pass and
+the centre) and 6 (OM: 15 for cross, 12 for left and right) are the
+other way round too. The players agree: comparing each row's weights for
+the outfield abilities among 0–32 with how far the 60 highest-ranked
+players of a position stand above all outfield players, SB fits row 2
+better than row 1 (correlation 0.74 against 0.58), CB row 1 (0.72
+against 0.61), SM row 6 (0.52 against 0.39) and OM row 5 (0.59 against
+0.50). `TRAINING_LIST.TBB`'s table 11 goes wrong for the same four
+positions
+([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#position-familiarity-the-aptitudes)).
+The nine rows are the same bytes in the Japanese executable. No switch
+fixes them yet.
+
 #### Slumps
 
 A slump is bit 17 (`0x20000`) of `PlPinfo +0x20c`
