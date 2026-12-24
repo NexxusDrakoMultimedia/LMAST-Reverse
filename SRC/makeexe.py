@@ -50,20 +50,21 @@ PROGRAMS = (("editor", "editor.py", False), ("saveeditor", "saveedit.py", False)
 # Tools for working on the repository itself, of no use without it.
 LEFT_OUT = ("makeexe", "regress", "docsite", "doclint")
 LIBRARIES = ("pillow", "capstone")
+MAROON, GOLD = "#7f0000", "#ffd900"
 BESIDE = ("LICENSE", "CONTRIBUTORS.md", "SPONSORS.md")
 
 # One Analysis per program and one COLLECT, so they share _internal/. The tools are started
 # by name (toolrun.dispatch), which PyInstaller can't follow: each is a hidden import.
 SPEC = """\
 from PyInstaller.utils.hooks import collect_dynamic_libs
-SRC, TOOLS, PROGRAMS, DATA = %r, %r, %r, %r
+SRC, TOOLS, PROGRAMS, DATA, ICONS = %r, %r, %r, %r, %r
 parts = []
 for name, script, console in PROGRAMS:
     a = Analysis([SRC + "/" + script], pathex=[SRC], hiddenimports=TOOLS,
                  datas=[(f, ".") for f in DATA], binaries=collect_dynamic_libs("capstone"),
                  excludes=["numpy"])
     exe = EXE(PYZ(a.pure), a.scripts, [], exclude_binaries=True, name=name, console=console,
-              upx=False)
+              icon=ICONS + "/" + name + ".ico", upx=False)
     parts += [exe, a.binaries, a.datas]
 COLLECT(*parts, name="out", upx=False)
 """
@@ -73,6 +74,32 @@ def tools():
     """The names of the tools to pack: every script of SRC/ but LEFT_OUT."""
     names = (os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, "*.py")))
     return sorted(n for n in names if n not in LEFT_OUT)
+
+
+def draw_icon(name):
+    """A program's icon, 1024 x 1024: a gold picture on a maroon tile, Nexxus Drako
+    Multimedia's two colours. A pen for the mod editor, a memory card for the save editor
+    and a die for the randomizer, all plain enough to read at 16 pixels."""
+    from PIL import Image, ImageDraw
+    image = Image.new("RGBA", (1024, 1024))
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((32, 32, 991, 991), 190, fill=MAROON)
+    if name == "editor":            # a pen, point down to the left
+        def along(*points):         # (along the pen from its point, across it) -> picture
+            return [(212 + (u + v) * 0.7071, 812 - (u - v) * 0.7071) for u, v in points]
+        d.polygon(along((0, 0), (190, -110), (190, 110)), fill=GOLD)
+        d.polygon(along((235, -110), (650, -110), (650, 110), (235, 110)), fill=GOLD)
+        d.polygon(along((695, -110), (840, -110), (840, 110), (695, 110)), fill=GOLD)
+    elif name == "saveeditor":      # a memory card, its label and its contacts
+        d.rounded_rectangle((262, 172, 762, 852), 70, fill=GOLD)
+        d.rounded_rectangle((342, 252, 682, 512), 36, fill=MAROON)
+        for x in (320, 480, 640):
+            d.rectangle((x, 672, x + 64, 852), fill=MAROON)
+    else:                           # a die showing five
+        d.rounded_rectangle((192, 192, 832, 832), 130, fill=GOLD)
+        for x, y in ((352, 352), (672, 352), (512, 512), (352, 672), (672, 672)):
+            d.ellipse((x - 76, y - 76, x + 76, y + 76), fill=MAROON)
+    return image
 
 
 def copy_licences(folder):
@@ -109,9 +136,12 @@ def cmd_build(out):
         with open(commit, "w", encoding="utf-8") as f:
             f.write(manifest.repo_commit() or "")
         data = sorted(glob.glob(os.path.join(SRC, "*.csv")) + glob.glob(os.path.join(SRC, "*.svg")))
+        for name, _, _ in PROGRAMS:
+            draw_icon(name).save(os.path.join(work, name + ".ico"),
+                                 sizes=[(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
         spec = os.path.join(work, "lmast.spec")
         with open(spec, "w", encoding="utf-8") as f:
-            f.write(SPEC % (SRC, tools(), PROGRAMS, data + [commit]))
+            f.write(SPEC % (SRC, tools(), PROGRAMS, data + [commit], work))
         p = subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--log-level",
                             "WARN", "--distpath", os.path.join(work, "dist"), "--workpath",
                             os.path.join(work, "build"), spec])

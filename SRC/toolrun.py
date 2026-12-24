@@ -20,8 +20,10 @@ tables of SRC/) through its own __file__, as from the repository.
 Usage:
     python toolrun.py selftest      # both forms start a tool, with its output and exit code; !! on any problem
 """
+import codecs
 import importlib
 import os
+import subprocess
 import sys
 
 SRC = os.path.dirname(os.path.abspath(__file__))
@@ -45,6 +47,36 @@ def command(args):
 def environment():
     """The environment for command(): UTF-8 output, whatever the console's code page."""
     return dict(os.environ, PYTHONIOENCODING="utf-8")
+
+
+def run(cmd, show, started):
+    """Run the tool cmd[0] of SRC/ with the arguments cmd[1:], giving its output to
+    `show` as it comes and the process to `started`; returns its exit code."""
+    proc = subprocess.Popen(command(cmd), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, env=environment())
+    started(proc)
+    # A character or a "\r\n" can straddle two reads: decode incrementally
+    # and hold back a trailing "\r" until the next read.
+    decoder = codecs.getincrementaldecoder("utf-8")("replace")
+    held = ""
+    while True:
+        data = proc.stdout.read1(4096)
+        text = held + decoder.decode(data, final=not data)
+        held = ""
+        if data and text.endswith("\r"):
+            text, held = text[:-1], "\r"
+        text = text.replace("\r\n", "\n")
+        if text:
+            show(text)
+        elif not data:
+            return proc.wait()
+
+
+def set_icon(root):
+    """Give a tkinter window, and every window it opens, the program's own icon. From the
+    repository there is none, and tkinter's stays."""
+    if frozen() and os.name == "nt":
+        root.iconbitmap(default=sys.executable)
 
 
 def dispatch(argv):
@@ -73,7 +105,6 @@ def dispatch(argv):
 
 
 def cmd_selftest():
-    import subprocess
     global frozen
     real, bad = frozen, 0
     programs = ("editor.py", "saveedit.py", "randomize.py")     # the programs makeexe.py packs
@@ -81,18 +112,18 @@ def cmd_selftest():
     # ends with an error. Each must come out the same however the tool is started.
     cases = (["vcdiff.py"], ["lmseed.py", "selftest"], ["SRC/manifest.py", "make"])
 
-    def run(cmd):
+    def result(cmd):
         p = subprocess.run(cmd, capture_output=True, env=environment())
         return p.returncode, p.stdout.replace(b"\r\n", b"\n"), p.stderr.replace(b"\r\n", b"\n")
     try:
         for case in cases:
             frozen = lambda: False
-            want = run(command(case))
+            want = result(command(case))
             frozen = lambda: True
             packed = command(case)
             for program in programs:
                 # The packed form, with the program's script in place of its .exe.
-                got = run([sys.executable, os.path.join(SRC, program)] + packed[1:])
+                got = result([sys.executable, os.path.join(SRC, program)] + packed[1:])
                 ok = got == want and (want[1] or want[2])
                 bad += not ok
                 print("%s through %s: exit code %d, %d bytes of output%s" % (
@@ -100,7 +131,7 @@ def cmd_selftest():
                     "" if ok else "  !! not as run by Python (exit code %d, %d bytes)" % (
                         want[0], len(want[1]) + len(want[2]))))
         for name in ("nosuchtool.py", "../x", ""):
-            code, _, err = run([sys.executable, os.path.join(SRC, programs[0]), FLAG, name])
+            code, _, err = result([sys.executable, os.path.join(SRC, programs[0]), FLAG, name])
             ok = code == 1 and b"Traceback" not in err
             bad += not ok
             print("%r: refused%s" % (name, "" if ok else "  !! exit code %d" % code))

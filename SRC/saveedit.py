@@ -94,6 +94,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import discsetup
 import editor
 import initteam
 import pbdata
@@ -888,6 +889,7 @@ class App:
         except (ImportError, AttributeError, OSError):
             pass
         self.root = tk.Tk()
+        toolrun.set_icon(self.root)
         self.title_font = editor.tkfont.nametofont("TkDefaultFont").copy()
         self.title_font.configure(size=12, weight="bold")
         w = min(WINDOW[0], self.root.winfo_screenwidth() - 80)
@@ -1419,10 +1421,9 @@ def main(argv):
     if toolrun.frozen() and not cmd:
         cmd = "open"                    # saveeditor.exe started from its icon
     if cmd == "open" and len(args) <= 2:
-        if not os.path.isdir("DAT") and not os.path.isdir("DAT_JP"):
-            if toolrun.frozen():
-                return editor.no_data("LMAST save editor", "DAT")
-            raise SystemExit("DAT: not found; run from the repo root")
+        # A Japanese save needs the PAL files too (gamever.py), so only those are asked for.
+        if not discsetup.ensure("LMAST save editor: the game's files", "ISO", "DAT"):
+            return 1
         App(*args).run()
         return 0
     print(__doc__)

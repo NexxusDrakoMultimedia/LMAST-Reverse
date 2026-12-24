@@ -208,7 +208,6 @@ Usage:
     python SRC/editor.py export <mod folder> <out.txt>      # the saves as commands
     python SRC/editor.py replay <commands.txt> <new folder> [--check <mod folder>]
 """
-import codecs
 import contextlib
 import datetime
 import io
@@ -248,6 +247,7 @@ import tour
 import training
 import teaminit
 import toolrun
+import discsetup
 import uniform
 
 SLES = "SLES_541.51"
@@ -6868,29 +6868,6 @@ def find_original(japanese=False):
     return ""
 
 
-def run_tool(cmd, show, started):
-    """Run the tool cmd[0] of SRC/ with the arguments cmd[1:], giving its output to
-    `show` as it comes and the process to `started`; returns its exit code."""
-    proc = subprocess.Popen(toolrun.command(cmd), stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, env=toolrun.environment())
-    started(proc)
-    # A character or a "\r\n" can straddle two reads: decode incrementally
-    # and hold back a trailing "\r" until the next read.
-    decoder = codecs.getincrementaldecoder("utf-8")("replace")
-    held = ""
-    while True:
-        data = proc.stdout.read1(4096)
-        text = held + decoder.decode(data, final=not data)
-        held = ""
-        if data and text.endswith("\r"):
-            text, held = text[:-1], "\r"
-        text = text.replace("\r\n", "\n")
-        if text:
-            show(text)
-        elif not data:
-            return proc.wait()
-
-
 class RandomizerTab(Tab):
     """One randomized disc from a run string (randomize.py): a box per part, the seed,
     and the build. It edits no file of the mod folder and uses none: a run string stands
@@ -7076,7 +7053,7 @@ class RandomizerTab(Tab):
 
         def work():
             try:
-                code = run_tool(cmd, show, started)
+                code = toolrun.run(cmd, show, started)
             except OSError as e:
                 show("!! %s\n" % e)
                 code = 1
@@ -7572,7 +7549,7 @@ class BuildDialog:
                 def started(proc):
                     self.proc = proc
                 try:
-                    code = run_tool(cmd, show, started)
+                    code = toolrun.run(cmd, show, started)
                 except OSError as e:
                     with self.lock:
                         self.queue.append("!! %s\n" % e)
@@ -7643,6 +7620,7 @@ class App:
         except (ImportError, AttributeError, OSError):
             pass
         self.root = tk.Tk()
+        toolrun.set_icon(self.root)
         self.title_font = tkfont.nametofont("TkDefaultFont").copy()
         self.title_font.configure(size=12, weight="bold")
         # 1280x720, or the screen less a margin. A page wider than its pane
@@ -7755,23 +7733,6 @@ def _opt(args, flag, default=None):
     return default
 
 
-NO_DATA = """The game's files are not here yet:
-%s
-
-Open a terminal in this program's folder and fill it from your own disc image:
-
-.\\randomizer.exe --tool extract_disc.py all "<your disc>.iso"
-
-Then start this program again."""
-
-
-def no_data(title, dat):
-    """A standalone program's message that `dat` is missing: it has no console to print to."""
-    tk.Tk().withdraw()
-    messagebox.showerror(title, NO_DATA % os.path.abspath(dat))
-    return 1
-
-
 def main(argv):
     code = toolrun.dispatch(argv)
     if code is not None:
@@ -7783,9 +7744,10 @@ def main(argv):
     if toolrun.frozen() and not cmd:
         cmd = "open"                    # editor.exe started from its icon
     if cmd == "open" and len(args) <= 1:
-        if not os.path.isdir(dat):
-            if toolrun.frozen():
-                return no_data("LMAST mod editor", dat)
+        if discsetup.release_dirs(iso, dat):
+            if not discsetup.ensure("LMAST mod editor: the game's files", iso, dat):
+                return 1
+        elif not os.path.isdir(dat):
             raise SystemExit("%s: not found; run from the repo root or give --dat" % dat)
         App(Mod(args[0] if args else "mod", dat, iso)).run()
         return 0

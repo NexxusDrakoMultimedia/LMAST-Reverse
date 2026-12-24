@@ -180,7 +180,9 @@ modded disc's saves apart.
 - [x] **distribute** The mod editor, the save editor and the randomizer
       as Windows programs that need no Python: `makeexe.py` packs them,
       with every tool they start, into one folder; the extraction and a randomized
-      disc made with them are the same as Python's, byte for byte
+      disc made with them are the same as Python's, byte for byte. Each
+      has an icon, and the editors' first start opens a window that
+      copies the game's files out of a disc image (`discsetup.py`)
       ([`USAGE.md`](USAGE.md#without-python))
 - [x] `patch_disc.py`: files of any size, moved files, a grown disc, every
       copy updated, archives rebuilt, with `--skip-tutorial` and

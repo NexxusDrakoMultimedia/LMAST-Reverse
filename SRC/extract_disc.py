@@ -283,7 +283,10 @@ def cmd_all(disc, iso_dir, dat_dir, force, verify):
     if not force and os.path.isfile(data_iso):
         print(f"  {data_iso} already exists; skipping (use --force to redo)")
     else:
-        cvm_to_iso(cvm, data_iso)
+        # Under another name until it is whole: a run cut short here would leave a file that
+        # the next one takes for finished.
+        cvm_to_iso(cvm, data_iso + ".part")
+        os.replace(data_iso + ".part", data_iso)
 
     print(f"[4/4] Extracting {data_iso} to {dat_dir}")
     extract_iso(data_iso, dat_dir, force)

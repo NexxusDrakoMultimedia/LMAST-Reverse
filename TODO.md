@@ -345,9 +345,8 @@ releases.
       (Nexxus's wish, 2026-12-24), and with each LMASTER Mod release
       (Nexxus's choice, 2026-12-24). All three pack with `makeexe.py`
       ([`USAGE.md`](USAGE.md#without-python)), and LMASTER-Mod's
-      `build_release.py` zips them. Left: an icon, a window for the first
-      disc extraction in place of the terminal, and a try on a PC that has
-      never had Python
+      `build_release.py` zips them. Left: a try on a PC that has never had
+      Python
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))

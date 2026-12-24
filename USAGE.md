@@ -23,7 +23,9 @@ says: Python 3, and your disc extracted into `ISO/` and `DAT/` with
 `extract_disc.py`. They read the game's data from there (the save
 editor reads its names and runs the game's own save code from it).
 Nothing else needs installing: the windows use `tkinter`, which comes
-with Python.
+with Python. If the disc isn't extracted yet, either editor first opens
+a window that does it: choose your disc image, press **Copy the files**
+and wait for the bar to fill.
 
 Run every command from the project folder (the one holding `SRC/`,
 `DAT/` and this file).
@@ -44,20 +46,21 @@ Keep everything in that folder together: the three programs share the
 files in `_internal/`. It takes the place of
 the project folder in this guide:
 
-1. Open a terminal in the folder and extract your disc into it:
-
-   ```text
-   .\randomizer.exe --tool extract_disc.py all "<disc>.iso"
-   ```
-
-2. Double-click `editor.exe` or `saveeditor.exe`. The mod editor opens
-   the mod folder `mod/` beside it.
+1. Double-click `editor.exe` or `saveeditor.exe`.
+2. The first time, a window asks for your disc image (the original
+   `.iso`; not a compressed or patched one). Choose it and press **Copy
+   the files**. It checks the image, then copies the game's files into
+   the programs' folder, which takes about 7 GB and a few minutes. You
+   can stop it: the next start goes on from there. The editor opens by
+   itself at the end, the mod editor with the mod folder `mod/` beside
+   it.
 3. `randomizer.exe` has no window of its own (the editor's
    [Randomizer tab](#building-a-randomized-disc) has the same builds).
    In a terminal it takes the commands of `randomize.py`.
 
 Any other command of this guide works too, with
 `.\randomizer.exe --tool` in place of `python` and without the `SRC/`.
+To add the Japanese disc, run `.\randomizer.exe --tool discsetup.py open`.
 Building an edition needs the same extra files as before
 ([`INSTALL.md`](INSTALL.md#4-building-a-patch)); the `LMASTER-Mod` and
 `LMAST-Realism` folders go beside the programs' folder (the download has
