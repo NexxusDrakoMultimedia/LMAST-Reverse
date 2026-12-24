@@ -137,11 +137,6 @@ range and is editable in a tab, or is shown to have no effect.
       often the week-start callback runs, the slump's chance factors,
       and what a slump does to condition and motivation
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvements-and-slumps))
-- [ ] **write** The rapid improvements' swapped rows: full backs grow
-      like centre backs and side midfielders like attacking midfielders,
-      and the other way round. A switch of its own beside
-      `match-aptitudes`, in both releases (Nexxus's choice, 2026-12-24)
-      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvement))
 - [ ] **understand** Stadiums: byte `+0x0c` of your stadium record and
       the names of its 6 advert slots
       ([`STADIUM_DIR.md`](DOC/STADIUM_DIR.md#still-unknown))

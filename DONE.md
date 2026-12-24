@@ -1027,6 +1027,11 @@ You can build the mod in three editions from named switches
       parts to turn on or off (squads, leagues, abilities, fixtures,
       sponsors, kits, managers, economy), and a Randomizer tab in
       `editor.py` ([`RANDOMIZER.md`](DOC/RANDOMIZER.md))
+- [x] `rapid-improvements` in `training-fixes`, so in every edition
+      (Nexxus's choice, 2026-12-24): full backs, centre backs, side and
+      attacking midfielders grow in their own position's abilities, as
+      the table had each pair's rows swapped
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvement))
 
 ## The end point
 

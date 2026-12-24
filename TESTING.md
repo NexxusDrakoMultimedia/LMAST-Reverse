@@ -536,6 +536,13 @@ results go into
       defender aptitude and the others' should rise, as they don't on
       the retail disc
       ([`TRAINING_FORMAT.md`](DOC/TRAINING_FORMAT.md#position-familiarity-the-aptitudes))
+- [ ] `--mod rapid-improvements` (lite): keep a save state from before
+      the news that a full back, centre back, side or attacking
+      midfielder has improved rapidly, and one from after it. Give both
+      slots to Claude, who compares the player's experience (`PlPinfo`):
+      a full back should gain most in his own abilities, crossing among
+      them, and a centre back in tackling and marking
+      ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvement))
 - [ ] *Short.* `--mod preseason-repeats` (lite): no club twice in the
       pre-season list. Boot the disc fresh (a save state brings back
       the old code), load a career save from the end of a season, and

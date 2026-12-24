@@ -124,6 +124,7 @@ ADDRESSES = (
     ("posbadges", "APOS2SIDE", "exe", 0x10),
     ("posbadges", "UV_TABLE", "exe", 0x40),
     ("posbadges", "GROUP_STARTS", "exe", 0x20),
+    ("patch_disc", "SPURT_TABLE", "exe", 0x40),
     ("patch_disc", "CLUB_KITS_CODE", "exe", 0x4),
     ("patch_disc", "CLUB_ERAS_CODE", "exe", 0x4),
     ("patch_disc", "SUBS_SCORE", "GAMEPRG.REL", 0x40),

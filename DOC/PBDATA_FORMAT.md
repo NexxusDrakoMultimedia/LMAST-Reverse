@@ -1112,8 +1112,10 @@ against 0.61), SM row 6 (0.52 against 0.39) and OM row 5 (0.59 against
 0.50). `TRAINING_LIST.TBB`'s table 11 goes wrong for the same four
 positions
 ([`TRAINING_FORMAT.md`](TRAINING_FORMAT.md#position-familiarity-the-aptitudes)).
-The nine rows are the same bytes in the Japanese executable. No switch
-fixes them yet.
+The nine rows are the same bytes in the Japanese executable.
+`patch_disc.py --mod rapid-improvements` (in every LMASTER edition)
+swaps rows 1 and 2, and rows 5 and 6, but for columns 33 to 41, so each
+position keeps the 20 for its own aptitude. Not yet seen in the game.
 
 #### Slumps
 

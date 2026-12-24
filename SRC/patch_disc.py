@@ -108,8 +108,8 @@ max always save to their own folders: full's careers in -F, max's in -M
 (mod-saves picks M when any difficulty switch is on), and the VS data of
 both in -V.
 Groups: training-fixes (camp-types, camp-cities, camp-santiago,
-camp-clubs, drill-names, match-aptitudes, salesman-items,
-training-plan), injury-fixes (injury-value, injury-row), club-fixes (season-status, pr-cycle,
+camp-clubs, drill-names, match-aptitudes, rapid-improvements,
+salesman-items, training-plan), injury-fixes (injury-value, injury-row), club-fixes (season-status, pr-cycle,
 overseas-pop, cup-last16, moving-boards, rested-clubs, crest-layers,
 sponsor-rounding), match-fixes
 (rival-manager, press-tendency, computer-subs, match-policy,
@@ -375,6 +375,14 @@ gain in aptitudes 33-41 only for the player's own line and side (SLES
 in the other column of the pair (34/35, 38/39). The values move to the
 allowed column, 12 bytes, in the file and its SIMFILE copies; both
 releases. See DOC/TRAINING_FORMAT.md.
+
+rapid-improvements (whole disc image only) makes a rapid improvement
+raise full backs, centre backs, side and attacking midfielders in their
+own position's abilities. The table of its gains (SLES 0x54d6f8, a row of
+64 per position kind) has the full back's row and the centre back's the
+wrong way round, and the side and the attacking midfielder's, but for the
+position aptitudes; the rows change places. Both releases. See
+DOC/PBDATA_FORMAT.md#rapid-improvement.
 
 retail-text fixes messages the retail game gets wrong: point 2 of the
 Game Over conditions for Spain and the Netherlands (MES.PAC 487:1204 and
@@ -2514,6 +2522,55 @@ def plan_match_aptitudes(f, img, adopted=()):
     return file_jobs(f, img, TRAINING_FILE, training.fix_match_aptitudes, TRAINING_PACKS,
                      TRAINING_ENTRY, "match-aptitudes: every position learns its own "
                      "position from matches", adopted, "has the match aptitudes in place")
+
+
+# rapid-improvements: a rapid improvement (the news of a player's sudden growth) raises each
+# ability by the row of his position kind in the table at SLES 0x54d6f8 (9 rows of 64 s16,
+# pwkExplo_SetExploExp 0x243348, DOC/PBDATA_FORMAT.md#rapid-improvement). The full back's
+# and the centre back's rows are the wrong way round, and so are the side and the attacking
+# midfielder's, but for the position aptitudes (33-41), which each row has right: those four
+# positions grew like the other of the pair. The rows change places around columns 33-41.
+SPURT_TABLE = 0x54D6F8
+SPURT_SWAPS = ((1, 2), (5, 6))                  # SB and CB, SM and OM (plMisc_Apos2Epos)
+SPURT_COLUMNS = ((0, 33), (42, 64))             # up to column 32, zero-filled to a whole word
+
+
+def spurt_row_words(row, first, end):
+    return struct.unpack("<%dI" % ((end - first + 1) // 2),
+                         struct.pack("<%dh" % (end - first), *row[first:end])
+                         + bytes(2 * ((end - first) % 2)))
+
+
+SPURT_ROWS = {
+    1: (3, 3, 5, 5, 5, 5, 1, 10, 5, 3, 15, 15, 15, 15, 1, 0, 0, 0, 0, 3, 5, 7, 15, 5, 7, 15, 7,
+        5, 2, 15, 10, 2, 8, 0, 20, 0, 0, 0, 0, 0, 0, 0, 15, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7,
+        5, 7, 7, 7, 0, 0, 0, 0, 0),
+    2: (5, 7, 5, 3, 5, 7, 7, 8, 5, 3, 12, 12, 12, 12, 3, 0, 0, 0, 0, 5, 7, 7, 7, 10, 7, 7, 5,
+        5, 5, 12, 7, 3, 5, 0, 0, 20, 0, 0, 0, 0, 0, 0, 5, 15, 15, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7,
+        7, 5, 7, 7, 0, 0, 0, 0, 0),
+    5: (8, 8, 8, 8, 15, 6, 6, 6, 8, 10, 3, 5, 3, 3, 15, 0, 0, 0, 0, 7, 7, 5, 7, 8, 7, 5, 6, 5,
+        10, 6, 6, 10, 6, 0, 0, 0, 0, 0, 20, 0, 0, 0, 15, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5,
+        7, 7, 7, 0, 0, 0, 0, 0),
+    6: (8, 9, 8, 6, 8, 15, 15, 4, 7, 7, 4, 6, 4, 4, 10, 0, 0, 0, 0, 7, 7, 5, 5, 10, 7, 5, 5, 5,
+        10, 5, 5, 7, 5, 0, 0, 0, 0, 0, 0, 20, 0, 0, 5, 12, 12, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 7,
+        5, 7, 7, 0, 0, 0, 0, 0)}
+
+
+def spurt_words():
+    out = []
+    for a, b in SPURT_SWAPS:
+        for row, other in ((a, b), (b, a)):
+            for first, end in SPURT_COLUMNS:
+                out.append(sles_words(SPURT_TABLE + 128 * row + 2 * first,
+                                      spurt_row_words(SPURT_ROWS[row], first, end),
+                                      spurt_row_words(SPURT_ROWS[other], first, end),
+                                      "a rapid improvement's gains, row %d" % row))
+    return out
+
+
+def plan_rapid_improvements(f, img):
+    """Jobs for --mod rapid-improvements: the swapped rows of the table, in both releases."""
+    return word_jobs(f, img, "rapid-improvements", spurt_words())
 
 
 def target_camp_types(file, data):
@@ -11079,6 +11136,9 @@ SWITCHES = (
     ("match-aptitudes", plan_match_aptitudes, [TRAINING_FILE] + TRAINING_PACKS,
      "Matches: full backs, centre backs, side and attacking midfielders learn their "
      "position from matches too (the growth table had their aptitudes swapped)"),
+    ("rapid-improvements", plan_rapid_improvements, [SLES_FILE],
+     "Growth: a rapid improvement raises full backs, centre backs, side and attacking "
+     "midfielders in their own position's abilities (the table had them swapped)"),
     ("injury-value", plan_injury_value, [SLES_FILE],
      "Injuries: an 18-month injury can't come out as short as a light one "
      "(kind 6's value 1600 -> 16001)"),
@@ -11407,7 +11467,7 @@ SWITCH_ALIASES.update({"fee-tiers": "transfer-fees", "tier3-eras": "club-eras"})
 GROUPS = (       # (name, title, switches)
     ("training-fixes", "Training fixes",
      ("camp-types", "camp-cities", "camp-santiago", "camp-clubs", "drill-names",
-      "match-aptitudes",
+      "match-aptitudes", "rapid-improvements",
       "salesman-items", "training-plan")),
     ("injury-fixes", "Injury fixes", ("injury-value", "injury-row")),
     ("club-fixes", "Club fixes",
