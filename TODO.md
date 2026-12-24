@@ -340,10 +340,13 @@ releases.
 - [ ] **distribute** The mod editor, the save editor and the
       randomizer as standalone Windows `.exe` files that need no Python,
       as part of the 1.0.0 release of LMAST-Reverse's own tools
-      (Nexxus's wish, 2026-12-24). In the way: the editor and the
-      randomizer run the other tools as `python SRC/<tool>.py`, which a
-      packed program has no Python for; the tools find their CSV tables
-      beside the scripts; and `PIL` and `capstone` have to be packed too
+      (Nexxus's wish, 2026-12-24). The programs can already run the
+      other tools without a Python (`toolrun.py`, 2026-12-24). Left: a
+      packing recipe that includes every tool the programs start by name,
+      the CSV tables beside the scripts, `PIL` and `capstone`; where
+      files kept beside `SRC/` go (`.cache/`, `CONTRIBUTORS.md`); and a
+      check that a build's output still reaches a program without a
+      console
 - [ ] **distribute** Optional: faster CHD decoding (a whole disc takes
       about ten minutes in Python) and CHDs with several CD tracks
       ([`REBUILD.md`](DOC/REBUILD.md#compressed-images))

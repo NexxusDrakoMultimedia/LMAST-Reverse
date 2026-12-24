@@ -247,6 +247,7 @@ import stadium
 import tour
 import training
 import teaminit
+import toolrun
 import uniform
 
 SLES = "SLES_541.51"
@@ -584,8 +585,8 @@ def replay(script, folder, run=None):
         return [p.replace(MOD_MARK, root.replace("\\", "/")) for p in split_cmdline(line)]
 
     def default_run(args):
-        r = subprocess.run([sys.executable] + args[1:], capture_output=True,
-                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        r = subprocess.run(toolrun.command(args[1:]), capture_output=True,
+                           env=toolrun.environment())
         if r.returncode:
             raise SystemExit("%s failed:\n%s" % (" ".join(args[1:3]),
                                                  (r.stdout + r.stderr).decode("utf-8", "replace")))
@@ -6847,7 +6848,6 @@ class LogTab(Tab):
 
 # --- building a disc ---------------------------------------------------------
 
-SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 REDUMP_NAME = "Let's Make a Soccer Team! (Europe, Australia) (En,Fr,De,Es,It).iso"
 REDUMP_NAME_JP = "Pro Soccer Club o Tsukurou! Europe Championship (Japan).iso"
 REDUMP_DISC = {False: "12334", True: "30266"}       # redump.info disc numbers, PAL and Japanese
@@ -6871,10 +6871,8 @@ def find_original(japanese=False):
 def run_tool(cmd, show, started):
     """Run the tool cmd[0] of SRC/ with the arguments cmd[1:], giving its output to
     `show` as it comes and the process to `started`; returns its exit code."""
-    # UTF-8 on both ends of the pipe, whatever the console's code page.
-    proc = subprocess.Popen([sys.executable, "-u", os.path.join(SRC_DIR, cmd[0])] + cmd[1:],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    proc = subprocess.Popen(toolrun.command(cmd), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, env=toolrun.environment())
     started(proc)
     # A character or a "\r\n" can straddle two reads: decode incrementally
     # and hold back a trailing "\r" until the next read.
@@ -7758,6 +7756,9 @@ def _opt(args, flag, default=None):
 
 
 def main(argv):
+    code = toolrun.dispatch(argv)
+    if code is not None:
+        return code
     args = argv[2:]
     cmd = argv[1] if len(argv) > 1 else ""
     dat = _opt(args, "--dat", "DAT")

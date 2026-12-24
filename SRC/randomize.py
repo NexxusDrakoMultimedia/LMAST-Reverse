@@ -83,6 +83,7 @@ import initteam
 import lmseed
 import pbdata
 import teaminit
+import toolrun
 
 FORMAT = "LMR1"
 PARTS = {                       # letter: (name, what it does), in the string's order
@@ -325,9 +326,8 @@ def file_hash(path, kind):
 
 def tool(args):
     """Run one of the other tools and return its output; stop if it fails."""
-    p = subprocess.run([sys.executable, os.path.join(SRC, args[0])] + args[1:],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    p = subprocess.run(toolrun.command(args), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=toolrun.environment())
     if p.returncode:
         raise ValueError("%s failed:\n%s" % (args[0], (p.stdout + p.stderr)[-2000:]))
     return p.stdout
@@ -613,6 +613,9 @@ def _opt(args, flag, default=None):
 
 
 def main(argv):
+    code = toolrun.dispatch(argv)
+    if code is not None:
+        return code
     args = argv[2:]
     cmd = argv[1] if len(argv) > 1 else ""
     try:
