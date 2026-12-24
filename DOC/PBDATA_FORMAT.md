@@ -1742,7 +1742,9 @@ Transfer List in 2006–07 (GK, 22, ENG, no team), which a rank-9 free
 agent can't
 ([`PLRESOURCESIM_FORMAT.md`](PLRESOURCESIM_FORMAT.md#which-free-agents-the-transfer-list-shows)),
 and his detail page opened normally. A main-position change goes through
-the same table but wasn't tested on its own.
+the same table but wasn't tested on its own; `--mod real-levels`
+corrects 80 players' main positions this way
+([`LMASTER_MOD.md`](LMASTER_MOD.md#real-levels)).
 
 ## National team call-ups
 

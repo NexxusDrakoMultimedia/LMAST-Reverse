@@ -47,6 +47,20 @@ git log --format="%(trailers:key=Co-Authored-By,valueonly)" | sort | uniq -c
 | **Andy Kusanagi** | the kits and their reverse engineering for [LMAST Realism](https://github.com/NexxusDrakoMultimedia/LMAST-Realism) (the kits stay in the PCSX2 pack; [`TEXMAP.md`](DOC/TEXMAP.md)) |
 | **Maestro** | the club logos for LMAST Realism, whose pictures the `realism` switch puts on the disc |
 
+## Data sources
+
+The levels of `--mod real-levels`
+([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-levels)) were worked out
+from these. The repo holds only the project's own results
+(`SRC/reallevels.csv`), none of the sources' tables.
+
+| Source | Used for |
+|---|---|
+| [Wikidata](https://www.wikidata.org/) (CC0 1.0) | which players are real, their birth dates, positions, and career games and goals |
+| [Soccer match event dataset](https://doi.org/10.6084/m9.figshare.c.4415000) by Luca Pappalardo, Paolo Cintia, Alessio Rossi, Emanuele Massucco, Paolo Ferragina, Dino Pedreschi and Fosca Giannotti, with Wyscout ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); "A public data set of spatio-temporal match events in soccer competitions", *Scientific Data* 6:236, 2019) | how players still active in 2017-18 played, and that they were; changed into this project's own ability levels and growth types |
+| [International football results](https://github.com/martj42/international_results) by Mart Jürisoo (CC0 1.0) | the ages at which players still scored for their countries |
+| [The Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup) by Joshua C. Fjelstul, Ph.D. (© 2023 Joshua C. Fjelstul, Ph.D.; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode)) | the ages at which players still played at a World Cup; changed into this project's own growth types |
+
 ## Community
 
 - **The [LMAST/SFCC English Fan Discord](https://discord.gg/7DNrGye9TZ)**,

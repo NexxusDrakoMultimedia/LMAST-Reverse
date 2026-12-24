@@ -472,6 +472,15 @@ results go into
       Late in a career (`mDifficulty` 8 or more), a rank-31 club should
       play noticeably stronger than on a retail disc
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#improvements))
+- [ ] *Short.* `--mod real-levels` (max, `balance`), in a new career:
+      Barcelona's Lionel Messi and Manchester United's Cristiano Ronaldo
+      should open normally on their detail pages, with bars well above a
+      retail disc's. A.Kerzhakov (Russia) should be listed as a forward,
+      where the retail game has him as a centre back; no main position
+      changed this way has been seen in the game before. Then play a
+      season and say whether the early matches feel about as hard as
+      before, and the big clubs harder
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-levels))
 - [ ] `--mod more-patterns` (max, `balance`): watch two or three
       matches with `python SRC/combiwatch.py watch` on a max build. Each
       club should start a few attack patterns a match (retail: about

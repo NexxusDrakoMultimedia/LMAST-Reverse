@@ -63,7 +63,7 @@ feature and belongs in one switch.
 | `easter-eggs` (title "Easter eggs") | nexxus-sponsors ([below](#nexxus-sponsors)) | – | – | yes | yes |
 | `sponsor-variety` (title "Sponsor variety") | sponsor-shuffle ([below](#sponsor-offers)) | – | yes | yes | yes |
 | `harder-economy` | facility-tiers, wider-tickets, dearer-ads, sponsor-fees, tv-fees, season-demand ([`ECONOMY.md`](ECONOMY.md)) | – | – | – | yes |
-| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)), more-patterns ([below](#improvements)), long-matches ([below](#improvements)), sim-ratings ([below](#improvements)) | – | – | – | yes |
+| `balance` | injury-odds, overseas-bases, transfer-fees, slow-reputation, fanbase, merch-costs, pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers ([below](#sponsor-offers)), world-standing ([below](#world-standing)), transfer-stars ([below](#transfer-stars)), full-growth ([below](#improvements)), more-patterns ([below](#improvements)), long-matches ([below](#improvements)), sim-ratings ([below](#improvements)), real-levels ([below](#real-levels)) | – | – | – | yes |
 | `even-balance` (title "Even balance") | start-bottom, top-flight-floor ([below](#improvements)) | – | – | yes | yes |
 | `test-tools` | skip-tutorial, launcher, force-patterns | – | – | – | – |
 | `nexxus-streams` (title "Nexxus Drako streams") | nexxus-commentator, nexxus-rival, nexxus-arena ([below](#nexxus-drako-streams)); only in `lmaster-max-nexxus` | – | – | – | – |
@@ -2460,6 +2460,92 @@ switch's RAM, and the two uncalled functions found
 `pwkTeam_AutoListUpYouthCandidates` `0x263cf0`, no callers in the
 executable or the overlays) hold only `0xe8` bytes each.
 
+## Real levels
+
+`--mod real-levels` (group `balance`, LMASTER max only, PAL; Nexxus's
+idea, 2026-12-24) makes the real players as good as the made-up ones.
+The retail game hides made-up players of all-time-great level around the
+world, so nobody signs a player by name alone: before the switch, the
+ten best made-up players of most positions beat the ten best real ones.
+`SRC/reallevels.csv` holds the new values and
+[`reallevels.py`](../SRC/reallevels.py) writes them.
+
+Nexxus's choices, all 2026-12-24:
+
+- The rise goes mostly to the best and fades out, so the early game
+  stays about the same. A second division's match strength goes from
+  37.6 to 38.3, a first division's from 49.7 to 50.6.
+- No ability of any real player falls, those the game rates above their
+  real careers among them (Scott Carson). The made-up players stay as
+  they are.
+- Each position has a scale of its own, by the abilities that matter
+  there.
+- The most famous players are set by hand (82 of them), each shaped by
+  what he was known for, about level with the best made-up players.
+  Lionel Messi and Cristiano Ronaldo, 18 and 20 when the game starts,
+  rise most.
+- A growth type, which sets when a player fades, changes only where his
+  real career shows it. Everyone else keeps the retail one.
+- A player listed in a position he clearly didn't play gets the right
+  main position and keeps all his ratings; the old main position
+  becomes his second.
+
+| What changes | Players |
+|---|---|
+| in the table | 1,357, of whom 1,007 are 23 or younger |
+| abilities that rise | 1,356 |
+| rank | 870 |
+| main position | 80 |
+| growth types | 183 |
+| the copy in VS mode's national squads (26,041 up) | 182 |
+
+The ten best of each position, averaged over the abilities that matter
+there, and the ten best made-up players:
+
+| Position | Real, retail | Real, max | Made-up |
+|---|---|---|---|
+| Goalkeeper | 81.6 | 84.3 | 81.7 |
+| Full back | 82.3 | 85.4 | 81.6 |
+| Centre back | 86.6 | 90.2 | 87.0 |
+| Wing back | 71.6 | 75.3 | 81.3 |
+| Defensive midfielder | 83.8 | 85.9 | 84.3 |
+| Side midfielder | 83.1 | 86.1 | 83.1 |
+| Attacking midfielder | 84.8 | 87.3 | 84.9 |
+| Winger | 79.1 | 82.8 | 86.3 |
+| Forward | 87.0 | 90.3 | 87.8 |
+
+**How it is written.** An ability in the database is the player's
+ceiling
+([`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#potential-and-the-starting-abilities)),
+so your own players still have to grow into it. A computer club's
+players are built from it by club rank. The game takes a player's rank
+and main position from his place in the pack's ranking and the group
+table in the executable (SLES `0x52fbf8`,
+[`PBDATA_FORMAT.md`](PBDATA_FORMAT.md#entries-2-and-3)), so the switch
+sorts the ranking again and writes the table that goes with it, 832
+bytes. `PBDATA_EU.PAC` keeps its size. A copy in VS mode's squads takes
+the abilities and the rank only when it was the same as the player's own
+record. Each row holds a checksum of the retail record, so a player
+edited in the mod editor is left as you made him. The Japanese release's
+database holds other players, so it is left alone.
+
+**Where the levels come from.** The table holds only this project's own
+numbers. They were worked out from
+[Wikidata](https://www.wikidata.org/) (who is real, birth dates, career
+games and goals, positions), the match events of Pappalardo and others
+(2019), the international results of Mart Jürisoo and the Fjelstul World
+Cup Database ([`CONTRIBUTORS.md`](../CONTRIBUTORS.md#data-sources)).
+Transfermarkt, FBref and the Premier League's own data aren't used:
+their terms don't allow it.
+
+Built 2026-12-24; not checked in the game
+([`TESTING.md`](../TESTING.md)). To see or check the table:
+
+```bash
+python SRC/reallevels.py list Messi
+python SRC/reallevels.py info DAT/PARAM/PBDATA_EU.PAC
+```
+
 ## Real names
 
 `--mod real-names` (group `names`, in LMASTER classic, full and max; built and
@@ -4236,6 +4322,9 @@ Possible, for LMASTER full and max, not started:
 ## Still unknown
 
 - Owner pronouns: whether a message names you as a man without your name's variable or a word the searches covered ([Owner pronouns](#owner-pronouns)).
+
+- Real levels: how much harder the big clubs' matches are to play, and
+  whether a corrected main position shows ([Real levels](#real-levels)).
 
 The in-game checks still to make are in each row's status above, and
 [`TESTING.md`](../TESTING.md) and [`TODO.md`](../TODO.md#the-lmaster-mod)

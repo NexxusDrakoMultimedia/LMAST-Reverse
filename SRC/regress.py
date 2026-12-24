@@ -339,6 +339,8 @@ def checks():
         ("sponsoroffers_selftest", ["sponsoroffers.py", "selftest"], []),
         ("legendmatch_info", ["legendmatch.py", "info", "ISO"], ["ISO/DLL/YRSTPRG.REL"]),
         ("legendmatch_selftest", ["legendmatch.py", "selftest"], []),
+        ("reallevels_info", ["reallevels.py", "info", "DAT/PARAM/PBDATA_EU.PAC"],
+         ["DAT/PARAM/PBDATA_EU.PAC"]),
         ("worldstanding_info", ["worldstanding.py", "info", "ISO"], ["ISO/DLL/SIMPRG.REL"]),
         ("worldstanding_selftest", ["worldstanding.py", "selftest"], []),
         ("worldstanding_positions", ["worldstanding.py", "positions"], []),
@@ -468,7 +470,7 @@ def _jp(arg):
 JP_SKIP = {"randomize_squads", "randomize_abilities", "randomize_rest",
            "plrsim_show_free", "snr2_callers_gameprg_param", "font_coverage", "fontmod", "titlebanner",
            "p2state_selftest",
-           "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
+           "reallevels_info", "callnames", "callnames_list"}   # PAL only: the Japanese PBDATA_EU.PAC is empty
 
 
 def jp_checks(pal):

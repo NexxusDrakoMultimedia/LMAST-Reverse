@@ -178,7 +178,7 @@ you supply or on built test data: `save.py roundtrip`, and `selftest` in
 tool's writer has no `roundtrip` of its own, since that tool's check
 covers the encoding: `leaguesize.py` (`schedule_roundtrip`),
 `realnames.py` (`mbb_roundtrip`, and `pbdata_roundtrip` for the
-keeper's name) and `texmap.py` (`svr_roundtrip`, `csp_roundtrip` and
+keeper's name), `reallevels.py` (`pbdata_roundtrip`) and `texmap.py` (`svr_roundtrip`, `csp_roundtrip` and
 `acrobata_roundtrip`). The existing writers are `acrobata.py` (`replace`: a texture back into
 its ACROBATA scene), `packdata.py` (`replace`: a texture back into a KC@P
 `PackData` block), `pac.py` (BINPACs,
@@ -201,7 +201,10 @@ crest, preset, layer and flag records of `EDIT_EMBLEM.TBB` and
 LMAST Realism's pictures into copies of their packs), `stadium.py`
 (`setlook`, `setboards`: a stadium's look and advert boards in
 `BUILD_STADIUM.TBB`), `realnames.py` (`apply`: the real names of
-`SRC/realnames.csv` in `MES.PAC`, through `mbb.py`'s writer) and
+`SRC/realnames.csv` in `MES.PAC`, through `mbb.py`'s writer),
+`reallevels.py` (`apply`: the real players' levels of
+`SRC/reallevels.csv` in `PBDATA_EU.PAC`, with the executable's group
+table) and
 `vcdiff.py` (`make` and `apply` for xdelta patches).
 
 ### Adding an editor tab

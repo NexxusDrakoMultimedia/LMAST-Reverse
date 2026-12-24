@@ -123,7 +123,7 @@ tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
 world-standing, transfer-stars, full-growth, more-patterns,
-long-matches, sim-ratings), even-balance (start-bottom,
+long-matches, sim-ratings, real-levels), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -383,6 +383,14 @@ own position's abilities. The table of its gains (SLES 0x54d6f8, a row of
 wrong way round, and the side and the attacking midfielder's, but for the
 position aptitudes; the rows change places. Both releases. See
 DOC/PBDATA_FORMAT.md#rapid-improvement.
+
+real-levels (balance, whole disc image only, needs --copies and --dat as
+the edition does) raises the real players to the level of the made-up
+greats: reallevels.py writes SRC/reallevels.csv into PBDATA_EU.PAC, and
+the executable's group table (0x52fbf8) follows the new ranks and main
+positions. A PBDATA_EU.PAC target keeps the players it changed itself.
+The Japanese release, whose players are others, is left alone. See
+DOC/LMASTER_MOD.md#real-levels.
 
 retail-text fixes messages the retail game gets wrong: point 2 of the
 Game Over conditions for Spain and the Netherlands (MES.PAC 487:1204 and
@@ -10418,6 +10426,58 @@ def plan_real_names(f, img, adopted=()):
     return diff_jobs(path, 0, data, new, "real-names: the players' real names"), notes
 
 
+# real-levels (LMASTER max, in balance; Nexxus's idea and choices, 2026-12-24): the real
+# players rise to the made-up greats' level, 80 stand in their real position, and 183 fade
+# when they really did (SRC/reallevels.csv, reallevels.py, DOC/LMASTER_MOD.md#real-levels).
+# The switch brings PBDATA_EU.PAC as a whole file, which its own hook and then real-names'
+# edit, as both change the same records. A player's rank and main position come from his
+# place in the pack's ranking and the group table in the executable (0x52fbf8), so the plan
+# writes the table that belongs to the pack the hook made. PAL only: PBDATA_JP.PAC holds
+# other players.
+level_table = None                      # the group table for the pack target_real_levels made
+
+
+def target_real_levels(file, data):
+    """A PBDATA_EU.PAC target with the levels in its own bytes; a player it changed itself is
+    left alone."""
+    import reallevels
+    global level_table
+    if norm(file) != norm(PB_EU_FILE):
+        return data
+    data, level_table, skipped = reallevels.apply(data)
+    if skipped:
+        print("note: real-levels: left alone, as they aren't the retail record: %s"
+              % ", ".join(skipped))
+    return data
+
+
+def file_real_levels(f, img, dat):
+    """[(target, data)] for --mod real-levels: PBDATA_EU.PAC as the disc has it, for
+    target_real_levels to edit."""
+    return [] if img.port is not None else [(PB_EU_FILE, read_file(f, img, PB_EU_FILE)[1])]
+
+
+def plan_real_levels(f, img, adopted=()):
+    """Jobs for --mod real-levels: the executable's group table for the new ranking."""
+    import pbdata
+    import reallevels
+    if img.port is not None:
+        return [], ["note: real-levels: the levels are for the European release's players; the "
+                    "Japanese release is left alone"]
+    if img.kind != "disc image":
+        raise ValueError("real-levels changes the executable's ranking table, so it needs the "
+                         "whole disc image, not %s" % img.kind)
+    held = read_at(f, img, SLES_FILE, pbdata.GROUP_TABLE - EXE_BASE, len(level_table))
+    if held == level_table:
+        return [], ["note: real-levels: the executable's ranking table is already in place"]
+    if held != reallevels.group_table(reallevels.read_pack(read_file(f, img, PB_EU_FILE)[1])):
+        raise ValueError("real-levels: the executable's ranking table doesn't belong to the "
+                         "disc's %s; not the retail disc?" % PB_EU_FILE)
+    return [Job(SLES_FILE, pbdata.GROUP_TABLE - EXE_BASE, level_table,
+                "%s 0x%x (where each rank and position starts in the players' ranking)"
+                % (SLES_FILE, pbdata.GROUP_TABLE), "real-levels")], []
+
+
 # own-stadium: your club's stadium takes your name, "<name> Stadium", in
 # place of the city's (LMASTER classic, full and max, Nexxus's choice, 2026-10-30).
 # Msg::VarBuf_MakeMyStadium (SLES 0x11eaf8) builds the stadium name,
@@ -11233,6 +11293,9 @@ SWITCHES = (
     ("full-growth", plan_full_growth, [SLES_FILE],
      "Balance: your players can grow to their full ability cap (not 87% of it), a growth "
      "spurt can take them past it, and the top clubs play up to their full strength late on"),
+    ("real-levels", plan_real_levels, [PB_EU_FILE, SLES_FILE],
+     "Balance: the real players are as good as the made-up greats, the best rising most and "
+     "nobody falling, and 80 play in their real position (PAL)"),
     ("top-flight-floor", plan_top_flight, [RANK_FILE],
      "Even balance: a first division's bottom clubs keep a higher club rank (31-14 in the UEFA ranking's "
      "top three leagues, 30-13 in the next three), so a promoted club is less likely to go straight back "
@@ -11396,6 +11459,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "retail-text": (target_retail_text, [MES_FILE],
                                 RETAIL_COPY_PACKS),
                 "third-tier": (target_tier_text, [MES_FILE], []),
+                "real-levels": (target_real_levels, [PB_EU_FILE], []),
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
                 "team-stats": (target_team_stats, [MES_FILE], []),
@@ -11422,7 +11486,8 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "nexxus-sponsors": (target_nexxus_sponsors, [MES_FILE] + NEXXUS_FILES, [])}
 # Hooks of switches whose plan leaves the Japanese release alone: the edit is to PAL's messages, which a
 # Japanese MES.PAC doesn't have (487:1204), so the hook must not run on it either.
-PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival")
+PAL_ONLY_HOOKS = ("retail-text", "player-editor", "nexxus-commentator", "nexxus-rival",
+                  "real-levels")
 # Hooks that edit each release's own text, so they take whether the image is Japanese.
 HOOKS_WITH_PORT = ("owner-pronouns", "team-stats", "cut-scenes")
 # Hooks that also take the file as DAT holds it (or the image, without
@@ -11437,6 +11502,7 @@ HOOKS_WITH_OLD = ("real-grounds", "sponsor-boards", "moving-boards", "club-kits"
 # (a bigger save needs saves of its own), and old names.
 SWITCH_NEEDS = {}
 SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
+                "real-levels": file_real_levels,
                 "realism": file_realism, "modern-font": file_modern_font,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
                 "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges,
@@ -11486,7 +11552,7 @@ GROUPS = (       # (name, title, switches)
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
       "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns",
-      "long-matches", "sim-ratings")),
+      "long-matches", "sim-ratings", "real-levels")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),
@@ -11944,6 +12010,10 @@ def cmd_patch(image, out, in_place, args, dat, write_copies, renames=(), mods=()
                 PAL_EXE_FILE) else norm(p) for p in files} - mine)
             if img.port is not None and name in PAL_ONLY_HOOKS:
                 clash = set()             # it edits nothing on the Japanese release
+            if img.port is None:
+                # PAL's PBDATA_JP.PAC has no players, and real-names leaves it alone; what is
+                # written there is --copies' copy of PBDATA_EU.PAC's ranking (real-levels).
+                clash.discard(norm(PB_JP_FILE))
             if name in WHOLE_FILES_ONLY:
                 # Its plan writes no bytes, so another switch's whole file (nexxus-sponsors'
                 # logo packs, where LMAST Realism has no picture for them) is no clash.

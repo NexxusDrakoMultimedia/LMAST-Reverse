@@ -1032,6 +1032,11 @@ You can build the mod in three editions from named switches
       attacking midfielders grow in their own position's abilities, as
       the table had each pair's rows swapped
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#rapid-improvement))
+- [x] `real-levels` in max's `balance` (Nexxus's idea and choices,
+      2026-12-24): 1,357 real players rise to the made-up greats' level,
+      each position on its own scale, with 80 main positions corrected
+      and 183 players fading when they really did
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#real-levels))
 
 ## The end point
 
