@@ -6462,7 +6462,8 @@ def cut_scene_rows(japanese=False):
     languages, or with `japanese` slot 0 (the Japanese release's only text)."""
     import csv
     import mbb
-    with open(CUT_CSV, encoding="utf-8", newline="") as g:
+    # No newline="": cells hold line breaks, and a Windows checkout may have CRLF.
+    with open(CUT_CSV, encoding="utf-8") as g:
         rows = list(csv.reader(g))
     head, out = rows[0], []
     for row in rows[1:]:
@@ -8356,7 +8357,8 @@ def team_stats_rows(japanese=False):
     languages, or with `japanese` slot 0 (the Japanese release's only text)."""
     import csv
     import mbb
-    with open(TS_CSV, encoding="utf-8", newline="") as g:
+    # No newline="": cells hold line breaks, and a Windows checkout may have CRLF.
+    with open(TS_CSV, encoding="utf-8") as g:
         rows = list(csv.reader(g))
     head, out = rows[0], []
     for row in rows[1:]:
