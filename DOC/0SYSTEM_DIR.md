@@ -19,7 +19,7 @@ and a team's crest entry. The fonts have their own tool, `font.py`
 | File | Kind | Read by | Contents |
 |---|---|---|---|
 | `COLORDATATABLE.TBB` | TBB, 1 table | `etc::InitializeGameSystem` | 77 UI colours. **confirmed** |
-| `DETAILFLAG.TBB` | TBB, 1 table | `WP::CDetailManager` | 528 one-byte flags; the first 99 are used. **confirmed** (meaning unknown) |
+| `DETAILFLAG.TBB` | TBB, 1 table | `WP::CDetailManager` | which items a player's details show: 16 rows of 33 flags ([below](#detailflagtbb)). **confirmed** |
 | `EMBLEM_TEXTURE.PAC` | BINPAC, 634 SVR | `CFcEuro_CommonTexture` type 0 | club, nation and special-team crests. **confirmed** |
 | `FLAG_TEXTURE.PAC` | BINPAC, 634 SVR | type 1 | an older copy of the crests; one differs. **confirmed** |
 | `MATCH_TEXTURE.PAC` | BINPAC, 70 SVR | type 2 | competition badges, large (`*_L`). **confirmed** |
@@ -180,14 +180,31 @@ lists them.
 
 ## `DETAILFLAG.TBB`
 
-One `TBL1` table of 528 bytes, line size 1. The values are 0 (197),
-1 (318), 2 (9) and 3 (4). `CDetailManager` only copies bytes 0–98, and the
-game code doesn't show what they switch, except that a set byte lets a
-fixed comment replace a player's detail-screen comment
-([`SQB_FORMAT.md`](SQB_FORMAT.md#the-detail-screen-comments)). 528 = 16
-× 33, and the manager
-clears a 33-byte array next to the copy, so the table may be 16 rows of 33
-flags. That is a guess.
+Which items a player's details show. One `TBL1` table of 528 bytes, line
+size 1: 16 rows of 33 flags, one flag per item. The values are 0 (197),
+1 (318), 2 (9) and 3 (4). **Confirmed** from the executable:
+
+- Rows 0 to 2 say which items pages 1, 2 and 3 may draw. The manager's
+  constructor copies them to `+0x23d9` (the 99 bytes above), and each
+  page's `SetupDetailPlayerPage1`–`3` tests its own 33 before it calls
+  the item's `AddPlate_` function.
+- Row 3 + *t* belongs to player type *t* (`ConvertPlayer_Type`
+  `0x284d88`, stored at the manager's `+0x4f4c`, which copies the row to
+  `+0x23b8`). The value goes to the `AddPlate_` function, which draws
+  nothing for 0. Item 0 is the number of pages, 2 or 3. Type 0 is a
+  player of your own (the only one with item 4, the captain's mark),
+  type 1 one on loan to you, type 5 a youth player of yours.
+- The items, in order: 0 pages, 1 position, 2 shirt number, 3 face,
+  4 captain, 5 page 1's title, 6 age, 7 height, 8 weight, 9 preferred
+  leg, 10 nation, 11 team, 12 competition, 13 games, 14 goals,
+  15 assists, 16 rating, 17 cards, 18 condition, 19 best position,
+  20 play style, 21 ability bars, 22 `FORE`, 23 page 2's title,
+  24 years left, 25 salary, 26 weekly wage, 27 transfer list, 28 policy,
+  29 special mention, 30 `CONST` (its function `0x28a548` is empty),
+  31 comment, 32 career totals.
+
+A set byte also lets a fixed comment replace a player's detail-screen
+comment ([`SQB_FORMAT.md`](SQB_FORMAT.md#the-detail-screen-comments)).
 
 ## `SAVE_VERSION.DAT`
 
@@ -220,8 +237,8 @@ described here.
 
 ## Still unknown
 
-- What the `DETAILFLAG.TBB` flags switch, and why only 99 of 528 bytes
-  are read.
+- Which players `DETAILFLAG.TBB`'s types other than 0, 1 and 5 are, and
+  what item 22 (`FORE`) draws.
 - Which UI element uses each of the 77 colours.
 - Who the `V001`–`V032` crests are.
 - Whether anything uses `SPONSOR_TEXTURE_M.PAC` (type 6).

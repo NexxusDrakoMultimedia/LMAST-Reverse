@@ -872,10 +872,17 @@ score. The minute only comes from the step table
 `0x111730`: (random × *n*) >> 16, and 0 when *n* < 2). So step 8
 (89–90) always gives the 89th minute, and no simulated goal is ever
 scored in the 90th minute or added time. Each of the 9 steps of normal
-time has the same chance of a goal, so about one simulated goal in
-nine comes in the 89th minute, against about one in 45 if goals were
-spread evenly through the match (a projection from the code, not a
-measurement). The opening steps are short too (0–5, 46–50), so the
+time has the same chance of a goal, which gives these shares of the
+simulated goals in normal time (worked out from the disc's step table,
+2026-12-24, not counted in played matches):
+
+| Goals | Retail | With `long-matches` | Spread evenly |
+|---|---|---|---|
+| from the 80th minute | 22.2% | 14.3% | 11.1% |
+| from the 85th minute | 15.3% | 9.8% | 5.6% |
+| in the 89th minute | 11.1% | 7.1% | 1.1% |
+
+The opening steps are short too (0–5, 46–50), so the
 first minutes of each half are also over-full.
 
 **Possible fixes** (none built; a balance change, so it would belong

@@ -56,7 +56,7 @@ feature and belongs in one switch.
 | `graphics` | realism ([below](#lmast-realism-on-the-disc)), modern-font ([below](#modern-font)), modern-badges ([below](#modern-badges)), wide-money ([below](#wide-money)) | – | yes | yes | yes |
 | `eras` (title "Club and sponsor eras") | club-eras ([below](#club-eras)), club-kits ([below](#club-kits)), sponsor-eras ([below](#sponsor-eras)) | – | yes | yes | yes |
 | `players` (title "Edit players") | player-editor ([below](#the-player-editor)), import-legends ([below](#legends-for-imported-players)), legend-accents ([below](#legend-names-with-accents)) | – | yes | yes | yes |
-| `information` (title "Information menu") | team-stats ([below](#team-stats)) | – | yes | yes | yes |
+| `information` (title "Information menu") | team-stats ([below](#team-stats)), player-popularity ([below](#player-popularity)) | – | yes | yes | yes |
 | `full-fixes` (title "Fixes for separate saves") | salesman-coach ([below](#status)) | – | – | yes | yes |
 | `cut-scenes` (title "Restored scenes") | cut-scenes ([below](#restored-scenes)) | – | – | yes | yes |
 | `saves` | mod-saves | – | – | yes | yes |
@@ -2368,13 +2368,13 @@ of you ([Owner pronouns](#owner-pronouns)).
 
 ## The code segment
 
-The LMASTER code segment is at `CAVE` = `0xe0000`, `0xf800` bytes
+The LMASTER code segment is at `CAVE` = `0xe0000`, `0x10000` bytes
 (`patch_disc.CAVE`, `CAVE_SIZE`), loaded from the zero bytes after the
 executable's first segment (`0x57d58` of them from the segment's start
 to `0x4c20a8`, on the PAL and the Japanese file alike). The program
 header loads `0xc500` bytes (`CAVE_LOAD`), and all of it only in a
-build with a switch that uses the part past that, `nexxus-sponsors`,
-`legend-accents` or `team-stats` (`FULL_LOAD_MODS`, `cave_load`), so every
+build with a switch that uses the part past that (`FULL_LOAD_MODS`,
+`cave_load`; `player-popularity` is one), so every
 other build's executable keeps its bytes and its PCSX2 CRC. Until
 2026-12-15 only `nexxus-sponsors` raised it, so a classic build, which
 has `legend-accents` but not the Easter eggs, left the routine at
@@ -2423,9 +2423,11 @@ offset is meant.
 | `+0xf200` | `0xef200` | the Japanese release's board routine (`NEXXUS_JP_BOARD`), 16 words, which its `GAMEPRG.REL 0x1d250c` calls ([`nexxus-sponsors`](#nexxus-sponsors)); unused on PAL (a discount hook of `nexxus-sponsors` until 2026-12-06) |
 | `+0xf270` | `0xef270` | your ground's main-sponsor board (`NEXXUS_HOMEBOARD`), 25 words |
 | `+0xf300` | `0xef300` | the legend check's accented capitals (`LEGEND_FOLD`), 16 words, and their table at `+0xf380` (`LEGEND_FOLD_TABLE`), 44 bytes ([`legend-accents`](#legend-names-with-accents)); the test builds' sponsor starter was here until 2026-12-11 |
-| `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 75 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 91 words), to `+0xf800` ([`team-stats`](#team-stats)) |
+| `+0xf400` | `0xef400` | Team Stats' routines: the page's open routine (`TS_OPEN`, 75 words), its close routine at `+0xf580` (`TS_CLOSE`, 3 words) and its numbers at `+0xf5a0` (`TS_HOOK`, 91 words), to `+0xf780` ([`team-stats`](#team-stats)) |
+| `+0xf780` | `0xef780` | the popularity row's layout records and formats (`POP_DATA`), 94 bytes ([`player-popularity`](#player-popularity)) |
 | `+0xf800` | `0xef800` | the restored scenes' injury routines (`CUT_INJ`): the variable getter's entry (3 words) and exit at `+0xf810` (57 words), the single notices' check at `+0xf900` (9 words) and the injured-player count at `+0xf940` (28 words); the national team's record pick at `+0xfa00` (`CUT_NT_PICK`, 13 words) and runner-up flag at `+0xfa40` (`CUT_NT_RUNNER`, 18 words), to `+0xfc00` ([`cut-scenes`](#restored-scenes)) |
-| `+0xfc00` | `0xefc00` | the restored scenes' qualified line (`CUT_NT_QUAL`, 140 words), to `+0x10000`, the segment's end ([`cut-scenes`](#restored-scenes)) |
+| `+0xfc00` | `0xefc00` | the restored scenes' qualified line (`CUT_NT_QUAL`, 140 words), to `+0xfe40` ([`cut-scenes`](#restored-scenes)) |
+| `+0xfe40` | `0xefe40` | a player's popularity: its text (`POP_TEXT`, 21 words), its row at `+0xfea0` (`POP_ROW`, 36 words) and its names at `+0xff50` (`POP_LABELS`, 149 bytes), to `+0x10000`, the segment's end ([`player-popularity`](#player-popularity)) |
 
 The segment grew from `0x400` to `0x1400` bytes for the managers'
 tables, to `0x5850` for the kit table, to `0xbd00` for the standards'
@@ -3886,6 +3888,35 @@ whole code segment, and the built `MES.PAC` holds the six Japanese
 messages and passes `mbb.py info`. A PAL build gives the same
 routines and text as before. Not yet seen in the game on the
 Japanese release ([`TESTING.md`](../TESTING.md#the-japanese-release)).
+
+## Player popularity
+
+`--mod player-popularity` (group `information`, LMASTER classic, full
+and max; built 2026-12-24, Nexxus's choice of 2026-12-15;
+`plan_player_popularity` in `patch_disc.py`; both releases; needs
+`--copies`) adds a fifth row to the second page of a player's details,
+under Transfer List: "Popularity home/abroad", with the two numbers, such
+as "12345 / 678". It shows for the players in your squad, your own and
+those on loan to you, and not for your youth players or other clubs'
+players, whose numbers the game hides too. Lite is left out for Team
+Stats' reason: it shows a hidden number.
+
+The four contract rows move from 21 to 18 apart to make room, the
+spacing the first page uses, for every player the page shows, and the
+shaded bands behind them move too. How it works is in
+[`INFORMATION_MENU.md`](INFORMATION_MENU.md#a-players-popularity). The
+row's name is in the five languages, in the code segment; the Japanese
+one (人気（国内／海外）) is Claude's and unchecked. The switch stores
+nothing, so a career's save stays as the retail game has it.
+
+Checked 2026-12-24 by building each release with the switch alone: both
+routines, run from the built executable in `nexxussponsors.Cpu` with the
+game's own functions they call stubbed, gave the right text, label and
+places in 364 cases each (13 player types, 7 languages, 4 pairs of
+numbers), and every other type kept its retail rows. An LMASTER max test
+build of the PAL release gave the same 364 results, so no other switch
+in it writes over the code. Not yet seen in the game
+([`TESTING.md`](../TESTING.md#newer-switches)).
 
 ## Restored scenes
 

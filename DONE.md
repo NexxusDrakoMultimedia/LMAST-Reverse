@@ -931,6 +931,15 @@ You can build the mod in three editions from named switches
       build's addresses and its smaller window; built and read back
       ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#team-stats),
       [`INFORMATION_MENU.md`](DOC/INFORMATION_MENU.md))
+- [x] **edit** A player's hidden popularity (Nexxus's choice,
+      2026-12-15), `--mod player-popularity` on LMASTER classic and up:
+      the second page of a player's details gains a row with the home
+      and overseas popularity of the players in your squad. Both
+      releases; built and run in the CPU model, its check in the game is
+      in `TESTING.md`. The work also explained `DETAILFLAG.TBB`, which
+      says what each page shows for each kind of player
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#player-popularity),
+      [`0SYSTEM_DIR.md`](DOC/0SYSTEM_DIR.md#detailflagtbb))
 - [x] **write** Restored scenes, `--mod cut-scenes` on LMASTER full and
       max: the 32 cut dialogue categories sorted (12 drafts of live
       scenes, 2 copies, 1 empty, 4 opening lines, 13 scenes with no

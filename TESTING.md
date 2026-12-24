@@ -899,6 +899,15 @@ save a state in PCSX2 and send the file (or say its slot), with the
 club's name. Your own club and the rival are skipped. Use the Max disc
 ([the test discs](#the-test-discs)).
 
+- [ ] *Short.* A player's popularity (`--mod player-popularity`, on
+      LMASTER classic and up, new for 0.12.0): in a career, open the
+      details of a player in your squad and go to the second page. Under
+      Transfer List there should be a fifth row, "Popularity
+      home/abroad", with two numbers. The five rows should be evenly
+      spaced, with the shaded bands straight behind the second and
+      fourth, and clear of the Special Mention heading. A youth player
+      and another club's player should not have the row
+      ([`LMASTER_MOD.md`](DOC/LMASTER_MOD.md#player-popularity))
 - [ ] Sponsor offers by your world rank (`--mod sponsor-offers`, in
       the balance group, max only; on the Max disc). In the first season, before any world ranking, the offers
       should look like the retail game's. After the first year end,

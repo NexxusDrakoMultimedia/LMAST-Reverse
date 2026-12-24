@@ -390,11 +390,6 @@ be added (Nexxus's choices, 2026-12-11).
       characters, lower case, in all five languages. The members
       so far are in [`COMMUNITY_LEGENDS.md`](COMMUNITY_LEGENDS.md)
       ([`PLAYER_EDITOR.md`](DOC/PLAYER_EDITOR.md#editing))
-- [ ] **understand** Each player's hidden numbers, such as home and
-      overseas popularity, in Your Player Info (Nexxus's choice,
-      2026-12-15): what the two values
-      (`slot+0x238`, [`RAM_CAREER.md`](DOC/RAM_CAREER.md)) mean in
-      the game and how Club Info's pages could show them
 - [ ] **understand** What the kit editor's items look like, for the
       kit standard: what the three emblem types, the eight number designs
       and the eleven collars draw; how the shorts number position is
@@ -476,15 +471,17 @@ are menu and data problems; the match bugs come after them.
       `MATCH_AI.md`'s "Still unknown" first
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-else-reads-the-named-receiver),
       [`MATCH_AI.md`](DOC/MATCH_AI.md#still-unknown))
-- [ ] **write** Fewer late goals (Nexxus's report, 2026-12-22; planned
-      for later, Nexxus's choice): a switch in max's `balance` group
-      that softens the 3D match's last-five-minutes swing (the ±3 of
+- [ ] **understand** Late goals (Nexxus's report, 2026-12-22). Measure
+      only: Nexxus isn't sure they should go, so no switch is built until
+      Nexxus decides (2026-12-24). Simulated matches are worked out: 15%
+      of goals from the 85th minute, where an even spread gives 6%. 3D
+      matches are for the testers. If a switch is wanted, it goes in
+      max's `balance` group: it softens the 3D match's last-five-minutes swing (the ±3 of
       `0x9ce78`'s three getters to ±1 or ±2, or the tables `0x2740a8`
       and `0x2491a8` eased), and spreads the simulator's 89th-minute
       attack over the 80th to 90th minutes, built together with
-      `long-matches`, which reorders the same step table. Measure the
-      late goals first (the `TESTING.md` check under Parameters) so the
-      switch can be compared with retail
+      `long-matches`, which reorders the same step table. The count in 3D
+      matches is the `TESTING.md` check under Parameters
       ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))
 - [ ] **write** The developer launcher's last eight entries, fixed in
       the `launcher` switch one at a time as each cause is found, so

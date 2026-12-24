@@ -292,6 +292,11 @@ tests it at -30, so a dribble whose look-ahead ends within 30 units of
 a touchline or goal line is invalid, along the line too. See
 DOC/MATCH_AI.md#editing.
 
+player-popularity (information, whole disc image only, needs --copies) adds
+a row to the second page of a player's details: the home and overseas
+popularity of the players in your squad, which the game keeps but never
+shows. Both releases. See DOC/INFORMATION_MENU.md#a-players-popularity.
+
 backward-runs (balance, whole disc image only) stops a player with the ball
 running back toward his own goal by choice: the game's rule against a
 dribble back holds in the attacking third too (DLL/GAMEPRG.REL 0xe3fe0),
@@ -6359,7 +6364,7 @@ def cut_layout(f=None, img=None):
 # 0x20a5e0 does). The scan runs at turn end after jmNT_FreeCheck, so a group winner
 # hears it in June (turn 89), a play-off winner in November (turn 36). It returns to
 # 0x141ccc through $ra, and reaches 0x160a48 through it too.
-CUT_NT_QUAL, CUT_NT_QUAL_END = 0xE0000 + 0xFC00, 0xE0000 + 0x10000
+CUT_NT_QUAL, CUT_NT_QUAL_END = 0xE0000 + 0xFC00, 0xE0000 + 0xFE40   # then player-popularity
 CUT_QUAL_HOOK = (0x141C8C, (0x1000000F, 0x3610015B), "the national team's flag-10 record")
 CUT_QUAL_RA = 0x141C94                     # CUT_NT_QUAL's return address in SIMPRG.REL
 CUT_QUAL_COMPE = (0x2C, 0x2E)              # the Euro and World qualifiers
@@ -7035,7 +7040,7 @@ cave_load = CAVE_LOAD
 # The switches with code or data past CAVE_LOAD: a build with any of them loads the
 # whole segment (cmd_patch), or their code would sit in RAM the program header leaves zero.
 FULL_LOAD_MODS = ("nexxus-sponsors", "legend-accents", "team-stats", "cut-scenes",
-                  "long-matches")
+                  "long-matches", "player-popularity")
 assert CAVE + CAVE_SIZE <= 0x100000 and CAVE_FILE + CAVE_SIZE <= 0x4C20A8
 assert SPONSOR_CAVE == CAVE + 0x300 and GATE_CAVE == CAVE + 0x3A0
 assert TIER_RECORDS == CAVE + 0xC100 and TIER_RECORDS + 0x60 + 6 * 0x38 <= TRAIN_TABLE
@@ -8132,7 +8137,7 @@ def plan_legend_accents(f, img, adopted=()):
 TS_OPEN = CAVE + 0xF400
 TS_CLOSE = TS_OPEN + 0x180
 TS_HOOK = TS_OPEN + 0x1A0
-TS_END = TS_OPEN + 0x400
+TS_END = TS_OPEN + 0x380              # player-popularity's data follows (POP_DATA)
 TS_MENU_ROOT = 0x212F00 + 8            # code 1: u8 count, u8 kind, u16 first label
 TS_MENU_ROOT_OLD, TS_MENU_ROOT_NEW = bytes.fromhex("04000000"), bytes.fromhex("05003d00")
 TS_MENU_ITEM = 0x213000 + 4            # the hidden page 20 entry's code: 130 -> 14
@@ -8393,6 +8398,141 @@ def file_team_stats(f, img, dat):
     """[(target, data)] for --mod team-stats: MES.PAC as the disc has it, for
     target_team_stats to add the messages to."""
     return [(MES_FILE, read_file(f, img, MES_FILE)[1])]
+
+
+# player-popularity (LMASTER classic, full and max; Nexxus's choice, 2026-12-15 and 24;
+# DOC/INFORMATION_MENU.md#a-players-popularity): the second page of a player's details
+# (WP::CDetailManager, SetupDetailPlayerPage2 0x28ab18) gains a fifth contract row, his home
+# and overseas popularity (PlPinfo +0x238 and +0x23a), for the players in your squad. Two
+# calls in the executable change. ConvertPlayer's to ConvertPlayer_Total (0x286c70, the
+# manager in $a0 and the PlPinfo in $a1) goes through POP_TEXT, which writes "home /
+# overseas" in text slot POP_SLOT of the manager's 128 (0x28 bytes each from +0x2abc;
+# InitParam 0x284bd8 empties them for each player, and nothing else uses 102-127) when the
+# player's type (+0x4f4c, ConvertPlayer_Type 0x284d88) is 0 or 1, your own or on loan to
+# you. The last call of AddPlate_REMAIN_YEAR (0x28a280, its value) goes through POP_ROW,
+# which makes it and then, with text in the slot, draws the row's label, colon and value
+# from records like the page's own. DETAILFLAG.TBB lets only page 2 draw REMAIN_YEAR's row.
+# Room for it: the four rows sit 21 apart from y 105 with the next heading at 197, so the
+# page's three layout lists (0x39b760, 0x39b7d8, 0x39b850) go to 18 apart from 104, as page
+# 1's rows are, and the two shaded bands behind them follow in WP_DETAIL_P.CSP (scene 3), which
+# has copies in 14 PRELOAD packs. Nothing is stored, so a save stays retail both ways. The
+# Japanese release has the same offsets, text (label 0, Claude's Japanese, unchecked) aside.
+POP_DATA = TS_END                                  # in the end of Team Stats' room
+POP_TEXT = CUT_NT_QUAL_END                         # after the cut scenes' last routine
+POP_ROW, POP_LABELS, POP_END = POP_TEXT + 0x60, POP_TEXT + 0x110, CAVE + CAVE_SIZE
+POP_TEXT_HOOK, POP_TOTAL = 0x286C70, 0x285F08      # ConvertPlayer_Total
+POP_ROW_HOOK, POP_FONT = 0x28A280, 0x284820        # AddPlateCBFont(manager, text, layout, 0)
+POP_SNPRINTF, POP_LANGUAGE = 0x31B720, 0x10E2A0
+POP_CODE = (POP_TEXT_HOOK, POP_TOTAL, POP_ROW_HOOK, POP_FONT, POP_SNPRINTF, POP_LANGUAGE)
+POP_TYPE, POP_SLOT = 0x4F4C, 0x2ABC + 110 * 0x28
+POP_HOME, POP_OVERSEAS = 0x238, 0x23A
+POP_LISTS = (                                      # (address, x, width, alignment, flags) per row
+    (0x39B760, ((132, 158, 2, 0x1000),) * 4),      # the labels
+    (0x39B7D8, ((295, 5, 0, 0),) * 4),             # the colons
+    (0x39B850, ((309, 158, 0, 0x1000), (301, 88, 2, 0x1000), (301, 88, 2, 0x1000),
+                (309, 158, 0, 0x1000))))           # the values
+POP_ROWS_OLD, POP_ROWS_NEW = (105, 126, 147, 168), (104, 122, 140, 158, 176)
+POP_NAMES = ("人気（国内／海外）", "Popularity home/abroad", "Popularité pays/étranger",
+             "Beliebtheit In-/Ausland", "Popolarità patria/estero", "Popularidad país/exterior")
+POP_LANGS = (0, 1, 2, 3, 4, 5, 1)                  # MES.PAC's language slots; 6 is English again
+PAGE_FILE = "CSE/WP_DETAIL_P.CSP"
+PAGE_EDITS = (                                     # (offset, struct, retail, new), scene 3
+    (0x47F4, "<f", 36, 33), (0x439E, "<h", 21, 18),        # the band behind row 2: y, height
+    (0x4834, "<f", 42, 36), (0x43C6, "<h", 21, 18),        # behind row 4 (y from row 2's)
+    (0x4874, "<f", 113, 116), (0x48B4, "<f", 151, 154),    # row 2's other children stay
+    (0x48F4, "<f", -36, -33))                              # where they were
+assert CUT_NT_QUAL_END + 0x1C0 == CAVE + CAVE_SIZE
+
+
+def _pop_record(x, y, w, align, flags):
+    """A CSE_LAYOUT_DATA: x, y, width, height, alignment, 0, flags, colour 9."""
+    return struct.pack("<2f2H4I", x, y, w, 18, align, 0, flags, 9)
+
+
+def player_popularity_regions(addr=lambda a: a):
+    """[(address, bytes, what)]: the switch's data and routines in the code segment, for
+    the build whose executable addresses `addr` gives."""
+    y = POP_ROWS_NEW[-1]
+    data = b"".join(_pop_record(rows[-1][0], y, *rows[-1][1:]) for _, rows in POP_LISTS)
+    label, colon, value = (POP_DATA + 0x1C * k for k in range(3))
+    colon_text = POP_DATA + len(data)
+    data += b":\0"
+    fmt = POP_DATA + len(data)
+    data += b"%d / %d\0"
+    names, at = b"", []
+    for k, name in enumerate(POP_NAMES):
+        at.append(len(POP_LANGS) + len(names))
+        names += name.encode("cp850" if k else "cp932") + b"\0"
+    labels = bytes(at[k] for k in POP_LANGS) + names
+
+    def point(reg, a):
+        hi, lo = _hilo(a)
+        return [lui(reg, hi), addiu(reg, reg, lo)]
+    text = _asm(POP_TEXT, [
+        lw(T0, POP_TYPE, A0), sltiu(T0, T0, 2), ("beqz", T0, "total"), NOP,
+        addiu(SP, SP, -0x20), sd(RA, 0, SP), sd(A0, 8, SP), sd(A1, 0x10, SP),
+        lhu(A3, POP_HOME, A1), lhu(T0, POP_OVERSEAS, A1),
+        *point(A2, fmt), addiu(A0, A0, POP_SLOT),
+        jal(addr(POP_SNPRINTF)), addiu(A1, ZERO, 0x28),
+        ld(RA, 0, SP), ld(A0, 8, SP), ld(A1, 0x10, SP), addiu(SP, SP, 0x20),
+        ("label", "total"),
+        j(addr(POP_TOTAL)), NOP])
+    draw = jal(addr(POP_FONT))
+    row = _asm(POP_ROW, [
+        addiu(SP, SP, -0x10), sd(RA, 0, SP),
+        draw, sd(A0, 8, SP),                       # the row's own value
+        ld(A0, 8, SP), lbu(V0, POP_SLOT, A0), ("beqz", V0, "out"), NOP,
+        jal(addr(POP_LANGUAGE)), NOP,
+        *point(V1, POP_LABELS), addu(A1, V1, V0), lbu(A1, 0, A1), addu(A1, V1, A1),
+        *point(A2, label), ld(A0, 8, SP), draw, move(A3, ZERO),
+        *point(A1, colon_text), *point(A2, colon), ld(A0, 8, SP), draw, move(A3, ZERO),
+        *point(A2, value), ld(A0, 8, SP), addiu(A1, A0, POP_SLOT), draw, move(A3, ZERO),
+        ("label", "out"),
+        ld(RA, 0, SP), jr(RA), addiu(SP, SP, 0x10)])
+    if POP_DATA + len(data) > CUT_INJ or POP_TEXT + 4 * len(text) > POP_ROW \
+            or POP_ROW + 4 * len(row) > POP_LABELS or POP_LABELS + len(labels) > POP_END:
+        raise ValueError("player-popularity outgrows its space")
+    return [(POP_DATA, data, "the popularity row's layout"),
+            (POP_TEXT, words(*text), "the popularity text"),
+            (POP_ROW, words(*row), "the popularity row"),
+            (POP_LABELS, labels, "the popularity row's names")]
+
+
+def plan_player_popularity(f, img, adopted=()):
+    """Jobs for --mod player-popularity: the code segment, the switch's part of it, the two
+    calls that reach it and the page's row positions (its bands are a whole file,
+    file_player_popularity)."""
+    if cave_load != CAVE_SIZE:
+        raise ValueError("player-popularity needs the whole code segment loaded (cave_load "
+                         "%#x, not CAVE_SIZE %#x)" % (cave_load, CAVE_SIZE))
+    ws = [sles_word(POP_TEXT_HOOK, jal(POP_TOTAL), jal(POP_TEXT), "a player's details: his popularity"),
+          sles_word(POP_ROW_HOOK, jal(POP_FONT), jal(POP_ROW), "page 2's rows: his popularity")]
+    for at, rows in POP_LISTS:
+        old, new = (b"".join(_pop_record(x, y, *rest) for (x, *rest), y in zip(rows, ys))
+                    for ys in (POP_ROWS_OLD, POP_ROWS_NEW))
+        ws.append((SLES_FILE, at - EXE_BASE, old, new,
+                   "%s 0x%x (page 2's rows, 18 apart)" % (SLES_FILE, at)))
+    build = CaveBuild(f, img)
+    return word_jobs(f, img, "player-popularity", list(code_segment_words(f, img)) + ws
+                     + _region_jobs(f, img, player_popularity_regions(build.addr)))
+
+
+def target_player_popularity(file, data):
+    """A WP_DETAIL_P.CSP with page 2's shaded bands moved to the closer rows; one that has
+    them already is returned as it is."""
+    out = bytearray(data)
+    for off, fmt, old, new in PAGE_EDITS:
+        held, = struct.unpack_from(fmt, data, off)
+        if held not in (old, new):
+            raise ValueError("player-popularity: %s 0x%x holds %g, not %g" % (file, off, held, old))
+        struct.pack_into(fmt, out, off, new)
+    return bytes(out)
+
+
+def file_player_popularity(f, img, dat):
+    """[(target, data)] for --mod player-popularity: the page's pack as the disc has it, for
+    target_player_popularity to edit."""
+    return [(PAGE_FILE, read_file(f, img, PAGE_FILE)[1])]
 
 
 # top-flight-floor (LMASTER max, the balance group; Ohayoghurt's idea, Nexxus's choice,
@@ -11385,6 +11525,9 @@ SWITCHES = (
      "Information menu: a Team Stats heading shows your club status and its limit, your "
      "status rank, your club rank, your popularity rank and its limit, your world ranking "
      "points and the difficulty, each with what it means (needs --copies)"),
+    ("player-popularity", plan_player_popularity, [SLES_FILE, PAGE_FILE],
+     "Player details: the second page shows the home and overseas popularity of the players "
+     "in your squad (needs --copies)"),
     ("legend-accents", plan_legend_accents, [LEGEND_FOLD_FILE, SLES_FILE],
      "Player editor: a legend's name matches whatever case its accented letters are typed in "
      "(Luís, LUÍS), not only small (PAL release)"),
@@ -11624,6 +11767,7 @@ TARGET_HOOKS = {"national-cups": (target_national_cups, [SCHEDULE_FILE, LIST_FIL
                 "real-names": (target_real_names, [MES_FILE, PB_EU_FILE, PB_JP_FILE], []),
                 "player-editor": (target_player_editor, [MES_FILE], []),
                 "team-stats": (target_team_stats, [MES_FILE], []),
+                "player-popularity": (target_player_popularity, [PAGE_FILE], []),
                 "cut-scenes": (target_cut_scenes, [MES_FILE], []),
                 # The coach's follow-up, when cut-scenes writes the event table whole.
                 "salesman-coach": (target_salesman_coach, [EVENT_FILE], EVENT_PACKS),
@@ -11668,9 +11812,10 @@ SWITCH_FILES = {"third-tier": file_third_tier, "real-names": file_real_names,
                 "title-banner": file_title_banner, "player-editor": file_player_editor,
                 "nexxus-sponsors": file_nexxus_sponsors, "modern-badges": file_modern_badges,
                 "launcher": file_launcher, "team-stats": file_team_stats,
+                "player-popularity": file_player_popularity,
                 "cut-scenes": file_cut_scenes}
 SWITCH_COPIES = ("third-tier", "real-names", "realism", "player-editor", "nexxus-sponsors",
-                 "modern-badges", "team-stats", "cut-scenes")
+                 "modern-badges", "team-stats", "player-popularity", "cut-scenes")
 # Switches whose plan writes no bytes (their files are all whole files above).
 WHOLE_FILES_ONLY = ("realism",)
 REROLL_NEEDS = {"fixtures": "league-balance", "sponsors": "club-kits", "kits": "club-kits",
@@ -11723,7 +11868,7 @@ GROUPS = (       # (name, title, switches)
     ("graphics", "Graphics", ("realism", "modern-font", "modern-badges", "wide-money")),
     ("eras", "Club and sponsor eras", ("club-eras", "club-kits", "sponsor-eras")),
     ("players", "Edit players", ("player-editor", "import-legends", "legend-accents")),
-    ("information", "Information menu", ("team-stats",)),
+    ("information", "Information menu", ("team-stats", "player-popularity")),
     ("full-fixes", "Fixes for separate saves", ("salesman-coach",)),
     ("cut-scenes", "Restored scenes", ("cut-scenes",)),
     ("title-screen", "Title screen", ("title-banner", "credits", "intro")),

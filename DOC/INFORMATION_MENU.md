@@ -273,8 +273,8 @@ on the PAL release (Nexxus's report, 2026-12-18).
   out from the popularity values (block 1 `+0x11248`), which is
   enough, so they are no candidate (Nexxus's report and choice,
   2026-12-15). A player's hidden numbers, such as home and overseas
-  popularity, belong in Your Player Info, not here, once they are
-  traced (Nexxus's choice, 2026-12-15).
+  popularity, belong in Your Player Info, not here (Nexxus's choice,
+  2026-12-15): [A player's popularity](#a-players-popularity).
 - The edition: LMASTER classic and above, not lite (Nexxus's choice,
   2026-12-14): lite is the bug fixes and the restorations of cut
   content only, and a player who chooses it may not want the hidden
@@ -282,6 +282,34 @@ on the PAL release (Nexxus's report, 2026-12-18).
   ([`LMASTER_MOD.md`](LMASTER_MOD.md#the-switch-levels)). Classic's
   rule still applies, so the switch must leave a career's save safe
   both ways.
+
+## A player's popularity
+
+Each player has a home and an overseas popularity, two u16 at his
+record's `+0x238` and `+0x23a`, which no retail screen shows. What they
+do in the game is in [`ECONOMY.md`](ECONOMY.md#supporter-popularity), and
+their limits in [`RAM_CAREER.md`](RAM_CAREER.md). The switch
+`player-popularity` ([`LMASTER_MOD.md`](LMASTER_MOD.md#player-popularity))
+shows them on the second page of a player's details, the window that
+Your Player Info and the other player lists open.
+
+**Confirmed** in the executable (PAL addresses; the Japanese release has
+the same code and offsets, found by symbol):
+
+| Address | Symbol | What it shows |
+|---|---|---|
+| `0x2865e8` | `WP::CDetailManager::ConvertPlayer` | turns a PlPinfo into the text the pages draw: 128 strings of `0x28` bytes from the manager's `+0x2abc`, emptied for each player by `InitParam` (`0x284bd8`) |
+| `0x286c70` | its call of `ConvertPlayer_Total` (`0x285f08`) | the manager in `$a0`, the PlPinfo in `$a1`; the career totals take strings 16 to 101, and nothing uses 102 to 127 |
+| `0x283fd8` | `SetupPage` | picks the page: `0x28a710`, `0x28ab18` or `0x28af20` |
+| `0x28a210` | `AddPlate_REMAIN_YEAR` | page 2's first contract row: a label, a colon and a value, each drawn by `AddPlateCBFont` (`0x284820`) from a 28-byte layout record. Only page 2's flags allow it ([`0SYSTEM_DIR.md`](0SYSTEM_DIR.md#detailflagtbb)) |
+| `0x39b760`, `0x39b7d8`, `0x39b850` | `wp_detail_p` page 2 layout lists | the four contract rows' labels, colons and values, at y 105, 126, 147 and 168; the next heading is at 197 |
+
+A layout record is x and y (floats), width and height (s16), the
+alignment (0 left, 1 centre, 2 right), 0, flags (`0x1000` on every text
+of variable length) and a colour (9 for the rows). `CalcEntryFont`
+(`0x123178`) shrinks a text to its width. The shaded bands behind rows 2
+and 4 are nodes 1 and 2 of scene 3 in `CSE/WP_DETAIL_P.CSP`
+(**empirical**: their places match the rows).
 
 ## Still unknown
 
