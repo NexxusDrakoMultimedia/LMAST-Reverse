@@ -855,8 +855,7 @@ swing is close to the slider's whole range and comes at once, for
 every club, in every close game. That fits "like there's a par score":
 it is not steering the score to a target, but the last minutes of a
 close game are the least defended of the match. How many more goals
-it makes has not been measured
-([`TESTING.md`](../TESTING.md#parameters)).
+it makes has not been measured.
 
 **Simulated matches (confirmed, `SIMPRG.REL`).** The simulator reads
 the score only to decide extra time, the shootout and away goals
@@ -885,8 +884,10 @@ simulated goals in normal time (worked out from the disc's step table,
 The opening steps are short too (0–5, 46–50), so the
 first minutes of each half are also over-full.
 
-**Possible fixes** (none built; a balance change, so it would belong
-in max's `balance` group):
+**No change is planned** (Nexxus's choice, 2026-12-24): the late goals
+Nexxus sees are in the matches you play, not the simulated ones. What a
+switch could do, were one wanted (a balance change, so in max's
+`balance` group):
 
 - Soften the last-five-minutes swing: change the six ±3 immediates at
   `0xbc408`/`0xbc40c`, `0xbc4e0`/`0xbc4e4` and `0xbc588`/`0xbc58c` to
@@ -902,7 +903,7 @@ in max's `balance` group):
 
 The trade-off is drama: late equalisers and winners are part of what
 the game is like now, and a softer swing makes late comebacks rarer
-too. Nexxus decides whether to build one.
+too.
 
 ## Match ratings
 
@@ -953,7 +954,7 @@ picks the man of the match) and takes 0.6 off the base, 5.0–6.5
 
 - Late in the match ([above](#late-in-the-match)): how many of the
   3D and quick matches' goals come from the 85th minute on, and in
-  added time (not measured; [`TESTING.md`](../TESTING.md#parameters));
+  added time (not measured);
   which tactics sliders the formation words `+0x0c`, `+0x10` and
   `+0x14` are; whether `0xbf448` changes your own formation as well as
   the computer's; whether the getters' sliders already hold the match

@@ -216,16 +216,6 @@ match AI behaves.
       managers' changes vary (Nexxus's report, LMASTER Mod 0.9.0 max,
       2026-12-14); setting the policy tells the two apart
       ([`PBDATA_FORMAT.md`](DOC/PBDATA_FORMAT.md#the-developers-staff-editors))
-- [ ] Late goals in 3D and quick matches, on any disc (retail or
-      LMASTER): over 20 or more matches, write down the minute of every
-      goal from the match's goal list, and whether the score was level
-      or one goal apart just before. Count the goals from the 85th
-      minute on and those in added time. A figure often quoted for real
-      top leagues is 7 to 9% of goals in added time (not checked
-      here); the game's code swings both sides'
-      tactics hard in a close game's last five minutes, so expect far
-      more there, and fewer in level games
-      ([`MATCH_PARAMETERS.md`](DOC/MATCH_PARAMETERS.md#late-in-the-match))
 - [ ] *Short.* The coach's training plan, `--mod training-plan`, for the
       man-marking policy: give your club's coach training policy 3
       (man-marking), open the Training screen and let the coach make the
