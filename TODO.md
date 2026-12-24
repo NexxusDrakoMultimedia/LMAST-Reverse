@@ -447,11 +447,11 @@ are menu and data problems; the match bugs come after them.
       man's land and the player stands still for a while, in quick play
       sometimes for a whole half. It looks more like the players
       refusing to play a ball that has stopped moving (Nexxus's report,
-      2026-12-19), so the place to look is who gets the duty of going
-      for a loose ball (the duty function `0xb42f0` and the mode word
-      at MatchManager `+0x104d4`) rather than the ball carrier's
-      decision. Waits for a save state taken while the ball lies still
-      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-goes-for-a-pass-in-flight),
+      2026-12-19). The main suspect, from the code, is a player still
+      recorded as the holder who stands still: nobody else may go for
+      the ball then. Waits for two save states about a second apart
+      while the ball lies still
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#when-nobody-may-go-for-the-ball),
       [`GAMEDATA_FORMAT.md`](DOC/GAMEDATA_FORMAT.md#still-unknown))
 - [ ] **understand** The throw-in's open questions: `PlayRWTB`'s slot 9
       and the receiver's late change of direction; a state the moment

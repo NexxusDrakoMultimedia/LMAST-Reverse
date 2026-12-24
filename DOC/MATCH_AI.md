@@ -551,6 +551,51 @@ marked player's record `+0x2a8`), except `RoleFakeAttacker`, which
 stores 1 at `0x123b8c` (the disassembly), so duty 5 chases in it alone.
 A receiver in that role in mode 3 would keep running.
 
+### When nobody may go for the ball
+
+The ball's state is the word `+0x4b98` of the ball object, which sits
+at header `+0xb1f0` (so header `+0xfd88`;
+[`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch)). While a player
+is recorded as the holder and the ball is in state 1 or 3, only he may
+go for it, however far it has rolled from him:
+
+- **No duty is given.** In mode 0, a recorded holder, the duty function
+  leaves before it gives any duty (`0xb4428`; **confirmed**).
+- **The roles turn everyone else away.** The role guard `0x1158b0`
+  answers yes for every player in states 0 and 2. In states 1 and 3 it
+  does so only for the ball's target: the holder, else `+0x14`, else
+  `+0x18` (`0x115900`–`0x115944`; **confirmed**).
+- **`PlayFollowBall` gives no order.** In states 0 and 2 its Think
+  (`0x103ca8`) steers whoever runs it. In any other state it does so
+  only when he is the holder at `+0xc`; for anyone else it skips the
+  movement order (`0x103d28`; **confirmed**).
+
+A dribble touch is a kick of kind `0x16`, which sets state 1
+(`0x22d00`) and leaves the holder as he is (`0x354d0`;
+**confirmed**). So a dribbler whose touch has rolled to rest is still
+the holder, and the ball waits for him to act. If he stands still,
+nobody else is sent. This is the main suspect for the stuck ball
+(**inferred**: no state shows one). Whether an opponent can still
+tackle for such a ball was not traced.
+
+Two other causes were looked for:
+
+- **A still ball nobody holds** is not skipped in the parts of the duty
+  function read: outside mode 0, the target's side gives him duty 2, or
+  2 or 3 in mode 2 unless that side has a duty 6 (**inferred**, from
+  Ghidra's decompile).
+- **A locked ball with no holder** (state 1 or 3, `+0xc` at −1) would
+  stop everyone. `match::MatchManager` slot 21 (`0x1642c8`) can make
+  one: it hands the ball to the player it is given, and to nobody when
+  that is −1, through the release `0x22b20`, which sets state 3. Three
+  calls in `match::BallTask` pass −1 (`0x14d684`, `0x14df84`,
+  `0x14e650`). Every path from them reaches a kick event (`0x14e424`,
+  `0x14eab0`) with no return before it, and the kind loaded is `0x1a`,
+  which sets state 0 again (**confirmed**, by walking the branches). A
+  fourth call (`0x14f940`) reaches its kick (`0x14fe0c`) the same way;
+  the player it passes was not traced. So this is not the cause by that
+  route. The set-piece code also writes the holder and was not read.
+
 ### The roles and their plays
 
 Each role's Think (vtable slot 3) switches the player into a play with
@@ -657,6 +702,8 @@ plays.
 | `0x22f20`–`0x22f98` | – | a pass kick clears the claimant and `B + 0x4b9c` |
 | `0xb4550`–`0xb4598` | – | the collector's side and index are read from `$s5` alone, after every path |
 | `0x103ca8` | `PlayFollowBall` Think | steers to the ball's interception point |
+| `0x103cc8`–`0x103d28`, `0x1158b0` | `PlayFollowBall` Think, – | in ball states 1 and 3 only the holder is steered, and only the ball's target passes the role guard |
+| `0x1642c8`, `0x22b20` | `match::MatchManager` slot 21 | hands the ball to a player or to nobody, and sets ball state 3 |
 | `0x118ed0`, `0x118f78` | – | the "ball's target player" accessor: holder `+0xc`, else the named receiver `+0x14`, else `+0x18` |
 | `0xf58c0`, `0x128a14` | – | receiver-first readers outside the duty function: a phase check and `RoleCombination` |
 | `0x34750`, `0x34968` | – | the player table (the header) is a `0x10670`-byte object; the constructor sets `+0xc` to `+0x18` to −1 |
@@ -873,8 +920,12 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
 - Why nobody goes for a ball that has stopped moving in open play,
   the stuck ball of play reports, which can last a whole half in quick
   play (Nexxus's report, 2026-12-19: the players seem to refuse a
-  still ball). Which mode `+0x104d4` holds then, and which player, if
-  any, has duty 2. Needs a save state taken while the ball lies still.
+  still ball). The main suspect is a recorded holder who stands still
+  while everyone else is kept off
+  ([above](#when-nobody-may-go-for-the-ball)). Two states about a
+  second apart while the ball lies still would show it: the holder
+  `+0xc`, the ball state, the mode, and the play and intention the
+  holder is on. Whether an opponent can tackle for the ball then.
 - Whether a backwards run seen in a match is ADribble's step 3, a
   dribble back in situation 2 or something else: no state shows the
   intention during a run. Whether `backward-runs` ends them.
@@ -933,10 +984,19 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
   are, and whether mode 2 really means a high ball (the label rests on
   `0x32ea8`'s slope test). Other
   code loads `0x26` as a play id or a role id (the free-kick and corner
-  plays, `SideAttack` and others) and was not sorted. What
-  the ball state word `+0x4b98` of the record at header `+0xb1f0` is.
+  plays, `SideAttack` and others) and was not sorted.
 
 ## Checking the claims
+
+When nobody may go for the ball:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x103ca8 56 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1158b0 48 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x354d0 50 --sles ISO/SLES_541.51   # kinds 0x16 and 0x17 keep the holder
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1642c8 120 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x14e614 24 --sles ISO/SLES_541.51   # the event with -1, then kind 0x1a
+```
 
 Who goes for a pass in flight:
 
