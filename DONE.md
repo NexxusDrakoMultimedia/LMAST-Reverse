@@ -1061,6 +1061,24 @@ You can build the mod in three editions from named switches
       found two ways the game sends a player back toward his own goal
       with the ball, and closed both on both releases
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [x] `reach-ball` in max's `balance` (Nexxus's choice, 2026-12-24, for
+      0.12.0): traced why a ball's holder circles it, and sends him to a
+      still ball out of his reach, on both releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#why-the-holder-circles-the-ball))
+- [x] `marker-recover` in max's `balance` (Nexxus's choice, 2026-12-24,
+      for 0.12.0): traced how a marker loses his man and why he stays
+      lost, and lets him find the man again, on both releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#how-a-marker-loses-his-man))
+- [x] `helper-steps-up` in max's `balance` (Nexxus's choice, 2026-12-24,
+      for 0.12.0): traced who closes down the ball carrier, and lets a
+      helper take over when the first defender is beaten, on both
+      releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#who-closes-down-the-ball-carrier))
+- [x] `onside-runs` in max's `balance` (Nexxus's choice, 2026-12-24, for
+      0.12.0): traced how a forward holds the offside line, and sends one
+      who has strayed offside back level with the last defender, on both
+      releases
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#how-a-runner-holds-the-offside-line))
 
 ## The end point
 

@@ -8,12 +8,15 @@ next, how a throw-in picks its receiver, and who goes for a pass in
 flight. All three run in `GAMEPRG.REL`, the match overlay, with no data
 file of their own: the weights come from parameter tables in memory
 whose source is not found yet. `patch_disc.py` changes the code through
-three switches, `dribble-touchline`, `chase-nearest` and
-`backward-runs`, and lists the other candidates under
-[Editing](#editing). Three match bugs
+seven switches, `dribble-touchline`, `chase-nearest`,
+`backward-runs`, `reach-ball`, `marker-recover`, `helper-steps-up`
+and `onside-runs`,
+and lists the other candidates under
+[Editing](#editing). Four match bugs
 Nexxus reported trace to it: players who turn and run back toward their
 own goal with the ball, a throw-in that the receiver dribbles straight
-out of play, and a pass chased by its receiver across the pitch.
+out of play, a pass chased by its receiver across the pitch, and a
+ball that lies still while its holder circles it.
 
 The ball, the pitch's bounds and the player table that this code reads
 are in [`RAM_MATCH.md`](RAM_MATCH.md#the-ball-and-the-pitch). How the
@@ -30,8 +33,11 @@ turned by π (`0xa5c60`).
 Every update, the carrier's role `RoleBallCarrier::Think`
 (`0x11aed8`) rebuilds its pool of intentions (`IntentionSet_WithBall`,
 counters reset by `0x116240` at `0x11af48`) and scores each one. It
-skips all of this while bit 1 of PlayerAI `+0x20` is clear (`0x11af20`).
-**Confirmed.**
+skips all of this while bit 2 of PlayerAI `+0x20` is clear
+(`0x11af10`–`0x11af20`), and stands (`PlayStand`) instead. **Confirmed.**
+Only the restart code under `match::MatchManager` was found to set and
+clear that bit (`0xb7958`; `0xb6b20`, `0xb7a38`, `0xb8968`), so it looks
+like "released to play" (**inferred**).
 
 1. **Keep the current intention.** Phase A rebuilds the slot at
    PlayerAI `+0x1b60` (`0xf19d0`). If it is still valid and nothing is
@@ -401,7 +407,8 @@ branch named, **inferred** for what it is for):
   `SideChange` `0x139a90` turn the target's position by side
   (`0xa5b40`) as an input to the movement, and `0x139c2c` picks the
   team's player list by side. Read at the surface.
-- `0x1287e8` (the check that `RoleCombination` runs on a participant) is
+- `0x1287e8` (a spare copy of the check that `RoleCombination` runs on a
+  participant; nothing calls it, and `reach-ball` uses its room) is
   not a starter of the chase. It reads the play id in byte `+0x540` of
   a player's record and answers 1 for `0x13`, `0x1a`, `0x26` to `0x28`
   and `0x2a` to `0x2c`. That list includes `0x26`, which is
@@ -575,8 +582,39 @@ A dribble touch is a kick of kind `0x16`, which sets state 1
 **confirmed**). So a dribbler whose touch has rolled to rest is still
 the holder, and the ball waits for him to act. If he stands still,
 nobody else is sent. This is the main suspect for the stuck ball
-(**inferred**: no state shows one). Whether an opponent can still
-tackle for such a ball was not traced.
+(**inferred**: no state shows one). His marker can still tackle: when he
+is 1 m or more nearer the ball than the holder (`0xfce84`–`0xfcea0`),
+or close enough to the holder (radius table `0x26e440`, **inferred**).
+
+#### Why the holder circles the ball
+
+With a stuck ball the holder usually turns around it a couple of steps
+away, or shields it, and sometimes just stands (Nexxus's report,
+2026-12-24). The code fits that:
+
+- **One order, no ball.** Dribble direction 0 (`0xf90fc`), `PlayKeep`
+  (`0x103f9c`) and `PlayADribble` (`0xf9dec`, `0xfa9c0`, `0xfae70`) all
+  stop through `0x113010`, which takes an angle to face and never looks
+  at the ball (**confirmed**).
+- **The movement measures the ball straight ahead only.** `0x13cfe8`
+  picks the turning animation. It takes the ball's place along his
+  facing, so a ball beside or behind him counts as close. A still ball
+  up to 6.6 units ahead (0.66 m) is "at his feet" (**inferred**, from
+  Ghidra's decompile).
+- **The animations walk him around a point.** The eight for a ball at
+  his feet (`GAMEDATA.BIN` records from the table at `0x285598`) turn
+  him in steps of 45° around the spot 9 units ahead of him: 90° moves
+  him 9.0 across and 9.0 forward, 180° moves him 18.0 forward
+  (**empirical**, from the waist tracks of motions 328 to 331 in
+  `OPTMOTION_FC_EURO.PAC`).
+- **Running does go to the ball.** `0x13cd68` turns him to it whenever
+  he is more than 4.4 units away (**confirmed**: `0x13ce68`–`0x13ce8c`).
+
+So a holder told to stop beside a ball that has rolled away circles
+near it and never closes in. A player's record holds what the check
+needs: `+0x40` is his distance to the ball in every direction and
+`+0x48` the bearing, both filled each update (`0x16524c`, `0x1652b4`;
+**confirmed**).
 
 Two other causes were looked for:
 
@@ -595,6 +633,162 @@ Two other causes were looked for:
   fourth call (`0x14f940`) reaches its kick (`0x14fe0c`) the same way;
   the player it passes was not traced. So this is not the cause by that
   route. The set-piece code also writes the holder and was not read.
+
+### How a marker loses his man
+
+`RoleMarker` follows one named opponent (role `+0xc`). Every third
+update (its period, `0x237bb8`), slot 2 (`0x11fc20`) runs `0x1200f8`,
+which decides whether he still knows where his man is (**confirmed**,
+except where marked):
+
+- **Losing him.** While the man is behind the marker (`0x120660`, the
+  dot product of the marker's facing and the way to the man; that the
+  angle at `+0x40` is his facing is **inferred**), each run draws a
+  random number against a chance (`0x1202f8`). If he loses him, bit 34
+  of role `+0x10` is set, the man's place is stored at `+0x20`, and a
+  countdown of 179.82 times the video multiplier starts at `+0x40`:
+  3 seconds, if it drops once a frame (**inferred**).
+- **The chance** (**inferred**, from Ghidra's decompile) is ((100 −
+  marking + 20 if the man has the positioning skill) × 0.9 + (100 − byte
+  `+0xf0` of the marker's data) × 0.1) ÷ 100. Marking is parameter 40
+  and positioning 121
+  ([`MATCH_PARAMETERS.md`](MATCH_PARAMETERS.md#who-reads-each-parameter)).
+  With that byte at 100 and no positioning skill, marking 80 gives 18%
+  a draw and marking 99 gives 0.9%. At about 16 draws a second, the
+  first loses a man who stays behind him within a second almost every
+  time.
+- **While he is lost**, the marker is sent by the stored place, not the
+  man's real one (`0x12021c`–`0x120264`).
+- **Finding him again** (`0x1201e4`–`0x120214`, `0x120298`) takes all
+  three: the man is in front of him, the countdown has run out, and the
+  man is the ball's holder, or its receiver when nobody holds it. A man
+  who runs free without the ball is not picked up again, however long
+  he stands in plain view.
+- **Only a new role object clears it.** Slot 11 (`0x120038`) clears the
+  bit, and `0x94e98` calls it only when a player is given a different
+  role object from the one he has. There is no reset by time.
+- **A new man does not clear it.** While the other side has the ball,
+  the team's update deals the marks out again (`0xb1b68`, which ends in
+  `0xb30f0`; that it does so on every update is **inferred**). A player
+  who is already a marker keeps his object (`0xb314c`–`0xb316c`): only
+  the man (`+0xc`) and bit 33 are written, so bit 34, the countdown and
+  the stored place stay (`0xb318c`–`0xb31c8`). He can start on his new
+  man already "lost", heading for where the old one was. Only a player
+  who was not a marker takes a fresh object from the team's pool of ten
+  (`0xac198`).
+
+So a lost marker stays lost until the ball reaches his man, or until he
+stops being a marker, as when his side wins the ball (**inferred**).
+Defenders are seen to leave an attacker completely free until the ball
+is played to him (Nexxus's report, 2026-12-24); that this is the cause
+is **inferred**. Whether the designers meant the ball test, the code does
+not say, but keeping the old man's place for a new man looks like a slip.
+The code is the same on the Japanese release apart from moved addresses
+(`0x11f8f8`, `0x11fa98`, `0xb2928`).
+
+### Who closes down the ball carrier
+
+A team has one `RoleBallCarrierMarker` (team `+0x18`), so one defender
+closes the carrier down at a time. `0xb0430` gives the job out while the
+other side has the ball. **Inferred**, from Ghidra's decompile, except
+where marked:
+
+- **He keeps the job** until his slot 6 (`0x11cb08`) lets him go: the
+  carrier is over 1 m nearer the goal than he is, or over 3.5 m past him
+  up the pitch, or the ball has gone to someone else.
+- **The next one** is the outfield player with the lowest cost
+  (`0xb0be0`): his distance to the carrier, times 1 to 8 for how far he
+  is from the line between the carrier and the goal. The man just beaten
+  can be picked again.
+- **A helper is never picked.** A player whose role is `RoleMarkAssist`
+  (`0x23`) is left out (`0xb065c`–`0xb0664`, **confirmed**), even when he
+  is the nearest. When the carrier is the same, the beaten man becomes a
+  helper himself (`0xb0ab4`, through `0xb1868`), and helpers of kind 0
+  (role `+0x18`) are let go.
+- **Up to two more helpers** (kinds 1 and 2) come from `0xb0d40`, which
+  places one on each side of the carrier.
+
+When an attacker beats the first defender, a second one right beside him
+is seen to stand by while someone farther away runs over (Nexxus's
+report, 2026-12-24). That the skipped helper is the cause is
+**inferred**. The code is the same on the Japanese release apart from
+moved addresses (`0xafc68`; the helper test at `0xafe98`).
+
+Nothing old carries over here as it does for
+[a marker](#how-a-marker-loses-his-man): slot 1 (`0x11c748`) copies the
+man into the play on every update. The space roles (`RoleSpaceMarker`,
+`RoleSpaceMarkCover`) keep nothing about an opponent, and work out their
+spot again each time. `RoleDribbleCover` runs the marker's or the
+carrier-marker's own code and only shifts the spot, so a marker who
+covers a dribble can lose his man in the same way.
+
+### When the goalkeeper comes out
+
+The goalkeeper keeps one job all match (`RoleGoalKeeper`), and its play
+`PlayGoalKeep` chooses one of nine states each update (`0xff080`, jump
+table `0x278a80`; the choice is made in `0x1002b0` and `0x100c28`).
+States 5 and 7 run out at the ball with order `0x46` (`0x1139e0`;
+**confirmed**). No fault was found in what was read.
+
+Three things about the player decide it:
+
+| What | Effect |
+|---|---|
+| his first play style | how far ahead of the nearest opponent he must be. A GK needs 1.2 s, or 0.7 s once he is already coming; an Attacking GK 0.5 s, or 0.1 s (tuning entries `0x589`, `0x58a`, `0x58d`, `0x58e`) |
+| his goalkeeping tendency, levels 0 to 4 | how far from goal he will go: 160, 160, 250, 300 or 400 units, and once coming 250, 250, 350, 400 or 500 (entries `0x59d` to `0x5a6`) |
+| rushing out (parameter 49) | how fast he runs, not whether he goes: up to 1.5 times the speed (`0x97e68`) |
+
+- **The styles are the right way round (confirmed).** The code tests for
+  `0x15` (`0x100fc8`). The same number is the argument of `0x99520`,
+  which counts styles from 0, so it is style 22, Attacking GK.
+- **Rushing out is used (confirmed).** The speed function `0x97f48`
+  reads it only for animations marked `0x15` at record byte `+7`. Five
+  `GAMEDATA.BIN` records have that mark (376 to 380). `0x13cc40` picks
+  them, and order `0x46` reaches it (`0x88700` to `0x888b0`).
+- The entries' values and the code that picks the style's entries are
+  **confirmed**. What the times and distances are compared with is
+  **inferred**, from Ghidra's decompile.
+
+### How a runner holds the offside line
+
+A forward sent on a free run (`RoleFreeRunCommon`, shared by
+`RoleFreeRunner`, `RoleGoForward` and `RoleBehindTheLine`) works in three
+steps, kept at the role's `+0x44` (`0x11a3c0`; **inferred** from
+Ghidra's decompile, except where marked):
+
+1. He runs to his spot. More than 2 m past the offside line, he goes to
+   step 2. If he arrives onside, he goes to step 3.
+2. He steps back to 0.5 or 1 m behind the line, for about half a second.
+3. He moves up to the line itself, for about half a second, then goes
+   back to 2.
+
+**Step 3 misses the line when he is already offside (confirmed**, the
+instructions of `0x11a6e0` to `0x11a7f8`, run in a small emulator over
+960 cases on each release). "Already offside" is a flag: it goes on more
+than 1 m past the line and stays on until he is 0.5 m behind it. The
+code draws a line from a start point to his spot and takes the place
+where it crosses the offside line. With the flag on, the start point is
+0.5 m behind the line (`0x11a768`), but the sum still uses the 1 m of the
+other case (`0x11a7a8`, `0x11a7ac`). So he is sent here instead:
+
+| His spot, from the line | Sent to |
+|---|---|
+| 0.5 to 20 m past it | 0.2 to 0.5 m offside |
+| 6 to 30 m behind it | 0.5 to 0.6 m offside |
+| 1.3 m behind it | 2.2 m offside |
+| 1.1 m behind it | 5.5 m offside |
+| 0.9 m behind it | 4.5 m onside |
+
+With the flag off, he is sent exactly to the line. `RoleSASupport` has
+its own copy of the steps (`0x118f78`) with the same slip: the start is
+5 units back (`0x1194fc` to `0x11951c`) and the sum at `0x1199e4` uses 10
+(`0x119484`; **confirmed**, run the same way over 1,152 cases). The
+Japanese code is the same (`0x119bc0` and `0x118778`).
+
+`onside-runs` puts both right ([Editing](#editing)).
+
+No fault was found in what was read of `RoleSupporter` (`0x11d028`,
+`0x11db18`), `RoleSAAttacker` or `RoleFakeAttacker`.
 
 ### The roles and their plays
 
@@ -812,6 +1006,97 @@ and a combination's script can send its ball holder anywhere
 checked in the game; the test is in
 [`TESTING.md`](../TESTING.md#parameters).
 
+**`--mod reach-ball`** (group `balance`, so LMASTER max; Nexxus's
+choice, 2026-12-24, for 0.12.0; whole disc image only) sends a holder to
+a still ball that is out of his reach, instead of letting him stop
+[beside it](#why-the-holder-circles-the-ball):
+
+| Address | Retail | Now |
+|---|---|---|
+| `0x113010` | the stop order's first two words | a branch to the new code |
+| `0x1287e8` | a method nothing calls, 36 words | the new code |
+| `0x103190` | `PlayStand` calls the stop order | it calls the new code's last three words, which are retail's stop order |
+
+He goes to the ball (the run order `0x113040`, gait `0x18`, along the
+bearing in his record) only when all three hold; otherwise he stops as in
+retail:
+
+- the ball's state is 1, as after his own touch;
+- he is more than 6.59 units from it, in any direction;
+- it moves less than 0.05 an update, `0x13cfe8`'s own limit at 50 Hz.
+
+`PlayStand` is left out because of the restarts. Five of the six place
+the ball in state 1 as well (`0x14cfa0` to `0x14d220`), and a taker who
+waits for his run-up stands through that play, so he would run at the
+ball. In open play the carrier's role never loads it.
+
+The new code keeps two relocated words of the old method (`0x1287f8`,
+`0x12880c`), which load the player table. On the Japanese release the
+code is the same at `0x112810`, `0x127fe8` and `0x102990`. Run in an
+emulator on both releases, over every player, ball state and six
+distances and speeds, 6,336 cases each did as listed, and `PlayStand`'s
+way in always gave retail's order. What it does not cover: a ball stuck
+in state 3 (held or released to him), and a holder who switches back
+and forth between running and stopping at the limit. Not checked in the
+game; the test is in [`TESTING.md`](../TESTING.md#parameters).
+
+**`--mod marker-recover`** (group `balance`, so LMASTER max; Nexxus's
+choice, 2026-12-24, for 0.12.0; whole disc image only) lets
+[a marker who has lost his man](#how-a-marker-loses-his-man) find him
+again:
+
+| Address | Retail | Now |
+|---|---|---|
+| `0x120298` | "found" needs the countdown over and the man on the ball, or its receiver | the countdown over |
+| `0xb318c` | a marker given a man keeps the lost bit | the lost bit is cleared when the man is a different one |
+
+The man must still be in front of him (`0x1200f8` asks that first), and
+the chance of losing him is retail's. The countdown and the stored place
+are left alone, since both are only used with the bit set.
+
+The third word at `0x120298` holds a relocation and stays; it does
+nothing there. The 16 words at `0xb318c` hold none and are rewritten in
+place. On the Japanese release the code is the same at `0x11fa98` and
+`0xb29c4`. Run in an emulator on both releases beside retail's words:
+the found test in 63 cases of countdown, holder and receiver, and the
+deal in 123,904 cases of old man, new man and flags. With the same man
+the deal left exactly what retail's leaves, and with a new one only the
+lost bit differed. Not checked in the game; the test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
+**`--mod helper-steps-up`** (group `balance`, so LMASTER max; Nexxus's
+choice, 2026-12-24, for 0.12.0; whole disc image only) lets a helper be
+picked when [the carrier's marker is
+beaten](#who-closes-down-the-ball-carrier). The branch at `0xb0664`
+(`0xafe9c` on the Japanese release) that passes over a player with role
+`0x23` becomes a `nop`; it holds no relocation. The cost still decides,
+so the helper takes over only when he is the best placed. He gives up
+his helper role through `0xaa0f0`, as any other defender does, and
+`0xb0d40` can name a new helper. The test's four words were run on both
+releases for every role number: only `0x23` goes a different way. Not
+built on a disc or checked in the game; the test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
+**`--mod onside-runs`** (group `balance`, so LMASTER max; Nexxus's
+choice, 2026-12-24, for 0.12.0; whole disc image only) sends a forward
+who is already offside [to the line itself](#how-a-runner-holds-the-offside-line)
+when he waits there. The start point the code has just worked out now
+goes in the register the sum reads, so three words change in each copy:
+
+| Address | Japanese | Retail | `onside-runs` |
+|---|---|---|---|
+| `0x11a778`, `0x11a77c`, `0x11a784` | `0x119f78`, `0x119f7c`, `0x119f84` | the start in `$f0`, the sum reads `$f2` | the start in `$f2` |
+| `0x119508`, `0x119514`, `0x11951c` | `0x118d08`, `0x118d14`, `0x118d1c` | the start in `$f0`, the sum reads `$f22` | the start in `$f22` |
+
+None holds a relocation, and neither register is read again before it is
+set. Stepping back onside and a forward who is not offside are left
+alone. Run in an emulator on both releases beside retail's words, over
+2,048 cases of the runner and 1,152 of the supporter: the 576 of each
+where he is already offside and holding the line land on it (retail's
+were 4.5 m onside to 5.5 m offside), and the rest are the same. Not built
+on a disc or checked in the game; the test is in
+[`TESTING.md`](../TESTING.md#parameters).
+
 The other candidates, each to be tested in the game before it joins an
 edition:
 
@@ -925,10 +1210,30 @@ them ([`LMASTER_MOD.md`](LMASTER_MOD.md#throw-ins-and-chases)).
   ([above](#when-nobody-may-go-for-the-ball)). Two states about a
   second apart while the ball lies still would show it: the holder
   `+0xc`, the ball state, the mode, and the play and intention the
-  holder is on. Whether an opponent can tackle for the ball then.
+  holder is on. Whether `reach-ball` ends it, and whether a ball can
+  stick in state 3, which it leaves alone.
 - Whether a backwards run seen in a match is ADribble's step 3, a
   dribble back in situation 2 or something else: no state shows the
   intention during a run. Whether `backward-runs` ends them.
+- Whether [a marker who loses his man](#how-a-marker-loses-his-man)
+  is why attackers are left free: a save state with one left free would
+  show bit 34 of his marker's role. Whether `marker-recover` ends it,
+  and how much harder it makes scoring. What byte `+0xf0` of a player's
+  data is.
+- Whether leaving helpers out when
+  [the carrier's marker is beaten](#who-closes-down-the-ball-carrier)
+  is why a second defender stands by, and whether it was meant. Whether
+  `helper-steps-up` ends it, and how much harder it makes dribbling.
+- Whether [the missed offside line](#how-a-runner-holds-the-offside-line)
+  shows in play, as forwards waiting just offside or being flagged
+  often, and how often the flag is on in step 3. Whether `onside-runs`
+  changes that, and how much easier it makes scoring. How the team code
+  (`FreeRunning`, `SideAttack`) picks the spots, and who gets the run,
+  were not reviewed.
+- For [the goalkeeper](#when-the-goalkeeper-comes-out): what his states
+  0 to 4, 6 and 8 look like in play, and whether the reach time he
+  compares with the opponent's allows for his rushing out speed. How he
+  picks a save, and the corner and penalty keepers, were not read.
 - What the tests behind situations 3 and 4 (`0xf5728`, `0xf5c18`)
   measure.
 - What Controllability (`0xcb170`) computes, and why direction 0 reads 0
@@ -1042,6 +1347,8 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1158b0 40 --sles ISO/SLES_541.51
 python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x118ed0
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1287e8 22 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5c88 14 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x100fc0 44 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x11a6e0 70 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb5ad0 12 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x92860 80 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x118a78 90 --sles ISO/SLES_541.51
@@ -1067,6 +1374,37 @@ python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x11b7f0 3 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x9a728 24 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xe3fe8 12 --sles ISO/SLES_541.51
 python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xe3ef0 24 --sles ISO/SLES_541.51
+```
+
+The stop and run orders, what fills a player's distance to the ball, the
+choice of turning animation and the restarts' ball state:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x113010 40 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x165230 34 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x13cfe8 136 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x14cfa0 160 --sles ISO/SLES_541.51
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x113010
+python SRC/snr2.py xref ISO/DLL/GAMEPRG.REL 0x1287e8
+```
+
+How a marker loses his man and finds him again:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x1200f8 96 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x120298 24 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x120660 41 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x120038 35 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x94e98 48 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb30f0 70 --sles ISO/SLES_541.51
+```
+
+Who closes down the ball carrier, and the helper left out:
+
+```bash
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb0638 24 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0x11cb08 120 --sles ISO/SLES_541.51
+python SRC/snr2.py dis ISO/DLL/GAMEPRG.REL 0xb0be0 80 --sles ISO/SLES_541.51
 ```
 
 The throw-in placement and receiver draw:

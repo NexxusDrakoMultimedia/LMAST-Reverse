@@ -123,7 +123,8 @@ tv-fees, season-demand), balance (injury-odds, overseas-bases,
 transfer-fees, slow-reputation, fanbase, merch-costs,
 pr-costs, camp-costs, tour-costs, fresh-clubs, sponsor-offers,
 world-standing, transfer-stars, full-growth, more-patterns,
-long-matches, sim-ratings, real-levels, backward-runs), even-balance (start-bottom,
+long-matches, sim-ratings, real-levels, backward-runs, reach-ball, marker-recover, helper-steps-up,
+onside-runs), even-balance (start-bottom,
 top-flight-floor), sponsor-variety (sponsor-shuffle), leagues (league-balance, national-cups,
 third-tier), restorations (injury-lines, sponsor-negotiation, mobile-site), names (real-names, own-stadium), stadiums
 (real-grounds, sponsor-boards), stadium-capacity (special-stadium), saves (mod-saves),
@@ -303,6 +304,30 @@ dribble back holds in the attacking third too (DLL/GAMEPRG.REL 0xe3fe0),
 and a player who has beaten his man but finds no room stops and shields
 the ball, where the retail game sent one side toward its own goal
 (0xfa920). Both releases. See DOC/MATCH_AI.md#editing.
+
+reach-ball (balance, whole disc image only) sends a player with the ball
+to it when it lies still out of his reach, where the retail game let him
+stand, shield or circle beside it with nobody else allowed to go for it
+(the stop order, DLL/GAMEPRG.REL 0x113010). Set pieces keep the game's
+code. Both releases. See DOC/MATCH_AI.md#editing.
+
+marker-recover (balance, whole disc image only) lets a defender who has
+lost the man he marks find him again after about 3 seconds once the man
+is in front of him, where the retail game also waited for the ball to
+reach the man (DLL/GAMEPRG.REL 0x120298), and starts him afresh when he
+is given a different man (0xb318c). Both releases. See
+DOC/MATCH_AI.md#editing.
+
+helper-steps-up (balance, whole disc image only) lets a defender who is
+helping against the ball carrier take over when the one closing him down
+is beaten, where the retail game never considers a helper
+(DLL/GAMEPRG.REL 0xb0664). Both releases. See DOC/MATCH_AI.md#editing.
+
+onside-runs (balance, whole disc image only) sends a forward who is
+already offside back level with the last defender when he waits for the
+ball, instead of about half a metre offside
+(DLL/GAMEPRG.REL 0x11a774 and 0x119508). Both releases. See
+DOC/MATCH_AI.md#editing.
 
 chase-nearest (a candidate) sends the team-mate who would reach a pass in
 flight first after it, when he is an outfield player and 0.3 s sooner
@@ -3762,6 +3787,200 @@ def plan_backward_runs(f, img):
          "%s 0x%x (no dribble back in the attacking third)" % (GAME_FILE, BACK_RULE)),
         (GAME_FILE, ROOM_SCAN, words(*ROOM_SCAN_OLD), words(*ROOM_SCAN_NEW),
          "%s 0x%x (past his man with no room: stop, not run)" % (GAME_FILE, ROOM_SCAN))])
+
+
+# reach-ball (LMASTER max, in balance; Nexxus's choice, 2026-12-24): a holder told to stop
+# or shield goes to a ball that lies out of his reach (DOC/MATCH_AI.md#editing). The order
+# "stop and face an angle" (0x113010; PlayRWTB direction 0, PlayKeep, PlayADribble and
+# PlayStand) never looks at the ball, and its movement measures the ball straight ahead
+# only (0x13cfe8), so with the ball lying beside him he circles, and as he is still the
+# holder nobody else may go for it. The order now branches to a method nothing calls
+# (0x1287e8), which hands over to the run order (0x113040, gait 0x18) toward the ball when
+#   - the ball's state (header +0xfd88) is 1, as after the holder's own touch (kick kinds
+#     0x16 and 0x17); a held ball is 3;
+#   - he is more than 6.59 from it (his record's +0x40, filled at 0x16524c): 0x13cfe8's
+#     limit for a ball at his feet, in every direction;
+#   - it moves less than 0.05 an update (0x13cfe8's limit at 50 Hz).
+# PlayStand keeps retail's order: a carrier has it only while a restart holds him back
+# (0x11af28), and five of the six restarts place the ball in state 1 too, with the taker as
+# holder (0x14cfa0-0x14d220), so he would run at the ball. Its call (0x103190) goes to the
+# new code's last three words, retail's start of the order; the loader adds the base to the
+# target a jal holds, so its relocation serves the new one. The rest is branches. Words 4
+# and 9 of the method load the player table and hold relocations, so they stay, and the
+# new code is written round them. $a0 and $f12 are the order's arguments.
+STOP_ORDER = 0x113010
+STOP_ORDER_OLD = (0x27BDFFE0, 0xE7B40010)       # addiu $sp, -0x20; swc1 $f20, 0x10($sp)
+RUN_ORDER = 0x113040
+STAND_CALL = 0x103190                           # PlayStand's jal 0x113010
+REACH_CAVE = 0x1287E8
+REACH_TAIL = 33                                 # the word where retail's order starts
+REACH_CAVE_OLD = (                              # None: a relocated word, kept
+    0x27BDFFF0, 0x24073C80, 0xAFA40000, 0x24060580, None, 0x24080026, 0x97A20002, 0x87A40000,
+    0x00021400, None, 0x00021403, 0x00862018, 0x00471018, 0x24420030, 0x00621821, 0x00641821,
+    0x80630540, 0x1068000F, 0x24020028, 0x1062000D, 0x2402001A, 0x1062000B, 0x24020013,
+    0x10620009, 0x2402002A, 0x10620007, 0x2402002B, 0x10620005, 0x2402002C, 0x10620003,
+    0x24020027, 0x14620002, 0x0000102D, 0x24020001, 0x03E00008, 0x27BD0010)
+
+
+def reach_cave(cave, stop, run):
+    """The new words at `cave`, for a build with these addresses (None: kept)."""
+    def to(i, op, where):
+        return branch_word(op, cave + 4 * i, where)
+    tail = cave + 4 * REACH_TAIL
+    code = (
+        0x8C420004,                         # 0   lw $v0, 4($v0): the player
+        0x24080580,                         #     addiu $t0, $zero, 0x580
+        0x340AB1F0,                         #     ori $t2, $zero, 0xb1f0
+        0,
+        None,                               # 4   lui $a1, 0x25
+        0x94460000,                         #     lhu $a2, 0($v0): his index
+        0x94470002,                         #     lhu $a3, 2($v0): his side
+        0x00C83018,                         #     mult $a2, $a2, $t0
+        0x24083C80,                         #     addiu $t0, $zero, 0x3c80
+        None,                               # 9   lw $v1, -0x6fa8($a1): the player table
+        0x00E83818,                         #     mult $a3, $a3, $t0
+        0x00C33021,                         #     addu $a2, $a2, $v1
+        0x006A5021,                         #     addu $t2, $v1, $t2: the ball
+        0x8D4B4B98,                         #     lw $t3, 0x4b98($t2): its state
+        0x24080001,                         #     addiu $t0, $zero, 1
+        to(15, 0x15680000, tail),           # 15  bne $t3, $t0: not after his own touch
+        0x00C73021,                         #      addu $a2, $a2, $a3: his record, less 0x30
+        0xC4C00070,                         #     lwc1 $f0, 0x70($a2): his distance
+        0x3C0140D3,                         #     lui $at, 0x40d3 (6.59)
+        0x44810800,                         #     mtc1 $at, $f1
+        0xC5420010,                         #     lwc1 $f2, 0x10($t2): the ball's speed
+        0x46000834,                         #     c.lt.s $f1, $f0
+        0xC5430014,                         #     lwc1 $f3, 0x14($t2)
+        to(23, 0x45000000, tail),           # 23  bc1f: within reach
+        0x46021082,                         #      mul.s $f2, $f2, $f2
+        0x460318C2,                         #     mul.s $f3, $f3, $f3
+        0x3C013B24,                         #     lui $at, 0x3b24 (0.05 squared)
+        0x44810800,                         #     mtc1 $at, $f1
+        0x46031080,                         #     add.s $f2, $f2, $f3
+        0x46011034,                         #     c.lt.s $f2, $f1
+        0x24050018,                         #     addiu $a1, $zero, 0x18: the dribbling gait
+        to(31, 0x45030000, run),            # 31  bc1tl: the run order
+        0xC4CC0078,                         #      lwc1 $f12, 0x78($a2): toward the ball
+        STOP_ORDER_OLD[0],                  # 33  the tail: retail's own first words,
+        to(34, 0x10000000, stop + 8),       #     then the rest of the order
+        STOP_ORDER_OLD[1])
+    assert len(code) == len(REACH_CAVE_OLD)
+    return code
+
+
+def plan_reach_ball(f, img):
+    """Jobs for --mod reach-ball."""
+    stop, run, cave = STOP_ORDER, RUN_ORDER, REACH_CAVE
+    if img.port is not None:
+        img.port.map(GAME_FILE, STAND_CALL, 0x10)
+        stop, run, cave = (img.port.map(GAME_FILE, a, n)[1]
+                           for a, n in ((stop, 0x30), (run, 0x30), (cave, 0x90)))
+    new = reach_cave(cave, stop, run)
+    jobs = [(GAME_FILE, STOP_ORDER, words(*STOP_ORDER_OLD),
+             words(branch_word(0x10000000, stop, cave), 0x8C820000),    # lw $v0, 0($a0)
+             "%s 0x%x (the stop order: to the new code)" % (GAME_FILE, STOP_ORDER)),
+            (GAME_FILE, STAND_CALL, words(jal(stop)), words(jal(cave + 4 * REACH_TAIL)),
+             "%s 0x%x (a restart's taker keeps the retail order)" % (GAME_FILE, STAND_CALL))]
+    for a, b in ((0, 4), (5, 9), (10, 36)):     # round the two relocated words
+        jobs.append((GAME_FILE, REACH_CAVE + 4 * a, words(*REACH_CAVE_OLD[a:b]),
+                     words(*new[a:b]), "%s 0x%x (a still ball out of reach: go to it)"
+                     % (GAME_FILE, REACH_CAVE + 4 * a)))
+    return word_jobs(f, img, "reach-ball", jobs)
+
+
+# marker-recover (LMASTER max, in balance; Nexxus's choice, 2026-12-24): a marker who has
+# lost his man finds him again (DOC/MATCH_AI.md#how-a-marker-loses-his-man). Retail sets
+# bit 34 of role +0x10 and a countdown at +0x40; 0x120298 then says whether he may find him,
+# which 0x1200f8 asks only while the man is in front of him. It wants the countdown over and
+# the man on the ball (or its receiver); it now wants the countdown over. Its third word
+# loads half of an address and holds a relocation, so it stays and does nothing.
+MARK_FOUND = 0x120298
+MARK_FOUND_OLD = (0x8C820040, 0x18400003)       # lw $v0, 0x40($a0); blez $v0
+MARK_FOUND_NEW = (0x8C830040, 0)                # lw $v1, 0x40($a0); nop
+MARK_FOUND_END = (0x03E00008, 0x0000102D)       # words 3 and 4: jr $ra; move $v0, $zero
+MARK_FOUND_YES = (0x03E00008, 0x28620001)       #                jr $ra; slti $v0, $v1, 1
+# The marks are dealt out again and again, and a player who is a marker already keeps his
+# role object (0xb314c), with only the man and bit 33 written: a new man inherits the lost
+# bit and the place where the old one was last seen. The same 16 words now clear bit 34 too
+# when the man changes. They work on the upper half of the 64-bit value, where bits 33 and
+# 34 are 1 and 2. $s0 is the role, $s6 the man, $s5 the word at +0x10, $s4 the new bit 33;
+# $a0 and $v1 leave as retail's, four times the two players' numbers.
+MARK_DEAL = 0xB318C
+MARK_DEAL_OLD = (
+    0xAE150010, 0x32850001, 0x3C06BFFF, 0x34C6FFFF, 0x000630F8, 0x34C60007, 0x0005287C, 0xDE020010,
+    0x00162400, 0x00131C00, 0x00042383, 0x00461024, 0x00031B83, 0x00451025, 0xAE16000C, 0xFE020010)
+MARK_DEAL_NEW = (
+    0xAE150010,                                 # sw $s5, 0x10($s0)
+    0x8E03000C,                                 # lw $v1, 0xc($s0): the old man
+    0x8E020014,                                 # lw $v0, 0x14($s0): bits 32-63
+    0xAE16000C,                                 # sw $s6, 0xc($s0): the new man
+    0x10760002,                                 # beq $v1, $s6: the same man
+    0x2406FFFD,                                 #  addiu $a2, $zero, -3: all but bit 33
+    0x2406FFF9,                                 # addiu $a2, $zero, -7: all but 33 and 34
+    0x00461024,                                 # and $v0, $v0, $a2
+    0x32850001,                                 # andi $a1, $s4, 1
+    0x00052840,                                 # sll $a1, $a1, 1
+    0x00451025,                                 # or $v0, $v0, $a1
+    0xAE020014,                                 # sw $v0, 0x14($s0)
+    0x00162400,                                 # sll $a0, $s6, 0x10
+    0x00131C00,                                 # sll $v1, $s3, 0x10
+    0x00042383,                                 # sra $a0, $a0, 0xe
+    0x00031B83)                                 # sra $v1, $v1, 0xe
+
+
+def plan_marker_recover(f, img):
+    """Jobs for --mod marker-recover."""
+    return word_jobs(f, img, "marker-recover", [
+        (GAME_FILE, MARK_FOUND, words(*MARK_FOUND_OLD), words(*MARK_FOUND_NEW),
+         "%s 0x%x (a lost man is found once the countdown is over)" % (GAME_FILE, MARK_FOUND)),
+        (GAME_FILE, MARK_FOUND + 12, words(*MARK_FOUND_END), words(*MARK_FOUND_YES),
+         "%s 0x%x (with or without the ball)" % (GAME_FILE, MARK_FOUND + 12)),
+        (GAME_FILE, MARK_DEAL, words(*MARK_DEAL_OLD), words(*MARK_DEAL_NEW),
+         "%s 0x%x (a marker given a new man has not lost him)" % (GAME_FILE, MARK_DEAL))])
+
+
+# helper-steps-up (LMASTER max, in balance; Nexxus's choice, 2026-12-24): when the defender
+# who closes down the ball carrier is beaten, 0xb0430 picks the next one by cost (0xb0be0)
+# but passes over every RoleMarkAssist (0x23), so a helper beside the carrier stands by
+# (DOC/MATCH_AI.md#who-closes-down-the-ball-carrier). The branch that skips him goes; its
+# delay slot ran either way. 0xaa0f0 takes his helper role off him as it does any other.
+HELPER_TEST = 0xB065C
+HELPER_TEST_OLD = (0x80620004, 0x38420023, 0x1040008A, 0x8FA300C4)
+#                 lb $v0, 4($v1): his role; xori 0x23; beqz: the next player; lw (delay slot)
+
+
+def plan_helper_steps_up(f, img):
+    """Jobs for --mod helper-steps-up."""
+    a, b, _, d = HELPER_TEST_OLD
+    return word_jobs(f, img, "helper-steps-up", [
+        (GAME_FILE, HELPER_TEST, words(*HELPER_TEST_OLD), words(a, b, 0, d),
+         "%s 0x%x (a helper can take over the ball carrier)" % (GAME_FILE, HELPER_TEST + 8))])
+
+
+# onside-runs (LMASTER max, in balance; Nexxus's choice, 2026-12-24): a forward holding the
+# offside line is sent to where a line from a start point to his run's spot crosses it. When
+# he is already offside the start is 5 units behind the line, but the sum that follows still
+# uses the 10 of the other case, so he is sent about half a metre offside
+# (DOC/MATCH_AI.md#how-a-runner-holds-the-offside-line). The start just worked out now goes in
+# the register the sum reads: $f2 in RoleFreeRunCommon (0x11a3c0), $f22 in RoleSASupport's
+# copy (0x118f78). Neither is read again before it is set.
+LINE_RUN = 0x11A774
+LINE_RUN_OLD = (0x12A00002, 0x4600A001, 0x46000007, 0x10000004, 0xE4600004)
+#              beqz $s5 (side 0); sub.s $f0, $f20, $f0; neg.s $f0, $f0; b; swc1 $f0, 4($v1)
+LINE_RUN_NEW = (0x12A00002, 0x4600A081, 0x46001087, 0x10000004, 0xE4620004)
+LINE_WING = 0x119508
+LINE_WING_OLD = (0x4600B801, 0x12600002, 0x7E420000, 0x46000007, 0x1000012E, 0xE6400004)
+#               sub.s $f0, $f23, $f0; beqz $s3 (side 0); sq; neg.s $f0, $f0; b; swc1 $f0, 4($s2)
+LINE_WING_NEW = (0x4600BD81, 0x12600002, 0x7E420000, 0x4600B587, 0x1000012E, 0xE6560004)
+
+
+def plan_onside_runs(f, img):
+    """Jobs for --mod onside-runs."""
+    return word_jobs(f, img, "onside-runs", [
+        (GAME_FILE, LINE_RUN, words(*LINE_RUN_OLD), words(*LINE_RUN_NEW),
+         "%s 0x%x (a free runner waits on the offside line)" % (GAME_FILE, LINE_RUN)),
+        (GAME_FILE, LINE_WING, words(*LINE_WING_OLD), words(*LINE_WING_NEW),
+         "%s 0x%x (so does a side attack's supporter)" % (GAME_FILE, LINE_WING))])
 
 
 # chase-nearest (a candidate): while a pass is in flight, the duty function
@@ -11476,6 +11695,18 @@ SWITCHES = (
     ("backward-runs", plan_backward_runs, [GAME_FILE],
      "Match: a player with the ball no longer dribbles back from the attacking third, and one "
      "with no room past his man shields the ball, not running at his own goal"),
+    ("reach-ball", plan_reach_ball, [GAME_FILE],
+     "Match: a player with the ball goes to it when it lies still out of his reach, "
+     "not standing, shielding or circling beside it"),
+    ("marker-recover", plan_marker_recover, [GAME_FILE],
+     "Match: a defender who loses the man he marks finds him again after about 3 seconds, "
+     "not only when the ball reaches the man"),
+    ("helper-steps-up", plan_helper_steps_up, [GAME_FILE],
+     "Match: when the defender closing down the ball carrier is beaten, one already "
+     "helping beside him can take over"),
+    ("onside-runs", plan_onside_runs, [GAME_FILE],
+     "Match: a forward who strays offside waits level with the last defender, not half a "
+     "metre past him"),
     ("chase-nearest", plan_chase_nearest, [GAME_FILE],
      "Match: a pass that runs past its receiver is chased by the "
      "team-mate who reaches it first (0.3 s sooner), not the receiver across the pitch"),
@@ -11860,7 +12091,8 @@ GROUPS = (       # (name, title, switches)
      ("injury-odds", "overseas-bases", "transfer-fees", "slow-reputation",
       "fanbase", "merch-costs", "pr-costs", "camp-costs", "tour-costs", "fresh-clubs",
       "sponsor-offers", "world-standing", "transfer-stars", "full-growth", "more-patterns",
-      "long-matches", "sim-ratings", "real-levels", "backward-runs")),
+      "long-matches", "sim-ratings", "real-levels", "backward-runs", "reach-ball",
+      "marker-recover", "helper-steps-up", "onside-runs")),
     ("even-balance", "Even balance", ("start-bottom", "top-flight-floor")),
     ("leagues", "Leagues", ("league-balance", "national-cups", "third-tier")),
     ("restorations", "Restored content", ("injury-lines", "sponsor-negotiation", "mobile-site")),

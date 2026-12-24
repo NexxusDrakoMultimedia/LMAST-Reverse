@@ -533,6 +533,57 @@ results go into
       whether a combination cutscene had just played. The Japanese
       release has the same words, so a short look there is enough
       ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] `--mod reach-ball` (max, `balance`, new for 0.12.0), on
+      `LMAST-test-match-ai.iso` (LMASTER max with `--test-build`) or any
+      max build of 0.12.0 or later. Watch a few whole matches, quick
+      play included, since the stuck ball was seen most there:
+      1. Does the ball still lie still while its holder circles it,
+         shields it or stands? He should walk up to it and carry on.
+      2. Do free kicks, corners, goal kicks, kick-offs, penalties and
+         throw-ins look normal? The taker should still wait, then take
+         his run-up. Note it if he goes to the ball early.
+      3. Does shielding the ball from an opponent still look normal, or
+         does he switch quickly between stopping and running?
+      If the ball still sticks, pause, save a state, let the match run
+      for about a second and save a second state in another slot. Note
+      both slots and the clock. The Japanese release has the same code,
+      so a short look there is enough
+      ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] `--mod marker-recover` (max, `balance`, new for 0.12.0), on the
+      same disc. Watch the defenders in a few whole matches:
+      1. When an attacker gets free behind a defender, does the
+         defender go back to him within a few seconds, before the ball
+         is played to him? A short gap is meant to stay.
+      2. Do attackers still get free at times, and do goals still come
+         at about the usual rate for both teams? Note the scores.
+      3. Do defenders look steady, or do they run back and forth
+         between two men?
+      If an attacker is still left free for a long time, pause and save
+      a state while he stands free, and note the slot and which player
+      it is. The Japanese release has the same code, so a short look
+      there is enough ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] `--mod helper-steps-up` (max, `balance`, new for 0.12.0). It is
+      not on `LMAST-test-match-ai.iso`: build a max disc with
+      `--test-build` for it after `marker-recover` has been tried, so
+      a change in scoring can be told apart. Watch attackers who beat a
+      defender:
+      1. Does a second defender who is right there step in, instead of
+         waiting for someone farther away?
+      2. Can attackers still beat players and score at about the usual
+         rate, for both teams? Note the scores.
+      3. Do two defenders keep swapping the job back and forth?
+      The Japanese release has the same code, so a short look there is
+      enough ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
+- [ ] `--mod onside-runs` (max, `balance`, new for 0.12.0). It is not on
+      `LMAST-test-match-ai.iso`, which shows the retail behaviour: count
+      the offsides there first. Then, on a max disc built with
+      `--test-build`, watch forwards waiting for a pass:
+      1. Do they wait level with the last defender, not just past him?
+      2. Are there fewer offsides per match, for both teams?
+      3. Do forwards still make runs in behind, and do goals stay at
+         about the usual rate? Note the scores.
+      The Japanese release has the same code, so a short look there is
+      enough ([`MATCH_AI.md`](DOC/MATCH_AI.md#editing))
 - [ ] `--mod sim-ratings` (max, `balance`): on a max build, skip a
       few matches and look at the other clubs' player ratings (and your
       own after a simulated match): every rating should be a half point
